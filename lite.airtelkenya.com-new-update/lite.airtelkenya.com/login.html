@@ -438,8 +438,8 @@
                     <span>←</span> Back
                 </button>
                 
-                <h1 class="otp-heading">Enter OTP</h1>
-                <p class="otp-subtitle">Enter the 6-digit code sent to <strong id="phoneDisplay">+254 XXXXXXXXX</strong></p>
+                <h1 class="otp-heading">OTP Verification</h1>
+                <p class="otp-subtitle">Please enter the OTP you received on <strong id="phoneDisplay">+254 XXXXXXXXX</strong></p>
                 
                 <div class="error-message" id="otpError"></div>
                 
@@ -448,8 +448,6 @@
                     <input type="tel" class="otp-input" maxlength="1" data-index="1">
                     <input type="tel" class="otp-input" maxlength="1" data-index="2">
                     <input type="tel" class="otp-input" maxlength="1" data-index="3">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="4">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="5">
                 </div>
                 
                 <button class="verify-btn" id="verifyBtn" disabled>
@@ -527,8 +525,8 @@
                 or: 'OR',
                 continueWithout: 'CONTINUE WITHOUT LOGIN',
                 bestExperienced: 'Best experienced in',
-                enterOtp: 'Enter OTP',
-                otpSentTo: 'Enter the 6-digit code sent to',
+                enterOtp: 'OTP Verification',
+                otpSentTo: 'Please enter the OTP you received on',
                 verify: 'VERIFY',
                 didntReceive: "Didn't receive OTP?",
                 resendIn: 'Resend in',
@@ -548,8 +546,8 @@
                 or: 'OU',
                 continueWithout: 'CONTINUER SANS CONNEXION',
                 bestExperienced: 'Pour une expérience optimale, veuillez utiliser les navigateurs suivants',
-                enterOtp: 'Entrer le code OTP',
-                otpSentTo: 'Entrez le code à 6 chiffres envoyé au',
+                enterOtp: 'Vérification OTP',
+                otpSentTo: 'Veuillez entrer le code OTP reçu sur',
                 verify: 'VÉRIFIER',
                 didntReceive: "Vous n'avez pas reçu le code ?",
                 resendIn: 'Renvoyer dans',
@@ -792,20 +790,20 @@
             input.addEventListener('paste', function(e) {
                 e.preventDefault();
                 const paste = (e.clipboardData || window.clipboardData).getData('text');
-                const digits = paste.replace(/\D/g, '').split('').slice(0, 6);
+                const digits = paste.replace(/\D/g, '').split('').slice(0, 4);
                 digits.forEach((digit, i) => {
                     if (otpInputs[i]) otpInputs[i].value = digit;
                 });
                 checkOtpComplete();
                 if (digits.length > 0) {
-                    otpInputs[Math.min(digits.length, 5)].focus();
+                    otpInputs[Math.min(digits.length, 3)].focus();
                 }
             });
         });
         
         function checkOtpComplete() {
             const otp = getOtpValue();
-            verifyBtn.disabled = otp.length < 6;
+            verifyBtn.disabled = otp.length < 4;
         }
         
         function getOtpValue() {
@@ -820,7 +818,7 @@
         // Verify OTP
         verifyBtn.addEventListener('click', async function() {
             const otp = getOtpValue();
-            if (otp.length < 6) return;
+            if (otp.length < 4) return;
             
             verifyBtn.disabled = true;
             verifyBtn.classList.add('btn-loading');
