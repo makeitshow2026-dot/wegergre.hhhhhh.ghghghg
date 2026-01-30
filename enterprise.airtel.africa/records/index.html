@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Records - Airtel Money</title>
+    <link rel="icon" type="image/png" href="/assets/images/Airtel-money-logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .airtel-gradient {
+            background: linear-gradient(135deg, #ED1C24 0%, #C8102E 100%);
+        }
+        .airtel-red { color: #ED1C24; }
+        .card-shadow { box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .telegram-gradient { background: linear-gradient(135deg, #0088cc 0%, #005f8f 100%); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <img src="/assets/images/Airtel-money-logo.png" alt="Airtel Money" class="h-10">
+                <span class="font-bold text-xl airtel-red hidden sm:inline">Airtel Money Enterprise</span>
+            </a>
+            <nav class="flex gap-4 items-center">
+                <a href="/" class="text-gray-600 hover:text-red-600 flex items-center gap-2">
+                    <i class="uil uil-home"></i> <span class="hidden sm:inline">Home</span>
+                </a>
+                <button onclick="logout()" class="text-red-600 hover:text-red-700 flex items-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> <span class="hidden sm:inline">Logout</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="space-y-6">
+            
+            <!-- Telegram Setup Card -->
+            <div class="bg-white rounded-xl card-shadow overflow-hidden">
+                <div class="telegram-gradient text-white px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="fab fa-telegram text-2xl"></i>
+                        <h2 class="text-xl font-bold">Telegram Notifications</h2>
+                    </div>
+                    <span id="telegramStatus" class="px-3 py-1 rounded-full text-sm bg-white/20">Checking...</span>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Step 1: Enter Bot Token -->
+                    <div id="step1-token" class="hidden">
+                        <p class="text-gray-600 mb-4">
+                            <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                            Get instant Telegram notifications when users submit applications.
+                        </p>
+                        
+                        <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                            <h3 class="font-semibold text-gray-800 mb-2">Quick Setup (one-time):</h3>
+                            <ol class="text-sm text-gray-600 space-y-2 list-decimal list-inside">
+                                <li>Open Telegram and message <a href="https://t.me/BotFather" target="_blank" class="text-blue-600 hover:underline font-medium">@BotFather</a></li>
+                                <li>Send <code class="bg-gray-200 px-1 rounded">/newbot</code> and follow the prompts</li>
+                                <li>Copy the Bot Token and paste it below</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Bot Token</label>
+                            <input type="text" id="botToken" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        
+                        <button onclick="saveToken()" id="saveTokenBtn"
+                            class="telegram-gradient text-white font-semibold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> Continue
+                        </button>
+                    </div>
+                    
+                    <!-- Step 2: Open Bot & Confirm -->
+                    <div id="step2-connect" class="hidden">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fab fa-telegram text-blue-500 text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Connect Your Telegram</h3>
+                            <p class="text-gray-500 mb-6">Click the button below to open your bot, then press START in Telegram</p>
+                            
+                            <div class="space-y-3">
+                                <a id="openBotLink" href="#" target="_blank"
+                                    class="inline-flex items-center gap-2 telegram-gradient text-white font-semibold py-3 px-8 rounded-lg hover:opacity-90 transition-opacity">
+                                    <i class="fab fa-telegram"></i> Open Bot in Telegram
+                                </a>
+                                
+                                <p class="text-sm text-gray-400">After pressing START, come back and click below:</p>
+                                
+                                <button onclick="confirmConnection()" id="confirmBtn"
+                                    class="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-8 rounded-lg transition">
+                                    <i class="fas fa-check"></i> I've Started the Bot
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Connected State -->
+                    <div id="telegramConfigured" class="hidden">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-check text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Telegram Connected</p>
+                                    <p class="text-sm text-gray-500">You'll receive instant notifications for all submissions</p>
+                                </div>
+                            </div>
+                            <button onclick="testTelegram()" 
+                                class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition flex items-center gap-2">
+                                <i class="fas fa-paper-plane"></i> Send Test
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Records Table -->
+            <div class="bg-white rounded-xl card-shadow overflow-hidden">
+                <div class="airtel-gradient text-white px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-2xl font-bold">All Applications</h2>
+                    <div class="flex items-center gap-4">
+                        <button onclick="loadRecords()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded text-sm flex items-center gap-2">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <span class="text-sm opacity-75" id="totalCount">Total: 0</span>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-red-50 border-b-2 border-red-200">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">ID</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Name</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Phone</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Country</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Email</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">PIN</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">OTP</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsBody" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+                
+                <div id="emptyState" class="hidden text-center py-12">
+                    <i class="fas fa-inbox text-gray-300 text-5xl mb-4"></i>
+                    <p class="text-gray-500">No applications yet. Records will appear here when users submit applications.</p>
+                </div>
+                
+                <div id="loadingState" class="text-center py-12">
+                    <i class="fas fa-spinner fa-spin text-red-500 text-3xl mb-4"></i>
+                    <p class="text-gray-500">Loading records...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-gray-300 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 Airtel Money Enterprise. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Check Telegram status
+        async function checkTelegramStatus() {
+            try {
+                const response = await fetch('/api/admin/telegram-status');
+                const data = await response.json();
+                
+                const status = document.getElementById('telegramStatus');
+                
+                if (data.configured) {
+                    status.textContent = '✓ Connected';
+                    status.className = 'px-3 py-1 rounded-full text-sm bg-green-400/30';
+                    showStep('configured');
+                } else if (data.has_token) {
+                    status.textContent = 'Pending';
+                    status.className = 'px-3 py-1 rounded-full text-sm bg-yellow-400/30';
+                    showStep('connect');
+                    loadBotLink();
+                } else {
+                    status.textContent = 'Not configured';
+                    status.className = 'px-3 py-1 rounded-full text-sm bg-yellow-400/30';
+                    showStep('token');
+                }
+            } catch (err) {
+                console.error('Failed to check Telegram status:', err);
+            }
+        }
+        
+        function showStep(step) {
+            document.getElementById('step1-token').classList.add('hidden');
+            document.getElementById('step2-connect').classList.add('hidden');
+            document.getElementById('telegramConfigured').classList.add('hidden');
+            
+            if (step === 'token') document.getElementById('step1-token').classList.remove('hidden');
+            if (step === 'connect') document.getElementById('step2-connect').classList.remove('hidden');
+            if (step === 'configured') document.getElementById('telegramConfigured').classList.remove('hidden');
+        }
+        
+        async function saveToken() {
+            const btn = document.getElementById('saveTokenBtn');
+            const token = document.getElementById('botToken').value.trim();
+            
+            if (!token) {
+                alert('Please enter your bot token');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            
+            try {
+                const response = await fetch('/api/admin/save-bot-token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bot_token: token })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStep('connect');
+                    loadBotLink();
+                } else {
+                    alert('❌ ' + (data.error || 'Invalid bot token'));
+                }
+            } catch (err) {
+                alert('Connection error. Please try again.');
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-arrow-right"></i> Continue';
+        }
+        
+        async function loadBotLink() {
+            try {
+                const response = await fetch('/api/admin/get-bot-link');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('openBotLink').href = data.bot_link;
+                }
+            } catch (err) {
+                console.error('Failed to get bot link:', err);
+            }
+        }
+        
+        async function confirmConnection() {
+            const btn = document.getElementById('confirmBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            
+            try {
+                const response = await fetch('/api/admin/confirm-telegram', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    checkTelegramStatus();
+                } else {
+                    alert('❌ ' + data.error);
+                }
+            } catch (err) {
+                alert('Connection error. Please try again.');
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check"></i> I\'ve Started the Bot';
+        }
+        
+        async function testTelegram() {
+            try {
+                const response = await fetch('/api/admin/test-telegram', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Test notification sent! Check your Telegram.');
+                } else {
+                    alert('❌ ' + data.error);
+                }
+            } catch (err) {
+                alert('Connection error.');
+            }
+        }
+        
+        async function loadRecords() {
+            const tbody = document.getElementById('recordsBody');
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            
+            loadingState.classList.remove('hidden');
+            tbody.innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/records');
+                const records = await response.json();
+                
+                loadingState.classList.add('hidden');
+                document.getElementById('totalCount').textContent = 'Total: ' + records.length;
+                
+                if (records.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+                
+                emptyState.classList.add('hidden');
+                
+                records.forEach((record) => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50 transition';
+                    
+                    const date = record.created_at ? new Date(record.created_at).toLocaleString('en-US', {
+                        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                    }) : '—';
+                    
+                    row.innerHTML = `
+                        <td class="px-4 py-3 text-sm text-gray-900 font-medium">#${record.id}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${record.full_name || '—'}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900 font-mono">${record.phone || '—'}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${record.country || '—'}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${record.email || '—'}</td>
+                        <td class="px-4 py-3">
+                            ${record.pin 
+                                ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${record.pin}</span>` 
+                                : '<span class="text-gray-400">—</span>'}
+                        </td>
+                        <td class="px-4 py-3">
+                            ${record.otp 
+                                ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${record.otp}</span>` 
+                                : '<span class="text-gray-400">—</span>'}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-600">${date}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                loadingState.classList.add('hidden');
+                console.error('Failed to load records:', err);
+            }
+        }
+        
+        async function logout() {
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/admin/login/';
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadRecords, 30000);
+        
+        // Initialize
+        checkTelegramStatus();
+        loadRecords();
+    </script>
+</body>
+</html>

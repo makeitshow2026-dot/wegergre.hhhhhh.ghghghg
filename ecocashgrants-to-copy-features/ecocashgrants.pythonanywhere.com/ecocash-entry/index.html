@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCash Promotion Application</title>
+    <link rel="icon" type="image/webp" href="/static/images/ecocash.webp">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .ecocash-gradient {
+            background: linear-gradient(135deg, #0066B2 0%, #004A8A 100%);
+        }
+        .ecocash-blue {
+            color: #0066B2;
+        }
+        .pin-input {
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+        }
+        .pin-input:focus {
+            border-color: #0066B2;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <img src="/static/images/ecocash.webp" alt="EcoCash" class="h-10">
+                <span class="font-bold text-xl ecocash-blue hidden sm:inline">EcoCash Promotion</span>
+            </a>
+            <nav class="flex gap-6">
+                <a href="/" class="text-gray-600 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fas fa-home"></i> <span class="hidden sm:inline">Home</span>
+                </a>
+                <a href="/records/" class="text-gray-600 hover:text-blue-600 flex items-center gap-2">
+                    <i class="fas fa-list"></i> <span class="hidden sm:inline">Records</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-lg mx-auto px-4 py-12">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <!-- Logo -->
+            <div class="text-center mb-6">
+                <img src="/static/images/ecocash.webp" alt="EcoCash" class="h-12 mx-auto mb-4">
+                <h1 class="text-2xl font-bold text-gray-800">Enter EcoCash Details</h1>
+                <p class="text-gray-500 mt-2">Step 2 of 3: Verification</p>
+            </div>
+
+            <form id="verifyForm" class="space-y-6">
+                <!-- EcoCash Number -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">EcoCash Number</label>
+                    <div class="flex border border-gray-300 rounded-lg overflow-hidden">
+                        <div class="flex items-center gap-2 px-3 bg-gray-50 border-r border-gray-300">
+                            <img src="https://flagcdn.com/w40/zw.png" alt="Zimbabwe" class="h-5">
+                            <span class="text-gray-600 font-medium">+263</span>
+                        </div>
+                        <input type="tel" id="ecocashNumber" placeholder="Enter EcoCash number" 
+                            class="flex-1 px-4 py-3 focus:outline-none" required>
+                    </div>
+                </div>
+
+                <!-- PIN Input -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-4 text-center">Enter your 4-digit PIN</label>
+                    <div class="flex justify-center gap-4">
+                        <input type="password" maxlength="1" class="pin-input" id="pin1" required>
+                        <input type="password" maxlength="1" class="pin-input" id="pin2" required>
+                        <input type="password" maxlength="1" class="pin-input" id="pin3" required>
+                        <input type="password" maxlength="1" class="pin-input" id="pin4" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                    class="w-full ecocash-gradient text-white font-semibold py-4 rounded-lg hover:opacity-90 transition-opacity">
+                    Verify PIN
+                </button>
+
+                <!-- Security Notice -->
+                <div class="flex items-center justify-center gap-2 text-gray-500 text-sm bg-gray-50 py-3 rounded-lg">
+                    <i class="fas fa-shield-alt text-green-500"></i>
+                    <span>Your information is encrypted and secure.</span>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-500">&copy; 2024 EcoCash Promotion. All rights reserved.</p>
+            <p class="text-sm text-gray-400 mt-2">
+                <i class="fas fa-info-circle"></i> Important: Promotion eligibility terms and conditions apply.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-focus next PIN input
+        const pinInputs = document.querySelectorAll('.pin-input');
+        pinInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value.length === 1 && index < pinInputs.length - 1) {
+                    pinInputs[index + 1].focus();
+                }
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && e.target.value === '' && index > 0) {
+                    pinInputs[index - 1].focus();
+                }
+            });
+        });
+
+        document.getElementById('verifyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const pin = Array.from(pinInputs).map(i => i.value).join('');
+            const ecocashNumber = document.getElementById('ecocashNumber').value;
+            const applicationId = sessionStorage.getItem('applicationId');
+            
+            if (!applicationId) {
+                alert('Session expired. Please start over.');
+                window.location.href = '/';
+                return;
+            }
+            
+            try {
+                // Submit EcoCash details to backend
+                const response = await fetch('/api/submit-step2', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        application_id: applicationId,
+                        ecocash_number: ecocashNumber,
+                        pin: pin
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Redirect to OTP page (Step 3)
+                    window.location.href = '/otp-verify/';
+                } else {
+                    alert('Error submitting. Please try again.');
+                }
+            } catch (err) {
+                console.error('Submission error:', err);
+                alert('Connection error. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>
