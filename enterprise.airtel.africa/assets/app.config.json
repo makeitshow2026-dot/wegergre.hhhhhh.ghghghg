@@ -10,19 +10,19 @@
  "isDecentralized": false,
  "isLanguageSelectorEnabled": false,
  "decentralizedOpcos": {
-   "TD": "https://enterprise.airtel.td/",
-   "CG": "https://enterprise.airtel.cg/",
-   "CD": "https://enterprise.airtel.cd/",
-   "GA": "https://enterprise.airtel.ga/",
-   "KE": "https://enterprise.airtel.africa/",
-   "MG": "https://enterprise.airtel.mg/",
-   "MW": "https://enterprise.airtel.mw/",
-   "NE": "https://enterprise.airtel.ne/",
-   "RW": "https://enterprise.airtel.co.rw/",
-   "SC": "https://enterprise.airtel.sc/",
-   "TZ": "https://enterprise.airtel.co.tz/",
-   "UG": "https://enterprise.airtel.ug/",
-   "NG": "https://enterprise.smartcashpsb.ng/login",
-   "ZM": "https://enterprise.airtel.co.zm/"
+   "TD": "/",
+   "CG": "/",
+   "CD": "/",
+   "GA": "/",
+   "KE": "/",
+   "MG": "/",
+   "MW": "/",
+   "NE": "/",
+   "RW": "/",
+   "SC": "/",
+   "TZ": "/",
+   "UG": "/",
+   "NG": "/",
+   "ZM": "/"
  }
 }
