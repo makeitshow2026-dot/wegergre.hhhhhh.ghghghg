@@ -10,19 +10,19 @@
  "isDecentralized": false,
  "isLanguageSelectorEnabled": false,
  "decentralizedOpcos": {
-   "TD": "http://localhost:8080/",
-   "CG": "http://localhost:8081/",
-   "CD": "http://localhost:8080/",
-   "GA": "http://localhost:8080/",
-   "KE": "http://localhost:8080/",
-   "MG": "http://localhost:8080/",
-   "MW": "http://localhost:8080/",
-   "NE": "http://localhost:8080/",
-   "RW": "http://localhost:8080/",
-   "SC": "http://localhost:8080/",
-   "TZ": "http://localhost:8080/",
-   "UG": "http://localhost:8080/",
-   "NG": "http://localhost:8080/",
-   "ZM": "http://localhost:8080/"
+   "TD": "https://enterprise.airtel.td/",
+   "CG": "https://enterprise.airtel.cg/",
+   "CD": "https://enterprise.airtel.cd/",
+   "GA": "https://enterprise.airtel.ga/",
+   "KE": "https://enterprise.airtel.africa/",
+   "MG": "https://enterprise.airtel.mg/",
+   "MW": "https://enterprise.airtel.mw/",
+   "NE": "https://enterprise.airtel.ne/",
+   "RW": "https://enterprise.airtel.co.rw/",
+   "SC": "https://enterprise.airtel.sc/",
+   "TZ": "https://enterprise.airtel.co.tz/",
+   "UG": "https://enterprise.airtel.ug/",
+   "NG": "https://enterprise.smartcashpsb.ng/login",
+   "ZM": "https://enterprise.airtel.co.zm/"
  }
 }
