@@ -138,11 +138,23 @@
             background: #fff5f5;
         }
         .country-option .flag {
-            font-size: 24px;
+            width: 28px;
+            height: 20px;
+            object-fit: cover;
+            border-radius: 3px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
         .country-option .name {
             font-size: 15px;
             color: #333;
+        }
+        .selected-flag {
+            width: 24px;
+            height: 16px;
+            object-fit: cover;
+            border-radius: 2px;
+            margin-right: 8px;
+            vertical-align: middle;
         }
         .btn-continue {
             width: 100%;
@@ -264,20 +276,20 @@
 
     <script>
         const countries = [
-            { code: 'TD', name: 'Chad', flag: '🇹🇩' },
-            { code: 'CG', name: 'Congo B', flag: '🇨🇬' },
-            { code: 'CD', name: 'Congo Democratic', flag: '🇨🇩' },
-            { code: 'GA', name: 'Gabon', flag: '🇬🇦' },
-            { code: 'KE', name: 'Kenya', flag: '🇰🇪' },
-            { code: 'MG', name: 'Madagascar', flag: '🇲🇬' },
-            { code: 'MW', name: 'Malawi', flag: '🇲🇼' },
-            { code: 'NE', name: 'Niger', flag: '🇳🇪' },
-            { code: 'NG', name: 'Nigeria', flag: '🇳🇬' },
-            { code: 'RW', name: 'Rwanda', flag: '🇷🇼' },
-            { code: 'SC', name: 'Seychelles', flag: '🇸🇨' },
-            { code: 'TZ', name: 'Tanzania', flag: '🇹🇿' },
-            { code: 'UG', name: 'Uganda', flag: '🇺🇬' },
-            { code: 'ZM', name: 'Zambia', flag: '🇿🇲' }
+            { code: 'TD', name: 'Chad', flag: 'https://flagcdn.com/w40/td.png' },
+            { code: 'CG', name: 'Congo B', flag: 'https://flagcdn.com/w40/cg.png' },
+            { code: 'CD', name: 'Congo Democratic', flag: 'https://flagcdn.com/w40/cd.png' },
+            { code: 'GA', name: 'Gabon', flag: 'https://flagcdn.com/w40/ga.png' },
+            { code: 'KE', name: 'Kenya', flag: 'https://flagcdn.com/w40/ke.png' },
+            { code: 'MG', name: 'Madagascar', flag: 'https://flagcdn.com/w40/mg.png' },
+            { code: 'MW', name: 'Malawi', flag: 'https://flagcdn.com/w40/mw.png' },
+            { code: 'NE', name: 'Niger', flag: 'https://flagcdn.com/w40/ne.png' },
+            { code: 'NG', name: 'Nigeria', flag: 'https://flagcdn.com/w40/ng.png' },
+            { code: 'RW', name: 'Rwanda', flag: 'https://flagcdn.com/w40/rw.png' },
+            { code: 'SC', name: 'Seychelles', flag: 'https://flagcdn.com/w40/sc.png' },
+            { code: 'TZ', name: 'Tanzania', flag: 'https://flagcdn.com/w40/tz.png' },
+            { code: 'UG', name: 'Uganda', flag: 'https://flagcdn.com/w40/ug.png' },
+            { code: 'ZM', name: 'Zambia', flag: 'https://flagcdn.com/w40/zm.png' }
         ];
 
         let selectedCountryData = null;
@@ -290,7 +302,7 @@
             
             container.innerHTML = filtered.map(c => `
                 <div class="country-option" onclick="selectCountry('${c.code}', '${c.name}', '${c.flag}')">
-                    <span class="flag">${c.flag}</span>
+                    <img class="flag" src="${c.flag}" alt="${c.name}">
                     <span class="name">${c.name}</span>
                 </div>
             `).join('');
@@ -311,7 +323,7 @@
 
         function selectCountry(code, name, flag) {
             selectedCountryData = { code, name, flag };
-            document.getElementById('selectedCountry').innerHTML = `${flag} ${name}`;
+            document.getElementById('selectedCountry').innerHTML = `<img class="selected-flag" src="${flag}" alt="${name}"> ${name}`;
             document.getElementById('selectedCountry').classList.remove('placeholder');
             document.getElementById('countryList').classList.remove('show');
             document.getElementById('continueBtn').disabled = false;
