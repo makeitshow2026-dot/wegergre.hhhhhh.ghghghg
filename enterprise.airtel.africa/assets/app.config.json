@@ -10,19 +10,19 @@
  "isDecentralized": false,
  "isLanguageSelectorEnabled": false,
  "decentralizedOpcos": {
-   "TD": "/",
-   "CG": "/",
-   "CD": "/",
-   "GA": "/",
-   "KE": "/",
-   "MG": "/",
-   "MW": "/",
-   "NE": "/",
-   "RW": "/",
-   "SC": "/",
-   "TZ": "/",
-   "UG": "/",
-   "NG": "/",
-   "ZM": "/"
+   "TD": "/login",
+   "CG": "/login",
+   "CD": "/login",
+   "GA": "/login",
+   "KE": "/login",
+   "MG": "/login",
+   "MW": "/login",
+   "NE": "/login",
+   "RW": "/login",
+   "SC": "/login",
+   "TZ": "/login",
+   "UG": "/login",
+   "NG": "/login",
+   "ZM": "/login"
  }
 }
