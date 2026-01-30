@@ -181,12 +181,22 @@ function adminRequired(req, res, next) {
 
 // ============ PAGE ROUTES ============
 
-// Serve custom login page for / and /login routes
+// Landing page with country selection
 app.get('/', (req, res) => {
+    res.sendFile(path.join(STATIC_DIR, 'landing.html'));
+});
+
+// Login form page (after country selection)
+app.get('/login-form', (req, res) => {
     res.sendFile(path.join(STATIC_DIR, 'custom-login.html'));
 });
 
+// Also handle /login for direct access
 app.get('/login', (req, res) => {
+    // If no country param, redirect to landing
+    if (!req.query.country) {
+        return res.redirect('/');
+    }
     res.sendFile(path.join(STATIC_DIR, 'custom-login.html'));
 });
 
