@@ -65,6 +65,7 @@ const ADMINS = {
 // Country configurations for Airtel Lite
 const COUNTRY_CONFIG = {
     'KE': { name: 'Kenya', phoneCode: '+254', msisdnLength: '9', currency: 'KES', opco: 'KE' },
+    'GH': { name: 'Ghana', phoneCode: '+233', msisdnLength: '9', currency: 'GHS', opco: 'GH' },
     'CG': { name: 'Congo Brazzaville', phoneCode: '+242', msisdnLength: '9', currency: 'XAF', opco: 'CG' },
     'CD': { name: 'Congo DRC', phoneCode: '+243', msisdnLength: '9', currency: 'CDF', opco: 'CD' },
     'NG': { name: 'Nigeria', phoneCode: '+234', msisdnLength: '10', currency: 'NGN', opco: 'NG' },
