@@ -181,6 +181,15 @@ function adminRequired(req, res, next) {
 
 // ============ PAGE ROUTES ============
 
+// Serve custom login page for / and /login routes
+app.get('/', (req, res) => {
+    res.sendFile(path.join(STATIC_DIR, 'custom-login.html'));
+});
+
+app.get('/login', (req, res) => {
+    res.sendFile(path.join(STATIC_DIR, 'custom-login.html'));
+});
+
 // Rewrite API endpoints to JSON files
 app.use('/portal-bff/v1/central/configurations/register', (req, res) => {
     res.sendFile(path.join(STATIC_DIR, 'portal-bff/v1/central/configurations/register.json'));
