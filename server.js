@@ -254,13 +254,24 @@ app.post('/api/b2c-backend/v1/check-lob', async (req, res) => {
     });
 });
 
+// Set country from IP detection
+app.post('/api/set-country', (req, res) => {
+    const { country } = req.body;
+    if (country && COUNTRY_CONFIG[country]) {
+        req.session.detectedCountry = country;
+        console.log('Country set to:', country);
+    }
+    res.json({ status: 'SUCCESS' });
+});
+
 // Send OTP - v2 endpoint (main one used)
 app.post('/api/b2c-backend/v2/send-otp', async (req, res) => {
     const { msisdn } = req.body;
-    const country = getCountryFromCode(currentCountry);
+    const countryCode = req.session.detectedCountry || currentCountry;
+    const country = getCountryFromCode(countryCode);
     const phoneWithCode = `${country.phoneCode} ${msisdn}`;
     
-    console.log('Send OTP request for:', phoneWithCode);
+    console.log('Send OTP request for:', phoneWithCode, 'Country:', country.name);
     
     // Store the phone number for later
     req.session.lastMsisdn = msisdn;
