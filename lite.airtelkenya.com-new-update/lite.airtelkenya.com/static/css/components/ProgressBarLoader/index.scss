@@ -1,0 +1,51 @@
+@-webkit-keyframes hitZak {
+  0% {
+    left: 0;
+    transform: translateX(-1%);
+  }
+
+  100% {
+    left: 100%;
+    transform: translateX(-99%);
+  }
+}
+
+@keyframes hitZak {
+  0% {
+    left: 0;
+    transform: translateX(-1%);
+  }
+
+  100% {
+    left: 100%;
+    transform: translateX(-99%);
+  }
+}
+
+.loader-he {
+  background: #dfdfdf;
+  width: 70%;
+  height: 10px;
+  border-radius: 10px;
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  position: fixed;
+  bottom: 5%;
+  margin: auto;
+  left: 0;
+  right: 0;
+
+}
+
+.loader-he:after {
+  content: "";
+  width: 96px;
+  height: 10px;
+  background: #F00;
+  position: absolute;
+  top: 0;
+  left: 0;
+  -webkit-animation: hitZak 0.6s ease-in-out infinite alternate;
+  animation: hitZak 0.6s ease-in-out infinite alternate;
+}

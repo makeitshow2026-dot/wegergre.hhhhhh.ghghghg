@@ -1,0 +1,446 @@
+@import-normalize;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Roboto";
+  }
+
+  :root {
+    --background: #FAFAFA;
+    --secondaryBackground: #FFFFFF;
+    --textColorPrimary: #000000;
+    --textColorSecondary: #1F2436;
+    --colorBlackPearl: #0E0F10;
+    --whiteColor: #FFFFFF;
+    --redColor: #FF0000;
+    --pigmentRed: #EC1B24;
+    --crimsonRed: #BE1C30;
+    --raspberryRed: #C51E37;
+    --midnightExpress: #242735;
+    --melanzaneColor: #242224;
+    --darkBlue: #2C3E50;
+    --charcoalBlue: #293F55;
+    --raisinBlack: #212121;
+    --gunmetalBlue: #232530;
+    --babyPink: #fdf1f1;
+    --charcoalGray: #454F63;
+    --darkGray: #434343;
+    --gray: #656565;
+    --lightGray: #D8D8D8;
+    --dimGray: #505050;
+    --PhilippineGray: #8d8d8d;
+    --lightSilver: #D6D6D6;
+    --background3: #F4F4F4;
+    --grayishBrown: #4A4343;
+    --greenishBrown: #6E6D6D;
+    --vividRed: #E30000;
+    --blueColor: #0C81FD;
+    --greenColor: #03875F;
+    --skyBlueColor: #067FFA;
+  }
+
+  .dark {
+    --background: #0F0F0F;
+    --secondaryBackground: #2E2E2E;
+    --textColorPrimary: #FFFFFF;
+    --textColorSecondary: #FFFFFF;
+    --colorBlackPearl: #FFFFFF;
+    --whiteColor: #0F0F0F;
+    --redColor: #FFFFFF;
+    --pigmentRed: #FFFFFF;
+    --crimsonRed: #FFFFFF;
+    --raspberryRed: #FFFFFF;
+    --midnightExpress: #FFFFFF;
+    --melanzaneColor: #FFFFFF;
+    --darkBlue: #FFFFFF;
+    --charcoalBlue: #FFFFFF;
+    --raisinBlack: #FFFFFF;
+    --gunmetalBlue: #FFFFFF;
+    --charcoalGray: #FFFFFF;
+    --babyPink: #2E2E2E;
+    --darkGray: #FFFFFF;
+    --gray: #FFFFFF;
+    --lightGray: #D8D8D8;
+    --grayishBrown: #FFFFFF;
+    --greenishBrown: #FFFFFF;
+    --dimGray: #BE1C30;
+    --PhilippineGray: #FFFFFF;
+    --lightSilver: #2E2E2E;
+    --background3: #404040;
+    --vividRed: #E30000;
+    --greenColor: #03875F;
+    --skyBlueColor: #2DA511;
+  }
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("../src/assets/fonts/Roboto-Medium.woff2") format("woff2"),
+    url("../src/assets/fonts/Roboto-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("../src/assets/fonts/Roboto-Regular.woff2") format("woff2"),
+    url("../src/assets/fonts/Roboto-Regular.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("../src/assets/fonts/Roboto-Bold.woff2") format("woff2"),
+    url("../src/assets/fonts/Roboto-Bold.woff") format("woff");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tondo";
+  src: url("../src/assets/fonts/tondo-light-webfont.woff2") format("woff2");
+  src: url("../src/assets/fonts/tondo-light-webfont.woff") format("woff");
+  src: url("../src/assets/fonts/tondo-light-webfont.ttf") format("truetype");
+  src: url("../src/assets/fonts/tondo-light-webfont.svg#Tondo") format("svg");
+  font-weight: 100;
+  font-style: normal;
+  font-display: fallback;
+}
+
+@font-face {
+  font-family: "Tondo";
+  src: url("../src/assets/fonts/tondo-regular-webfont.woff2") format("woff2");
+  src: url("../src/assets/fonts/tondo-regular-webfont.woff") format("woff");
+  src: url("../src/assets/fonts/tondo-regular-webfont.ttf") format("truetype");
+  src: url("../src/assets/fonts/tondo-regular-webfont.svg#Tondo") format("svg");
+  font-weight: 400;
+  font-style: normal;
+  font-display: fallback;
+}
+
+@font-face {
+  font-family: "Tondo";
+  src: url("../src/assets/fonts/tondo-bold-webfont.woff2") format("woff2");
+  src: url("../src/assets/fonts/tondo-bold-webfont.woff") format("woff");
+  src: url("../src/assets/fonts/tondo-bold-webfont.ttf") format("truetype");
+  src: url("../src/assets/fonts/tondo-bold-webfont.svg#Tondo") format("svg");
+  font-weight: 500;
+  font-style: normal;
+  font-display: fallback;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  font-family: "Roboto";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  // background-color: #212121;
+  user-select: none;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+    monospace;
+}
+
+html {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+.internetIcon {
+  position: fixed;
+  right: 0.2em;
+  top: 0.5em;
+}
+
+@media all and (display-mode: standalone) {
+  .add-to-home-screen {
+    display: none;
+  }
+
+  .toast-info {
+    display: block;
+  }
+}
+
+@media all and (display-mode: fullscreen) {
+  .add-to-home-screen {
+    display: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 0px;
+  /* Remove scrollbar space */
+  background: transparent;
+  /* Optional: just make scrollbar invisible */
+}
+
+.pin-ctn {
+  input {
+    color: black;
+    // width: 22px !important;
+    // height: 22px !important;
+  }
+
+  input:not([value=""]) {
+    background-color: black;
+  }
+}
+
+.mobile-input-box:focus,
+.otpContainer input:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+/* width */
+.static-card::-webkit-scrollbar {
+  width: 5px;
+}
+
+/* Track */
+.static-card::-webkit-scrollbar-track {
+  background: #e3e3e3;
+  border-radius: 10px;
+}
+
+/* Handle */
+.static-card::-webkit-scrollbar-thumb {
+  background: #ff2d55;
+  border-radius: 10px;
+}
+
+.gsm-bal-card .body {
+  min-height: 110px;
+}
+
+.static-card {
+  max-height: calc(100vh - 110px);
+}
+
+@media (max-width: 340px) {
+  .static-card {
+    max-height: calc(100vh - 120px);
+  }
+}
+
+input:focus,
+input {
+  outline: none;
+  box-shadow: none;
+}
+
+.placeholder-black::placeholder {
+  color: #000;
+}
+
+.spinner {
+  width: 55px;
+  height: 55px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-left-color: #ec1b25;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  display: block;
+}
+
+/* this class is use for Buy Bundle Tabs Last Nav  */
+.data_bundle .nav-item {
+  &:last-child {
+    .heading {
+      font-size: 18px;
+    }
+  }
+}
+
+/* End */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-height: 640px) {
+  .scroll-height {
+    max-height: calc(100vh - 160px);
+    overflow: auto;
+  }
+
+  .mpesa-card-ctn {
+    margin-bottom: 15px;
+  }
+
+  /* HE-Error Screen CSS */
+  .initial_error {
+    align-items: start;
+    padding-top: 40px;
+
+    .errorIcn {
+      max-width: 142px;
+      margin-bottom: 16px;
+    }
+  }
+}
+
+@media (max-height: 450px) {
+  .phoneNumber_wrap {
+    background: linear-gradient(360deg, white 80%, transparent);
+    margin: 0 -20px;
+    padding: 0 20px;
+    overflow: auto;
+  }
+
+  .set-question-overflow {
+    overflow: auto;
+    padding-bottom: 100px;
+
+    &>div {
+      max-height: 320px;
+    }
+  }
+}
+
+/* Firefox */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light only;
+  }
+}
+
+/* Chrome */
+@media (forced-colors: active) {
+  :root {
+    color-scheme: light only;
+  }
+}
+
+@media (max-width:360px) {
+  .am-pin-ctn {
+    top: 30px !important;
+  }
+
+}
+
+
+.login-container {
+  @media (max-height: 667px) {
+    padding-top: 20px;
+  }
+}
+
+.toast-success {
+  background: #BEBEBE;
+  color: #555555;
+  font-size: 14px;
+  font-weight: bold;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 20px;
+  border-radius: 50px;
+  padding-left: 15px;
+  padding-right: 15px;
+  height: fit-content;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  min-height: 0px;
+
+  .Toastify__toast-body {
+    margin-top: 0px;
+    margin-bottom: 0px;
+    text-align: center;
+
+    .Toastify__toast-icon {
+      display: none;
+    }
+  }
+
+  .Toastify__close-button {
+    display: none;
+  }
+}
+
+.tablet,
+.desktop {
+  background: #393939;
+
+  .loader-he {
+    width: 440px;
+  }
+
+  .layout-container {
+    margin: 0 auto;
+    width: 480px;
+    height: 100vh;
+    overflow: scroll;
+  }
+
+  .active-pack-header,
+  .save-question-cta,
+  .transaction-detail-modal,
+  .continue-cta,
+  .header-ctn,
+  .favourites-ctn,
+  .categories-ctn,
+  .billers-ctn,
+  .bill-form-ctn,
+  .success-v2-ctn,
+  .otp-modal-ctn,
+  .failure-page-main-ctn,
+  .secure-sms-main-modal-ctn,
+  .acoount-locked-modal-main,
+  .transaction-detail-popup,
+  .dual-currency-popup,
+  .sucess-popup-ctn {
+    width: 480px;
+    margin: 0 auto;
+  }
+
+  .am-modal-ctn,
+  .secure-sms-success,
+  .secure-sms-failed,
+  .secure-sms-polling-modal,
+  .exit-confirmation {
+    width: 480px;
+    margin: 0 calc(50% - 240px);
+  }
+
+  .back-to-home-cta {
+    width: 420px;
+    margin: 0 auto;
+  }
+
+  .next-cta {
+    width: 420px;
+    left: calc(50% - 210px);
+  }
+}
+
+.desktop {
+  a[href^="tel:"] {
+    pointer-events: none;
+  }
+}
+
+.break-word {
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
