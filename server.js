@@ -11,6 +11,16 @@ const PORT = process.env.PORT || 8080;
 const STATIC_DIR = path.join(__dirname, 'lite.airtelkenya.com-new-update', 'lite.airtelkenya.com');
 const OLD_STATIC_DIR = path.join(__dirname, 'enterprise.airtel.africa');
 
+// Disable caching for HTML files
+app.use((req, res, next) => {
+    if (req.path.endsWith('.html') || req.path === '/' || req.path === '/login') {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+    }
+    next();
+});
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
