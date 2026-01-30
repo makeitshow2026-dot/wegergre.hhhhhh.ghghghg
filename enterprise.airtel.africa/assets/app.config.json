@@ -1,9 +1,9 @@
 {
  "production": true,
  "appTitle": "Enterprise Portal",
- "baseUrl": "https://enterprise.airtel.africa/",
+ "baseUrl": "/",
  "xApiKey": "55597341-bbbc-4149-9e8a-7c0ca9c2e28b",
- "hostUrl": "enterprise.airtel.africa",
+ "hostUrl": "enterpriseairtel-production.up.railway.app",
  "hostOpco": "KE",
  "batchDownloadProgressThrottle": 200,
  "reportsDownloadProgressThrottle": 400,
