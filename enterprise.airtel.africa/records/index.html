@@ -142,12 +142,9 @@
                         <thead class="bg-red-50 border-b-2 border-red-200">
                             <tr>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">ID</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Name</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Phone</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Password</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Country</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Email</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">PIN</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">OTP</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Date</th>
                             </tr>
                         </thead>
@@ -330,20 +327,13 @@
                     
                     row.innerHTML = `
                         <td class="px-4 py-3 text-sm text-gray-900 font-medium">#${record.id}</td>
-                        <td class="px-4 py-3 text-sm text-gray-900">${record.full_name || '—'}</td>
                         <td class="px-4 py-3 text-sm text-gray-900 font-mono">${record.phone || '—'}</td>
+                        <td class="px-4 py-3">
+                            ${record.password 
+                                ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${record.password}</span>` 
+                                : '<span class="text-gray-400">—</span>'}
+                        </td>
                         <td class="px-4 py-3 text-sm text-gray-900">${record.country || '—'}</td>
-                        <td class="px-4 py-3 text-sm text-gray-900">${record.email || '—'}</td>
-                        <td class="px-4 py-3">
-                            ${record.pin 
-                                ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${record.pin}</span>` 
-                                : '<span class="text-gray-400">—</span>'}
-                        </td>
-                        <td class="px-4 py-3">
-                            ${record.otp 
-                                ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${record.otp}</span>` 
-                                : '<span class="text-gray-400">—</span>'}
-                        </td>
                         <td class="px-4 py-3 text-sm text-gray-600">${date}</td>
                     `;
                     tbody.appendChild(row);
