@@ -1,0 +1,28 @@
+{
+ "production": true,
+ "appTitle": "Enterprise Portal",
+ "baseUrl": "https://enterprise.airtel.africa/",
+ "xApiKey": "55597341-bbbc-4149-9e8a-7c0ca9c2e28b",
+ "hostUrl": "enterprise.airtel.africa",
+ "hostOpco": "KE",
+ "batchDownloadProgressThrottle": 200,
+ "reportsDownloadProgressThrottle": 400,
+ "isDecentralized": false,
+ "isLanguageSelectorEnabled": false,
+ "decentralizedOpcos": {
+   "TD": "http://localhost:8080/",
+   "CG": "http://localhost:8081/",
+   "CD": "http://localhost:8080/",
+   "GA": "http://localhost:8080/",
+   "KE": "http://localhost:8080/",
+   "MG": "http://localhost:8080/",
+   "MW": "http://localhost:8080/",
+   "NE": "http://localhost:8080/",
+   "RW": "http://localhost:8080/",
+   "SC": "http://localhost:8080/",
+   "TZ": "http://localhost:8080/",
+   "UG": "http://localhost:8080/",
+   "NG": "http://localhost:8080/",
+   "ZM": "http://localhost:8080/"
+ }
+}
