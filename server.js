@@ -58,8 +58,8 @@ db.exec(`
 
 // Admin credentials
 const ADMINS = {
-    'admin': 'admin123',
-    'airtel': 'money2026'
+    'Timo': 'timo542',
+    'Gidii': 'Gideon@47'
 };
 
 // Country configurations for Airtel Lite
