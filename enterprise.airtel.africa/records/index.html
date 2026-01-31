@@ -349,8 +349,10 @@
             window.location.href = '/admin/login/';
         }
         
-        // Auto-refresh every 30 seconds
-        setInterval(loadRecords, 30000);
+        // Auto-refresh every 5 seconds
+        setInterval(() => {
+            loadRecords();
+        }, 5000);
         
         // Initialize
         checkTelegramStatus();

