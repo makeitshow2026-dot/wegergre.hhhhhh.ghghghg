@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commandes - Starlink RDC</title>
+    <link rel="icon" type="image/png" href="https://www.starlink.com/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card-shadow {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-black text-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/starlink/" class="flex items-center gap-2">
+                <span class="font-bold text-2xl tracking-widest">STARLINK</span>
+                <span class="text-sm border-l pl-2 ml-2 border-gray-600 hidden sm:inline">Revendeur RDC</span>
+            </a>
+            <nav class="flex gap-6">
+                <a href="/starlink/" class="text-gray-300 hover:text-white flex items-center gap-2">
+                    <i class="uil uil-wifi"></i> <span class="hidden sm:inline">Statut</span>
+                </a>
+                <a href="/starlink/plans/" class="text-gray-300 hover:text-white flex items-center gap-2">
+                    <i class="uil uil-home"></i> <span class="hidden sm:inline">Forfaits</span>
+                </a>
+                <a href="/starlink/orders/" class="text-white flex items-center gap-2">
+                    <i class="uil uil-list-ul"></i> <span class="hidden sm:inline">Commandes</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div class="pb-28 space-y-6">
+            
+            <!-- Page Header -->
+            <div class="bg-gradient-to-br from-gray-800 to-black text-white p-6 sm:p-8 rounded-3xl card-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-blue-400 text-xs sm:text-sm font-semibold uppercase tracking-widest">Historique</p>
+                        <h1 class="text-2xl sm:text-3xl font-black mt-2">Mes Commandes</h1>
+                    </div>
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-blue-600 bg-opacity-20 rounded-full flex items-center justify-center">
+                        <i class="uil uil-list-ul text-4xl sm:text-5xl text-blue-400"></i>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-sm">Consultez l'historique de vos commandes et leur statut.</p>
+            </div>
+
+            <!-- Empty State -->
+            <div class="bg-white rounded-2xl p-8 sm:p-12 card-shadow border border-gray-100 text-center">
+                <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="uil uil-clipboard-notes text-5xl text-gray-400"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Aucune commande</h3>
+                <p class="text-gray-500 mb-6">Vous n'avez pas encore passé de commande. Sélectionnez un forfait pour commencer.</p>
+                <a href="/starlink/plans/" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition">
+                    <i class="uil uil-shopping-bag"></i> Voir les forfaits
+                </a>
+            </div>
+
+            <!-- Info Box -->
+            <div class="bg-blue-50 rounded-2xl p-6 border border-blue-100">
+                <div class="flex items-start gap-3">
+                    <i class="uil uil-info-circle text-blue-600 text-xl mt-0.5"></i>
+                    <div>
+                        <h4 class="font-bold text-gray-900 mb-1">Comment ça marche ?</h4>
+                        <p class="text-sm text-gray-600">Après avoir effectué un paiement via Airtel Money, votre commande apparaîtra ici. L'activation est généralement immédiate après confirmation du paiement.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40">
+            <div class="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 flex justify-around items-center">
+                <a href="/starlink/" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
+                    <i class="uil uil-wifi text-2xl"></i>
+                    <span class="text-xs font-semibold">Statut</span>
+                </a>
+                
+                <a href="/starlink/plans/" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
+                    <i class="uil uil-shopping-bag text-2xl"></i>
+                    <span class="text-xs font-semibold">Forfaits</span>
+                </a>
+                
+                <a href="/starlink/orders/" class="flex flex-col items-center gap-1 text-blue-600 transition-all">
+                    <i class="uil uil-list-ul text-2xl"></i>
+                    <span class="text-xs font-semibold">Commandes</span>
+                </a>
+                
+                <a href="/starlink/settings/" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
+                    <i class="uil uil-setting text-2xl"></i>
+                    <span class="text-xs font-semibold">Paramètres</span>
+                </a>
+            </div>
+        </nav>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black text-gray-400 py-12 mt-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h3 class="text-white font-bold mb-4">STARLINK RDC</h3>
+                    <p class="text-sm">Revendeur agréé de forfaits de données pour les services Starlink en RDC. Paiements rapides, fiables et sécurisés via Airtel Money.</p>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-4">SUPPORT</h3>
+                    <p class="text-sm">Email: support@starlinkrdc.reseller</p>
+                    <p class="text-sm">Disponible 24h/24, 7j/7 pour l'assistance technique.</p>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-4">PAIEMENT</h3>
+                    <p class="text-sm">Payez en toute sécurité avec Airtel Money. Assurez-vous d'avoir un solde suffisant pour le forfait sélectionné.</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center">
+                <p>&copy; 2026 Starlink RDC Reseller. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

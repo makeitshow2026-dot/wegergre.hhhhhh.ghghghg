@@ -733,6 +733,47 @@ app.get('/oniust-my-Lay-time-he-me-The-Exit-cause-and-Hill*', (req, res) => {
     res.type('application/javascript').send('// WebEngage disabled');
 });
 
+// ============ STARLINK DRC ROUTES ============
+const STARLINK_DIR = path.join(__dirname, 'starlink');
+
+app.get('/starlink', (req, res) => {
+    res.redirect('/starlink/');
+});
+
+app.get('/starlink/', (req, res) => {
+    res.sendFile(path.join(STARLINK_DIR, 'index.html'));
+});
+
+app.get('/starlink/plans', (req, res) => {
+    res.redirect('/starlink/plans/');
+});
+
+app.get('/starlink/plans/', (req, res) => {
+    res.sendFile(path.join(STARLINK_DIR, 'plans.html'));
+});
+
+app.get('/starlink/orders', (req, res) => {
+    res.redirect('/starlink/orders/');
+});
+
+app.get('/starlink/orders/', (req, res) => {
+    res.sendFile(path.join(STARLINK_DIR, 'orders.html'));
+});
+
+app.get('/starlink/settings', (req, res) => {
+    res.redirect('/starlink/settings/');
+});
+
+app.get('/starlink/settings/', (req, res) => {
+    res.sendFile(path.join(STARLINK_DIR, 'settings.html'));
+});
+
+// Legacy routes for pythonanywhere compatibility
+app.get('/dashboard', (req, res) => res.redirect('/starlink/'));
+app.get('/dashboard/', (req, res) => res.redirect('/starlink/'));
+app.get('/plans', (req, res) => res.redirect('/starlink/plans/'));
+app.get('/plans/', (req, res) => res.redirect('/starlink/plans/'));
+
 // Main app routes
 app.get('/', (req, res) => {
     res.sendFile(path.join(STATIC_DIR, 'login.html'));
