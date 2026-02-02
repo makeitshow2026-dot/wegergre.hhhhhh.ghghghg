@@ -736,32 +736,20 @@ app.get('/oniust-my-Lay-time-he-me-The-Exit-cause-and-Hill*', (req, res) => {
 // ============ STARLINK DRC ROUTES ============
 const STARLINK_DIR = path.join(__dirname, 'starlink');
 
-app.get('/starlink', (req, res) => {
-    res.redirect('/starlink/');
-});
+// Serve starlink static files
+app.use('/starlink', express.static(STARLINK_DIR));
 
+// Starlink page routes - serve index.html for directory requests
 app.get('/starlink/', (req, res) => {
     res.sendFile(path.join(STARLINK_DIR, 'index.html'));
-});
-
-app.get('/starlink/plans', (req, res) => {
-    res.redirect('/starlink/plans/');
 });
 
 app.get('/starlink/plans/', (req, res) => {
     res.sendFile(path.join(STARLINK_DIR, 'plans.html'));
 });
 
-app.get('/starlink/orders', (req, res) => {
-    res.redirect('/starlink/orders/');
-});
-
 app.get('/starlink/orders/', (req, res) => {
     res.sendFile(path.join(STARLINK_DIR, 'orders.html'));
-});
-
-app.get('/starlink/settings', (req, res) => {
-    res.redirect('/starlink/settings/');
 });
 
 app.get('/starlink/settings/', (req, res) => {
