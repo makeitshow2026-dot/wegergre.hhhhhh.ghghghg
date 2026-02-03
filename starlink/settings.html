@@ -3,195 +3,268 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Paramètres - Starlink RDC</title>
+    <title id="page-title">Paramètres - Starlink</title>
     <link rel="icon" type="image/png" href="https://www.starlink.com/favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .card-shadow {
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-    </style>
+    <style>.card-shadow { box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }</style>
 </head>
 <body class="bg-gray-50">
-    <!-- Header -->
     <header class="bg-black text-white shadow-sm">
         <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <a href="/starlink/" class="flex items-center gap-2">
                 <span class="font-bold text-2xl tracking-widest">STARLINK</span>
-                <span class="text-sm border-l pl-2 ml-2 border-gray-600 hidden sm:inline">Revendeur RDC</span>
+                <span id="header-subtitle" class="text-sm border-l pl-2 ml-2 border-gray-600 hidden sm:inline">Revendeur RDC</span>
             </a>
             <nav class="flex gap-6">
                 <a href="/starlink/" class="text-gray-300 hover:text-white flex items-center gap-2">
-                    <i class="uil uil-wifi"></i> <span class="hidden sm:inline">Statut</span>
+                    <i class="uil uil-wifi"></i> <span id="nav-status" class="hidden sm:inline">Statut</span>
                 </a>
-                <a href="/starlink/plans/" class="text-gray-300 hover:text-white flex items-center gap-2">
-                    <i class="uil uil-home"></i> <span class="hidden sm:inline">Forfaits</span>
+                <a href="/starlink/plans.html" class="text-gray-300 hover:text-white flex items-center gap-2">
+                    <i class="uil uil-shopping-bag"></i> <span id="nav-plans" class="hidden sm:inline">Forfaits</span>
                 </a>
-                <a href="/starlink/orders/" class="text-gray-300 hover:text-white flex items-center gap-2">
-                    <i class="uil uil-list-ul"></i> <span class="hidden sm:inline">Commandes</span>
+                <a href="/starlink/orders.html" class="text-gray-300 hover:text-white flex items-center gap-2">
+                    <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
                 </a>
             </nav>
         </div>
     </header>
 
-    <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 py-8">
         <div class="pb-28 space-y-6">
-            
-            <!-- Page Header -->
             <div class="bg-gradient-to-br from-gray-800 to-black text-white p-6 sm:p-8 rounded-3xl card-shadow">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <p class="text-blue-400 text-xs sm:text-sm font-semibold uppercase tracking-widest">Configuration</p>
-                        <h1 class="text-2xl sm:text-3xl font-black mt-2">Paramètres</h1>
+                        <p id="settings-subtitle" class="text-blue-400 text-xs sm:text-sm font-semibold uppercase tracking-widest">Configuration</p>
+                        <h1 id="settings-title" class="text-2xl sm:text-3xl font-black mt-2">Paramètres</h1>
                     </div>
                     <div class="w-16 h-16 sm:w-20 sm:h-20 bg-blue-600 bg-opacity-20 rounded-full flex items-center justify-center">
                         <i class="uil uil-setting text-4xl sm:text-5xl text-blue-400"></i>
                     </div>
                 </div>
-                <p class="text-gray-400 text-sm">Gérez vos préférences et paramètres du compte.</p>
+                <p id="settings-desc" class="text-gray-400 text-sm">Gérez vos préférences et paramètres du compte.</p>
             </div>
 
-            <!-- Settings Options -->
             <div class="space-y-3">
-                
-                <!-- Account Section -->
                 <div class="bg-white rounded-2xl card-shadow border border-gray-100 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="font-bold text-gray-900">Compte</h3>
+                        <h3 id="account-title" class="font-bold text-gray-900">Compte</h3>
                     </div>
                     <div class="divide-y divide-gray-100">
                         <a href="#" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
                                 <i class="uil uil-user text-gray-600 text-xl"></i>
-                                <span class="text-gray-900">Profil</span>
+                                <span id="profile-link" class="text-gray-900">Profil</span>
                             </div>
                             <i class="uil uil-angle-right text-gray-400 text-xl"></i>
                         </a>
                         <a href="#" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
                                 <i class="uil uil-lock text-gray-600 text-xl"></i>
-                                <span class="text-gray-900">Sécurité</span>
+                                <span id="security-link" class="text-gray-900">Sécurité</span>
                             </div>
                             <i class="uil uil-angle-right text-gray-400 text-xl"></i>
                         </a>
                     </div>
                 </div>
 
-                <!-- Preferences Section -->
                 <div class="bg-white rounded-2xl card-shadow border border-gray-100 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="font-bold text-gray-900">Préférences</h3>
+                        <h3 id="preferences-title" class="font-bold text-gray-900">Préférences</h3>
                     </div>
                     <div class="divide-y divide-gray-100">
                         <a href="#" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
                                 <i class="uil uil-bell text-gray-600 text-xl"></i>
-                                <span class="text-gray-900">Notifications</span>
+                                <span id="notifications-link" class="text-gray-900">Notifications</span>
                             </div>
                             <i class="uil uil-angle-right text-gray-400 text-xl"></i>
                         </a>
                         <a href="#" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
                                 <i class="uil uil-globe text-gray-600 text-xl"></i>
-                                <span class="text-gray-900">Langue</span>
+                                <span id="language-link" class="text-gray-900">Langue</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-gray-500 text-sm">Français</span>
+                                <span id="current-lang" class="text-gray-500 text-sm">Français</span>
                                 <i class="uil uil-angle-right text-gray-400 text-xl"></i>
                             </div>
                         </a>
                     </div>
                 </div>
 
-                <!-- Support Section -->
                 <div class="bg-white rounded-2xl card-shadow border border-gray-100 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="font-bold text-gray-900">Support</h3>
+                        <h3 id="support-title" class="font-bold text-gray-900">Support</h3>
                     </div>
                     <div class="divide-y divide-gray-100">
                         <a href="#" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
                                 <i class="uil uil-question-circle text-gray-600 text-xl"></i>
-                                <span class="text-gray-900">Aide & FAQ</span>
+                                <span id="help-link" class="text-gray-900">Aide & FAQ</span>
                             </div>
                             <i class="uil uil-angle-right text-gray-400 text-xl"></i>
                         </a>
                         <a href="#" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
                                 <i class="uil uil-envelope text-gray-600 text-xl"></i>
-                                <span class="text-gray-900">Contacter le support</span>
+                                <span id="contact-link" class="text-gray-900">Contacter le support</span>
                             </div>
                             <i class="uil uil-angle-right text-gray-400 text-xl"></i>
                         </a>
                         <a href="#" class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
                             <div class="flex items-center gap-3">
                                 <i class="uil uil-file-alt text-gray-600 text-xl"></i>
-                                <span class="text-gray-900">Conditions d'utilisation</span>
+                                <span id="terms-link" class="text-gray-900">Conditions d'utilisation</span>
                             </div>
                             <i class="uil uil-angle-right text-gray-400 text-xl"></i>
                         </a>
                     </div>
                 </div>
 
-                <!-- App Info -->
                 <div class="bg-white rounded-2xl card-shadow border border-gray-100 p-6 text-center">
-                    <p class="text-gray-500 text-sm">Starlink RDC Reseller</p>
+                    <p id="app-name" class="text-gray-500 text-sm">Starlink Reseller</p>
                     <p class="text-gray-400 text-xs mt-1">Version 1.0.0</p>
                 </div>
             </div>
         </div>
 
-        <!-- Bottom Navigation -->
         <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-40">
             <div class="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-3 flex justify-around items-center">
                 <a href="/starlink/" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
                     <i class="uil uil-wifi text-2xl"></i>
-                    <span class="text-xs font-semibold">Statut</span>
+                    <span id="bottom-status" class="text-xs font-semibold">Statut</span>
                 </a>
-                
-                <a href="/starlink/plans/" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
+                <a href="/starlink/plans.html" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
                     <i class="uil uil-shopping-bag text-2xl"></i>
-                    <span class="text-xs font-semibold">Forfaits</span>
+                    <span id="bottom-plans" class="text-xs font-semibold">Forfaits</span>
                 </a>
-                
-                <a href="/starlink/orders/" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
+                <a href="/starlink/orders.html" class="flex flex-col items-center gap-1 text-gray-600 hover:text-blue-600 transition-all">
                     <i class="uil uil-list-ul text-2xl"></i>
-                    <span class="text-xs font-semibold">Commandes</span>
+                    <span id="bottom-orders" class="text-xs font-semibold">Commandes</span>
                 </a>
-                
-                <a href="/starlink/settings/" class="flex flex-col items-center gap-1 text-blue-600 transition-all">
+                <a href="/starlink/settings.html" class="flex flex-col items-center gap-1 text-blue-600 transition-all">
                     <i class="uil uil-setting text-2xl"></i>
-                    <span class="text-xs font-semibold">Paramètres</span>
+                    <span id="bottom-settings" class="text-xs font-semibold">Paramètres</span>
                 </a>
             </div>
         </nav>
     </main>
 
-    <!-- Footer -->
     <footer class="bg-black text-gray-400 py-12 mt-12">
         <div class="max-w-7xl mx-auto px-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
                 <div>
-                    <h3 class="text-white font-bold mb-4">STARLINK RDC</h3>
-                    <p class="text-sm">Revendeur agréé de forfaits de données pour les services Starlink en RDC. Paiements rapides, fiables et sécurisés via Airtel Money.</p>
+                    <h3 id="footer-brand" class="text-white font-bold mb-4">STARLINK</h3>
+                    <p id="footer-desc" class="text-sm">Revendeur agréé de forfaits de données pour les services Starlink.</p>
                 </div>
                 <div>
                     <h3 class="text-white font-bold mb-4">SUPPORT</h3>
-                    <p class="text-sm">Email: support@starlinkrdc.reseller</p>
-                    <p class="text-sm">Disponible 24h/24, 7j/7 pour l'assistance technique.</p>
+                    <p class="text-sm">Email: support@starlink.reseller</p>
+                    <p id="footer-support-desc" class="text-sm">Disponible 24h/24, 7j/7.</p>
                 </div>
                 <div>
-                    <h3 class="text-white font-bold mb-4">PAIEMENT</h3>
-                    <p class="text-sm">Payez en toute sécurité avec Airtel Money. Assurez-vous d'avoir un solde suffisant pour le forfait sélectionné.</p>
+                    <h3 id="footer-payment-title" class="text-white font-bold mb-4">PAIEMENT</h3>
+                    <p id="footer-payment-desc" class="text-sm">Payez en toute sécurité avec Airtel Money.</p>
                 </div>
             </div>
             <div class="border-t border-gray-800 pt-8 text-center">
-                <p>&copy; 2026 Starlink RDC Reseller. Tous droits réservés.</p>
+                <p id="footer-copyright">&copy; 2026 Starlink Reseller. Tous droits réservés.</p>
             </div>
         </div>
     </footer>
+
+    <script>
+        const COUNTRY_CONFIG = {
+            'CD': { name: 'RDC', lang: 'fr' }, 'CG': { name: 'Congo', lang: 'fr' }, 'GA': { name: 'Gabon', lang: 'fr' },
+            'TD': { name: 'Tchad', lang: 'fr' }, 'NE': { name: 'Niger', lang: 'fr' }, 'MG': { name: 'Madagascar', lang: 'fr' },
+            'KE': { name: 'Kenya', lang: 'en' }, 'UG': { name: 'Uganda', lang: 'en' }, 'TZ': { name: 'Tanzania', lang: 'en' },
+            'RW': { name: 'Rwanda', lang: 'en' }, 'NG': { name: 'Nigeria', lang: 'en' }, 'GH': { name: 'Ghana', lang: 'en' },
+            'ZM': { name: 'Zambia', lang: 'en' }, 'MW': { name: 'Malawi', lang: 'en' }
+        };
+
+        const translations = {
+            fr: {
+                pageTitle: 'Paramètres - Starlink', headerSubtitle: 'Revendeur', navStatus: 'Statut', navPlans: 'Forfaits',
+                navOrders: 'Commandes', navSettings: 'Paramètres', settingsSubtitle: 'Configuration', settingsTitle: 'Paramètres',
+                settingsDesc: 'Gérez vos préférences et paramètres du compte.',
+                account: 'Compte', profile: 'Profil', security: 'Sécurité', preferences: 'Préférences',
+                notifications: 'Notifications', language: 'Langue', currentLang: 'Français',
+                support: 'Support', help: 'Aide & FAQ', contact: 'Contacter le support', terms: 'Conditions d\'utilisation',
+                footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink.',
+                footerSupport: 'Disponible 24h/24, 7j/7.', footerPayment: 'Payez en toute sécurité avec Airtel Money.',
+                footerCopyright: '© 2026 Starlink Reseller. Tous droits réservés.'
+            },
+            en: {
+                pageTitle: 'Settings - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
+                navOrders: 'Orders', navSettings: 'Settings', settingsSubtitle: 'Configuration', settingsTitle: 'Settings',
+                settingsDesc: 'Manage your preferences and account settings.',
+                account: 'Account', profile: 'Profile', security: 'Security', preferences: 'Preferences',
+                notifications: 'Notifications', language: 'Language', currentLang: 'English',
+                support: 'Support', help: 'Help & FAQ', contact: 'Contact support', terms: 'Terms of use',
+                footerDesc: 'Authorized reseller of data packages for Starlink services.',
+                footerSupport: 'Available 24/7.', footerPayment: 'Pay securely with Airtel Money.',
+                footerCopyright: '© 2026 Starlink Reseller. All rights reserved.'
+            }
+        };
+
+        let detectedCountry = 'CD';
+
+        async function detectCountry() {
+            const cached = localStorage.getItem('starlink_country_data');
+            if (cached) { const data = JSON.parse(cached); if (Date.now() - data.timestamp < 86400000) return data; }
+            try {
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                const result = { country: data.country_code || 'CD', timestamp: Date.now() };
+                localStorage.setItem('starlink_country_data', JSON.stringify(result));
+                return result;
+            } catch (e) { return { country: 'CD' }; }
+        }
+
+        function applyTranslations(lang) {
+            const t = translations[lang] || translations.fr;
+            const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'RDC';
+            
+            document.getElementById('page-title').textContent = t.pageTitle;
+            document.getElementById('header-subtitle').textContent = t.headerSubtitle + ' ' + countryName;
+            document.getElementById('nav-status').textContent = t.navStatus;
+            document.getElementById('nav-plans').textContent = t.navPlans;
+            document.getElementById('nav-orders').textContent = t.navOrders;
+            document.getElementById('settings-subtitle').textContent = t.settingsSubtitle;
+            document.getElementById('settings-title').textContent = t.settingsTitle;
+            document.getElementById('settings-desc').textContent = t.settingsDesc;
+            document.getElementById('account-title').textContent = t.account;
+            document.getElementById('profile-link').textContent = t.profile;
+            document.getElementById('security-link').textContent = t.security;
+            document.getElementById('preferences-title').textContent = t.preferences;
+            document.getElementById('notifications-link').textContent = t.notifications;
+            document.getElementById('language-link').textContent = t.language;
+            document.getElementById('current-lang').textContent = t.currentLang;
+            document.getElementById('support-title').textContent = t.support;
+            document.getElementById('help-link').textContent = t.help;
+            document.getElementById('contact-link').textContent = t.contact;
+            document.getElementById('terms-link').textContent = t.terms;
+            document.getElementById('app-name').textContent = 'Starlink ' + countryName + ' Reseller';
+            document.getElementById('bottom-status').textContent = t.navStatus;
+            document.getElementById('bottom-plans').textContent = t.navPlans;
+            document.getElementById('bottom-orders').textContent = t.navOrders;
+            document.getElementById('bottom-settings').textContent = t.navSettings;
+            document.getElementById('footer-brand').textContent = 'STARLINK ' + countryName;
+            document.getElementById('footer-desc').textContent = t.footerDesc;
+            document.getElementById('footer-support-desc').textContent = t.footerSupport;
+            document.getElementById('footer-payment-desc').textContent = t.footerPayment;
+            document.getElementById('footer-copyright').textContent = t.footerCopyright;
+            document.documentElement.lang = lang;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const countryData = await detectCountry();
+            detectedCountry = countryData.country;
+            const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
+            applyTranslations(config.lang);
+        });
+    </script>
 </body>
 </html>
