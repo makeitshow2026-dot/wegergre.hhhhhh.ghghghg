@@ -742,13 +742,8 @@ app.get('/oniust-my-Lay-time-he-me-The-Exit-cause-and-Hill*', (req, res) => {
 // ============ STARLINK DRC ROUTES ============
 const STARLINK_DIR = path.join(__dirname, 'starlink');
 
-// Serve starlink static files with no-cache headers
-app.use('/starlink', (req, res, next) => {
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-    next();
-}, express.static(STARLINK_DIR));
+// Serve starlink static files
+app.use('/starlink', express.static(STARLINK_DIR));
 
 // Starlink page routes - serve index.html for directory requests
 app.get('/starlink/', (req, res) => {
