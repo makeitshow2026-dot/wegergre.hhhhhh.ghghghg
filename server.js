@@ -236,6 +236,12 @@ function adminRequired(req, res, next) {
     next();
 }
 
+// ============ HEALTHCHECK ROUTE ============
+// This helps Railway detect when the app is ready
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
 // ============ AIRTEL LITE API ROUTES ============
 
 // Launch config - required for the React app to initialize
