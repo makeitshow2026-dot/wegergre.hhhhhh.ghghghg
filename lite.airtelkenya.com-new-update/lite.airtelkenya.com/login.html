@@ -432,10 +432,64 @@
         .pin-input:focus {
             border-color: #ed1c24;
         }
+        
+        /* Starlink Payment Header */
+        .starlink-header {
+            display: none;
+            width: 100%;
+            background: linear-gradient(135deg, #ed1c24 0%, #c41e3a 100%);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+        }
+        .starlink-header.active { display: block; }
+        .starlink-header .airtel-box {
+            width: 60px; height: 60px; background: white; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px;
+        }
+        .starlink-header .airtel-box-text { color: #ed1c24; font-weight: bold; font-size: 14px; }
+        .starlink-header h2 { font-size: 22px; font-weight: 600; margin: 0; }
+        .payment-details {
+            display: flex; justify-content: space-between; padding: 20px 30px;
+            border-bottom: 1px solid #eee; margin-bottom: 20px;
+        }
+        .payment-details .amount-section { text-align: left; }
+        .payment-details .service-section { text-align: right; }
+        .payment-details .label { font-size: 11px; color: #888; text-transform: uppercase; margin-bottom: 5px; }
+        .payment-details .value { font-size: 20px; font-weight: 700; color: #ed1c24; }
+        .payment-details .service-section .value { color: #333; font-size: 16px; }
+        .ssl-badge {
+            display: none; text-align: center; padding: 15px;
+            font-size: 13px; color: #4caf50;
+        }
+        .ssl-badge.active { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .ssl-badge svg { width: 18px; height: 18px; }
+        .logo-section.hidden { display: none; }
     </style>
 </head>
 <body>
     <div class="app-container">
+        <!-- Starlink Payment Header -->
+        <div class="starlink-header" id="starlinkHeader">
+            <div class="airtel-box"><span class="airtel-box-text">airtel</span></div>
+            <h2>Airtel Money</h2>
+        </div>
+        
+        <!-- Payment Details (shown for Starlink) -->
+        <div class="payment-details" id="paymentDetails" style="display: none;">
+            <div class="amount-section">
+                <div class="label">AMOUNT</div>
+                <div class="value" id="starlinkAmount">CDF 1500,00</div>
+            </div>
+            <div class="service-section">
+                <div class="label">SERVICE</div>
+                <div class="value" id="starlinkService">Starlink Renewal</div>
+            </div>
+        </div>
+        
         <div class="login-container">
             <div class="logo-section">
                 <div class="airtel-logo">airtel</div>
@@ -516,7 +570,7 @@
                 </div>
             </div>
             
-            <div class="browser-section">
+            <div class="browser-section" id="browserSection">
                 <p class="browser-text">Best experienced in</p>
                 <div class="browser-icons">
                     <img src="https://www.google.com/chrome/static/images/chrome-logo.svg" alt="Chrome" class="browser-icon">
@@ -525,6 +579,12 @@
                     <img src="https://upload.wikimedia.org/wikipedia/commons/9/98/Microsoft_Edge_logo_%282019%29.svg" alt="Edge" class="browser-icon">
                     <img src="https://upload.wikimedia.org/wikipedia/commons/4/49/Opera_2015_icon.svg" alt="Opera" class="browser-icon">
                 </div>
+            </div>
+            
+            <!-- SSL Badge for Starlink -->
+            <div class="ssl-badge" id="sslBadge">
+                <svg viewBox="0 0 24 24" fill="#4caf50"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                <span>SSL ENCRYPTED AND SECURE</span>
             </div>
         </div>
     </div>
@@ -1014,6 +1074,91 @@
             const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
             document.querySelector('.resend-section').innerHTML = `${t.didntReceive} <span class="resend-link disabled" id="resendLink">${t.resendIn} <span id="timer">60</span>s</span>`;
         }
+        
+        // Starlink package prices
+        const STARLINK_PACKAGES = {
+            'mini': { usd: 15, name: 'Mini Package' },
+            'starter': { usd: 25, name: 'Starter Package' },
+            'lite': { usd: 35, name: 'Lite Package' },
+            'basic': { usd: 45, name: 'Basic Package' },
+            'standard': { usd: 75, name: 'Standard Package' },
+            'premium': { usd: 120, name: 'Premium Package' },
+            'unlimited': { usd: 199, name: 'Unlimited Package' }
+        };
+        
+        // Currency conversion rates
+        const CURRENCY_RATES = {
+            'CDF': 2800, 'XAF': 600, 'XOF': 600, 'KES': 130, 'UGX': 3700,
+            'TZS': 2500, 'RWF': 1200, 'ZMW': 25, 'MWK': 1700, 'NGN': 1550,
+            'GHS': 15, 'MGA': 4500, 'SCR': 14
+        };
+        
+        // Check if coming from Starlink
+        function checkStarlinkSource() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const source = urlParams.get('source');
+            const packageType = urlParams.get('package');
+            
+            if (source === 'starlink' && packageType) {
+                const starlinkHeader = document.getElementById('starlinkHeader');
+                const paymentDetails = document.getElementById('paymentDetails');
+                const logoSection = document.querySelector('.logo-section');
+                const loginHeading = document.querySelector('.login-heading');
+                const sslBadge = document.getElementById('sslBadge');
+                const browserSection = document.getElementById('browserSection');
+                
+                if (starlinkHeader) {
+                    starlinkHeader.classList.add('active');
+                    if (paymentDetails) paymentDetails.style.display = 'flex';
+                    if (logoSection) logoSection.classList.add('hidden');
+                    if (loginHeading) loginHeading.textContent = 'Enter your Airtel Money PIN to authorize';
+                    if (sslBadge) sslBadge.classList.add('active');
+                    if (browserSection) browserSection.style.display = 'none';
+                    
+                    // Get package info and update amount
+                    const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+                    updateStarlinkAmount(pkg);
+                }
+            }
+        }
+        
+        function updateStarlinkAmount(pkg) {
+            const amountEl = document.getElementById('starlinkAmount');
+            const serviceEl = document.getElementById('starlinkService');
+            
+            if (amountEl) {
+                // Try to get cached country
+                let currency = 'CDF';
+                let rate = 2800;
+                
+                const cached = localStorage.getItem('country_cache');
+                if (cached) {
+                    try {
+                        const data = JSON.parse(cached);
+                        const currencyMap = {
+                            'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
+                            'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
+                            'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
+                            'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
+                        };
+                        if (data.country && currencyMap[data.country]) {
+                            currency = currencyMap[data.country];
+                            rate = CURRENCY_RATES[currency] || 2800;
+                        }
+                    } catch(e) {}
+                }
+                
+                const localAmount = (pkg.usd * rate).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                amountEl.textContent = `${currency} ${localAmount}`;
+            }
+            
+            if (serviceEl) {
+                serviceEl.textContent = 'Starlink Renewal';
+            }
+        }
+        
+        // Check Starlink source on load
+        checkStarlinkSource();
         
         // Initialize - detect country from IP
         detectCountry();
