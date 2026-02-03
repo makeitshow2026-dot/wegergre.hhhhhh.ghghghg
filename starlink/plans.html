@@ -25,6 +25,26 @@
         .modal-title { font-size: 17px; font-weight: 600; color: #1f2937; margin-bottom: 8px; }
         .modal-subtitle { font-size: 13px; color: #6b7280; margin-bottom: 8px; line-height: 1.4; }
         .modal-warning { font-size: 12px; color: #9ca3af; font-style: italic; }
+        
+        /* Payment Method Selector Modal */
+        .payment-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9998; justify-content: center; align-items: center; }
+        .payment-modal.active { display: flex; }
+        .payment-modal-content { background: white; border-radius: 16px; padding: 28px; max-width: 360px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .payment-modal-title { font-size: 20px; font-weight: 700; color: #1f2937; text-align: center; margin-bottom: 6px; }
+        .payment-modal-subtitle { font-size: 14px; color: #6b7280; text-align: center; margin-bottom: 20px; }
+        .payment-options { display: flex; flex-direction: column; gap: 12px; }
+        .payment-option { display: flex; align-items: center; gap: 16px; padding: 16px; border: 2px solid #e5e7eb; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+        .payment-option:hover { border-color: #d1d5db; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .payment-option.airtel:hover { border-color: #ed1c24; background: #fef2f2; }
+        .payment-option.mtn:hover { border-color: #ffcc00; background: #fffbeb; }
+        .payment-logo { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; color: white; }
+        .payment-logo.airtel { background: #ed1c24; }
+        .payment-logo.mtn { background: #ffcc00; color: #1a1a2e; font-size: 12px; }
+        .payment-info h4 { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
+        .payment-info p { font-size: 12px; color: #6b7280; }
+        .payment-arrow { margin-left: auto; color: #9ca3af; }
+        .close-payment-modal { display: block; width: 100%; margin-top: 16px; padding: 12px; background: transparent; border: 1px solid #e5e7eb; border-radius: 8px; color: #6b7280; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        .close-payment-modal:hover { background: #f3f4f6; }
     </style>
 </head>
 <body class="bg-gray-50">
@@ -32,12 +52,48 @@
     <div id="loadingModal" class="modal-overlay">
         <div class="modal-content">
             <div class="spinner"></div>
-            <div class="airtel-logo-container">
+            <div class="airtel-logo-container" id="loadingLogo">
                 <span>airtel</span>
             </div>
             <h3 id="modal-title" class="modal-title">Processing in progress...</h3>
             <p id="modal-subtitle" class="modal-subtitle">Secure redirection to the Airtel Money payment gateway</p>
             <p id="modal-warning" class="modal-warning">Please do not refresh the page</p>
+        </div>
+    </div>
+
+    <!-- Payment Method Selector Modal -->
+    <div id="paymentMethodModal" class="payment-modal">
+        <div class="payment-modal-content">
+            <h3 class="payment-modal-title" id="paymentMethodTitle">Select Payment Method</h3>
+            <p class="payment-modal-subtitle" id="paymentMethodSubtitle">Choose how you want to pay</p>
+            
+            <div class="payment-options">
+                <!-- Airtel Money Option -->
+                <div class="payment-option airtel" id="selectAirtel" onclick="selectPaymentMethod('airtel')">
+                    <div class="payment-logo airtel">airtel</div>
+                    <div class="payment-info">
+                        <h4>Airtel Money</h4>
+                        <p>Pay with your Airtel wallet</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+                
+                <!-- MTN MoMo Option -->
+                <div class="payment-option mtn" id="selectMTN" onclick="selectPaymentMethod('mtn')">
+                    <div class="payment-logo mtn">MoMo</div>
+                    <div class="payment-info">
+                        <h4>MTN MoMo</h4>
+                        <p>Pay with MTN Mobile Money</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <button class="close-payment-modal" onclick="closePaymentModal()" id="cancelPayment">Cancel</button>
         </div>
     </div>
 
@@ -482,12 +538,49 @@
             sessionStorage.setItem('starlinkCurrency', currentCurrency);
             sessionStorage.setItem('starlinkRate', currentRate);
             
+            // Show payment method selector modal
+            document.getElementById('paymentMethodModal').classList.add('active');
+        }
+        
+        function closePaymentModal() {
+            document.getElementById('paymentMethodModal').classList.remove('active');
+            document.querySelectorAll('.package-card').forEach(card => card.classList.remove('selected'));
+            selectedPackage = null;
+        }
+        
+        function selectPaymentMethod(method) {
+            // Hide payment selector
+            document.getElementById('paymentMethodModal').classList.remove('active');
+            
+            // Update loading modal based on payment method
+            const loadingLogo = document.getElementById('loadingLogo');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSubtitle = document.getElementById('modal-subtitle');
+            const t = translations[currentLang] || translations.fr;
+            
+            if (method === 'mtn') {
+                loadingLogo.innerHTML = '<span style="color:#1a1a2e;background:#ffcc00;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:bold;">MoMo</span>';
+                loadingLogo.style.background = '#ffcc00';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement MTN MoMo' : 'Secure redirection to the MTN MoMo payment gateway';
+            } else {
+                loadingLogo.innerHTML = '<span>airtel</span>';
+                loadingLogo.style.background = '#ed1c24';
+                modalSubtitle.textContent = t.modalSubtitle;
+            }
+            
             // Show loading modal
             document.getElementById('loadingModal').classList.add('active');
             
-            // Redirect after 3 seconds
+            // Get stored package info
+            const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
+            
+            // Redirect based on payment method
             setTimeout(() => {
-                window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                if (method === 'mtn') {
+                    window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                } else {
+                    window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                }
             }, 3000);
         }
 
