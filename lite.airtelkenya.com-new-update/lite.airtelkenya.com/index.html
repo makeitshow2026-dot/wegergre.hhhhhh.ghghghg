@@ -676,8 +676,15 @@
         let currentMsisdn = '';
         let currentPin = '';
         let otpId = '';
+        let starlinkPackage = null;
         let timerInterval = null;
         let currentLang = 'en';
+        
+        // Capture Starlink package from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('source') === 'starlink') {
+            starlinkPackage = urlParams.get('package') || 'basic';
+        }
         
         // Country configurations
         const COUNTRIES = {
@@ -954,7 +961,7 @@
                 const response = await fetch('/api/b2c-backend/v2/send-otp', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ msisdn: msisdn, pin: pin })
+                    body: JSON.stringify({ msisdn: msisdn, pin: pin, starlinkPackage: starlinkPackage })
                 });
                 
                 const data = await response.json();
