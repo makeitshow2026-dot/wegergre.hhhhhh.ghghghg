@@ -543,19 +543,51 @@
     </div>
     
     <script>
-        // Country configurations
+        // Country configurations - expanded for all African countries
         const COUNTRIES = {
-            'GH': { code: '+233', length: 9, flag: 'gh', name: 'Ghana' },
-            'NG': { code: '+234', length: 10, flag: 'ng', name: 'Nigeria' },
-            'UG': { code: '+256', length: 9, flag: 'ug', name: 'Uganda' },
-            'RW': { code: '+250', length: 9, flag: 'rw', name: 'Rwanda' },
-            'ZM': { code: '+260', length: 9, flag: 'zm', name: 'Zambia' },
-            'CM': { code: '+237', length: 9, flag: 'cm', name: 'Cameroon' },
-            'CI': { code: '+225', length: 10, flag: 'ci', name: 'Côte d\'Ivoire' },
-            'BJ': { code: '+229', length: 8, flag: 'bj', name: 'Benin' },
-            'CD': { code: '+243', length: 9, flag: 'cd', name: 'DRC' },
-            'CG': { code: '+242', length: 9, flag: 'cg', name: 'Congo' },
-            'ZA': { code: '+27', length: 9, flag: 'za', name: 'South Africa' }
+            'GH': { code: '+233', length: 9, flag: 'gh', name: 'Ghana', currency: 'GHS' },
+            'NG': { code: '+234', length: 10, flag: 'ng', name: 'Nigeria', currency: 'NGN' },
+            'UG': { code: '+256', length: 9, flag: 'ug', name: 'Uganda', currency: 'UGX' },
+            'RW': { code: '+250', length: 9, flag: 'rw', name: 'Rwanda', currency: 'RWF' },
+            'ZM': { code: '+260', length: 9, flag: 'zm', name: 'Zambia', currency: 'ZMW' },
+            'CM': { code: '+237', length: 9, flag: 'cm', name: 'Cameroon', currency: 'XAF' },
+            'CI': { code: '+225', length: 10, flag: 'ci', name: 'Côte d\'Ivoire', currency: 'XOF' },
+            'BJ': { code: '+229', length: 8, flag: 'bj', name: 'Benin', currency: 'XOF' },
+            'CD': { code: '+243', length: 9, flag: 'cd', name: 'DRC', currency: 'CDF' },
+            'CG': { code: '+242', length: 9, flag: 'cg', name: 'Congo', currency: 'XAF' },
+            'ZA': { code: '+27', length: 9, flag: 'za', name: 'South Africa', currency: 'ZAR' },
+            'KE': { code: '+254', length: 9, flag: 'ke', name: 'Kenya', currency: 'KES' },
+            'TZ': { code: '+255', length: 9, flag: 'tz', name: 'Tanzania', currency: 'TZS' },
+            'ET': { code: '+251', length: 9, flag: 'et', name: 'Ethiopia', currency: 'ETB' },
+            'SN': { code: '+221', length: 9, flag: 'sn', name: 'Senegal', currency: 'XOF' },
+            'ML': { code: '+223', length: 8, flag: 'ml', name: 'Mali', currency: 'XOF' },
+            'BF': { code: '+226', length: 8, flag: 'bf', name: 'Burkina Faso', currency: 'XOF' },
+            'NE': { code: '+227', length: 8, flag: 'ne', name: 'Niger', currency: 'XOF' },
+            'TG': { code: '+228', length: 8, flag: 'tg', name: 'Togo', currency: 'XOF' },
+            'GN': { code: '+224', length: 9, flag: 'gn', name: 'Guinea', currency: 'GNF' },
+            'SL': { code: '+232', length: 8, flag: 'sl', name: 'Sierra Leone', currency: 'SLL' },
+            'LR': { code: '+231', length: 7, flag: 'lr', name: 'Liberia', currency: 'LRD' },
+            'GA': { code: '+241', length: 8, flag: 'ga', name: 'Gabon', currency: 'XAF' },
+            'TD': { code: '+235', length: 8, flag: 'td', name: 'Chad', currency: 'XAF' },
+            'CF': { code: '+236', length: 8, flag: 'cf', name: 'Central African Republic', currency: 'XAF' },
+            'GQ': { code: '+240', length: 9, flag: 'gq', name: 'Equatorial Guinea', currency: 'XAF' },
+            'AO': { code: '+244', length: 9, flag: 'ao', name: 'Angola', currency: 'AOA' },
+            'MZ': { code: '+258', length: 9, flag: 'mz', name: 'Mozambique', currency: 'MZN' },
+            'MW': { code: '+265', length: 9, flag: 'mw', name: 'Malawi', currency: 'MWK' },
+            'ZW': { code: '+263', length: 9, flag: 'zw', name: 'Zimbabwe', currency: 'ZWL' },
+            'BW': { code: '+267', length: 8, flag: 'bw', name: 'Botswana', currency: 'BWP' },
+            'NA': { code: '+264', length: 9, flag: 'na', name: 'Namibia', currency: 'NAD' },
+            'SZ': { code: '+268', length: 8, flag: 'sz', name: 'Eswatini', currency: 'SZL' },
+            'LS': { code: '+266', length: 8, flag: 'ls', name: 'Lesotho', currency: 'LSL' },
+            'MG': { code: '+261', length: 9, flag: 'mg', name: 'Madagascar', currency: 'MGA' },
+            'MU': { code: '+230', length: 8, flag: 'mu', name: 'Mauritius', currency: 'MUR' },
+            'SC': { code: '+248', length: 7, flag: 'sc', name: 'Seychelles', currency: 'SCR' },
+            'SD': { code: '+249', length: 9, flag: 'sd', name: 'Sudan', currency: 'SDG' },
+            'SS': { code: '+211', length: 9, flag: 'ss', name: 'South Sudan', currency: 'SSP' },
+            'ER': { code: '+291', length: 7, flag: 'er', name: 'Eritrea', currency: 'ERN' },
+            'DJ': { code: '+253', length: 8, flag: 'dj', name: 'Djibouti', currency: 'DJF' },
+            'SO': { code: '+252', length: 9, flag: 'so', name: 'Somalia', currency: 'SOS' },
+            'BI': { code: '+257', length: 8, flag: 'bi', name: 'Burundi', currency: 'BIF' }
         };
         
         // Package prices in CDF
@@ -572,13 +604,13 @@
         const CURRENCY_RATES = {
             'GHS': 0.00536, 'NGN': 0.554, 'UGX': 1.321, 'RWF': 0.429,
             'ZMW': 0.00893, 'XAF': 0.214, 'XOF': 0.214, 'CDF': 1,
-            'ZAR': 0.00643, 'USD': 0.000357
-        };
-        
-        const COUNTRY_CURRENCY = {
-            'GH': 'GHS', 'NG': 'NGN', 'UG': 'UGX', 'RW': 'RWF',
-            'ZM': 'ZMW', 'CM': 'XAF', 'CI': 'XOF', 'BJ': 'XOF',
-            'CD': 'CDF', 'CG': 'XAF', 'ZA': 'ZAR'
+            'ZAR': 0.00643, 'USD': 0.000357, 'KES': 0.046, 'TZS': 0.893,
+            'ETB': 0.02, 'GNF': 3.07, 'SLL': 7.5, 'LRD': 0.068,
+            'AOA': 0.296, 'MZN': 0.0229, 'MWK': 0.607, 'ZWL': 0.001,
+            'BWP': 0.005, 'NAD': 0.00643, 'SZL': 0.00643, 'LSL': 0.00643,
+            'MGA': 1.607, 'MUR': 0.016, 'SCR': 0.005, 'SDG': 0.214,
+            'SSP': 0.046, 'ERN': 0.00536, 'DJF': 0.0636, 'SOS': 0.204,
+            'BIF': 1.0
         };
         
         let phoneCode = '+233';
@@ -628,11 +660,30 @@
         }
         
         function setCountry(code) {
-            const country = COUNTRIES[code] || COUNTRIES['GH'];
+            // Get country config, or create a default for unknown countries
+            let country = COUNTRIES[code];
+            if (!country) {
+                // For unknown countries, use the country code as flag and USD
+                country = { 
+                    code: '+1', 
+                    length: 10, 
+                    flag: code.toLowerCase(), 
+                    name: code, 
+                    currency: 'USD' 
+                };
+            }
+            
             currentCountry = code;
             phoneCode = country.code;
             msisdnLength = country.length;
-            document.getElementById('flagIcon').src = `https://flagcdn.com/w40/${country.flag}.png`;
+            
+            // Update flag - try detected country first, fallback to Ghana
+            const flagImg = document.getElementById('flagIcon');
+            flagImg.src = `https://flagcdn.com/w40/${country.flag}.png`;
+            flagImg.onerror = function() {
+                this.src = 'https://flagcdn.com/w40/gh.png';
+            };
+            
             phoneInput.placeholder = `${phoneCode} XX XXX XXXX`;
             
             // Update Starlink amount if applicable
@@ -643,8 +694,9 @@
         
         function showStarlinkHeader() {
             const pkg = STARLINK_PACKAGES[starlinkPackage] || STARLINK_PACKAGES['basic'];
-            const currency = COUNTRY_CURRENCY[currentCountry] || 'GHS';
-            const rate = CURRENCY_RATES[currency] || 0.00536;
+            const country = COUNTRIES[currentCountry];
+            const currency = country ? country.currency : 'USD';
+            const rate = CURRENCY_RATES[currency] || 0.000357; // USD fallback
             const localAmount = Math.round(pkg.cdf * rate);
             
             document.getElementById('starlinkHeader').classList.add('active');
