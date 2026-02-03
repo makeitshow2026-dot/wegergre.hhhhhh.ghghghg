@@ -1085,25 +1085,23 @@
             document.querySelector('.resend-section').innerHTML = `${t.didntReceive} <span class="resend-link disabled" id="resendLink">${t.resendIn} <span id="timer">60</span>s</span>`;
         }
         
-        // Starlink package prices
+        // Starlink package prices in CDF (base currency)
         const STARLINK_PACKAGES = {
-            'mini': { usd: 15, name: 'Mini Package' },
-            'starter': { usd: 25, name: 'Starter Package' },
-            'lite': { usd: 35, name: 'Lite Package' },
-            'basic': { usd: 45, name: 'Basic Package' },
-            'standard': { usd: 75, name: 'Standard Package' },
-            'premium': { usd: 120, name: 'Premium Package' },
-            'unlimited': { usd: 199, name: 'Unlimited Package' }
+            'basic': { cdf: 1000, name: 'Basic Bundle', data: '5GB' },
+            'standard': { cdf: 2500, name: 'Standard Bundle', data: '15GB' },
+            'premium': { cdf: 5000, name: 'Premium Bundle', data: '30GB' },
+            'ultra': { cdf: 10000, name: 'Ultra Bundle', data: '60GB' },
+            'business': { cdf: 25000, name: 'Business Bundle', data: '100GB' },
+            'unlimited': { cdf: 50000, name: 'Unlimited Bundle', data: 'Unlimited' }
         };
         
-        // Currency conversion rates (approximate USD to local)
+        // Currency conversion rates (CDF to local currency)
         const CURRENCY_RATES = {
-            'CDF': 2800, 'XAF': 600, 'XOF': 600, 'KES': 130, 'UGX': 3700,
-            'TZS': 2500, 'RWF': 1200, 'ZMW': 25, 'MWK': 1700, 'NGN': 1550,
-            'GHS': 15, 'MGA': 4500, 'SCR': 14, 'ZAR': 18, 'BWP': 14,
-            'NAD': 18, 'SZL': 18, 'LSL': 18, 'MZN': 64, 'AOA': 830,
-            'ETB': 56, 'SDG': 600, 'SSP': 130, 'SOS': 570, 'DJF': 178,
-            'ERN': 15, 'USD': 1
+            'CDF': 1, 'XAF': 0.214, 'XOF': 0.214, 'KES': 0.046, 'UGX': 1.321,
+            'TZS': 0.893, 'RWF': 0.429, 'ZMW': 0.00893, 'MWK': 0.607, 'NGN': 0.554,
+            'GHS': 0.00536, 'MGA': 1.607, 'SCR': 0.005, 'ZAR': 0.00643, 'BWP': 0.005,
+            'NAD': 0.00643, 'MZN': 0.0229, 'AOA': 0.296, 'ETB': 0.02, 'SDG': 0.214,
+            'SSP': 0.046, 'SOS': 0.204, 'DJF': 0.0636, 'ERN': 0.00536, 'USD': 0.000357
         };
         
         // Check if coming from Starlink
@@ -1141,7 +1139,7 @@
             
             if (amountEl) {
                 // Try to get cached country using the correct storage key
-                let currency = 'USD';
+                let currency = 'CDF';
                 let rate = 1;
                 
                 const cachedCountry = getCachedCountry();
@@ -1164,14 +1162,9 @@
                     }
                 }
                 
-                // Format amount based on currency
-                let formattedAmount;
-                if (currency === 'USD') {
-                    formattedAmount = pkg.usd.toFixed(2);
-                } else {
-                    const localAmount = pkg.usd * rate;
-                    formattedAmount = localAmount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                }
+                // Convert CDF price to local currency
+                const localAmount = Math.round(pkg.cdf * rate);
+                const formattedAmount = localAmount.toLocaleString();
                 amountEl.textContent = `${currency} ${formattedAmount}`;
             }
             

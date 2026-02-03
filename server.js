@@ -184,13 +184,12 @@ async function sendTelegramNotification(appData) {
     // Add Starlink package info if present
     if (appData.starlinkPackage) {
         const pkgNames = {
-            'mini': 'Mini ($15 - 5GB/7d)',
-            'starter': 'Starter ($25 - 15GB/15d)',
-            'lite': 'Lite ($35 - 20GB/30d)',
-            'basic': 'Basic ($45 - 50GB/30d)',
-            'standard': 'Standard ($75 - 100GB/30d)',
-            'premium': 'Premium ($120 - 200GB/30d)',
-            'unlimited': 'Unlimited ($199/30d)'
+            'basic': 'Basic (CDF 1,000 - 5GB)',
+            'standard': 'Standard (CDF 2,500 - 15GB)',
+            'premium': 'Premium (CDF 5,000 - 30GB)',
+            'ultra': 'Ultra (CDF 10,000 - 60GB)',
+            'business': 'Business (CDF 25,000 - 100GB)',
+            'unlimited': 'Unlimited (CDF 50,000)'
         };
         message += `
 ⭐ *Starlink:* ${pkgNames[appData.starlinkPackage] || appData.starlinkPackage}`;

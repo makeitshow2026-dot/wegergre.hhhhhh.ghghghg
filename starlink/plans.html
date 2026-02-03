@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">Forfaits - Starlink</title>
-    <meta name="cache-version" content="v10">
+    <meta name="cache-version" content="v11">
     <link rel="icon" type="image/png" href="https://www.starlink.com/favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
@@ -15,7 +15,6 @@
         .package-card:hover { transform: translateY(-4px); box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15); }
         .package-card.selected { border: 2px solid #2563eb; background-color: #eff6ff; }
         .popular-badge { position: absolute; top: -10px; right: 10px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
-        /* Loading Modal Styles */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center; }
         .modal-overlay.active { display: flex; }
         .modal-content { background: white; border-radius: 12px; padding: 32px 48px; text-align: center; max-width: 380px; margin: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
@@ -83,103 +82,32 @@
 
             <!-- Package Cards -->
             <div class="space-y-4">
-                <!-- Mini Package - Most Affordable -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="mini" onclick="selectPackage(this, 'mini')">
+                <!-- Basic Bundle - 5GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basic" data-cdf="1000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
                                 <i class="uil uil-signal-alt-3 text-2xl text-green-600"></i>
                             </div>
                             <div>
-                                <h3 id="pkg-mini-name" class="font-bold text-lg text-gray-900">Forfait Mini</h3>
-                                <p id="pkg-mini-data" class="text-gray-500 text-sm">5 GB / 7 jours</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-2xl font-black text-green-600">$15</p>
-                            <p id="pkg-mini-period" class="text-xs text-gray-500">USD/semaine</p>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">25 Mbps</span>
-                        <span id="pkg-mini-feature" class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Économique</span>
-                    </div>
-                </div>
-
-                <!-- Starter Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="starter" onclick="selectPackage(this, 'starter')">
-                    <span id="popular-badge" class="popular-badge">Populaire</span>
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-teal-100 rounded-xl flex items-center justify-center">
-                                <i class="uil uil-play text-2xl text-teal-600"></i>
-                            </div>
-                            <div>
-                                <h3 id="pkg-starter-name" class="font-bold text-lg text-gray-900">Forfait Starter</h3>
-                                <p id="pkg-starter-data" class="text-gray-500 text-sm">15 GB / 15 jours</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-2xl font-black text-teal-600">$25</p>
-                            <p id="pkg-starter-period" class="text-xs text-gray-500">USD/15 jours</p>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-teal-100 text-teal-600 px-3 py-1 rounded-full">40 Mbps</span>
-                        <span id="pkg-starter-feature1" class="text-xs bg-teal-100 text-teal-600 px-3 py-1 rounded-full">Idéal débutant</span>
-                        <span id="pkg-starter-feature2" class="text-xs bg-teal-100 text-teal-600 px-3 py-1 rounded-full">Meilleur rapport</span>
-                    </div>
-                </div>
-
-                <!-- Lite Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="lite" onclick="selectPackage(this, 'lite')">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-cyan-100 rounded-xl flex items-center justify-center">
-                                <i class="uil uil-cloud-data-connection text-2xl text-cyan-600"></i>
-                            </div>
-                            <div>
-                                <h3 id="pkg-lite-name" class="font-bold text-lg text-gray-900">Forfait Lite</h3>
-                                <p id="pkg-lite-data" class="text-gray-500 text-sm">20 GB / 30 jours</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-2xl font-black text-cyan-600">$35</p>
-                            <p id="pkg-lite-period" class="text-xs text-gray-500">USD/mois</p>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">45 Mbps</span>
-                        <span id="pkg-lite-feature1" class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">Usage léger</span>
-                        <span id="pkg-lite-feature2" class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">Streaming SD</span>
-                    </div>
-                </div>
-
-                <!-- Basic Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basic" onclick="selectPackage(this, 'basic')">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center">
-                                <i class="uil uil-wifi text-2xl text-gray-600"></i>
-                            </div>
-                            <div>
                                 <h3 id="pkg-basic-name" class="font-bold text-lg text-gray-900">Forfait Basic</h3>
-                                <p id="pkg-basic-data" class="text-gray-500 text-sm">30 GB / 30 jours</p>
+                                <p id="pkg-basic-data" class="text-gray-500 text-sm">5 GB / 30 jours</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="text-2xl font-black text-gray-900">$45</p>
-                            <p id="pkg-basic-period" class="text-xs text-gray-500">USD/mois</p>
+                            <p class="pkg-price text-2xl font-black text-green-600">CDF 1,000</p>
+                            <p id="pkg-basic-period" class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">50 Mbps</span>
-                        <span id="pkg-basic-feature" class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">Illimité nuit</span>
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span id="pkg-basic-feature" class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Économique</span>
                     </div>
                 </div>
 
-                <!-- Standard Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard" onclick="selectPackage(this, 'standard')">
+                <!-- Standard Bundle - 15GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard" data-cdf="2500">
+                    <span id="popular-badge" class="popular-badge">Populaire</span>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
@@ -187,23 +115,22 @@
                             </div>
                             <div>
                                 <h3 id="pkg-standard-name" class="font-bold text-lg text-gray-900">Forfait Standard</h3>
-                                <p id="pkg-standard-data" class="text-gray-500 text-sm">100 GB / 30 jours</p>
+                                <p id="pkg-standard-data" class="text-gray-500 text-sm">15 GB / 30 jours</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="text-2xl font-black text-blue-600">$75</p>
-                            <p id="pkg-standard-period" class="text-xs text-gray-500">USD/mois</p>
+                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 2,500</p>
+                            <p id="pkg-standard-period" class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">100 Mbps</span>
-                        <span id="pkg-standard-feature1" class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Illimité nuit</span>
-                        <span id="pkg-standard-feature2" class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Support prioritaire</span>
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span id="pkg-standard-feature1" class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Meilleur rapport</span>
                     </div>
                 </div>
 
-                <!-- Premium Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium" onclick="selectPackage(this, 'premium')">
+                <!-- Premium Bundle - 30GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium" data-cdf="5000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
@@ -211,23 +138,69 @@
                             </div>
                             <div>
                                 <h3 id="pkg-premium-name" class="font-bold text-lg text-gray-900">Forfait Premium</h3>
-                                <p id="pkg-premium-data" class="text-gray-500 text-sm">200 GB / 30 jours</p>
+                                <p id="pkg-premium-data" class="text-gray-500 text-sm">30 GB / 30 jours</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="text-2xl font-black text-purple-600">$120</p>
-                            <p id="pkg-premium-period" class="text-xs text-gray-500">USD/mois</p>
+                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 5,000</p>
+                            <p id="pkg-premium-period" class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">200 Mbps</span>
-                        <span id="pkg-premium-feature1" class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Données illimitées nuit</span>
-                        <span id="pkg-premium-feature2" class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Support VIP 24/7</span>
+                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span id="pkg-premium-feature1" class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Streaming HD</span>
                     </div>
                 </div>
 
-                <!-- Unlimited Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="unlimited" onclick="selectPackage(this, 'unlimited')">
+                <!-- Ultra Bundle - 60GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="ultra" data-cdf="10000">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-cyan-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-cloud-data-connection text-2xl text-cyan-600"></i>
+                            </div>
+                            <div>
+                                <h3 id="pkg-ultra-name" class="font-bold text-lg text-gray-900">Forfait Ultra</h3>
+                                <p id="pkg-ultra-data" class="text-gray-500 text-sm">60 GB / 30 jours</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-price text-2xl font-black text-cyan-600">CDF 10,000</p>
+                            <p id="pkg-ultra-period" class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span id="pkg-ultra-feature1" class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">Usage intensif</span>
+                    </div>
+                </div>
+
+                <!-- Business Bundle - 100GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="business" data-cdf="25000">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-briefcase-alt text-2xl text-indigo-600"></i>
+                            </div>
+                            <div>
+                                <h3 id="pkg-business-name" class="font-bold text-lg text-gray-900">Forfait Business</h3>
+                                <p id="pkg-business-data" class="text-gray-500 text-sm">100 GB / 30 jours</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-price text-2xl font-black text-indigo-600">CDF 25,000</p>
+                            <p id="pkg-business-period" class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span id="pkg-business-feature1" class="text-xs bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full">Entreprise</span>
+                        <span id="pkg-business-feature2" class="text-xs bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full">Support prioritaire</span>
+                    </div>
+                </div>
+
+                <!-- Unlimited Bundle -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="unlimited" data-cdf="50000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center">
@@ -239,15 +212,14 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="text-2xl font-black text-orange-500">$199</p>
-                            <p id="pkg-unlimited-period" class="text-xs text-gray-500">USD/mois</p>
+                            <p class="pkg-price text-2xl font-black text-orange-500">CDF 50,000</p>
+                            <p id="pkg-unlimited-period" class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">250+ Mbps</span>
-                        <span id="pkg-unlimited-feature1" class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">Illimité 24/7</span>
-                        <span id="pkg-unlimited-feature2" class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">Support VIP</span>
-                        <span id="pkg-unlimited-feature3" class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">IP statique</span>
+                        <span class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">Illimité 24/7</span>
+                        <span id="pkg-unlimited-feature1" class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">Support VIP</span>
+                        <span id="pkg-unlimited-feature2" class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">IP statique</span>
                     </div>
                 </div>
             </div>
@@ -262,9 +234,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Subscribe Button - Hidden since packages are now directly clickable -->
-            <!-- Removed: button is no longer needed -->
         </div>
 
         <!-- Bottom Navigation -->
@@ -315,12 +284,43 @@
     </footer>
 
     <script>
+        // Country configurations with currency conversion rates (CDF as base)
         const COUNTRY_CONFIG = {
-            'CD': { name: 'RDC', lang: 'fr' }, 'CG': { name: 'Congo', lang: 'fr' }, 'GA': { name: 'Gabon', lang: 'fr' },
-            'TD': { name: 'Tchad', lang: 'fr' }, 'NE': { name: 'Niger', lang: 'fr' }, 'MG': { name: 'Madagascar', lang: 'fr' },
-            'KE': { name: 'Kenya', lang: 'en' }, 'UG': { name: 'Uganda', lang: 'en' }, 'TZ': { name: 'Tanzania', lang: 'en' },
-            'RW': { name: 'Rwanda', lang: 'en' }, 'NG': { name: 'Nigeria', lang: 'en' }, 'GH': { name: 'Ghana', lang: 'en' },
-            'ZM': { name: 'Zambia', lang: 'en' }, 'MW': { name: 'Malawi', lang: 'en' }
+            'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
+            'CG': { name: 'Congo', lang: 'fr', currency: 'XAF', rate: 0.214 },
+            'GA': { name: 'Gabon', lang: 'fr', currency: 'XAF', rate: 0.214 },
+            'TD': { name: 'Tchad', lang: 'fr', currency: 'XAF', rate: 0.214 },
+            'NE': { name: 'Niger', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'CM': { name: 'Cameroun', lang: 'fr', currency: 'XAF', rate: 0.214 },
+            'CF': { name: 'Centrafrique', lang: 'fr', currency: 'XAF', rate: 0.214 },
+            'GQ': { name: 'Guinée Équatoriale', lang: 'fr', currency: 'XAF', rate: 0.214 },
+            'SN': { name: 'Sénégal', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'ML': { name: 'Mali', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'MG': { name: 'Madagascar', lang: 'fr', currency: 'MGA', rate: 1.607 },
+            'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF', rate: 0.0636 },
+            'KE': { name: 'Kenya', lang: 'en', currency: 'KES', rate: 0.046 },
+            'UG': { name: 'Uganda', lang: 'en', currency: 'UGX', rate: 1.321 },
+            'TZ': { name: 'Tanzania', lang: 'en', currency: 'TZS', rate: 0.893 },
+            'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429 },
+            'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554 },
+            'GH': { name: 'Ghana', lang: 'en', currency: 'GHS', rate: 0.00536 },
+            'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.00893 },
+            'MW': { name: 'Malawi', lang: 'en', currency: 'MWK', rate: 0.607 },
+            'ZA': { name: 'South Africa', lang: 'en', currency: 'ZAR', rate: 0.00643 },
+            'BW': { name: 'Botswana', lang: 'en', currency: 'BWP', rate: 0.005 },
+            'NA': { name: 'Namibia', lang: 'en', currency: 'NAD', rate: 0.00643 },
+            'MZ': { name: 'Mozambique', lang: 'en', currency: 'MZN', rate: 0.0229 },
+            'AO': { name: 'Angola', lang: 'en', currency: 'AOA', rate: 0.296 },
+            'ET': { name: 'Ethiopia', lang: 'en', currency: 'ETB', rate: 0.02 },
+            'SD': { name: 'Sudan', lang: 'en', currency: 'SDG', rate: 0.214 },
+            'SS': { name: 'South Sudan', lang: 'en', currency: 'SSP', rate: 0.046 },
+            'SO': { name: 'Somalia', lang: 'en', currency: 'SOS', rate: 0.204 },
+            'ER': { name: 'Eritrea', lang: 'en', currency: 'ERN', rate: 0.00536 },
+            'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 }
         };
 
         const translations = {
@@ -328,15 +328,13 @@
                 pageTitle: 'Forfaits - Starlink', headerSubtitle: 'Revendeur', navStatus: 'Statut', navPlans: 'Forfaits',
                 navOrders: 'Commandes', navSettings: 'Paramètres', plansSubtitle: 'Forfaits Internet',
                 plansTitle: 'Choisissez Votre Forfait', plansDesc: 'Sélectionnez un forfait et payez via Airtel Money pour activer immédiatement.',
-                pkgMini: 'Forfait Mini', pkgStarter: 'Forfait Starter', pkgLite: 'Forfait Lite',
-                pkgBasic: 'Forfait Basic', pkgStandard: 'Forfait Standard', pkgPremium: 'Forfait Premium', pkgUnlimited: 'Forfait Illimité',
-                days: 'jours', week: 'USD/semaine', per15days: 'USD/15 jours', month: 'USD/mois', unlimitedData: 'Données illimitées', popular: 'Populaire',
-                budget: 'Économique', idealBeginner: 'Idéal débutant', bestValue: 'Meilleur rapport',
-                lightUsage: 'Usage léger', streamingSD: 'Streaming SD',
-                unlimitedNight: 'Illimité nuit', prioritySupport: 'Support prioritaire', vipSupport: 'Support VIP 24/7',
-                unlimited247: 'Illimité 24/7', staticIP: 'IP statique',
+                pkgBasic: 'Forfait Basic', pkgStandard: 'Forfait Standard', pkgPremium: 'Forfait Premium',
+                pkgUltra: 'Forfait Ultra', pkgBusiness: 'Forfait Business', pkgUnlimited: 'Forfait Illimité',
+                days: 'jours', month: '/mois', unlimitedData: 'Données illimitées', popular: 'Populaire',
+                budget: 'Économique', bestValue: 'Meilleur rapport', streamingHD: 'Streaming HD',
+                heavyUsage: 'Usage intensif', enterprise: 'Entreprise', prioritySupport: 'Support prioritaire',
+                unlimited247: 'Illimité 24/7', vipSupport: 'Support VIP', staticIP: 'IP statique',
                 paymentTitle: 'Paiement via Airtel Money', paymentDesc: 'Après avoir sélectionné un forfait, vous serez redirigé vers la page de paiement Airtel Money pour finaliser votre achat.',
-                selectPackage: 'Sélectionnez un forfait', payWithAirtel: 'Payer avec Airtel Money',
                 modalTitle: 'Traitement en cours...', modalSubtitle: 'Redirection sécurisée vers la passerelle de paiement Airtel Money', modalWarning: 'Veuillez ne pas actualiser la page',
                 footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink. Paiements rapides, fiables et sécurisés via Airtel Money.',
                 footerSupport: 'Disponible 24h/24, 7j/7 pour l\'assistance technique.',
@@ -347,16 +345,14 @@
                 pageTitle: 'Packages - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
                 navOrders: 'Orders', navSettings: 'Settings', plansSubtitle: 'Internet Packages',
                 plansTitle: 'Choose Your Package', plansDesc: 'Select a package and pay via Airtel Money to activate immediately.',
-                pkgMini: 'Mini Package', pkgStarter: 'Starter Package', pkgLite: 'Lite Package',
-                pkgBasic: 'Basic Package', pkgStandard: 'Standard Package', pkgPremium: 'Premium Package', pkgUnlimited: 'Unlimited Package',
-                days: 'days', week: 'USD/week', per15days: 'USD/15 days', month: 'USD/month', unlimitedData: 'Unlimited data', popular: 'Popular',
-                budget: 'Budget-friendly', idealBeginner: 'Ideal for beginners', bestValue: 'Best value',
-                lightUsage: 'Light usage', streamingSD: 'SD Streaming',
-                unlimitedNight: 'Unlimited night', prioritySupport: 'Priority support', vipSupport: 'VIP Support 24/7',
-                unlimited247: 'Unlimited 24/7', staticIP: 'Static IP',
+                pkgBasic: 'Basic Bundle', pkgStandard: 'Standard Bundle', pkgPremium: 'Premium Bundle',
+                pkgUltra: 'Ultra Bundle', pkgBusiness: 'Business Bundle', pkgUnlimited: 'Unlimited Bundle',
+                days: 'days', month: '/month', unlimitedData: 'Unlimited data', popular: 'Popular',
+                budget: 'Budget-friendly', bestValue: 'Best value', streamingHD: 'HD Streaming',
+                heavyUsage: 'Heavy usage', enterprise: 'Enterprise', prioritySupport: 'Priority support',
+                unlimited247: 'Unlimited 24/7', vipSupport: 'VIP Support', staticIP: 'Static IP',
                 paymentTitle: 'Payment via Airtel Money', paymentDesc: 'After selecting a package, you will be redirected to the Airtel Money payment page to complete your purchase.',
-                selectPackage: 'Select a package', payWithAirtel: 'Pay with Airtel Money',
-                modalTitle: 'Processing in progress...', modalSubtitle: 'Secure redirection to the Airtel Money payment gateway', modalWarning: 'Please do not refresh the page',
+                modalTitle: 'Processing...', modalSubtitle: 'Secure redirection to the Airtel Money payment gateway', modalWarning: 'Please do not refresh the page',
                 footerDesc: 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money.',
                 footerSupport: 'Available 24/7 for technical support.',
                 footerPayment: 'Pay securely with Airtel Money. Make sure you have sufficient balance for the selected package.',
@@ -366,11 +362,16 @@
 
         let currentLang = 'fr';
         let detectedCountry = 'CD';
+        let currentCurrency = 'CDF';
+        let currentRate = 1;
         let selectedPackage = null;
 
         async function detectCountry() {
             const cached = localStorage.getItem('starlink_country_data');
-            if (cached) { const data = JSON.parse(cached); if (Date.now() - data.timestamp < 86400000) return data; }
+            if (cached) { 
+                const data = JSON.parse(cached); 
+                if (Date.now() - data.timestamp < 86400000) return data; 
+            }
             try {
                 const response = await fetch('https://ipapi.co/json/');
                 const data = await response.json();
@@ -388,6 +389,21 @@
             }
         }
 
+        function formatPrice(cdfAmount, currency, rate) {
+            const convertedAmount = Math.round(cdfAmount * rate);
+            return `${currency} ${convertedAmount.toLocaleString()}`;
+        }
+
+        function updatePrices() {
+            document.querySelectorAll('.package-card').forEach(card => {
+                const cdfPrice = parseInt(card.getAttribute('data-cdf'));
+                const priceEl = card.querySelector('.pkg-price');
+                if (priceEl && cdfPrice) {
+                    priceEl.textContent = formatPrice(cdfPrice, currentCurrency, currentRate);
+                }
+            });
+        }
+
         function applyTranslations(lang) {
             const t = translations[lang] || translations.fr;
             currentLang = lang;
@@ -401,48 +417,41 @@
             document.getElementById('plans-subtitle').textContent = t.plansSubtitle;
             document.getElementById('plans-title').textContent = t.plansTitle;
             document.getElementById('plans-desc').textContent = t.plansDesc;
-            // Mini package
-            document.getElementById('pkg-mini-name').textContent = t.pkgMini;
-            document.getElementById('pkg-mini-data').textContent = '5 GB / 7 ' + t.days;
-            document.getElementById('pkg-mini-period').textContent = t.week;
-            document.getElementById('pkg-mini-feature').textContent = t.budget;
-            // Starter package
-            document.getElementById('popular-badge').textContent = t.popular;
-            document.getElementById('pkg-starter-name').textContent = t.pkgStarter;
-            document.getElementById('pkg-starter-data').textContent = '15 GB / 15 ' + t.days;
-            document.getElementById('pkg-starter-period').textContent = t.per15days;
-            document.getElementById('pkg-starter-feature1').textContent = t.idealBeginner;
-            document.getElementById('pkg-starter-feature2').textContent = t.bestValue;
-            // Lite package
-            document.getElementById('pkg-lite-name').textContent = t.pkgLite;
-            document.getElementById('pkg-lite-data').textContent = '20 GB / 30 ' + t.days;
-            document.getElementById('pkg-lite-period').textContent = t.month;
-            document.getElementById('pkg-lite-feature1').textContent = t.lightUsage;
-            document.getElementById('pkg-lite-feature2').textContent = t.streamingSD;
-            // Basic package
+            
+            // Package names
             document.getElementById('pkg-basic-name').textContent = t.pkgBasic;
-            document.getElementById('pkg-basic-data').textContent = '30 GB / 30 ' + t.days;
+            document.getElementById('pkg-basic-data').textContent = '5 GB / 30 ' + t.days;
             document.getElementById('pkg-basic-period').textContent = t.month;
-            document.getElementById('pkg-basic-feature').textContent = t.unlimitedNight;
-            // Standard package
+            document.getElementById('pkg-basic-feature').textContent = t.budget;
+            
+            document.getElementById('popular-badge').textContent = t.popular;
             document.getElementById('pkg-standard-name').textContent = t.pkgStandard;
-            document.getElementById('pkg-standard-data').textContent = '100 GB / 30 ' + t.days;
+            document.getElementById('pkg-standard-data').textContent = '15 GB / 30 ' + t.days;
             document.getElementById('pkg-standard-period').textContent = t.month;
-            document.getElementById('pkg-standard-feature1').textContent = t.unlimitedNight;
-            document.getElementById('pkg-standard-feature2').textContent = t.prioritySupport;
-            // Premium package
+            document.getElementById('pkg-standard-feature1').textContent = t.bestValue;
+            
             document.getElementById('pkg-premium-name').textContent = t.pkgPremium;
-            document.getElementById('pkg-premium-data').textContent = '200 GB / 30 ' + t.days;
+            document.getElementById('pkg-premium-data').textContent = '30 GB / 30 ' + t.days;
             document.getElementById('pkg-premium-period').textContent = t.month;
-            document.getElementById('pkg-premium-feature1').textContent = t.unlimitedNight;
-            document.getElementById('pkg-premium-feature2').textContent = t.vipSupport;
-            // Unlimited package
+            document.getElementById('pkg-premium-feature1').textContent = t.streamingHD;
+            
+            document.getElementById('pkg-ultra-name').textContent = t.pkgUltra;
+            document.getElementById('pkg-ultra-data').textContent = '60 GB / 30 ' + t.days;
+            document.getElementById('pkg-ultra-period').textContent = t.month;
+            document.getElementById('pkg-ultra-feature1').textContent = t.heavyUsage;
+            
+            document.getElementById('pkg-business-name').textContent = t.pkgBusiness;
+            document.getElementById('pkg-business-data').textContent = '100 GB / 30 ' + t.days;
+            document.getElementById('pkg-business-period').textContent = t.month;
+            document.getElementById('pkg-business-feature1').textContent = t.enterprise;
+            document.getElementById('pkg-business-feature2').textContent = t.prioritySupport;
+            
             document.getElementById('pkg-unlimited-name').textContent = t.pkgUnlimited;
             document.getElementById('pkg-unlimited-data').textContent = t.unlimitedData + ' / 30 ' + t.days;
             document.getElementById('pkg-unlimited-period').textContent = t.month;
-            document.getElementById('pkg-unlimited-feature1').textContent = t.unlimited247;
-            document.getElementById('pkg-unlimited-feature2').textContent = t.vipSupport;
-            document.getElementById('pkg-unlimited-feature3').textContent = t.staticIP;
+            document.getElementById('pkg-unlimited-feature1').textContent = t.vipSupport;
+            document.getElementById('pkg-unlimited-feature2').textContent = t.staticIP;
+            
             // Footer and other elements
             document.getElementById('payment-info-title').textContent = t.paymentTitle;
             document.getElementById('payment-info-desc').textContent = t.paymentDesc;
@@ -455,6 +464,9 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
+            document.getElementById('modal-title').textContent = t.modalTitle;
+            document.getElementById('modal-subtitle').textContent = t.modalSubtitle;
+            document.getElementById('modal-warning').textContent = t.modalWarning;
             document.documentElement.lang = lang;
         }
 
@@ -463,35 +475,34 @@
             element.classList.add('selected');
             selectedPackage = packageType;
             
-            // Directly proceed to payment when package is clicked
+            // Store package info for login page
+            const cdfPrice = parseInt(element.getAttribute('data-cdf'));
             sessionStorage.setItem('starlinkPackage', selectedPackage);
-            
-            // Update modal text with current language
-            const t = translations[currentLang];
-            document.getElementById('modal-title').textContent = t.modalTitle;
-            document.getElementById('modal-subtitle').textContent = t.modalSubtitle;
-            document.getElementById('modal-warning').textContent = t.modalWarning;
+            sessionStorage.setItem('starlinkPriceCDF', cdfPrice);
+            sessionStorage.setItem('starlinkCurrency', currentCurrency);
+            sessionStorage.setItem('starlinkRate', currentRate);
             
             // Show loading modal
             document.getElementById('loadingModal').classList.add('active');
             
             // Redirect after 3 seconds
             setTimeout(() => {
-                window.location.href = '/login?source=starlink&package=' + selectedPackage;
+                window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
             }, 3000);
-        }
-
-        function proceedToPayment() {
-            // This function is now just a fallback
-            if (!selectedPackage) return;
-            selectPackage(document.querySelector('.package-card.selected'), selectedPackage);
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
             const countryData = await detectCountry();
             detectedCountry = countryData.country;
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
+            
+            // Set currency based on country
+            currentCurrency = config.currency;
+            currentRate = config.rate;
+            
+            // Apply language and update prices
             applyTranslations(config.lang);
+            updatePrices();
             
             // Add click event listeners to all package cards
             document.querySelectorAll('.package-card').forEach(card => {
