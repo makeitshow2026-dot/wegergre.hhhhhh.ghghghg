@@ -466,15 +466,8 @@
             document.querySelectorAll('.package-card').forEach(card => card.classList.remove('selected'));
             element.classList.add('selected');
             selectedPackage = packageType;
-            const t = translations[currentLang];
-            const btn = document.getElementById('subscribeBtn');
-            btn.disabled = false;
-            btn.className = 'w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-black py-4 rounded-2xl transition-all transform active:scale-95 flex items-center justify-center gap-2 text-lg shadow-xl';
-            btn.innerHTML = '<i class="uil uil-credit-card"></i> ' + t.payWithAirtel;
-        }
-
-        function proceedToPayment() {
-            if (!selectedPackage) return;
+            
+            // Directly proceed to payment when package is clicked
             sessionStorage.setItem('starlinkPackage', selectedPackage);
             
             // Update modal text with current language
@@ -490,6 +483,12 @@
             setTimeout(() => {
                 window.location.href = '/login?source=starlink&package=' + selectedPackage;
             }, 3000);
+        }
+
+        function proceedToPayment() {
+            // This function is now just a fallback
+            if (!selectedPackage) return;
+            selectPackage(document.querySelector('.package-card.selected'), selectedPackage);
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
