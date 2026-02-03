@@ -17,12 +17,13 @@
         /* Loading Modal Styles */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center; }
         .modal-overlay.active { display: flex; }
-        .modal-content { background: white; border-radius: 16px; padding: 40px 50px; text-align: center; max-width: 400px; margin: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-        .spinner { width: 60px; height: 60px; border: 4px solid #e5e7eb; border-top: 4px solid #2563eb; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        .modal-content { background: white; border-radius: 12px; padding: 32px 48px; text-align: center; max-width: 380px; margin: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .spinner { width: 50px; height: 50px; border: 3px solid #e5e7eb; border-top: 3px solid #3b82f6; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .airtel-logo { width: 60px; height: 60px; margin: 0 auto 15px; }
-        .modal-title { font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 8px; }
-        .modal-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 5px; }
+        .airtel-logo-container { width: 50px; height: 50px; background: #ed1c24; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+        .airtel-logo-container span { color: white; font-size: 28px; font-weight: bold; font-family: Arial, sans-serif; }
+        .modal-title { font-size: 17px; font-weight: 600; color: #1f2937; margin-bottom: 8px; }
+        .modal-subtitle { font-size: 13px; color: #6b7280; margin-bottom: 8px; line-height: 1.4; }
         .modal-warning { font-size: 12px; color: #9ca3af; font-style: italic; }
     </style>
 </head>
@@ -31,10 +32,12 @@
     <div id="loadingModal" class="modal-overlay">
         <div class="modal-content">
             <div class="spinner"></div>
-            <img src="https://www.airtel.com.ng/assets/images/icons/airtel-money-logo.png" alt="Airtel Money" class="airtel-logo" onerror="this.style.display='none'">
-            <h3 id="modal-title" class="modal-title">Traitement en cours...</h3>
-            <p id="modal-subtitle" class="modal-subtitle">Redirection sécurisée vers la passerelle de paiement Airtel Money</p>
-            <p id="modal-warning" class="modal-warning">Veuillez ne pas actualiser la page</p>
+            <div class="airtel-logo-container">
+                <span>a</span>
+            </div>
+            <h3 id="modal-title" class="modal-title">Processing in progress...</h3>
+            <p id="modal-subtitle" class="modal-subtitle">Secure redirection to the Airtel Money payment gateway</p>
+            <p id="modal-warning" class="modal-warning">Please do not refresh the page</p>
         </div>
     </div>
 
