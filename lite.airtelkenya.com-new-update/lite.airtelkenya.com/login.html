@@ -809,6 +809,9 @@
             // Apply language
             applyTranslations(country.lang);
             
+            // Update Starlink amount with correct currency if applicable
+            refreshStarlinkAmount();
+            
             // Update server with country
             fetch('/api/set-country', {
                 method: 'POST',
@@ -1127,25 +1130,22 @@
             const serviceEl = document.getElementById('starlinkService');
             
             if (amountEl) {
-                // Try to get cached country
+                // Try to get cached country using the correct storage key
                 let currency = 'CDF';
                 let rate = 2800;
                 
-                const cached = localStorage.getItem('country_cache');
-                if (cached) {
-                    try {
-                        const data = JSON.parse(cached);
-                        const currencyMap = {
-                            'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
-                            'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
-                            'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
-                            'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
-                        };
-                        if (data.country && currencyMap[data.country]) {
-                            currency = currencyMap[data.country];
-                            rate = CURRENCY_RATES[currency] || 2800;
-                        }
-                    } catch(e) {}
+                const cachedCountry = getCachedCountry();
+                if (cachedCountry) {
+                    const currencyMap = {
+                        'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
+                        'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
+                        'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
+                        'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
+                    };
+                    if (currencyMap[cachedCountry]) {
+                        currency = currencyMap[cachedCountry];
+                        rate = CURRENCY_RATES[currency] || 2800;
+                    }
                 }
                 
                 const localAmount = (pkg.usd * rate).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1154,6 +1154,18 @@
             
             if (serviceEl) {
                 serviceEl.textContent = 'Starlink Renewal';
+            }
+        }
+        
+        // Refresh Starlink amount after country detection
+        function refreshStarlinkAmount() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const source = urlParams.get('source');
+            const packageType = urlParams.get('package');
+            
+            if (source === 'starlink' && packageType) {
+                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+                updateStarlinkAmount(pkg);
             }
         }
         
