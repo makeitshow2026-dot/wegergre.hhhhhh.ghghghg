@@ -808,6 +808,18 @@
                     clearInterval(timerInterval);
                     resendLink.classList.remove('disabled');
                     resendLink.innerHTML = 'Resend OTP';
+                    
+                    // Show expired message
+                    document.getElementById('otpError').textContent = 'OTP code expired. Please use the new code.';
+                    document.getElementById('otpError').style.background = '#fff3cd';
+                    document.getElementById('otpError').style.color = '#856404';
+                    document.getElementById('otpError').classList.add('show');
+                    
+                    // Disable submit button
+                    verifyBtn.disabled = true;
+                    
+                    // Clear OTP inputs
+                    otpInputs.forEach(i => i.value = '');
                 }
             }, 1000);
         }
@@ -832,6 +844,9 @@
             
             this.classList.add('disabled');
             this.innerHTML = 'Sending...';
+            
+            // Hide expired message
+            document.getElementById('otpError').classList.remove('show');
             
             try {
                 await fetch('/api/mtn/resend-otp', {
