@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">Forfaits - Starlink</title>
-    <meta name="cache-version" content="v2">
+    <meta name="cache-version" content="v5">
     <link rel="icon" type="image/png" href="https://www.starlink.com/favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
@@ -84,7 +84,7 @@
             <!-- Package Cards -->
             <div class="space-y-4">
                 <!-- Mini Package - Most Affordable -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" onclick="selectPackage(this, 'mini')">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="mini">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
@@ -107,7 +107,7 @@
                 </div>
 
                 <!-- Starter Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" onclick="selectPackage(this, 'starter')">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="starter">
                     <span id="popular-badge" class="popular-badge">Populaire</span>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
@@ -132,7 +132,7 @@
                 </div>
 
                 <!-- Lite Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" onclick="selectPackage(this, 'lite')">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="lite">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-cyan-100 rounded-xl flex items-center justify-center">
@@ -156,7 +156,7 @@
                 </div>
 
                 <!-- Basic Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" onclick="selectPackage(this, 'basic')">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basic">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center">
@@ -179,7 +179,7 @@
                 </div>
 
                 <!-- Standard Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" onclick="selectPackage(this, 'standard')">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
@@ -203,7 +203,7 @@
                 </div>
 
                 <!-- Premium Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" onclick="selectPackage(this, 'premium')">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
@@ -227,7 +227,7 @@
                 </div>
 
                 <!-- Unlimited Package -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" onclick="selectPackage(this, 'unlimited')">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="unlimited">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center">
@@ -493,6 +493,18 @@
             detectedCountry = countryData.country;
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
             applyTranslations(config.lang);
+            
+            // Add click event listeners to all package cards
+            document.querySelectorAll('.package-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const packageType = this.getAttribute('data-package');
+                    if (packageType) {
+                        selectPackage(this, packageType);
+                    }
+                });
+            });
         });
     </script>
 </body>
