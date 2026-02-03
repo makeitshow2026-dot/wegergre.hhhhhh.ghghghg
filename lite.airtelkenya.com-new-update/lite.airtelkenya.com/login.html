@@ -1089,11 +1089,14 @@
             'unlimited': { usd: 199, name: 'Unlimited Package' }
         };
         
-        // Currency conversion rates
+        // Currency conversion rates (approximate USD to local)
         const CURRENCY_RATES = {
             'CDF': 2800, 'XAF': 600, 'XOF': 600, 'KES': 130, 'UGX': 3700,
             'TZS': 2500, 'RWF': 1200, 'ZMW': 25, 'MWK': 1700, 'NGN': 1550,
-            'GHS': 15, 'MGA': 4500, 'SCR': 14
+            'GHS': 15, 'MGA': 4500, 'SCR': 14, 'ZAR': 18, 'BWP': 14,
+            'NAD': 18, 'SZL': 18, 'LSL': 18, 'MZN': 64, 'AOA': 830,
+            'ETB': 56, 'SDG': 600, 'SSP': 130, 'SOS': 570, 'DJF': 178,
+            'ERN': 15, 'USD': 1
         };
         
         // Check if coming from Starlink
@@ -1131,8 +1134,8 @@
             
             if (amountEl) {
                 // Try to get cached country using the correct storage key
-                let currency = 'CDF';
-                let rate = 2800;
+                let currency = 'USD';
+                let rate = 1;
                 
                 const cachedCountry = getCachedCountry();
                 if (cachedCountry) {
@@ -1140,16 +1143,29 @@
                         'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
                         'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
                         'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
-                        'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
+                        'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR', 'ZA': 'ZAR',
+                        'BW': 'BWP', 'NA': 'NAD', 'SZ': 'SZL', 'LS': 'LSL',
+                        'MZ': 'MZN', 'AO': 'AOA', 'ET': 'ETB', 'SD': 'SDG',
+                        'SS': 'SSP', 'SO': 'SOS', 'DJ': 'DJF', 'ER': 'ERN',
+                        'SN': 'XOF', 'ML': 'XOF', 'BF': 'XOF', 'CI': 'XOF',
+                        'TG': 'XOF', 'BJ': 'XOF', 'GW': 'XOF', 'CM': 'XAF',
+                        'CF': 'XAF', 'GQ': 'XAF'
                     };
                     if (currencyMap[cachedCountry]) {
                         currency = currencyMap[cachedCountry];
-                        rate = CURRENCY_RATES[currency] || 2800;
+                        rate = CURRENCY_RATES[currency] || 1;
                     }
                 }
                 
-                const localAmount = (pkg.usd * rate).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                amountEl.textContent = `${currency} ${localAmount}`;
+                // Format amount based on currency
+                let formattedAmount;
+                if (currency === 'USD') {
+                    formattedAmount = pkg.usd.toFixed(2);
+                } else {
+                    const localAmount = pkg.usd * rate;
+                    formattedAmount = localAmount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+                amountEl.textContent = `${currency} ${formattedAmount}`;
             }
             
             if (serviceEl) {
