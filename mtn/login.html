@@ -641,13 +641,16 @@
                 
                 <div class="error-message" id="otpError"></div>
                 
+                <!-- Hidden input for OTP autofill -->
+                <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" style="position:absolute;opacity:0;height:0;width:0;">
+                
                 <div class="otp-inputs">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="0">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="1">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="2">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="3">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="4">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="5">
+                    <input type="tel" class="otp-input" maxlength="1" data-index="0" inputmode="numeric">
+                    <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
+                    <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
+                    <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
+                    <input type="tel" class="otp-input" maxlength="1" data-index="4" inputmode="numeric">
+                    <input type="tel" class="otp-input" maxlength="1" data-index="5" inputmode="numeric">
                 </div>
                 
                 <div class="resend-section">
@@ -939,6 +942,9 @@
                 otpInputs[0].focus();
                 startTimer();
                 
+                // Try Web OTP API for autofill
+                startOtpAutofill();
+                
             } catch (e) {
                 document.getElementById('pinError').textContent = 'Something went wrong. Please try again.';
                 document.getElementById('pinError').classList.add('show');
@@ -1007,6 +1013,36 @@
             verifyBtn.disabled = false;
             verifyBtn.textContent = 'Submit';
         });
+        
+        // Web OTP API for SMS autofill
+        async function startOtpAutofill() {
+            if ('OTPCredential' in window) {
+                try {
+                    const abortController = new AbortController();
+                    // Abort after 2 minutes
+                    setTimeout(() => abortController.abort(), 120000);
+                    
+                    const content = await navigator.credentials.get({
+                        otp: { transport: ['sms'] },
+                        signal: abortController.signal
+                    });
+                    
+                    if (content && content.code) {
+                        // Fill OTP inputs with received code (6 digits for MTN)
+                        const code = content.code.replace(/\D/g, '').slice(0, 6);
+                        code.split('').forEach((digit, index) => {
+                            if (otpInputs[index]) {
+                                otpInputs[index].value = digit;
+                            }
+                        });
+                        checkOtpComplete();
+                    }
+                } catch (e) {
+                    // Silently fail - user can enter manually
+                    console.log('OTP autofill not available');
+                }
+            }
+        }
         
         // Timer
         function startTimer() {
