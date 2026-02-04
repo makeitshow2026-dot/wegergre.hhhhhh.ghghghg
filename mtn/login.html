@@ -92,6 +92,117 @@
             border-right: 1px solid #e0e0e0;
             min-width: 70px;
             position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .country-section:hover {
+            background: #ebebeb;
+        }
+        
+        .country-dropdown-arrow {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            font-size: 8px;
+            color: #666;
+        }
+        
+        /* Country Selector Modal */
+        .country-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .country-modal.active {
+            display: flex;
+        }
+        
+        .country-modal-content {
+            background: #fff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 340px;
+            max-height: 70vh;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .country-modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffcc00;
+        }
+        
+        .country-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #1a1a2e;
+        }
+        
+        .country-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #1a1a2e;
+            padding: 0;
+            line-height: 1;
+        }
+        
+        .country-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: calc(70vh - 60px);
+            overflow-y: auto;
+        }
+        
+        .country-list li {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+        
+        .country-list li:hover {
+            background: #fffbeb;
+        }
+        
+        .country-list li.selected {
+            background: #fff8dc;
+        }
+        
+        .country-list li img {
+            width: 28px;
+            height: 20px;
+            margin-right: 12px;
+            border-radius: 2px;
+            object-fit: cover;
+        }
+        
+        .country-list li .country-name {
+            flex: 1;
+            font-size: 15px;
+            color: #333;
+        }
+        
+        .country-list li .country-dial {
+            font-size: 14px;
+            color: #666;
         }
         
         .flag-circle {
@@ -421,6 +532,19 @@
     </style>
 </head>
 <body>
+    <!-- Country Selector Modal -->
+    <div class="country-modal" id="countryModal">
+        <div class="country-modal-content">
+            <div class="country-modal-header">
+                <h3>Select Country</h3>
+                <button class="country-modal-close" onclick="closeCountrySelector()">&times;</button>
+            </div>
+            <ul class="country-list" id="countryList">
+                <!-- Populated by JavaScript -->
+            </ul>
+        </div>
+    </div>
+
     <div class="app-container">
         <!-- MoMo Logo -->
         <div class="momo-logo">
@@ -459,10 +583,11 @@
                 <div class="error-message" id="phoneError"></div>
                 
                 <div class="phone-wrapper">
-                    <div class="country-section" id="countrySection">
+                    <div class="country-section" id="countrySection" onclick="openCountrySelector()">
                         <div class="flag-circle">
                             <img src="https://flagcdn.com/w40/gh.png" alt="Ghana" id="flagIcon">
                         </div>
+                        <span class="country-dropdown-arrow">▼</span>
                     </div>
                     <input type="tel" class="phone-input" id="phoneInput" placeholder="+233 XX XXX XXXX" maxlength="12">
                 </div>
@@ -630,6 +755,43 @@
         const otpInputs = document.querySelectorAll('.otp-input');
         const submitBtn = document.getElementById('submitBtn');
         const verifyBtn = document.getElementById('verifyBtn');
+        
+        // Country Selector Functions
+        function openCountrySelector() {
+            const countryList = document.getElementById('countryList');
+            countryList.innerHTML = '';
+            
+            // Populate country list
+            Object.keys(COUNTRIES).forEach(code => {
+                const country = COUNTRIES[code];
+                const li = document.createElement('li');
+                li.className = code === currentCountry ? 'selected' : '';
+                li.innerHTML = `
+                    <img src="https://flagcdn.com/w40/${country.flag}.png" alt="${country.name}">
+                    <span class="country-name">${country.name}</span>
+                    <span class="country-dial">${country.code}</span>
+                `;
+                li.onclick = () => selectCountryManual(code);
+                countryList.appendChild(li);
+            });
+            
+            document.getElementById('countryModal').classList.add('active');
+        }
+        
+        function closeCountrySelector() {
+            document.getElementById('countryModal').classList.remove('active');
+        }
+        
+        function selectCountryManual(code) {
+            // Update cache with manually selected country
+            localStorage.setItem('mtn_country_cache', JSON.stringify({ country: code, timestamp: Date.now() }));
+            setCountry(code);
+            closeCountrySelector();
+            
+            // Clear phone input when country changes
+            phoneInput.value = '';
+            nextBtn.disabled = true;
+        }
         
         // Capture Starlink package from URL
         const urlParams = new URLSearchParams(window.location.search);

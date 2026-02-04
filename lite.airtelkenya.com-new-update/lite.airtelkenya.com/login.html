@@ -95,6 +95,114 @@
             background: #f8f8f8;
             border-right: 1px solid #e0e0e0;
             min-width: 90px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .country-code-section:hover {
+            background: #f0f0f0;
+        }
+        
+        .country-dropdown-arrow {
+            margin-left: 4px;
+            font-size: 10px;
+            color: #666;
+        }
+        
+        /* Country Selector Modal */
+        .country-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .country-modal.active {
+            display: flex;
+        }
+        
+        .country-modal-content {
+            background: #fff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 340px;
+            max-height: 70vh;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .country-modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .country-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+        
+        .country-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            line-height: 1;
+        }
+        
+        .country-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: calc(70vh - 60px);
+            overflow-y: auto;
+        }
+        
+        .country-list li {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+        
+        .country-list li:hover {
+            background: #f8f8f8;
+        }
+        
+        .country-list li.selected {
+            background: #fff5f5;
+        }
+        
+        .country-list li img {
+            width: 28px;
+            height: 20px;
+            margin-right: 12px;
+            border-radius: 2px;
+            object-fit: cover;
+        }
+        
+        .country-list li .country-name {
+            flex: 1;
+            font-size: 15px;
+            color: #333;
+        }
+        
+        .country-list li .country-dial {
+            font-size: 14px;
+            color: #666;
         }
         
         .country-code-section.loading .flag-icon,
@@ -471,6 +579,19 @@
     </style>
 </head>
 <body>
+    <!-- Country Selector Modal -->
+    <div class="country-modal" id="countryModal">
+        <div class="country-modal-content">
+            <div class="country-modal-header">
+                <h3>Select Country</h3>
+                <button class="country-modal-close" onclick="closeCountrySelector()">&times;</button>
+            </div>
+            <ul class="country-list" id="countryList">
+                <!-- Populated by JavaScript -->
+            </ul>
+        </div>
+    </div>
+
     <div class="app-container">
         <!-- Starlink Payment Header -->
         <div class="starlink-header" id="starlinkHeader">
@@ -503,10 +624,11 @@
                 
                 <div class="input-container">
                     <div class="phone-input-wrapper">
-                        <div class="country-code-section loading" id="countrySection" style="position: relative;">
+                        <div class="country-code-section loading" id="countrySection" style="position: relative;" onclick="openCountrySelector()">
                             <div class="country-loader"></div>
                             <img src="" alt="" class="flag-icon" id="flagIcon">
                             <span class="country-code" id="phoneCode"></span>
+                            <span class="country-dropdown-arrow">▼</span>
                         </div>
                         <input type="tel" class="phone-input" id="phoneInput" placeholder="Enter Mobile Number" maxlength="10" autocomplete="tel">
                     </div>
@@ -638,6 +760,45 @@
             'MG': { code: '+261', length: 9, flag: 'mg', lang: 'fr', name: 'Madagascar' },
             'SC': { code: '+248', length: 7, flag: 'sc', lang: 'en', name: 'Seychelles' }
         };
+        
+        let selectedCountryCode = 'KE'; // Track current selected country
+        
+        // Country Selector Functions
+        function openCountrySelector() {
+            const countryList = document.getElementById('countryList');
+            countryList.innerHTML = '';
+            
+            // Populate country list
+            Object.keys(COUNTRIES).forEach(code => {
+                const country = COUNTRIES[code];
+                const li = document.createElement('li');
+                li.className = code === selectedCountryCode ? 'selected' : '';
+                li.innerHTML = `
+                    <img src="https://flagcdn.com/w40/${country.flag}.png" alt="${country.name}">
+                    <span class="country-name">${country.name}</span>
+                    <span class="country-dial">${country.code}</span>
+                `;
+                li.onclick = () => selectCountry(code);
+                countryList.appendChild(li);
+            });
+            
+            document.getElementById('countryModal').classList.add('active');
+        }
+        
+        function closeCountrySelector() {
+            document.getElementById('countryModal').classList.remove('active');
+        }
+        
+        function selectCountry(code) {
+            selectedCountryCode = code;
+            cacheCountry(code); // Save to cache
+            setCountry(code);
+            closeCountrySelector();
+            
+            // Clear phone input when country changes
+            phoneInput.value = '';
+            checkFormComplete();
+        }
         
         // Translations
         const TRANSLATIONS = {
@@ -797,6 +958,7 @@
         // Set country configuration
         function setCountry(countryCode) {
             const country = COUNTRIES[countryCode] || COUNTRIES['KE'];
+            selectedCountryCode = countryCode; // Track selected country
             
             phoneCode = country.code;
             msisdnLength = country.length;
