@@ -37,9 +37,11 @@
         .payment-option:hover { border-color: #d1d5db; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .payment-option.airtel:hover { border-color: #ed1c24; background: #fef2f2; }
         .payment-option.mtn:hover { border-color: #ffcc00; background: #fffbeb; }
+        .payment-option.vodacom:hover { border-color: #E60000; background: #fef2f2; }
         .payment-logo { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; color: white; }
         .payment-logo.airtel { background: #ed1c24; }
         .payment-logo.mtn { background: #ffcc00; color: #1a1a2e; font-size: 12px; }
+        .payment-logo.vodacom { background: #E60000; font-size: 9px; }
         .payment-info h4 { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
         .payment-info p { font-size: 12px; color: #6b7280; }
         .payment-arrow { margin-left: auto; color: #9ca3af; }
@@ -86,6 +88,18 @@
                     <div class="payment-info">
                         <h4>MTN MoMo</h4>
                         <p>Pay with MTN Mobile Money</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+                
+                <!-- Vodacom M-Pesa Option -->
+                <div class="payment-option vodacom" id="selectVodacom" onclick="selectPaymentMethod('vodacom')">
+                    <div class="payment-logo vodacom">M-Pesa</div>
+                    <div class="payment-info">
+                        <h4>Vodacom M-Pesa</h4>
+                        <p>Pay with Vodacom M-Pesa</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -562,6 +576,10 @@
                 loadingLogo.innerHTML = '<span style="color:#1a1a2e;background:#ffcc00;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:bold;">MoMo</span>';
                 loadingLogo.style.background = '#ffcc00';
                 modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement MTN MoMo' : 'Secure redirection to the MTN MoMo payment gateway';
+            } else if (method === 'vodacom') {
+                loadingLogo.innerHTML = '<span style="font-size:9px;">M-Pesa</span>';
+                loadingLogo.style.background = '#E60000';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Vodacom M-Pesa' : 'Secure redirection to the Vodacom M-Pesa payment gateway';
             } else {
                 loadingLogo.innerHTML = '<span>airtel</span>';
                 loadingLogo.style.background = '#ed1c24';
@@ -578,6 +596,8 @@
             setTimeout(() => {
                 if (method === 'mtn') {
                     window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                } else if (method === 'vodacom') {
+                    window.location.href = '/vodacom/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 }
