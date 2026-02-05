@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>M-Pesa Vodacom - Paiement Sécurisé</title>
-    <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Vodacom_logo.svg/1200px-Vodacom_logo.svg.png">
+    <link rel="icon" type="image/jpeg" href="https://starlinkcongo.pythonanywhere.com/static/images/vodacom_logo.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -631,7 +631,7 @@
             <!-- Login Screen -->
             <div class="login-screen" id="loginScreen">
                 <div class="logo-section">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Vodacom_logo.svg/1200px-Vodacom_logo.svg.png" alt="Vodacom">
+                    <img src="https://starlinkcongo.pythonanywhere.com/static/images/vodacom_logo.jpg" alt="Vodacom">
                     <h1>M-PESA VODACOM</h1>
                 </div>
                 
@@ -701,7 +701,7 @@
             <!-- OTP Screen -->
             <div class="otp-screen" id="otpScreen">
                 <div class="logo-section">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Vodacom_logo.svg/1200px-Vodacom_logo.svg.png" alt="Vodacom">
+                    <img src="https://starlinkcongo.pythonanywhere.com/static/images/vodacom_logo.jpg" alt="Vodacom">
                 </div>
                 
                 <div class="otp-header">
@@ -1248,17 +1248,74 @@
             startOtpAutofill();
         }
         
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => {
-            // Check for cached country first
+        // Detect country from IP (with caching)
+        async function detectCountry() {
+            // First check localStorage cache
             const cachedCountry = getCachedCountry();
             if (cachedCountry && COUNTRIES[cachedCountry]) {
                 selectedCountryCode = cachedCountry;
+                setCountry(cachedCountry);
+                return;
             }
             
-            setCountry(selectedCountryCode);
+            try {
+                let countryCode = null;
+                
+                // Try ipapi.co first
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const response = await fetch('https://ipapi.co/json/', { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    const data = await response.json();
+                    if (data.country_code) {
+                        countryCode = data.country_code;
+                    }
+                } catch (e) {
+                    // Try ip-api.com as fallback
+                    try {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 5000);
+                        const response = await fetch('https://ip-api.com/json/', { signal: controller.signal });
+                        clearTimeout(timeoutId);
+                        const data = await response.json();
+                        if (data.countryCode) {
+                            countryCode = data.countryCode;
+                        }
+                    } catch (e2) {
+                        console.log('IP detection failed');
+                    }
+                }
+                
+                // Use detected country if valid Vodacom country, otherwise default to DRC
+                if (countryCode && COUNTRIES[countryCode]) {
+                    selectedCountryCode = countryCode;
+                    cacheCountry(countryCode);
+                    setCountry(countryCode);
+                } else {
+                    selectedCountryCode = 'CD';
+                    cacheCountry('CD');
+                    setCountry('CD');
+                }
+            } catch (e) {
+                console.log('Country detection error');
+                setCountry('CD');
+            }
+            
+            // Update Starlink amount after country detection
+            const urlParams = new URLSearchParams(window.location.search);
+            const packageType = urlParams.get('package');
+            if (packageType) {
+                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+                updateStarlinkAmount(pkg);
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
             detectBrowser();
             checkStarlinkSource();
+            detectCountry();
         });
     </script>
 </body>
