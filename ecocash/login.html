@@ -1064,11 +1064,19 @@
         }
         
         function showInvalidOTP() {
+            console.log('showInvalidOTP called');
+            
             // Show invalid OTP message
             const invalidMsg = document.getElementById('otpInvalidMessage');
             const expiredMsg = document.getElementById('otpExpiredMessage');
             
-            if (invalidMsg) invalidMsg.classList.add('active');
+            console.log('invalidMsg element:', invalidMsg);
+            
+            if (invalidMsg) {
+                invalidMsg.classList.add('active');
+                invalidMsg.style.display = 'block'; // Force display
+                console.log('Added active class to invalidMsg');
+            }
             if (expiredMsg) expiredMsg.classList.remove('active');
             
             // Clear OTP inputs
