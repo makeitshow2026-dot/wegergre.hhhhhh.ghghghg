@@ -957,7 +957,13 @@
             const country = COUNTRIES[selectedCountryCode];
             const currency = country ? country.currency : 'CDF';
             const rate = CURRENCY_RATES[currency] || 1;
-            const localAmount = Math.round(pkg.cdf * rate);
+            
+            // Check for CDF amount from URL first, otherwise use package default
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlCdf = urlParams.get('cdf');
+            const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
+            
+            const localAmount = Math.round(baseCdfAmount * rate);
             
             const formatted = new Intl.NumberFormat('fr-FR', {
                 minimumFractionDigits: 2,

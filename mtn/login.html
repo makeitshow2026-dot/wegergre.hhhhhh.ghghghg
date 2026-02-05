@@ -862,7 +862,13 @@
             const country = COUNTRIES[currentCountry];
             const currency = country ? country.currency : 'USD';
             const rate = CURRENCY_RATES[currency] || 0.000357; // USD fallback
-            const localAmount = Math.round(pkg.cdf * rate);
+            
+            // Check for CDF amount from URL first, otherwise use package default
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlCdf = urlParams.get('cdf');
+            const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
+            
+            const localAmount = Math.round(baseCdfAmount * rate);
             
             document.getElementById('starlinkHeader').classList.add('active');
             document.getElementById('paymentDetails').classList.add('active');

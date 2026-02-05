@@ -1360,8 +1360,13 @@
                     }
                 }
                 
+                // Check for CDF amount from URL first, otherwise use package default
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlCdf = urlParams.get('cdf');
+                const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
+                
                 // Convert CDF price to local currency
-                const localAmount = Math.round(pkg.cdf * rate);
+                const localAmount = Math.round(baseCdfAmount * rate);
                 const formattedAmount = localAmount.toLocaleString();
                 amountEl.textContent = `${currency} ${formattedAmount}`;
             }
