@@ -67,7 +67,7 @@ db.exec(`
 
 // Admin credentials
 const ADMINS = {
-    'Timo': 'timo542343rewr4ere',
+    'Timo': 'timo54',
     'Gidii': 'Gideon@47'
 };
 
