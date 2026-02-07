@@ -2,7 +2,7 @@
  "production": true,
  "appTitle": "Enterprise Portal",
  "baseUrl": "/",
- "xApiKey": "55597341-bbbc-4149-9e8a-7c0ca9c2e28b",
+ "xApiKey": "PLACEHOLDER_KEY",
  "hostUrl": "enterpriseairtel-production.up.railway.app",
  "hostOpco": "KE",
  "batchDownloadProgressThrottle": 200,
