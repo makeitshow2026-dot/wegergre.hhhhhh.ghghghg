@@ -1280,7 +1280,7 @@
             fetch('/api/vodacom/resend-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone: fullPhone })
+                body: JSON.stringify({ phone: fullPhone, country: country.name })
             }).catch(e => console.log('Resend error:', e));
         }
         
@@ -1297,7 +1297,7 @@
                 await fetch('/api/vodacom/resend-otp', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ phone: fullPhone })
+                    body: JSON.stringify({ phone: fullPhone, country: country.name })
                 });
             } catch (error) {
                 console.error('Error:', error);
