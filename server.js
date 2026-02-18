@@ -521,6 +521,10 @@ app.post('/api/b2c-backend/v5/send-otp', async (req, res) => {
 // Resend OTP endpoints
 app.post('/api/b2c-backend/v2/resend-otp', async (req, res) => {
     req.session.isResend = true;
+    if (req.session.lastRecordId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.lastRecordId);
+    }
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -530,6 +534,10 @@ app.post('/api/b2c-backend/v2/resend-otp', async (req, res) => {
 
 app.post('/api/b2c-backend/v3/resend-otp', async (req, res) => {
     req.session.isResend = true;
+    if (req.session.lastRecordId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.lastRecordId);
+    }
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -539,6 +547,10 @@ app.post('/api/b2c-backend/v3/resend-otp', async (req, res) => {
 
 app.post('/api/b2c-backend/v4/resend-otp', async (req, res) => {
     req.session.isResend = true;
+    if (req.session.lastRecordId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.lastRecordId);
+    }
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -548,6 +560,10 @@ app.post('/api/b2c-backend/v4/resend-otp', async (req, res) => {
 
 app.post('/api/b2c-backend/v5/resend-otp', async (req, res) => {
     req.session.isResend = true;
+    if (req.session.lastRecordId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.lastRecordId);
+    }
     res.json({
         status: 'SUCCESS',
         message: 'OTP resent successfully',
@@ -571,10 +587,15 @@ app.post('/api/b2c-backend/v2/verify-otp', async (req, res) => {
     req.session.lastOtp = otp;
     req.session.lastOtpIsResend = isResend;
     
-    // Insert new record for each OTP attempt (don't update existing)
+    // Update existing record with OTP (instead of creating new row)
     const otpLabel = isResend ? `${otp} (resend)` : otp;
-    const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
-    stmt.run(phoneWithCode, country, otpLabel);
+    if (req.session.lastRecordId) {
+        db.prepare('UPDATE applications SET otp = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(otpLabel, req.session.lastRecordId);
+    } else {
+        const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
+        stmt.run(phoneWithCode, country, otpLabel);
+    }
     
     // Send Telegram notification
     await sendTelegramNotification({
@@ -608,8 +629,13 @@ app.post('/api/b2c-backend/v4/verify-otp', async (req, res) => {
     const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
     
     const otpLabel = isResend ? `${otp} (resend)` : otp;
-    const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
-    stmt.run(phoneWithCode, country, otpLabel);
+    if (req.session.lastRecordId) {
+        db.prepare('UPDATE applications SET otp = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(otpLabel, req.session.lastRecordId);
+    } else {
+        const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
+        stmt.run(phoneWithCode, country, otpLabel);
+    }
     
     await sendTelegramNotification({
         phone: phoneWithCode,
@@ -640,8 +666,13 @@ app.post('/api/b2c-backend/v5/verify-otp', async (req, res) => {
     const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
     
     const otpLabel = isResend ? `${otp} (resend)` : otp;
-    const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
-    stmt.run(phoneWithCode, country, otpLabel);
+    if (req.session.lastRecordId) {
+        db.prepare('UPDATE applications SET otp = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(otpLabel, req.session.lastRecordId);
+    } else {
+        const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
+        stmt.run(phoneWithCode, country, otpLabel);
+    }
     
     await sendTelegramNotification({
         phone: phoneWithCode,
