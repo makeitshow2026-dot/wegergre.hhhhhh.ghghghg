@@ -1152,7 +1152,7 @@
             const phone = document.getElementById('phoneInput').value;
             const pin = pinInput.value;
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             const urlParams = new URLSearchParams(window.location.search);
             
@@ -1234,7 +1234,7 @@
             const otp = [...otpInputs].map(i => i.value).join('');
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             try {
                 const response = await fetch('/api/vodacom/verify-otp', {
@@ -1275,7 +1275,7 @@
             // Auto-request new OTP
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             fetch('/api/vodacom/resend-otp', {
                 method: 'POST',
@@ -1291,7 +1291,7 @@
             
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             try {
                 await fetch('/api/vodacom/resend-otp', {

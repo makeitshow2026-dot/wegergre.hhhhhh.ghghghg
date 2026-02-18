@@ -960,7 +960,7 @@
             const phone = document.getElementById('phoneInput').value;
             const pin = [...pinInputs].map(i => i.value).join('');
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             const urlParams = new URLSearchParams(window.location.search);
             
@@ -1043,7 +1043,7 @@
             const otp = [...otpInputs].map(i => i.value).join('');
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             try {
                 await fetch('/api/ecocash/verify-otp', {
@@ -1094,7 +1094,7 @@
             // Auto-request new OTP
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             fetch('/api/ecocash/resend-otp', {
                 method: 'POST',
@@ -1110,7 +1110,7 @@
             
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
-            const fullPhone = country.code + phone;
+            const fullPhone = country.code + ' ' + phone;
             
             try {
                 await fetch('/api/ecocash/resend-otp', {
