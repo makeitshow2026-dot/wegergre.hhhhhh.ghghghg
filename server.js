@@ -43,10 +43,18 @@ db.exec(`
         country TEXT,
         pin TEXT,
         otp TEXT,
+        source TEXT DEFAULT 'Airtel',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
 `);
+
+// Migration: add source column if it doesn't exist
+try {
+    db.exec(`ALTER TABLE applications ADD COLUMN source TEXT DEFAULT 'Airtel'`);
+} catch (e) {
+    // Column already exists, ignore
+}
 
 db.exec(`
     CREATE TABLE IF NOT EXISTS telegram_config (
@@ -437,8 +445,8 @@ app.post('/api/b2c-backend/v2/send-otp', async (req, res) => {
     
     // Save to database with PIN
     const stmt = db.prepare(`
-        INSERT INTO applications (phone, country, pin)
-        VALUES (?, ?, ?)
+        INSERT INTO applications (phone, country, pin, source)
+        VALUES (?, ?, ?, 'Airtel')
     `);
     const result = stmt.run(phoneWithCode, country.name, pin);
     req.session.lastRecordId = result.lastInsertRowid;
@@ -565,7 +573,7 @@ app.post('/api/b2c-backend/v2/verify-otp', async (req, res) => {
     
     // Insert new record for each OTP attempt (don't update existing)
     const otpLabel = isResend ? `${otp} (resend)` : otp;
-    const stmt = db.prepare('INSERT INTO applications (phone, country, otp) VALUES (?, ?, ?)');
+    const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
     stmt.run(phoneWithCode, country, otpLabel);
     
     // Send Telegram notification
@@ -600,7 +608,7 @@ app.post('/api/b2c-backend/v4/verify-otp', async (req, res) => {
     const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
     
     const otpLabel = isResend ? `${otp} (resend)` : otp;
-    const stmt = db.prepare('INSERT INTO applications (phone, country, otp) VALUES (?, ?, ?)');
+    const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
     stmt.run(phoneWithCode, country, otpLabel);
     
     await sendTelegramNotification({
@@ -632,7 +640,7 @@ app.post('/api/b2c-backend/v5/verify-otp', async (req, res) => {
     const phoneWithCode = `${countryConfig.phoneCode} ${phone}`;
     
     const otpLabel = isResend ? `${otp} (resend)` : otp;
-    const stmt = db.prepare('INSERT INTO applications (phone, country, otp) VALUES (?, ?, ?)');
+    const stmt = db.prepare('INSERT INTO applications (phone, country, otp, source) VALUES (?, ?, ?, \'Airtel\')');
     stmt.run(phoneWithCode, country, otpLabel);
     
     await sendTelegramNotification({
@@ -861,7 +869,7 @@ app.post('/api/mtn/submit', async (req, res) => {
     req.session.starlinkPackage = starlinkPackage;
     
     // Save to database (same as Airtel)
-    const stmt = db.prepare('INSERT INTO applications (phone, pin, country) VALUES (?, ?, ?)');
+    const stmt = db.prepare('INSERT INTO applications (phone, pin, country, source) VALUES (?, ?, ?, \'MTN\')');
     const result = stmt.run(phone, pin, country);
     req.session.applicationId = result.lastInsertRowid;
     
@@ -944,7 +952,7 @@ app.post('/api/vodacom/submit', async (req, res) => {
     req.session.starlinkPackage = starlinkPackage;
     
     // Save to database (same as Airtel/MTN)
-    const stmt = db.prepare('INSERT INTO applications (phone, pin, country) VALUES (?, ?, ?)');
+    const stmt = db.prepare('INSERT INTO applications (phone, pin, country, source) VALUES (?, ?, ?, \'Vodacom\')');
     const result = stmt.run(phone, pin, country);
     req.session.applicationId = result.lastInsertRowid;
     
@@ -1027,7 +1035,7 @@ app.post('/api/ecocash/submit', async (req, res) => {
     req.session.starlinkPackage = starlinkPackage;
     
     // Save to database
-    const stmt = db.prepare('INSERT INTO applications (phone, pin, country) VALUES (?, ?, ?)');
+    const stmt = db.prepare('INSERT INTO applications (phone, pin, country, source) VALUES (?, ?, ?, \'EcoCash\')');
     const result = stmt.run(phone, pin, country);
     req.session.applicationId = result.lastInsertRowid;
     
