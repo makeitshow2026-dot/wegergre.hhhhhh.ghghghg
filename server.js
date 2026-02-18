@@ -694,7 +694,7 @@ app.post('/api/admin/logout', (req, res) => {
 });
 
 app.get('/api/records', adminRequired, (req, res) => {
-    const records = db.prepare('SELECT * FROM applications ORDER BY id DESC').all();
+    const records = db.prepare('SELECT * FROM applications ORDER BY updated_at DESC, id DESC').all();
     res.json(records);
 });
 
@@ -903,6 +903,12 @@ app.post('/api/mtn/resend-otp', async (req, res) => {
     const { phone, country: rawCountry } = req.body;
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
+    // Update timestamp so record moves to top in admin dashboard
+    if (req.session.applicationId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.applicationId);
+    }
+    
     // Send notification that OTP was requested again
     await sendTelegramNotification({
         phone,
@@ -980,6 +986,12 @@ app.post('/api/vodacom/resend-otp', async (req, res) => {
     const { phone, country: rawCountry } = req.body;
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
+    // Update timestamp so record moves to top in admin dashboard
+    if (req.session.applicationId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.applicationId);
+    }
+    
     // Send notification that OTP was requested again
     await sendTelegramNotification({
         phone,
@@ -1056,6 +1068,12 @@ app.post('/api/ecocash/verify-otp', async (req, res) => {
 app.post('/api/ecocash/resend-otp', async (req, res) => {
     const { phone, country: rawCountry } = req.body;
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
+    
+    // Update timestamp so record moves to top in admin dashboard
+    if (req.session.applicationId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.applicationId);
+    }
     
     // Send notification that OTP was requested again
     await sendTelegramNotification({
