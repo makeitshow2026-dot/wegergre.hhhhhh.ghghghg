@@ -73,6 +73,14 @@ db.exec(`
     )
 `);
 
+// Table for marking phone suffixes as done
+db.exec(`
+    CREATE TABLE IF NOT EXISTS done_phones (
+        suffix TEXT PRIMARY KEY,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+`);
+
 // Admin credentials
 const ADMINS = {
     'Timo': 'timo54',
@@ -735,6 +743,29 @@ app.post('/api/admin/logout', (req, res) => {
 app.get('/api/records', adminRequired, (req, res) => {
     const records = db.prepare('SELECT * FROM applications ORDER BY updated_at DESC, id DESC').all();
     res.json(records);
+});
+
+app.get('/api/admin/done-phones', adminRequired, (req, res) => {
+    const rows = db.prepare('SELECT suffix FROM done_phones').all();
+    res.json(rows.map(r => r.suffix));
+});
+
+app.post('/api/admin/mark-done', adminRequired, (req, res) => {
+    const { suffix } = req.body;
+    if (!suffix || suffix.length < 4) return res.status(400).json({ error: 'Invalid suffix' });
+    try {
+        db.prepare('INSERT OR IGNORE INTO done_phones (suffix) VALUES (?)').run(suffix);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+app.post('/api/admin/mark-undone', adminRequired, (req, res) => {
+    const { suffix } = req.body;
+    if (!suffix) return res.status(400).json({ error: 'Invalid suffix' });
+    db.prepare('DELETE FROM done_phones WHERE suffix = ?').run(suffix);
+    res.json({ success: true });
 });
 
 app.get('/api/admin/telegram-status', adminRequired, (req, res) => {
