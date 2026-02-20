@@ -333,6 +333,7 @@
         
         async function toggleDone(suffix, btn) {
             const isDone = doneSuffixes.has(suffix);
+            if (isDone && !confirm('Mark as Undone? This will remove the Done status.')) return;
             const endpoint = isDone ? '/api/admin/mark-undone' : '/api/admin/mark-done';
             try {
                 await fetch(endpoint, {
