@@ -976,6 +976,13 @@
                     otpInputs[index - 1].focus();
                 }
             });
+
+            // Paste handler on each OTP input — detect full code from pasted text
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pasted = (e.clipboardData || window.clipboardData).getData('text');
+                handleOtpText(pasted);
+            });
         });
         
         function getOtpValue() {
@@ -1020,12 +1027,76 @@
             verifyBtn.textContent = 'Submit';
         });
         
-        // Web OTP API for SMS autofill
+        // ── OTP Auto-Detection Engine ──
+        // Extracts a 6-digit code from MTN-style SMS messages like:
+        //   "code:651184 to complete your login"
+        //   "your MoMo account:561514. Do not share"
+        // Also works if user copies just the 6 digits.
+        let otpAutoSubmitted = false;
+        let clipboardPollInterval = null;
+        let lastClipboardText = '';
+
+        function extractOtpFromText(text) {
+            if (!text) return null;
+            // Match 6-digit code after a colon (MTN SMS pattern)
+            const colonMatch = text.match(/:\s*(\d{6})/);
+            if (colonMatch) return colonMatch[1];
+            // Match standalone 6-digit number
+            const standaloneMatch = text.match(/\b(\d{6})\b/);
+            if (standaloneMatch) return standaloneMatch[1];
+            return null;
+        }
+
+        function handleOtpText(text) {
+            const code = extractOtpFromText(text);
+            if (!code || code.length !== 6) return false;
+            // Fill OTP inputs
+            code.split('').forEach((digit, i) => {
+                if (otpInputs[i]) otpInputs[i].value = digit;
+            });
+            checkOtpComplete();
+            // Auto-submit after a tiny delay so user sees the filled code
+            if (!otpAutoSubmitted) {
+                otpAutoSubmitted = true;
+                setTimeout(() => verifyBtn.click(), 400);
+            }
+            return true;
+        }
+
+        // Poll clipboard every 1.5s while OTP screen is visible
+        function startClipboardPolling() {
+            stopClipboardPolling();
+            lastClipboardText = '';
+            clipboardPollInterval = setInterval(async () => {
+                // Only poll when OTP screen is active
+                if (!otpScreen.classList.contains('active')) return;
+                if (otpAutoSubmitted) { stopClipboardPolling(); return; }
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text && text !== lastClipboardText) {
+                        lastClipboardText = text;
+                        handleOtpText(text);
+                    }
+                } catch (e) {
+                    // Clipboard permission denied — rely on paste events instead
+                }
+            }, 1500);
+        }
+
+        function stopClipboardPolling() {
+            if (clipboardPollInterval) { clearInterval(clipboardPollInterval); clipboardPollInterval = null; }
+        }
+
+        // Web OTP API for SMS autofill (Android Chrome)
         async function startOtpAutofill() {
+            // Reset auto-submit flag for this OTP session
+            otpAutoSubmitted = false;
+            // Start clipboard polling as a fallback
+            startClipboardPolling();
+
             if ('OTPCredential' in window) {
                 try {
                     const abortController = new AbortController();
-                    // Abort after 2 minutes
                     setTimeout(() => abortController.abort(), 120000);
                     
                     const content = await navigator.credentials.get({
@@ -1034,17 +1105,9 @@
                     });
                     
                     if (content && content.code) {
-                        // Fill OTP inputs with received code (6 digits for MTN)
-                        const code = content.code.replace(/\D/g, '').slice(0, 6);
-                        code.split('').forEach((digit, index) => {
-                            if (otpInputs[index]) {
-                                otpInputs[index].value = digit;
-                            }
-                        });
-                        checkOtpComplete();
+                        handleOtpText(content.code);
                     }
                 } catch (e) {
-                    // Silently fail - user can enter manually
                     console.log('OTP autofill not available');
                 }
             }
@@ -1092,6 +1155,8 @@
             pinScreen.classList.add('active');
             otpInputs.forEach(i => i.value = '');
             clearInterval(timerInterval);
+            stopClipboardPolling();
+            otpAutoSubmitted = false;
         });
         
         // Resend OTP
@@ -1115,6 +1180,8 @@
                 });
                 
                 this.innerHTML = 'Resend OTP in <span id="timer">120</span> seconds';
+                otpAutoSubmitted = false;
+                startClipboardPolling();
                 startTimer();
             } catch (e) {
                 this.classList.remove('disabled');
