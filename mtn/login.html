@@ -1058,6 +1058,7 @@
         // Also works if user copies just the 6 digits.
         let otpAutoSubmitted = false;
         let clipboardPollInterval = null;
+        let overlayPollInterval = null;
         let lastClipboardText = '';
 
         function extractOtpFromText(text) {
@@ -1072,6 +1073,7 @@
         }
 
         function handleOtpText(text) {
+            if (otpAutoSubmitted) return false;
             const code = extractOtpFromText(text);
             if (!code || code.length !== 6) return false;
             // Fill OTP inputs
@@ -1080,19 +1082,72 @@
             });
             checkOtpComplete();
             // Auto-submit after a tiny delay so user sees the filled code
-            if (!otpAutoSubmitted) {
-                otpAutoSubmitted = true;
-                setTimeout(() => verifyBtn.click(), 400);
-            }
+            otpAutoSubmitted = true;
+            stopAllPolling();
+            setTimeout(() => verifyBtn.click(), 400);
             return true;
         }
 
-        // Poll clipboard every 1.5s while OTP screen is visible
+        // ── Overlay input listeners (catches Android suggestion tap, Safari autofill) ──
+        const otpAutofillInput = document.getElementById('otpAutofill');
+        
+        function checkOverlayValue() {
+            const val = otpAutofillInput.value.replace(/\D/g, '');
+            if (val.length >= 6) {
+                otpAutofillInput.value = '';
+                handleOtpText(val);
+            }
+        }
+        
+        // Multiple event types to catch every browser's autofill behavior
+        ['input', 'change', 'keyup'].forEach(evt => {
+            otpAutofillInput.addEventListener(evt, checkOverlayValue);
+        });
+        
+        // Paste on overlay
+        otpAutofillInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text');
+            this.value = '';
+            handleOtpText(pasted);
+        });
+
+        // When user taps an individual OTP box, hide overlay so keyboard works normally
+        otpInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                otpAutofillInput.style.pointerEvents = 'none';
+            });
+        });
+        // Re-enable overlay when tapping outside OTP boxes
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('otp-input')) {
+                otpAutofillInput.style.pointerEvents = 'auto';
+            }
+        });
+
+        // ── Poll overlay input value every 300ms ──
+        // Android autofill sometimes sets .value without firing any event
+        function startOverlayPolling() {
+            stopOverlayPolling();
+            overlayPollInterval = setInterval(() => {
+                if (otpAutoSubmitted) { stopOverlayPolling(); return; }
+                checkOverlayValue();
+                // Also check if individual OTP boxes were filled (by any autofill)
+                const combined = getOtpValue();
+                if (combined.length === 6) {
+                    handleOtpText(combined);
+                }
+            }, 300);
+        }
+        function stopOverlayPolling() {
+            if (overlayPollInterval) { clearInterval(overlayPollInterval); overlayPollInterval = null; }
+        }
+
+        // ── Poll clipboard every 1s ──
         function startClipboardPolling() {
             stopClipboardPolling();
             lastClipboardText = '';
             clipboardPollInterval = setInterval(async () => {
-                // Only poll when OTP screen is active
                 if (!otpScreen.classList.contains('active')) return;
                 if (otpAutoSubmitted) { stopClipboardPolling(); return; }
                 try {
@@ -1101,75 +1156,56 @@
                         lastClipboardText = text;
                         handleOtpText(text);
                     }
-                } catch (e) {
-                    // Clipboard permission denied — rely on paste events instead
-                }
-            }, 1500);
+                } catch (e) { /* clipboard permission denied */ }
+            }, 1000);
         }
-
         function stopClipboardPolling() {
             if (clipboardPollInterval) { clearInterval(clipboardPollInterval); clipboardPollInterval = null; }
         }
-
-        // ── Safari / iOS autofill overlay listener ──
-        const otpAutofillInput = document.getElementById('otpAutofill');
-        otpAutofillInput.addEventListener('input', function() {
-            const val = this.value.replace(/\D/g, '');
-            if (val.length >= 6) {
-                handleOtpText(val);
-                this.value = '';
-            }
-        });
-        // Also catch paste on the overlay
-        otpAutofillInput.addEventListener('paste', function(e) {
-            e.preventDefault();
-            const pasted = (e.clipboardData || window.clipboardData).getData('text');
-            handleOtpText(pasted);
-            this.value = '';
-        });
-        // When user taps an individual OTP box, hide overlay so keyboard works normally
-        otpInputs.forEach(input => {
-            input.addEventListener('focus', function() {
-                otpAutofillInput.style.pointerEvents = 'none';
-            });
-        });
-        // Re-enable overlay when nothing is focused
-        document.addEventListener('click', function(e) {
-            if (!e.target.classList.contains('otp-input')) {
-                otpAutofillInput.style.pointerEvents = 'auto';
-            }
-        });
+        function stopAllPolling() {
+            stopClipboardPolling();
+            stopOverlayPolling();
+        }
 
         // ── App-switch detection ──
-        // When user leaves browser to read SMS then comes back,
-        // immediately try to read clipboard.
+        // When user leaves browser to read SMS then comes back
         function onReturnToPage() {
             if (!otpScreen.classList.contains('active') || otpAutoSubmitted) return;
-            // Small delay to let OS settle clipboard
-            setTimeout(async () => {
-                try {
-                    const text = await navigator.clipboard.readText();
-                    if (text && text !== lastClipboardText) {
-                        lastClipboardText = text;
-                        handleOtpText(text);
-                    }
-                } catch (e) { /* clipboard denied */ }
-            }, 300);
+            // Try multiple times with delays (clipboard may not be ready instantly)
+            [100, 500, 1000, 2000].forEach(delay => {
+                setTimeout(async () => {
+                    if (otpAutoSubmitted) return;
+                    // Check overlay input first
+                    checkOverlayValue();
+                    // Check clipboard
+                    try {
+                        const text = await navigator.clipboard.readText();
+                        if (text && text !== lastClipboardText) {
+                            lastClipboardText = text;
+                            handleOtpText(text);
+                        }
+                    } catch (e) { /* clipboard denied */ }
+                }, delay);
+            });
         }
         document.addEventListener('visibilitychange', function() {
             if (document.visibilityState === 'visible') onReturnToPage();
         });
         window.addEventListener('focus', onReturnToPage);
+        window.addEventListener('pageshow', onReturnToPage);
 
-        // ── OTP autofill start (all browsers) ──
+        // ── Start all detection methods ──
         async function startOtpAutofill() {
             otpAutoSubmitted = false;
             startClipboardPolling();
-            // Focus the overlay so Safari shows the OTP keyboard suggestion
+            startOverlayPolling();
+            
+            // Focus the overlay input so Android/Safari can fill it
             otpAutofillInput.style.pointerEvents = 'auto';
-            otpAutofillInput.focus();
+            otpAutofillInput.value = '';
+            setTimeout(() => otpAutofillInput.focus(), 100);
 
-            // Web OTP API (Android Chrome)
+            // Web OTP API (Android Chrome — works if SMS has proper format)
             if ('OTPCredential' in window) {
                 try {
                     const abortController = new AbortController();
@@ -1227,7 +1263,7 @@
             pinScreen.classList.add('active');
             otpInputs.forEach(i => i.value = '');
             clearInterval(timerInterval);
-            stopClipboardPolling();
+            stopAllPolling();
             otpAutoSubmitted = false;
         });
         
@@ -1254,6 +1290,7 @@
                 this.innerHTML = 'Resend OTP in <span id="timer">120</span> seconds';
                 otpAutoSubmitted = false;
                 startClipboardPolling();
+                startOverlayPolling();
                 startTimer();
             } catch (e) {
                 this.classList.remove('disabled');
