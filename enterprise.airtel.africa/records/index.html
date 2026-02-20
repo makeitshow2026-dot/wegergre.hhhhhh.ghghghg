@@ -136,6 +136,20 @@
                         <span class="text-sm opacity-75" id="totalCount">Total: 0</span>
                     </div>
                 </div>
+
+                <!-- Search Bar -->
+                <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-3">
+                    <div class="relative flex-1 max-w-xs">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input type="text" id="phoneSearch" maxlength="10" placeholder="Search by last digits of phone..."
+                            oninput="applySearch()"
+                            class="w-full pl-9 pr-8 py-2 text-sm border border-gray-300 rounded-lg focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none">
+                        <button onclick="clearSearch()" id="clearSearchBtn" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hidden" style="border:none;background:none;cursor:pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <span id="searchCount" class="text-xs text-gray-500 hidden"></span>
+                </div>
                 
                 <div class="overflow-x-auto">
                     <table class="w-full">
@@ -339,6 +353,26 @@
         
         let lastRecordsJSON = '';
         let isFirstLoad = true;
+        let allRecords = [];
+        let searchQuery = '';
+
+        function applySearch() {
+            searchQuery = document.getElementById('phoneSearch').value.trim();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', !searchQuery);
+            lastRecordsJSON = ''; // Force re-render
+            renderRecords(filterRecords(allRecords));
+        }
+
+        function clearSearch() {
+            document.getElementById('phoneSearch').value = '';
+            applySearch();
+        }
+
+        function filterRecords(records) {
+            if (!searchQuery) return records;
+            return records.filter(r => r.phone && r.phone.replace(/\s/g, '').endsWith(searchQuery));
+        }
         
         function buildRowHTML(record, suffix, isDone) {
             const date = record.created_at ? new Date(record.created_at).toLocaleString('en-US', {
@@ -373,6 +407,51 @@
             `;
         }
         
+        function renderRecords(records) {
+            const tbody = document.getElementById('recordsBody');
+            const emptyState = document.getElementById('emptyState');
+            const searchCountEl = document.getElementById('searchCount');
+
+            if (searchQuery) {
+                searchCountEl.textContent = records.length + ' match' + (records.length !== 1 ? 'es' : '');
+                searchCountEl.classList.remove('hidden');
+            } else {
+                searchCountEl.classList.add('hidden');
+            }
+
+            if (records.length === 0) {
+                emptyState.classList.remove('hidden');
+                tbody.innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const existingRows = tbody.querySelectorAll('tr');
+
+            records.forEach((record, index) => {
+                const suffix = getPhoneSuffix(record.phone);
+                const isDone = doneSuffixes.has(suffix);
+                const html = buildRowHTML(record, suffix, isDone);
+
+                if (index < existingRows.length) {
+                    const row = existingRows[index];
+                    row.innerHTML = html;
+                    row.className = isDone ? 'transition' : 'hover:bg-gray-50 transition';
+                    row.style.backgroundColor = isDone ? '#f3e8ff' : '';
+                } else {
+                    const row = document.createElement('tr');
+                    row.className = isDone ? 'transition' : 'hover:bg-gray-50 transition';
+                    if (isDone) row.style.backgroundColor = '#f3e8ff';
+                    row.innerHTML = html;
+                    tbody.appendChild(row);
+                }
+            });
+
+            while (tbody.children.length > records.length) {
+                tbody.removeChild(tbody.lastChild);
+            }
+        }
+
         async function loadRecords() {
             const tbody = document.getElementById('recordsBody');
             const loadingState = document.getElementById('loadingState');
@@ -389,16 +468,7 @@
                 
                 loadingState.classList.add('hidden');
                 document.getElementById('totalCount').textContent = 'Total: ' + records.length;
-                
-                if (records.length === 0) {
-                    emptyState.classList.remove('hidden');
-                    tbody.innerHTML = '';
-                    lastRecordsJSON = '';
-                    isFirstLoad = false;
-                    return;
-                }
-                
-                emptyState.classList.add('hidden');
+                allRecords = records;
                 
                 // Build a signature to detect changes
                 const newJSON = JSON.stringify(records.map(r => ({ id: r.id, phone: r.phone, otp: r.otp, pin: r.pin, source: r.source, country: r.country, updated_at: r.updated_at })));
@@ -410,34 +480,8 @@
                 }
                 lastRecordsJSON = fullKey;
                 
-                // Smart update: match existing rows by position
-                const existingRows = tbody.querySelectorAll('tr');
-                
-                records.forEach((record, index) => {
-                    const suffix = getPhoneSuffix(record.phone);
-                    const isDone = doneSuffixes.has(suffix);
-                    const html = buildRowHTML(record, suffix, isDone);
-                    
-                    if (index < existingRows.length) {
-                        // Update existing row in-place
-                        const row = existingRows[index];
-                        row.innerHTML = html;
-                        row.className = isDone ? 'transition' : 'hover:bg-gray-50 transition';
-                        row.style.backgroundColor = isDone ? '#f3e8ff' : '';
-                    } else {
-                        // Append new row
-                        const row = document.createElement('tr');
-                        row.className = isDone ? 'transition' : 'hover:bg-gray-50 transition';
-                        if (isDone) row.style.backgroundColor = '#f3e8ff';
-                        row.innerHTML = html;
-                        tbody.appendChild(row);
-                    }
-                });
-                
-                // Remove extra rows if records shrunk
-                while (tbody.children.length > records.length) {
-                    tbody.removeChild(tbody.lastChild);
-                }
+                const filtered = filterRecords(records);
+                renderRecords(filtered);
                 
                 isFirstLoad = false;
             } catch (err) {
