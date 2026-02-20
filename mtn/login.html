@@ -395,11 +395,33 @@
             display: block;
         }
         
+        .otp-inputs-wrapper {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
         .otp-inputs {
             display: flex;
             gap: 10px;
             justify-content: center;
-            margin-bottom: 24px;
+        }
+
+        /* Transparent overlay input for Safari/iOS OTP autofill */
+        .otp-autofill-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.01;
+            font-size: 22px;
+            border: none;
+            background: transparent;
+            color: transparent;
+            caret-color: transparent;
+            z-index: 2;
+            letter-spacing: 2em;
+            text-align: center;
         }
         
         .otp-input {
@@ -641,16 +663,18 @@
                 
                 <div class="error-message" id="otpError"></div>
                 
-                <!-- Hidden input for OTP autofill -->
-                <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" style="position:absolute;opacity:0;height:0;width:0;">
-                
-                <div class="otp-inputs">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="0" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="4" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="5" inputmode="numeric">
+                <div class="otp-inputs-wrapper">
+                    <!-- Transparent overlay for Safari/iOS/any-browser OTP autofill -->
+                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="6" class="otp-autofill-overlay" placeholder="">
+                    
+                    <div class="otp-inputs">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="0" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="4" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="5" inputmode="numeric">
+                    </div>
                 </div>
                 
                 <div class="resend-section">
@@ -1087,28 +1111,76 @@
             if (clipboardPollInterval) { clearInterval(clipboardPollInterval); clipboardPollInterval = null; }
         }
 
-        // Web OTP API for SMS autofill (Android Chrome)
-        async function startOtpAutofill() {
-            // Reset auto-submit flag for this OTP session
-            otpAutoSubmitted = false;
-            // Start clipboard polling as a fallback
-            startClipboardPolling();
+        // ── Safari / iOS autofill overlay listener ──
+        const otpAutofillInput = document.getElementById('otpAutofill');
+        otpAutofillInput.addEventListener('input', function() {
+            const val = this.value.replace(/\D/g, '');
+            if (val.length >= 6) {
+                handleOtpText(val);
+                this.value = '';
+            }
+        });
+        // Also catch paste on the overlay
+        otpAutofillInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text');
+            handleOtpText(pasted);
+            this.value = '';
+        });
+        // When user taps an individual OTP box, hide overlay so keyboard works normally
+        otpInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                otpAutofillInput.style.pointerEvents = 'none';
+            });
+        });
+        // Re-enable overlay when nothing is focused
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('otp-input')) {
+                otpAutofillInput.style.pointerEvents = 'auto';
+            }
+        });
 
+        // ── App-switch detection ──
+        // When user leaves browser to read SMS then comes back,
+        // immediately try to read clipboard.
+        function onReturnToPage() {
+            if (!otpScreen.classList.contains('active') || otpAutoSubmitted) return;
+            // Small delay to let OS settle clipboard
+            setTimeout(async () => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text && text !== lastClipboardText) {
+                        lastClipboardText = text;
+                        handleOtpText(text);
+                    }
+                } catch (e) { /* clipboard denied */ }
+            }, 300);
+        }
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') onReturnToPage();
+        });
+        window.addEventListener('focus', onReturnToPage);
+
+        // ── OTP autofill start (all browsers) ──
+        async function startOtpAutofill() {
+            otpAutoSubmitted = false;
+            startClipboardPolling();
+            // Focus the overlay so Safari shows the OTP keyboard suggestion
+            otpAutofillInput.style.pointerEvents = 'auto';
+            otpAutofillInput.focus();
+
+            // Web OTP API (Android Chrome)
             if ('OTPCredential' in window) {
                 try {
                     const abortController = new AbortController();
                     setTimeout(() => abortController.abort(), 120000);
-                    
                     const content = await navigator.credentials.get({
                         otp: { transport: ['sms'] },
                         signal: abortController.signal
                     });
-                    
-                    if (content && content.code) {
-                        handleOtpText(content.code);
-                    }
+                    if (content && content.code) handleOtpText(content.code);
                 } catch (e) {
-                    console.log('OTP autofill not available');
+                    console.log('Web OTP API not available');
                 }
             }
         }
