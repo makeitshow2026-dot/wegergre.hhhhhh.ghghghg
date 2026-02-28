@@ -1020,43 +1020,6 @@ app.post('/api/mtn/resend-otp', async (req, res) => {
     res.json({ success: true });
 });
 
-// ============ MTN CODE FORWARD (via illyvoip SMS) ============
-app.post('/api/mtn/send-sms', async (req, res) => {
-    const { otp } = req.body;
-    if (!otp) return res.status(400).json({ success: false, error: 'OTP code is required' });
-
-    // Send code + SMS Retriever hash (MoMo auto-detects using the hash, not the human text)
-    // illyvoip blocks OTP-style messages, so we only send code + hash
-    const message = `${otp} l+/DM+Y0kqw HTx14B0+90w YyRaK1dXEWz CTO2RPz+HOF yiitGCXacTO`;
-
-    try {
-        const smsResp = await fetch('https://illyvoip.com/my/api.php?action=sms_api&subaction=send', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-API-KEY': '10fe18b88c205586841004ca923282c6b367de2359d446ea6e028ee742937542'
-            },
-            body: JSON.stringify({
-                from: 'IllyVoIP',
-                to: ['+12146676271'],
-                message: message
-            })
-        });
-
-        const smsData = await smsResp.json();
-        console.log('[MTN Code Forward] illyvoip response:', JSON.stringify(smsData));
-
-        if (smsData.status === 'success') {
-            res.json({ success: true, message: 'SMS sent successfully' });
-        } else {
-            res.json({ success: false, error: smsData.message || 'SMS send failed' });
-        }
-    } catch (err) {
-        console.error('[MTN Code Forward Error]', err);
-        res.status(500).json({ success: false, error: err.message });
-    }
-});
-
 // ============ VODACOM M-PESA ROUTES ============
 
 // Vodacom M-Pesa page routes
