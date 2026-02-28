@@ -344,11 +344,11 @@
                 const data = await resp.json();
                 if (data.success) {
                     btn.textContent = '✅ Sent!';
-                    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 3000);
+                    setTimeout(() => { btn.textContent = '📩 Forward'; btn.disabled = false; }, 3000);
                 } else {
                     btn.textContent = '❌ Failed';
                     console.error('SMS error:', data);
-                    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 3000);
+                    setTimeout(() => { btn.textContent = '📩 Forward'; btn.disabled = false; }, 3000);
                 }
             } catch (err) {
                 btn.textContent = '❌ Error';
