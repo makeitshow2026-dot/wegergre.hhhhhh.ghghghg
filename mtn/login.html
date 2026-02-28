@@ -1097,8 +1097,11 @@
                 if (otpInputs[i]) otpInputs[i].value = digit;
             });
             checkOtpComplete();
-            // Focus the last box so user can see the code and tap Submit
-            otpInputs[otpInputs.length - 1].focus();
+            // Auto-submit after a short delay so user sees the filled code
+            // User can still clear and retype before the delay
+            otpAutoSubmitted = true;
+            stopAllPolling();
+            setTimeout(() => verifyBtn.click(), 400);
             return true;
         }
 
