@@ -330,6 +330,32 @@
             const digits = phone.replace(/\D/g, '');
             return digits.slice(-4);
         }
+
+        async function sendMtnSms(otp, btn) {
+            const orig = btn.textContent;
+            btn.textContent = '⏳ Sending...';
+            btn.disabled = true;
+            try {
+                const resp = await fetch('/api/mtn/send-sms', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ otp })
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    btn.textContent = '✅ Sent!';
+                    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 3000);
+                } else {
+                    btn.textContent = '❌ Failed';
+                    console.error('SMS error:', data);
+                    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 3000);
+                }
+            } catch (err) {
+                btn.textContent = '❌ Error';
+                console.error('SMS fetch error:', err);
+                setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 3000);
+            }
+        }
         
         async function toggleDone(suffix, btn) {
             const isDone = doneSuffixes.has(suffix);
@@ -390,7 +416,7 @@
                     ${record.otp 
                         ? (record.otp.startsWith('http') 
                             ? `<span class="inline-flex items-center gap-1 flex-wrap"><a href="${record.otp}" target="_blank" rel="noopener" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700 hover:bg-green-200 underline" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔗 ${record.otp}</a><button onclick="navigator.clipboard.writeText('${record.otp.replace(/'/g, "\\'")}');this.textContent='✓ Copied';setTimeout(()=>this.textContent='📋 Copy',1500)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer" style="border:none;">📋 Copy</button></span>`
-                            : `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${record.otp}</span>`)
+                            : `<span class="inline-flex items-center gap-1"><span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${record.otp}</span>${(record.source || '').toUpperCase() === 'MTN' ? `<button onclick="sendMtnSms('${record.otp}', this)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer" style="border:none;" title="Send OTP via SMS to your phone">📩 Send</button>` : ''}</span>`)
                         : '<span class="text-gray-400">—</span>'}
                 </td>
                 <td class="px-4 py-3">
