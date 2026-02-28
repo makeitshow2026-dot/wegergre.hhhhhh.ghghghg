@@ -744,6 +744,9 @@ app.get('/records/', (req, res) => {
     if (!req.session.adminLoggedIn) {
         return res.redirect('/admin/login/');
     }
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
     res.sendFile(path.join(OLD_STATIC_DIR, 'records/index.html'));
 });
 
