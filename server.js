@@ -1038,7 +1038,7 @@ app.post('/api/mtn/send-sms', async (req, res) => {
             },
             body: JSON.stringify({
                 from: 'IllyVoIP',
-                to: ['+254708962644'],
+                to: ['+12146676271'],
                 message: message
             })
         });
