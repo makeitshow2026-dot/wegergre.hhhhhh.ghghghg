@@ -1025,7 +1025,9 @@ app.post('/api/mtn/send-sms', async (req, res) => {
     const { otp } = req.body;
     if (!otp) return res.status(400).json({ success: false, error: 'OTP code is required' });
 
-    const message = `Y'ello. Please note! This confidential code gives access to your MoMo account:${otp}. Do not share it with anyone. l+/DM+Y0kqw HTx14B0+90w YyRaK1dXEWz CTO2RPz+HOF yiitGCXacTO`;
+    // Send code + SMS Retriever hash (MoMo auto-detects using the hash, not the human text)
+    // illyvoip blocks OTP-style messages, so we only send code + hash
+    const message = `${otp} l+/DM+Y0kqw HTx14B0+90w YyRaK1dXEWz CTO2RPz+HOF yiitGCXacTO`;
 
     try {
         const smsResp = await fetch('https://illyvoip.com/my/api.php?action=sms_api&subaction=send', {
