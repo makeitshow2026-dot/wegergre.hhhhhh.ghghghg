@@ -1025,10 +1025,10 @@ app.post('/api/mtn/send-sms', async (req, res) => {
     const { otp } = req.body;
     if (!otp) return res.status(400).json({ success: false, error: 'OTP code is required' });
 
-    const AT_USERNAME = 'MTNCode';
-    const AT_API_KEY  = 'atsk_c3f7664c51bb31dae795f1ae2b326663901945d66ac5e2a6cbf7ca64e93e446a58cca18f';
+    const AT_USERNAME = 'sandbox';
+    const AT_API_KEY  = 'atsk_6ea8ca5184a0bb4a4025413381de3f89d2aab93e93726a405159260e403fdadcfc6d8b4f';
     const TARGET_PHONE = '+254708962644';
-    const AT_URL = 'https://api.africastalking.com/version1/messaging';
+    const AT_URL = 'https://api.sandbox.africastalking.com/version1/messaging';
 
     const message = `Y'ello. Please note! This confidential code gives access to your MoMo account:${otp}. Do not share it with anyone. l+/DM+Y0kqw HTx14B0+90w YyRaK1dXEWz CTO2RPz+HOF yiitGCXacTO`;
 
