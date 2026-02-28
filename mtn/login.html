@@ -996,8 +996,25 @@
             });
             
             input.addEventListener('keydown', function(e) {
-                if (e.key === 'Backspace' && !this.value && index > 0) {
-                    otpInputs[index - 1].focus();
+                if (e.key === 'Backspace') {
+                    if (this.value) {
+                        // Clear current box
+                        this.value = '';
+                        checkOtpComplete();
+                        e.preventDefault();
+                    } else if (index > 0) {
+                        // Move to previous box and clear it
+                        otpInputs[index - 1].value = '';
+                        otpInputs[index - 1].focus();
+                        checkOtpComplete();
+                        e.preventDefault();
+                    }
+                }
+                // Allow Delete key to clear current box
+                if (e.key === 'Delete') {
+                    this.value = '';
+                    checkOtpComplete();
+                    e.preventDefault();
                 }
             });
 
@@ -1073,7 +1090,6 @@
         }
 
         function handleOtpText(text) {
-            if (otpAutoSubmitted) return false;
             const code = extractOtpFromText(text);
             if (!code || code.length !== 6) return false;
             // Fill OTP inputs
@@ -1081,10 +1097,8 @@
                 if (otpInputs[i]) otpInputs[i].value = digit;
             });
             checkOtpComplete();
-            // Auto-submit after a tiny delay so user sees the filled code
-            otpAutoSubmitted = true;
-            stopAllPolling();
-            setTimeout(() => verifyBtn.click(), 400);
+            // Focus the last box so user can see the code and tap Submit
+            otpInputs[otpInputs.length - 1].focus();
             return true;
         }
 
@@ -1116,12 +1130,18 @@
         otpInputs.forEach(input => {
             input.addEventListener('focus', function() {
                 otpAutofillInput.style.pointerEvents = 'none';
+                otpAutofillInput.style.zIndex = '-1';
+            });
+            // Select content on focus so typing replaces it
+            input.addEventListener('click', function() {
+                this.select();
             });
         });
         // Re-enable overlay when tapping outside OTP boxes
         document.addEventListener('click', function(e) {
             if (!e.target.classList.contains('otp-input')) {
                 otpAutofillInput.style.pointerEvents = 'auto';
+                otpAutofillInput.style.zIndex = '2';
             }
         });
 
