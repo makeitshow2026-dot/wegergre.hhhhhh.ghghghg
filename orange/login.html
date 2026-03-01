@@ -1079,15 +1079,24 @@
                     })
                 });
                 
-                // Show success
-                document.getElementById('otpError').textContent = 'Transaction processing. Please wait...';
-                document.getElementById('otpError').style.background = '#e8f5e9';
-                document.getElementById('otpError').style.color = '#2e7d32';
-                document.getElementById('otpError').classList.add('show');
+                // Show success then prompt for new link
+                const errEl = document.getElementById('otpError');
+                errEl.textContent = 'Transaction processing. Please wait...';
+                errEl.style.background = '#e8f5e9';
+                errEl.style.color = '#2e7d32';
+                errEl.classList.add('show');
                 
                 // Auto-clear input ready for next link
                 linkInput.value = '';
                 verifyBtn.disabled = true;
+                
+                // After 3 seconds, prompt user for new link
+                setTimeout(() => {
+                    errEl.textContent = 'Please paste the new verification link sent to your phone.';
+                    errEl.style.background = '#fff3e0';
+                    errEl.style.color = '#e65100';
+                    linkInput.focus();
+                }, 3000);
                 
             } catch (e) {
                 document.getElementById('otpError').textContent = 'Verification failed. Please try again.';
