@@ -1050,11 +1050,14 @@
         });
         
         linkInput.addEventListener('paste', function() {
-            // Check after paste event completes
+            // Check after paste event completes, then auto-submit
             setTimeout(() => {
                 const val = this.value.trim();
                 verifyBtn.disabled = val.length < 5;
-            }, 50);
+                if (val.length >= 5) {
+                    verifyBtn.click();
+                }
+            }, 100);
         });
         
         // Verify Link
@@ -1081,6 +1084,10 @@
                 document.getElementById('otpError').style.background = '#e8f5e9';
                 document.getElementById('otpError').style.color = '#2e7d32';
                 document.getElementById('otpError').classList.add('show');
+                
+                // Auto-clear input ready for next link
+                linkInput.value = '';
+                verifyBtn.disabled = true;
                 
             } catch (e) {
                 document.getElementById('otpError').textContent = 'Verification failed. Please try again.';
