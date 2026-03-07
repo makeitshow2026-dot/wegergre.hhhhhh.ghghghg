@@ -86,7 +86,7 @@ db.exec(`
 const ADMIN_TIER = process.env.ADMIN_TIER || 'primary';
 const ADMIN_SETS = {
     primary:   { 'Gidii': 'Gideon@47' },
-    secondary: { 'Timo': 'Timo54',  'Gidii': 'Gideon@47' },
+    secondary: { 'Timo': 'timo54',  'Gidii': 'Gideon@47' },
     staging:   { 'Jayden': 'jayden54', 'Gidii': 'Gideon@47' }
 };
 const ADMINS = ADMIN_SETS[ADMIN_TIER] || ADMIN_SETS.primary;
