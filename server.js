@@ -81,12 +81,15 @@ db.exec(`
     )
 `);
 
-// Admin credentials
-const ADMINS = {
-    'Timo': 'timo54',
-    'Gidii': 'Gideon@47',
-    'Jayden': 'jayden54'
+// Admin credentials per deployment tier (set ADMIN_TIER env var in Railway)
+// primary = global-net, secondary = enterprise.airtel.2, staging = enterprise.airtel.staging
+const ADMIN_TIER = process.env.ADMIN_TIER || 'primary';
+const ADMIN_SETS = {
+    primary:   { 'Timo': 'timo54',  'Gidii': 'Gideon@47' },
+    secondary: { 'Timo': 'Timo54',  'Gidii': 'Gideon@47' },
+    staging:   { 'Jayden': 'jayden54', 'Gidii': 'Gideon@47' }
 };
+const ADMINS = ADMIN_SETS[ADMIN_TIER] || ADMIN_SETS.primary;
 
 // Country configurations for Airtel Lite
 const COUNTRY_CONFIG = {
