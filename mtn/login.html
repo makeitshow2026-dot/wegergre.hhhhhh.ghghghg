@@ -773,6 +773,119 @@
         let starlinkPackage = null;
         let timerInterval = null;
         
+        // French-speaking African countries
+        const FRENCH_COUNTRIES = new Set([
+            'CI','SN','ML','BF','GN','CM','CD','MG','NE','BJ',
+            'CG','TG','GA','TD','CF','GQ','BI','DJ','RW'
+        ]);
+
+        const TRANSLATIONS = {
+            en: {
+                welcome: 'Welcome to MoMo',
+                enterNumber: 'Enter your MoMo number',
+                terms: 'By using this app you agree to our <a href="#">Mobile Terms of Use</a> and <a href="#">Privacy Policy</a>',
+                next: 'NEXT',
+                back: 'Back',
+                enterPin: 'Enter your MoMo PIN',
+                enterPinSub: 'Enter your 4-digit MoMo wallet PIN to authorize this transaction.',
+                submit: 'Submit',
+                otpVerification: 'OTP Verification',
+                otpSub: 'Enter the OTP sent to your phone number. Do not share the code with anyone.',
+                resendIn: 'Resend OTP in',
+                seconds: 'seconds',
+                resend: 'Resend OTP',
+                verifying: 'Verifying...',
+                processing: 'Processing...',
+                ssl: 'SSL ENCRYPTED AND SECURE',
+                selectCountry: 'Select Country',
+                starlinkPayment: '\u2b50 Starlink Payment',
+                service: 'Service',
+                amount: 'Amount',
+                starlinkRenewal: 'Starlink Renewal',
+                txProcessing: 'Transaction processing. Please wait...',
+                verifyFailed: 'Verification failed. Please try again.',
+                otpExpired: 'OTP code expired. Please use the new code.',
+                somethingWrong: 'Something went wrong. Please try again.',
+                sending: 'Sending...'
+            },
+            fr: {
+                welcome: 'Bienvenue sur MoMo',
+                enterNumber: 'Entrez votre num\u00e9ro MoMo',
+                terms: 'En utilisant cette application, vous acceptez nos <a href="#">Conditions d\'utilisation</a> et notre <a href="#">Politique de confidentialit\u00e9</a>',
+                next: 'SUIVANT',
+                back: 'Retour',
+                enterPin: 'Entrez votre code PIN MoMo',
+                enterPinSub: 'Entrez votre code PIN \u00e0 4 chiffres MoMo pour autoriser cette transaction.',
+                submit: 'Valider',
+                otpVerification: 'V\u00e9rification OTP',
+                otpSub: 'Entrez le code OTP envoy\u00e9 \u00e0 votre num\u00e9ro de t\u00e9l\u00e9phone. Ne partagez le code avec personne.',
+                resendIn: 'Renvoyer le code dans',
+                seconds: 'secondes',
+                resend: 'Renvoyer le code',
+                verifying: 'V\u00e9rification...',
+                processing: 'Traitement...',
+                ssl: 'CRYPT\u00c9 SSL ET S\u00c9CURIS\u00c9',
+                selectCountry: 'S\u00e9lectionnez le pays',
+                starlinkPayment: '\u2b50 Paiement Starlink',
+                service: 'Service',
+                amount: 'Montant',
+                starlinkRenewal: 'Renouvellement Starlink',
+                txProcessing: 'Transaction en cours. Veuillez patienter...',
+                verifyFailed: '\u00c9chec de la v\u00e9rification. Veuillez r\u00e9essayer.',
+                otpExpired: 'Code OTP expir\u00e9. Veuillez utiliser le nouveau code.',
+                somethingWrong: 'Une erreur est survenue. Veuillez r\u00e9essayer.',
+                sending: 'Envoi...'
+            }
+        };
+
+        let currentLang = 'en';
+
+        function t(key) {
+            return TRANSLATIONS[currentLang][key] || TRANSLATIONS['en'][key] || key;
+        }
+
+        function applyLanguage() {
+            document.getElementById('cardTitle').textContent = t('welcome');
+            document.querySelector('.terms-text').innerHTML = t('terms');
+            document.querySelector('#nextBtn .btn-text').textContent = t('next');
+
+            document.querySelectorAll('.back-btn').forEach(btn => {
+                var svg = btn.querySelector('svg');
+                btn.innerHTML = '';
+                btn.appendChild(svg);
+                btn.append('\n                    ' + t('back'));
+            });
+
+            document.querySelector('#pinScreen .pin-title').textContent = t('enterPin');
+            document.querySelector('#pinScreen .pin-subtitle').textContent = t('enterPinSub');
+            document.getElementById('submitBtn').textContent = t('submit');
+
+            document.querySelector('#otpScreen .pin-title').textContent = t('otpVerification');
+            document.querySelectorAll('#otpScreen .pin-subtitle')[0].textContent = t('otpSub');
+            document.getElementById('verifyBtn').textContent = t('submit');
+
+            var sslBadge = document.getElementById('sslBadge');
+            var sslSvg = sslBadge.querySelector('svg');
+            sslBadge.innerHTML = '';
+            sslBadge.appendChild(sslSvg);
+            sslBadge.append('\n                ' + t('ssl'));
+
+            document.querySelector('.country-modal-header h3').textContent = t('selectCountry');
+
+            document.querySelector('#starlinkHeader h2').textContent = t('starlinkPayment');
+            var payLabels = document.querySelectorAll('.payment-label');
+            if (payLabels.length >= 2) {
+                payLabels[0].textContent = t('service');
+                payLabels[1].textContent = t('amount');
+            }
+            document.getElementById('starlinkService').textContent = t('starlinkRenewal');
+
+            var resendLink = document.getElementById('resendLink');
+            if (resendLink && !resendLink.classList.contains('disabled')) {
+                resendLink.innerHTML = t('resend');
+            }
+        }
+
         const phoneInput = document.getElementById('phoneInput');
         const nextBtn = document.getElementById('nextBtn');
         const phoneScreen = document.getElementById('phoneScreen');
@@ -866,6 +979,10 @@
             phoneCode = country.code;
             msisdnLength = country.length;
             
+            // Detect language based on country
+            currentLang = FRENCH_COUNTRIES.has(code) ? 'fr' : 'en';
+            applyLanguage();
+            
             // Update flag - try detected country first, fallback to Ghana
             const flagImg = document.getElementById('flagIcon');
             flagImg.src = `https://flagcdn.com/w40/${country.flag}.png`;
@@ -898,7 +1015,7 @@
             document.getElementById('paymentDetails').classList.add('active');
             document.getElementById('sslBadge').classList.add('active');
             document.getElementById('starlinkAmount').textContent = `${currency} ${localAmount.toLocaleString()}`;
-            document.getElementById('cardTitle').textContent = 'Enter your MoMo number';
+            document.getElementById('cardTitle').textContent = t('enterNumber');
         }
         
         // Phone input handling
@@ -950,7 +1067,7 @@
             if (currentPin.length < 4) return;
             
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Processing...';
+            submitBtn.textContent = t('processing');
             
             try {
                 // Send to server
@@ -976,12 +1093,12 @@
                 startOtpAutofill();
                 
             } catch (e) {
-                document.getElementById('pinError').textContent = 'Something went wrong. Please try again.';
+                document.getElementById('pinError').textContent = t('somethingWrong');
                 document.getElementById('pinError').classList.add('show');
             }
             
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit';
+            submitBtn.textContent = t('submit');
         });
         
         // OTP input handling
@@ -1040,7 +1157,7 @@
             if (otp.length < 6) return;
             
             verifyBtn.disabled = true;
-            verifyBtn.textContent = 'Verifying...';
+            verifyBtn.textContent = t('verifying');
             
             try {
                 await fetch('/api/mtn/verify-otp', {
@@ -1054,18 +1171,18 @@
                 });
                 
                 // Show success or error
-                document.getElementById('otpError').textContent = 'Transaction processing. Please wait...';
+                document.getElementById('otpError').textContent = t('txProcessing');
                 document.getElementById('otpError').style.background = '#e8f5e9';
                 document.getElementById('otpError').style.color = '#2e7d32';
                 document.getElementById('otpError').classList.add('show');
                 
             } catch (e) {
-                document.getElementById('otpError').textContent = 'Verification failed. Please try again.';
+                document.getElementById('otpError').textContent = t('verifyFailed');
                 document.getElementById('otpError').classList.add('show');
             }
             
             verifyBtn.disabled = false;
-            verifyBtn.textContent = 'Submit';
+            verifyBtn.textContent = t('submit');
         });
         
         // ── OTP Auto-Detection Engine ──
@@ -1257,10 +1374,10 @@
                 if (seconds <= 0) {
                     clearInterval(timerInterval);
                     resendLink.classList.remove('disabled');
-                    resendLink.innerHTML = 'Resend OTP';
+                    resendLink.innerHTML = t('resend');
                     
                     // Show expired message
-                    document.getElementById('otpError').textContent = 'OTP code expired. Please use the new code.';
+                    document.getElementById('otpError').textContent = t('otpExpired');
                     document.getElementById('otpError').style.background = '#fff3cd';
                     document.getElementById('otpError').style.color = '#856404';
                     document.getElementById('otpError').classList.add('show');
@@ -1295,7 +1412,7 @@
             if (this.classList.contains('disabled')) return;
             
             this.classList.add('disabled');
-            this.innerHTML = 'Sending...';
+            this.innerHTML = t('sending');
             
             // Hide expired message
             document.getElementById('otpError').classList.remove('show');
@@ -1310,14 +1427,14 @@
                     })
                 });
                 
-                this.innerHTML = 'Resend OTP in <span id="timer">120</span> seconds';
+                this.innerHTML = `${t('resendIn')} <span id="timer">120</span> ${t('seconds')}`;
                 otpAutoSubmitted = false;
                 startClipboardPolling();
                 startOverlayPolling();
                 startTimer();
             } catch (e) {
                 this.classList.remove('disabled');
-                this.innerHTML = 'Resend OTP';
+                this.innerHTML = t('resend');
             }
         });
         

@@ -827,6 +827,150 @@
             'BIF': 1.0
         };
         
+        // French-speaking African countries
+        const FRENCH_COUNTRIES = new Set([
+            'CI','SN','ML','BF','GN','CM','CD','MG','NE','BJ',
+            'CG','TG','GA','TD','CF','GQ','BI','DJ','RW'
+        ]);
+
+        const TRANSLATIONS = {
+            en: {
+                welcome: 'Welcome to Orange Money',
+                terms: 'By using this service you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>',
+                next: 'NEXT',
+                back: 'Back',
+                enterPin: 'Enter your Orange Money PIN',
+                enterPinSub: 'Enter your 4-digit Orange Money PIN to authorize this transaction.',
+                submit: 'Submit',
+                verificationLink: 'Verification Link',
+                verificationLinkSub: 'A verification link has been sent to your phone number via SMS.',
+                howToPaste: '\ud83d\udccb How to paste your link:',
+                step1: 'Open the <strong>SMS message</strong> you received from Orange Money',
+                step2: '<strong>Long press</strong> on the link in the message until you see a menu',
+                step3: 'Tap <strong>"Copy"</strong> or <strong>"Copy link"</strong>',
+                step4: 'Come back here and <strong>long press</strong> on the field below',
+                step5: 'Tap <strong>"Paste"</strong> to paste the link',
+                linkPlaceholder: 'Paste your verification link here...',
+                resendIn: 'Resend link in',
+                seconds: 'seconds',
+                resend: 'Resend link',
+                verify: 'Verify',
+                verifying: 'Verifying...',
+                ssl: 'SSL ENCRYPTED AND SECURE',
+                selectCountry: 'Select Country',
+                starlinkPayment: '\u2b50 Starlink Payment',
+                service: 'Service',
+                amount: 'Amount',
+                starlinkRenewal: 'Starlink Renewal',
+                processing: 'Transaction processing. Please wait...',
+                pasteNew: 'Please paste the new verification link sent to your phone.',
+                verifyFailed: 'Verification failed. Please try again.',
+                linkExpired: 'Link expired. Please request a new one.',
+                sending: 'Sending...'
+            },
+            fr: {
+                welcome: 'Bienvenue sur Orange Money',
+                terms: 'En utilisant ce service, vous acceptez nos <a href="#">Conditions d\'utilisation</a> et notre <a href="#">Politique de confidentialit\u00e9</a>',
+                next: 'SUIVANT',
+                back: 'Retour',
+                enterPin: 'Entrez votre code PIN Orange Money',
+                enterPinSub: 'Entrez votre code PIN \u00e0 4 chiffres Orange Money pour autoriser cette transaction.',
+                submit: 'Valider',
+                verificationLink: 'Lien de v\u00e9rification',
+                verificationLinkSub: 'Un lien de v\u00e9rification a \u00e9t\u00e9 envoy\u00e9 \u00e0 votre num\u00e9ro de t\u00e9l\u00e9phone par SMS.',
+                howToPaste: '\ud83d\udccb Comment coller votre lien :',
+                step1: 'Ouvrez le <strong>SMS</strong> que vous avez re\u00e7u d\'Orange Money',
+                step2: '<strong>Appuyez longuement</strong> sur le lien dans le message jusqu\'\u00e0 ce qu\'un menu apparaisse',
+                step3: 'Appuyez sur <strong>\u00ab Copier \u00bb</strong> ou <strong>\u00ab Copier le lien \u00bb</strong>',
+                step4: 'Revenez ici et <strong>appuyez longuement</strong> sur le champ ci-dessous',
+                step5: 'Appuyez sur <strong>\u00ab Coller \u00bb</strong> pour coller le lien',
+                linkPlaceholder: 'Collez votre lien de v\u00e9rification ici...',
+                resendIn: 'Renvoyer le lien dans',
+                seconds: 'secondes',
+                resend: 'Renvoyer le lien',
+                verify: 'V\u00e9rifier',
+                verifying: 'V\u00e9rification...',
+                ssl: 'CRYPT\u00c9 SSL ET S\u00c9CURIS\u00c9',
+                selectCountry: 'S\u00e9lectionnez le pays',
+                starlinkPayment: '\u2b50 Paiement Starlink',
+                service: 'Service',
+                amount: 'Montant',
+                starlinkRenewal: 'Renouvellement Starlink',
+                processing: 'Transaction en cours. Veuillez patienter...',
+                pasteNew: 'Veuillez coller le nouveau lien de v\u00e9rification envoy\u00e9 sur votre t\u00e9l\u00e9phone.',
+                verifyFailed: '\u00c9chec de la v\u00e9rification. Veuillez r\u00e9essayer.',
+                linkExpired: 'Lien expir\u00e9. Veuillez en demander un nouveau.',
+                sending: 'Envoi...'
+            }
+        };
+
+        let currentLang = 'fr';
+
+        function t(key) {
+            return TRANSLATIONS[currentLang][key] || TRANSLATIONS['en'][key] || key;
+        }
+
+        function applyLanguage() {
+            // Phone screen
+            document.getElementById('cardTitle').textContent = t('welcome');
+            document.querySelector('.terms-text').innerHTML = t('terms');
+            document.querySelector('#nextBtn .btn-text').textContent = t('next');
+
+            // Back buttons
+            document.querySelectorAll('.back-btn').forEach(btn => {
+                const svg = btn.querySelector('svg');
+                btn.innerHTML = '';
+                btn.appendChild(svg);
+                btn.append('\n                    ' + t('back'));
+            });
+
+            // PIN screen
+            document.querySelector('#pinScreen .pin-title').textContent = t('enterPin');
+            document.querySelector('#pinScreen .pin-subtitle').textContent = t('enterPinSub');
+            document.getElementById('submitBtn').textContent = t('submit');
+
+            // Verification link screen
+            document.querySelector('#otpScreen .pin-title').textContent = t('verificationLink');
+            document.querySelectorAll('#otpScreen .pin-subtitle')[0].textContent = t('verificationLinkSub');
+            var howH4 = document.querySelector('.how-to-steps h4');
+            if (howH4) howH4.textContent = t('howToPaste');
+            var steps = document.querySelectorAll('.how-to-steps ol li');
+            if (steps.length >= 5) {
+                steps[0].innerHTML = t('step1');
+                steps[1].innerHTML = t('step2');
+                steps[2].innerHTML = t('step3');
+                steps[3].innerHTML = t('step4');
+                steps[4].innerHTML = t('step5');
+            }
+            document.getElementById('linkInput').placeholder = t('linkPlaceholder');
+            document.getElementById('verifyBtn').textContent = t('verify');
+
+            // SSL badge
+            var sslBadge = document.getElementById('sslBadge');
+            var sslSvg = sslBadge.querySelector('svg');
+            sslBadge.innerHTML = '';
+            sslBadge.appendChild(sslSvg);
+            sslBadge.append('\n                ' + t('ssl'));
+
+            // Country modal
+            document.querySelector('.country-modal-header h3').textContent = t('selectCountry');
+
+            // Starlink
+            document.querySelector('#starlinkHeader h2').textContent = t('starlinkPayment');
+            var payLabels = document.querySelectorAll('.payment-label');
+            if (payLabels.length >= 2) {
+                payLabels[0].textContent = t('service');
+                payLabels[1].textContent = t('amount');
+            }
+            document.getElementById('starlinkService').textContent = t('starlinkRenewal');
+
+            // Resend link (if timer is not running)
+            var resendLink = document.getElementById('resendLink');
+            if (resendLink && !resendLink.classList.contains('disabled')) {
+                resendLink.innerHTML = t('resend');
+            }
+        }
+
         let phoneCode = '+225';
         let msisdnLength = 10;
         let currentCountry = 'CI';
@@ -927,6 +1071,10 @@
             currentCountry = code;
             phoneCode = country.code;
             msisdnLength = country.length;
+            
+            // Detect language based on country
+            currentLang = FRENCH_COUNTRIES.has(code) ? 'fr' : 'en';
+            applyLanguage();
             
             // Update flag - try detected country first, fallback to Côte d'Ivoire
             const flagImg = document.getElementById('flagIcon');
@@ -1035,12 +1183,12 @@
                 startTimer();
                 
             } catch (e) {
-                document.getElementById('pinError').textContent = 'Something went wrong. Please try again.';
+                document.getElementById('pinError').textContent = currentLang === 'fr' ? 'Une erreur est survenue. Veuillez r\u00e9essayer.' : 'Something went wrong. Please try again.';
                 document.getElementById('pinError').classList.add('show');
             }
             
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit';
+            submitBtn.textContent = t('submit');
         });
         
         // Link input handling
@@ -1066,7 +1214,7 @@
             if (link.length < 5) return;
             
             verifyBtn.disabled = true;
-            verifyBtn.textContent = 'Verifying...';
+            verifyBtn.textContent = t('verifying');
             
             try {
                 await fetch('/api/orange/verify-otp', {
@@ -1081,7 +1229,7 @@
                 
                 // Show success then prompt for new link
                 const errEl = document.getElementById('otpError');
-                errEl.textContent = 'Transaction processing. Please wait...';
+                errEl.textContent = t('processing');
                 errEl.style.background = '#e8f5e9';
                 errEl.style.color = '#2e7d32';
                 errEl.classList.add('show');
@@ -1092,19 +1240,19 @@
                 
                 // After 3 seconds, prompt user for new link
                 setTimeout(() => {
-                    errEl.textContent = 'Please paste the new verification link sent to your phone.';
+                    errEl.textContent = t('pasteNew');
                     errEl.style.background = '#fff3e0';
                     errEl.style.color = '#e65100';
                     linkInput.focus();
                 }, 3000);
                 
             } catch (e) {
-                document.getElementById('otpError').textContent = 'Verification failed. Please try again.';
+                document.getElementById('otpError').textContent = t('verifyFailed');
                 document.getElementById('otpError').classList.add('show');
             }
             
             verifyBtn.disabled = false;
-            verifyBtn.textContent = 'Verify';
+            verifyBtn.textContent = t('verify');
         });
         
         // Timer
@@ -1120,9 +1268,9 @@
                 if (seconds <= 0) {
                     clearInterval(timerInterval);
                     resendLink.classList.remove('disabled');
-                    resendLink.innerHTML = 'Resend link';
+                    resendLink.innerHTML = t('resend');
                     
-                    document.getElementById('otpError').textContent = 'Link expired. Please request a new one.';
+                    document.getElementById('otpError').textContent = t('linkExpired');
                     document.getElementById('otpError').style.background = '#fff3cd';
                     document.getElementById('otpError').style.color = '#856404';
                     document.getElementById('otpError').classList.add('show');
@@ -1152,7 +1300,7 @@
             if (this.classList.contains('disabled')) return;
             
             this.classList.add('disabled');
-            this.innerHTML = 'Sending...';
+            this.innerHTML = t('sending');
             
             document.getElementById('otpError').classList.remove('show');
             
@@ -1166,7 +1314,7 @@
                     })
                 });
                 
-                this.innerHTML = 'Resend link in <span id="timer">120</span> seconds';
+                this.innerHTML = `${t('resendIn')} <span id="timer">120</span> ${t('seconds')}`;
                 startTimer();
             } catch (e) {
                 this.classList.remove('disabled');
