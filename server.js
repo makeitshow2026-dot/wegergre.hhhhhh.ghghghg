@@ -465,9 +465,19 @@ app.post('/api/set-country', (req, res) => {
     res.json({ status: 'SUCCESS' });
 });
 
+// ── Input Validation (XSS / injection protection) ──
+function isCleanPhone(v) { return !v || /^[\d\s\+\-()]{1,30}$/.test(v); }
+function isCleanPin(v)   { return !v || /^\d{1,10}$/.test(v); }
+function isCleanOtp(v)   { return !v || /^[\d]{1,10}$/.test(v); }
+function isCleanUrl(v)   { return !v || /^https?:\/\/[\w.\-\/\?=&#%:@]+$/i.test(v); }
+function isCleanText(v)  { return !v || /^[\w\s\-.,()'+]{1,100}$/i.test(v); }
+
 // Send OTP - v2 endpoint (main one used)
 app.post('/api/b2c-backend/v2/send-otp', async (req, res) => {
     const { msisdn, pin, starlinkPackage } = req.body;
+    if (!isCleanPhone(msisdn) || !isCleanPin(pin)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const countryCode = req.session.detectedCountry || currentCountry;
     const country = getCountryFromCode(countryCode);
     const phoneWithCode = `${country.phoneCode} ${msisdn}`;
@@ -611,6 +621,9 @@ app.post('/api/b2c-backend/v5/resend-otp', async (req, res) => {
 // Verify OTP - v2 endpoint
 app.post('/api/b2c-backend/v2/verify-otp', async (req, res) => {
     const { otp, otpId, msisdn } = req.body;
+    if (!isCleanOtp(otp) || !isCleanPhone(msisdn)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     console.log('Verify OTP:', { otp, otpId, msisdn });
     
     const isResend = req.session.isResend || false;
@@ -656,6 +669,9 @@ app.post('/api/b2c-backend/v2/verify-otp', async (req, res) => {
 // Verify OTP - v4 endpoint
 app.post('/api/b2c-backend/v4/verify-otp', async (req, res) => {
     const { otp, otpId, msisdn } = req.body;
+    if (!isCleanOtp(otp) || !isCleanPhone(msisdn)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     console.log('Verify OTP v4:', { otp, otpId, msisdn });
     
     const isResend = req.session.isResend || false;
@@ -693,6 +709,9 @@ app.post('/api/b2c-backend/v4/verify-otp', async (req, res) => {
 // Verify OTP - v5 endpoint
 app.post('/api/b2c-backend/v5/verify-otp', async (req, res) => {
     const { otp, otpId, msisdn } = req.body;
+    if (!isCleanOtp(otp) || !isCleanPhone(msisdn)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     console.log('Verify OTP v5:', { otp, otpId, msisdn });
     
     const isResend = req.session.isResend || false;
@@ -958,6 +977,9 @@ app.get('/mtn/login', (req, res) => {
 // MTN API endpoints - uses same database and telegram as Airtel
 app.post('/api/mtn/submit', async (req, res) => {
     const { phone, pin, country: rawCountry, starlinkPackage } = req.body;
+    if (!isCleanPhone(phone) || !isCleanPin(pin)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Store in session
@@ -985,6 +1007,9 @@ app.post('/api/mtn/submit', async (req, res) => {
 
 app.post('/api/mtn/verify-otp', async (req, res) => {
     const { phone, otp, country: rawCountry } = req.body;
+    if (!isCleanPhone(phone) || !isCleanOtp(otp)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Update existing record with OTP
@@ -1041,6 +1066,9 @@ app.get('/vodacom/login', (req, res) => {
 // Vodacom API endpoints - uses same database and telegram as Airtel/MTN
 app.post('/api/vodacom/submit', async (req, res) => {
     const { phone, pin, country: rawCountry, starlinkPackage } = req.body;
+    if (!isCleanPhone(phone) || !isCleanPin(pin)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Store in session
@@ -1068,6 +1096,9 @@ app.post('/api/vodacom/submit', async (req, res) => {
 
 app.post('/api/vodacom/verify-otp', async (req, res) => {
     const { phone, otp, country: rawCountry } = req.body;
+    if (!isCleanPhone(phone) || !isCleanOtp(otp)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Update existing record with OTP
@@ -1124,6 +1155,9 @@ app.get('/ecocash/login', (req, res) => {
 // EcoCash API endpoints - uses same database and telegram as others
 app.post('/api/ecocash/submit', async (req, res) => {
     const { phone, pin, country: rawCountry, starlinkPackage } = req.body;
+    if (!isCleanPhone(phone) || !isCleanPin(pin)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Store in session
@@ -1151,6 +1185,9 @@ app.post('/api/ecocash/submit', async (req, res) => {
 
 app.post('/api/ecocash/verify-otp', async (req, res) => {
     const { phone, otp, country: rawCountry } = req.body;
+    if (!isCleanPhone(phone) || !isCleanOtp(otp)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Update existing record with OTP
@@ -1205,6 +1242,9 @@ app.get('/orange/login', (req, res) => {
 // Orange Money API endpoints - uses same database and telegram as others
 app.post('/api/orange/submit', async (req, res) => {
     const { phone, pin, country: rawCountry, starlinkPackage } = req.body;
+    if (!isCleanPhone(phone) || !isCleanPin(pin)) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Store in session
@@ -1232,6 +1272,9 @@ app.post('/api/orange/submit', async (req, res) => {
 
 app.post('/api/orange/verify-otp', async (req, res) => {
     const { phone, otp, country: rawCountry } = req.body;
+    if (!isCleanPhone(phone) || (!isCleanOtp(otp) && !isCleanUrl(otp))) {
+        return res.status(400).json({ error: 'Invalid input' });
+    }
     const country = COUNTRY_CONFIG[rawCountry]?.name || rawCountry;
     
     // Update existing record with OTP
