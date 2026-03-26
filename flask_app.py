@@ -709,6 +709,16 @@ def mark_undone():
     conn.close()
     return jsonify({'success': True})
 
+@app.route('/api/admin/clear-records', methods=['POST'])
+@admin_required
+def clear_records():
+    conn = get_db()
+    conn.execute('DELETE FROM applications')
+    conn.execute('DELETE FROM done_phones')
+    conn.commit()
+    conn.close()
+    return jsonify({'success': True})
+
 @app.route('/api/admin/telegram-status')
 @admin_required
 def telegram_status():

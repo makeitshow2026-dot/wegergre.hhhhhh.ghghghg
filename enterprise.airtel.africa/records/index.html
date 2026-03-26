@@ -129,9 +129,12 @@
             <div class="bg-white rounded-xl card-shadow overflow-hidden">
                 <div class="airtel-gradient text-white px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold">All Applications</h2>
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
                         <button onclick="loadRecords()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded text-sm flex items-center gap-2">
                             <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button onclick="clearAllRecords()" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm flex items-center gap-2">
+                            <i class="fas fa-trash-alt"></i> Clear Records
                         </button>
                         <span class="text-sm opacity-75" id="totalCount">Total: 0</span>
                     </div>
@@ -547,6 +550,25 @@
             } catch (err) {
                 if (isFirstLoad) loadingState.classList.add('hidden');
                 console.error('Failed to load records:', err);
+            }
+        }
+
+        async function clearAllRecords() {
+            const proceed = confirm('Warning: You are about to delete ALL records. This action cannot be undone. Continue?');
+            if (!proceed) return;
+
+            try {
+                const response = await fetch('/api/admin/clear-records', { method: 'POST' });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.error || 'Failed to clear records');
+                }
+                alert('✅ Records cleared successfully.');
+                doneSuffixes.clear();
+                loadRecords();
+            } catch (err) {
+                console.error('Failed to clear records:', err);
+                alert('❌ Error clearing records: ' + err.message);
             }
         }
         
