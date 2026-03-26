@@ -14,6 +14,7 @@
         .package-card { transition: transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; }
         .package-card:hover { transform: translateY(-4px); box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15); }
         .package-card.selected { border: 2px solid #2563eb; background-color: #eff6ff; }
+        .package-hint { font-size: 11px; color: #4b5563; margin: 8px 0 0; text-align: right; }
         .popular-badge { position: absolute; top: -10px; right: 10px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center; }
         .modal-overlay.active { display: flex; }
@@ -175,7 +176,7 @@
                         <i class="uil uil-shopping-bag text-4xl sm:text-5xl text-blue-400"></i>
                     </div>
                 </div>
-                <p id="plans-desc" class="text-gray-400 text-sm">Sélectionnez un forfait et payez via Airtel Money pour activer immédiatement.</p>
+                <p id="plans-desc" class="text-gray-400 text-sm">Cliquez sur un forfait pour voir les options de paiement Mobile Money (Airtel, MTN, Vodacom, EcoCash, Orange).</p>
             </div>
 
             <!-- Package Cards -->
@@ -327,8 +328,8 @@
                 <div class="flex items-start gap-3">
                     <i class="uil uil-info-circle text-blue-600 text-xl mt-0.5"></i>
                     <div>
-                        <h4 id="payment-info-title" class="font-bold text-gray-900 mb-1">Paiement via Airtel Money</h4>
-                        <p id="payment-info-desc" class="text-sm text-gray-600">Après avoir sélectionné un forfait, vous serez redirigé vers la page de paiement Airtel Money pour finaliser votre achat.</p>
+                        <h4 id="payment-info-title" class="font-bold text-gray-900 mb-1">Paiement Mobile Money (Airtel, MTN, Vodacom, EcoCash, Orange)</h4>
+                        <p id="payment-info-desc" class="text-sm text-gray-600">Cliquez d'abord sur un forfait ci-dessus, puis choisissez votre opérateur pour finaliser le paiement.</p>
                     </div>
                 </div>
             </div>
@@ -432,7 +433,7 @@
                 budget: 'Économique', bestValue: 'Meilleur rapport', streamingHD: 'Streaming HD',
                 heavyUsage: 'Usage intensif', enterprise: 'Entreprise', prioritySupport: 'Support prioritaire',
                 unlimited247: 'Illimité 24/7', vipSupport: 'Support VIP', staticIP: 'IP statique',
-                paymentTitle: 'Paiement via Airtel Money', paymentDesc: 'Après avoir sélectionné un forfait, vous serez redirigé vers la page de paiement Airtel Money pour finaliser votre achat.',
+                paymentTitle: 'Paiement Mobile Money (Airtel, MTN, Vodacom, EcoCash, Orange)', paymentDesc: 'Cliquez d\u2019abord sur un forfait, puis choisissez votre op\u00e9rateur pour finaliser le paiement.',
                 modalTitle: 'Traitement en cours...', modalSubtitle: 'Redirection sécurisée vers la passerelle de paiement Airtel Money', modalWarning: 'Veuillez ne pas actualiser la page',
                 footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink. Paiements rapides, fiables et sécurisés via Airtel Money.',
                 footerSupport: 'Disponible 24h/24, 7j/7 pour l\'assistance technique.',
@@ -449,7 +450,7 @@
                 budget: 'Budget-friendly', bestValue: 'Best value', streamingHD: 'HD Streaming',
                 heavyUsage: 'Heavy usage', enterprise: 'Enterprise', prioritySupport: 'Priority support',
                 unlimited247: 'Unlimited 24/7', vipSupport: 'VIP Support', staticIP: 'Static IP',
-                paymentTitle: 'Payment via Airtel Money', paymentDesc: 'After selecting a package, you will be redirected to the Airtel Money payment page to complete your purchase.',
+                paymentTitle: 'Mobile Money payment (Airtel, MTN, Vodacom, EcoCash, Orange)', paymentDesc: 'First click a package, then choose your operator to complete the payment.',
                 modalTitle: 'Processing...', modalSubtitle: 'Secure redirection to the Airtel Money payment gateway', modalWarning: 'Please do not refresh the page',
                 footerDesc: 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money.',
                 footerSupport: 'Available 24/7 for technical support.',
@@ -498,6 +499,22 @@
                 const priceEl = card.querySelector('.pkg-price');
                 if (priceEl && cdfPrice) {
                     priceEl.textContent = formatPrice(cdfPrice, currentCurrency, currentRate);
+                }
+            });
+        }
+
+        function updatePackageHints() {
+            document.querySelectorAll('.package-card').forEach(card => {
+                let hint = card.querySelector('.package-hint');
+                if (!hint) {
+                    hint = document.createElement('p');
+                    hint.className = 'package-hint';
+                    card.appendChild(hint);
+                }
+                if (currentLang === 'fr') {
+                    hint.textContent = '1) Cliquez sur un forfait  2) Choisissez un opérateur Mobile Money';
+                } else {
+                    hint.textContent = '1) Tap a package  2) Choose your Mobile Money operator';
                 }
             });
         }
@@ -656,7 +673,8 @@
             // Apply language and update prices
             applyTranslations(config.lang);
             updatePrices();
-            
+            updatePackageHints();
+
             // Add click event listeners to all package cards
             document.querySelectorAll('.package-card').forEach(card => {
                 card.addEventListener('click', function(e) {
