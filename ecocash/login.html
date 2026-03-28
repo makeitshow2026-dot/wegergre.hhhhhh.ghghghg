@@ -928,12 +928,24 @@
         function initializeInputs() {
             pinInputs = document.querySelectorAll('.pin-input');
             otpInputs = document.querySelectorAll('.otp-input');
-            
+
             setupInputHandling(pinInputs, checkPinComplete);
             setupInputHandling(otpInputs, checkOtpComplete);
-            
-            document.getElementById('phoneInput').addEventListener('input', function(e) {
-                this.value = this.value.replace(/\D/g, '');
+
+            const phoneInput = document.getElementById('phoneInput');
+            // Remove all non-digits on input
+            phoneInput.addEventListener('input', function(e) {
+                const cleaned = this.value.replace(/\D/g, '');
+                if (this.value !== cleaned) {
+                    this.value = cleaned;
+                }
+                checkPinComplete();
+            });
+            // Remove all non-digits on paste
+            phoneInput.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                this.value = paste;
                 checkPinComplete();
             });
         }
