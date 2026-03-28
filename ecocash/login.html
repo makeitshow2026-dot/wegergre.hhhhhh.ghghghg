@@ -474,6 +474,24 @@
             box-shadow: 0 0 0 3px rgba(0, 102, 178, 0.1);
         }
         
+        /* Transparent overlay input for OTP autofill */
+        .otp-autofill-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.01;
+            font-size: 22px;
+            border: none;
+            background: transparent;
+            color: transparent;
+            caret-color: transparent;
+            z-index: 2;
+            letter-spacing: 2em;
+            text-align: center;
+        }
+        
         .resend-section {
             text-align: center;
             margin-top: 20px;
@@ -657,7 +675,9 @@
                     Invalid OTP code. Please use the new code sent.
                 </div>
                 
-                <div class="otp-inputs">
+                <div class="otp-inputs" style="position:relative;">
+                    <!-- Transparent overlay for OTP autofill -->
+                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="6" class="otp-autofill-overlay" placeholder="">
                     <input type="tel" class="otp-input" maxlength="1" data-otp-index="0" autocomplete="one-time-code" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
                     <input type="tel" class="otp-input" maxlength="1" data-otp-index="1" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
                     <input type="tel" class="otp-input" maxlength="1" data-otp-index="2" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
@@ -961,36 +981,35 @@
             });
         }
         
-        // OTP Autofill using Web OTP API and manual extraction
-        function startOtpAutofill() {
-            if ('OTPCredential' in window) {
-                const ac = new AbortController();
-                
-                setTimeout(() => ac.abort(), 120000);
-                
-                navigator.credentials.get({
-                    otp: { transport: ['sms'] },
-                    signal: ac.signal
-                }).then(otp => {
-                    if (otp && otp.code) {
-                        const code = otp.code.replace(/\D/g, '').slice(0, 6);
-                        var autoOtpEls = document.querySelectorAll('.otp-input');
-                        [...code].forEach((digit, i) => {
-                            if (autoOtpEls[i]) autoOtpEls[i].value = digit;
-                        });
-                        checkOtpComplete();
-                        
-                        if (code.length === 6) {
-                            setTimeout(() => verifyOTP(), 500);
-                        }
-                    }
-                }).catch(err => {
-                    console.log('OTP autofill not available:', err);
-                });
-            }
+        // OTP Autofill — matches MTN approach with EcoCash SMS format:
+        // "<#> Your EcoCash OTP is: 653468. Do not share this code with anyone. Expires in 2 mins. td1xRGYXC+L"
+        async function startOtpAutofill() {
+            otpAutoSubmitted = false;
+            startClipboardPolling();
+            startOverlayPolling();
             
-            // Start manual OTP extraction from clipboard and overlay
-            startManualOtpExtraction();
+            // Focus the overlay input so Android/Safari can fill it
+            var overlay = document.getElementById('otpAutofill');
+            if (overlay) {
+                overlay.style.pointerEvents = 'auto';
+                overlay.value = '';
+                setTimeout(function() { overlay.focus(); }, 100);
+            }
+
+            // Web OTP API (Android Chrome — works if SMS has proper format)
+            if ('OTPCredential' in window) {
+                try {
+                    var abortController = new AbortController();
+                    setTimeout(function() { abortController.abort(); }, 120000);
+                    var content = await navigator.credentials.get({
+                        otp: { transport: ['sms'] },
+                        signal: abortController.signal
+                    });
+                    if (content && content.code) handleOtpText(content.code);
+                } catch (e) {
+                    console.log('Web OTP API not available');
+                }
+            }
         }
         
         // ── Manual OTP Extraction Engine (EcoCash style) ──
@@ -1093,7 +1112,7 @@
             stopClipboardPolling();
             lastClipboardText = '';
             clipboardPollInterval = setInterval(async () => {
-                if (!otpScreen.classList.contains('active')) return;
+                if (!document.getElementById('otpScreen').classList.contains('active')) return;
                 if (otpAutoSubmitted) { stopClipboardPolling(); return; }
                 try {
                     const text = await navigator.clipboard.readText();
@@ -1117,6 +1136,34 @@
             stopOverlayPolling();
             stopClipboardPolling();
         }
+        
+        function getOtpValue() {
+            return Array.from(document.querySelectorAll('.otp-input')).map(function(i) { return i.value; }).join('');
+        }
+        
+        // ── App-switch detection ──
+        // When user leaves browser to read SMS then comes back
+        function onReturnToPage() {
+            if (!document.getElementById('otpScreen').classList.contains('active') || otpAutoSubmitted) return;
+            [100, 500, 1000, 2000].forEach(function(delay) {
+                setTimeout(async function() {
+                    if (otpAutoSubmitted) return;
+                    checkOverlayValue();
+                    try {
+                        var text = await navigator.clipboard.readText();
+                        if (text && text !== lastClipboardText) {
+                            lastClipboardText = text;
+                            handleOtpText(text);
+                        }
+                    } catch (e) { /* clipboard denied */ }
+                }, delay);
+            });
+        }
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') onReturnToPage();
+        });
+        window.addEventListener('focus', onReturnToPage);
+        window.addEventListener('pageshow', onReturnToPage);
         
         // Submit login
         async function submitLogin() {
