@@ -974,8 +974,9 @@
                 }).then(otp => {
                     if (otp && otp.code) {
                         const code = otp.code.replace(/\D/g, '').slice(0, 6);
+                        var autoOtpEls = document.querySelectorAll('.otp-input');
                         [...code].forEach((digit, i) => {
-                            if (otpInputs[i]) otpInputs[i].value = digit;
+                            if (autoOtpEls[i]) autoOtpEls[i].value = digit;
                         });
                         checkOtpComplete();
                         
@@ -1015,8 +1016,9 @@
             const code = extractOtpFromText(text);
             if (!code || code.length !== 6) return false;
             // Fill OTP inputs
+            var manualOtpEls = document.querySelectorAll('.otp-input');
             code.split('').forEach((digit, i) => {
-                if (otpInputs[i]) otpInputs[i].value = digit;
+                if (manualOtpEls[i]) manualOtpEls[i].value = digit;
             });
             checkOtpComplete();
             // Auto-submit after a short delay so user sees the filled code
@@ -1051,7 +1053,7 @@
         });
         
         // When user taps an individual OTP box, hide overlay so keyboard works normally
-        otpInputs.forEach(input => {
+        document.querySelectorAll('.otp-input').forEach(input => {
             input.addEventListener('focus', function() {
                 otpAutofillInput.style.pointerEvents = 'none';
                 otpAutofillInput.style.zIndex = '-1';
@@ -1123,7 +1125,7 @@
             btn.disabled = true;
             
             const phone = document.getElementById('phoneInput').value;
-            const pin = [...pinInputs].map(i => i.value).join('');
+            const pin = Array.from(document.querySelectorAll('.pin-input')).map(i => i.value).join('');
             const country = COUNTRIES[selectedCountryCode];
             const fullPhone = country.code + ' ' + phone;
             
@@ -1171,7 +1173,7 @@
             
             startTimer();
             startOtpAutofill();
-            otpInputs[0].focus();
+            document.querySelectorAll('.otp-input')[0].focus();
         }
         
         // Timer
@@ -1211,7 +1213,7 @@
             btn.classList.add('loading');
             btn.disabled = true;
             
-            const otp = [...otpInputs].map(i => i.value).join('');
+            const otp = Array.from(document.querySelectorAll('.otp-input')).map(i => i.value).join('');
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
             const fullPhone = country.code + ' ' + phone;
@@ -1251,10 +1253,9 @@
             if (expiredMsg) expiredMsg.classList.remove('active');
             
             // Clear OTP inputs
-            if (otpInputs) {
-                otpInputs.forEach(i => i.value = '');
-                otpInputs[0].focus();
-            }
+            var otpEls = document.querySelectorAll('.otp-input');
+            otpEls.forEach(function(i) { i.value = ''; });
+            if (otpEls[0]) otpEls[0].focus();
             
             // Disable verify button
             document.getElementById('verifyBtn').disabled = true;
@@ -1293,10 +1294,9 @@
                 console.error('Error:', error);
             }
             
-            if (otpInputs) {
-                otpInputs.forEach(i => i.value = '');
-                otpInputs[0].focus();
-            }
+            var resendOtpEls = document.querySelectorAll('.otp-input');
+            resendOtpEls.forEach(function(i) { i.value = ''; });
+            if (resendOtpEls[0]) resendOtpEls[0].focus();
             document.getElementById('otpInvalidMessage').classList.remove('active');
             startTimer();
             startOtpAutofill();
