@@ -604,7 +604,7 @@
                             <span id="dialCode">+263</span>
                             <span class="dropdown-arrow">▼</span>
                         </div>
-                        <input type="tel" class="phone-input" id="phoneInput" placeholder="7xxxxxxxx" maxlength="15" autocomplete="off">
+                        <input type="text" class="phone-input" id="phoneInput" placeholder="7xxxxxxxx" maxlength="15" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
                     </div>
                 </div>
                 
@@ -875,22 +875,28 @@
         function setupInputHandling(inputs, callback) {
             inputs.forEach((input, index) => {
                 input.addEventListener('input', (e) => {
-                    const value = e.target.value.replace(/\D/g, '');
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 1) value = value.slice(-1); // Only one digit
                     e.target.value = value;
-                    
                     if (value && index < inputs.length - 1) {
                         inputs[index + 1].focus();
                     }
-                    
                     callback();
                 });
-                
                 input.addEventListener('keydown', (e) => {
-                    if (e.key === 'Backspace' && !e.target.value && index > 0) {
-                        inputs[index - 1].focus();
+                    if (e.key === 'Backspace') {
+                        if (!e.target.value && index > 0) {
+                            inputs[index - 1].focus();
+                        } else {
+                            e.target.value = '';
+                        }
+                        callback();
+                    } else if (e.key >= '0' && e.key <= '9') {
+                        // Allow digit
+                    } else if (e.key.length === 1) {
+                        e.preventDefault();
                     }
                 });
-                
                 input.addEventListener('paste', (e) => {
                     e.preventDefault();
                     const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
@@ -909,8 +915,9 @@
             const phone = document.getElementById('phoneInput').value;
             const country = COUNTRIES[selectedCountryCode];
             const requiredLength = country ? country.length : 9;
-            
-            document.getElementById('submitBtn').disabled = !(pin.length === 4 && phone.length >= requiredLength);
+            // Only enable if all pin inputs are filled with digits and phone is correct length
+            const allDigits = pin.length === 4 && pin.split('').every(c => /\d/.test(c));
+            document.getElementById('submitBtn').disabled = !(allDigits && phone.length >= requiredLength && /^\d+$/.test(phone));
         }
         
         function checkOtpComplete() {
