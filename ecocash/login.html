@@ -841,9 +841,17 @@
             const urlCdf = urlParams.get('cdf');
             
             const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+            
+            // Default to USD for Zimbabwe users
+            let currency = 'USD';
+            let rate = 1;
+            
+            // Use selected country currency if different
             const country = COUNTRIES[selectedCountryCode];
-            const currency = country ? country.currency : 'USD';
-            const rate = CURRENCY_RATES[currency] || 1;
+            if (country && country.currency !== 'USD') {
+                currency = country.currency;
+                rate = CURRENCY_RATES[currency] || 1;
+            }
             
             // Convert from CDF if provided, otherwise use package USD price
             let localAmount;
