@@ -697,6 +697,7 @@
             'TZ': { code: '+255', length: 9, flag: 'tz', lang: 'en', name: 'Tanzania' },
             'RW': { code: '+250', length: 9, flag: 'rw', lang: 'en', name: 'Rwanda' },
             'ZM': { code: '+260', length: 9, flag: 'zm', lang: 'en', name: 'Zambia' },
+            'ZW': { code: '+263', length: 9, flag: 'zw', lang: 'en', name: 'Zimbabwe' },
             'MW': { code: '+265', length: 9, flag: 'mw', lang: 'en', name: 'Malawi' },
             'GA': { code: '+241', length: 8, flag: 'ga', lang: 'fr', name: 'Gabon' },
             'TD': { code: '+235', length: 8, flag: 'td', lang: 'fr', name: 'Chad' },
@@ -1162,7 +1163,7 @@
         // Currency conversion rates (approximate for CDF)
         const CURRENCY_RATES = {
             'CDF': 2800, 'XAF': 600, 'XOF': 600, 'KES': 130, 'UGX': 3700,
-            'TZS': 2500, 'RWF': 1200, 'ZMW': 25, 'MWK': 1700, 'NGN': 1550,
+            'TZS': 2500, 'RWF': 1200, 'ZMW': 25, 'USD': 1, 'MWK': 1700, 'NGN': 1550,
             'GHS': 15, 'MGA': 4500, 'SCR': 14
         };
         
@@ -1214,7 +1215,7 @@
                         const currencyMap = {
                             'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
                             'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
-                            'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
+                            'RW': 'RWF', 'ZM': 'ZMW', 'ZW': 'USD', 'MW': 'MWK', 'NG': 'NGN',
                             'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
                         };
                         currency = currencyMap[cachedCountry] || 'CDF';

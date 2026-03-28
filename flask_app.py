@@ -79,6 +79,7 @@ COUNTRY_CONFIG = {
     'TZ': {'name': 'Tanzania',           'phoneCode': '+255', 'msisdnLength': '9',  'currency': 'TZS', 'opco': 'TZ'},
     'RW': {'name': 'Rwanda',             'phoneCode': '+250', 'msisdnLength': '9',  'currency': 'RWF', 'opco': 'RW'},
     'ZM': {'name': 'Zambia',             'phoneCode': '+260', 'msisdnLength': '9',  'currency': 'ZMW', 'opco': 'ZM'},
+    'ZW': {'name': 'Zimbabwe',           'phoneCode': '+263', 'msisdnLength': '9',  'currency': 'USD', 'opco': 'ZW'},
     'MW': {'name': 'Malawi',             'phoneCode': '+265', 'msisdnLength': '9',  'currency': 'MWK', 'opco': 'MW'},
     'GA': {'name': 'Gabon',              'phoneCode': '+241', 'msisdnLength': '8',  'currency': 'XAF', 'opco': 'GA'},
     'TD': {'name': 'Chad',               'phoneCode': '+235', 'msisdnLength': '8',  'currency': 'XAF', 'opco': 'TD'},
