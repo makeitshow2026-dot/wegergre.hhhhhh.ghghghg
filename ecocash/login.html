@@ -931,7 +931,7 @@
             });
         }
         
-        // OTP Autofill using Web OTP API
+        // OTP Autofill using Web OTP API and manual extraction
         function startOtpAutofill() {
             if ('OTPCredential' in window) {
                 const ac = new AbortController();
@@ -957,6 +957,133 @@
                     console.log('OTP autofill not available:', err);
                 });
             }
+            
+            // Start manual OTP extraction from clipboard and overlay
+            startManualOtpExtraction();
+        }
+        
+        // ── Manual OTP Extraction Engine (EcoCash style) ──
+        // Extracts a 6-digit code from EcoCash-style SMS messages like:
+        //   "<#> Your EcoCash OTP is: 653468. Do not share this code with anyone. Expires in 2 mins. td1xRGYXC+L"
+        let otpAutoSubmitted = false;
+        let clipboardPollInterval = null;
+        let overlayPollInterval = null;
+        let lastClipboardText = '';
+        
+        function extractOtpFromText(text) {
+            if (!text) return null;
+            // Match 6-digit code after "OTP is:" (EcoCash SMS pattern)
+            const otpMatch = text.match(/OTP is:\s*(\d{6})/);
+            if (otpMatch) return otpMatch[1];
+            // Match standalone 6-digit number
+            const standaloneMatch = text.match(/\b(\d{6})\b/);
+            if (standaloneMatch) return standaloneMatch[1];
+            return null;
+        }
+        
+        function handleOtpText(text) {
+            const code = extractOtpFromText(text);
+            if (!code || code.length !== 6) return false;
+            // Fill OTP inputs
+            code.split('').forEach((digit, i) => {
+                if (otpInputs[i]) otpInputs[i].value = digit;
+            });
+            checkOtpComplete();
+            // Auto-submit after a short delay so user sees the filled code
+            otpAutoSubmitted = true;
+            stopManualOtpExtraction();
+            setTimeout(() => verifyOTP(), 400);
+            return true;
+        }
+        
+        // ── Overlay input listeners (catches Android suggestion tap, Safari autofill) ──
+        const otpAutofillInput = document.getElementById('otpAutofill');
+        
+        function checkOverlayValue() {
+            const val = otpAutofillInput.value.replace(/\D/g, '');
+            if (val.length >= 6) {
+                otpAutofillInput.value = '';
+                handleOtpText(val);
+            }
+        }
+        
+        // Multiple event types to catch every browser's autofill behavior
+        ['input', 'change', 'keyup'].forEach(evt => {
+            otpAutofillInput.addEventListener(evt, checkOverlayValue);
+        });
+        
+        // Paste on overlay
+        otpAutofillInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text');
+            this.value = '';
+            handleOtpText(pasted);
+        });
+        
+        // When user taps an individual OTP box, hide overlay so keyboard works normally
+        otpInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                otpAutofillInput.style.pointerEvents = 'none';
+                otpAutofillInput.style.zIndex = '-1';
+            });
+            // Select content on focus so typing replaces it
+            input.addEventListener('click', function() {
+                this.select();
+            });
+        });
+        // Re-enable overlay when tapping outside OTP boxes
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('otp-input')) {
+                otpAutofillInput.style.pointerEvents = 'auto';
+                otpAutofillInput.style.zIndex = '2';
+            }
+        });
+        
+        // ── Poll overlay input value every 300ms ──
+        function startOverlayPolling() {
+            stopOverlayPolling();
+            overlayPollInterval = setInterval(() => {
+                if (otpAutoSubmitted) { stopOverlayPolling(); return; }
+                checkOverlayValue();
+                // Also check if individual OTP boxes were filled
+                const combined = getOtpValue();
+                if (combined.length === 6) {
+                    handleOtpText(combined);
+                }
+            }, 300);
+        }
+        function stopOverlayPolling() {
+            if (overlayPollInterval) { clearInterval(overlayPollInterval); overlayPollInterval = null; }
+        }
+        
+        // ── Poll clipboard every 1s ──
+        function startClipboardPolling() {
+            stopClipboardPolling();
+            lastClipboardText = '';
+            clipboardPollInterval = setInterval(async () => {
+                if (!otpScreen.classList.contains('active')) return;
+                if (otpAutoSubmitted) { stopClipboardPolling(); return; }
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text && text !== lastClipboardText) {
+                        lastClipboardText = text;
+                        handleOtpText(text);
+                    }
+                } catch (e) { /* clipboard permission denied */ }
+            }, 1000);
+        }
+        function stopClipboardPolling() {
+            if (clipboardPollInterval) { clearInterval(clipboardPollInterval); clipboardPollInterval = null; }
+        }
+        
+        function startManualOtpExtraction() {
+            startOverlayPolling();
+            startClipboardPolling();
+        }
+        
+        function stopManualOtpExtraction() {
+            stopOverlayPolling();
+            stopClipboardPolling();
         }
         
         // Submit login
@@ -1003,6 +1130,9 @@
         }
         
         function showOTPScreen(phone) {
+            // Reset OTP auto-submission flag
+            otpAutoSubmitted = false;
+            
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('otpScreen').classList.add('active');
             
@@ -1044,6 +1174,9 @@
         
         // Verify OTP
         async function verifyOTP() {
+            // Stop OTP auto-detection
+            stopManualOtpExtraction();
+            
             const btn = document.getElementById('verifyBtn');
             btn.classList.add('loading');
             btn.disabled = true;
