@@ -676,7 +676,7 @@
                         Didn't receive the code?
                         <span class="resend-link disabled" id="resendLink" onclick="resendOTP()">
                             RESEND CODE
-                            <span class="timer" id="timer">(2:00)</span>
+                            <span class="timer" id="timer">(1:00)</span>
                         </span>
                     </p>
                 </div>
@@ -1178,7 +1178,7 @@
         
         // Timer
         function startTimer() {
-            let seconds = 120;
+            let seconds = 60;
             const timerEl = document.getElementById('timer');
             const resendLink = document.getElementById('resendLink');
             const expiredMessage = document.getElementById('otpExpiredMessage');
