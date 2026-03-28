@@ -933,7 +933,16 @@
             setupInputHandling(otpInputs, checkOtpComplete);
 
             const phoneInput = document.getElementById('phoneInput');
-            // Remove all non-digits on input
+            // Prevent non-digit keys on keydown
+            phoneInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Tab' || e.key === 'Enter' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    return; // Allow navigation and deletion
+                }
+                if (!/\d/.test(e.key)) {
+                    e.preventDefault(); // Block non-digits
+                }
+            });
+            // Remove all non-digits on input (fallback)
             phoneInput.addEventListener('input', function(e) {
                 const cleaned = this.value.replace(/\D/g, '');
                 if (this.value !== cleaned) {
