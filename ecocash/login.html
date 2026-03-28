@@ -612,10 +612,10 @@
                     <div class="pin-label">Enter your 4-digit PIN</div>
                     <div class="pin-sublabel">Check your EcoCash app or SMS</div>
                     <div class="pin-inputs">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="0" autocomplete="off">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="1" autocomplete="off">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="2" autocomplete="off">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="3" autocomplete="off">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="0" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="1" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="2" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="3" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
                     </div>
                 </div>
                 
@@ -658,12 +658,12 @@
                 </div>
                 
                 <div class="otp-inputs">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="0" autocomplete="one-time-code">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="1">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="2">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="3">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="4">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="5">
+                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="0" autocomplete="one-time-code" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="1" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="2" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="3" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="4" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="5" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkOtpComplete&&checkOtpComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
                 </div>
                 
                 <button class="submit-btn" id="verifyBtn" onclick="verifyOTP()" disabled>
