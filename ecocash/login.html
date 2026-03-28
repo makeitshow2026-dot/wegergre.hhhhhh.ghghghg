@@ -604,7 +604,7 @@
                             <span id="dialCode">+263</span>
                             <span class="dropdown-arrow">▼</span>
                         </div>
-                        <input type="text" class="phone-input" id="phoneInput" placeholder="7xxxxxxxx" maxlength="15" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
+                        <input type="tel" class="phone-input" id="phoneInput" placeholder="7xxxxxxxx" maxlength="15" autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeypress="return /[0-9]/.test(event.key)">
                     </div>
                 </div>
                 
