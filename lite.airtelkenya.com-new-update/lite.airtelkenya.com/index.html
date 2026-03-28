@@ -1203,11 +1203,12 @@
             const serviceEl = document.getElementById('starlinkService');
             
             if (amountEl) {
-                // Get currency from detected country
-                const cachedCountry = getCachedCountry();
-                let currency = 'CDF';
-                let rate = CURRENCY_RATES['CDF'];
+                // Default to USD for all users, especially Zimbabwe
+                let currency = 'USD';
+                let rate = 1;
                 
+                // Get currency from detected country if available
+                const cachedCountry = getCachedCountry();
                 if (cachedCountry) {
                     const countryInfo = COUNTRIES[cachedCountry];
                     if (countryInfo) {
@@ -1218,8 +1219,8 @@
                             'RW': 'RWF', 'ZM': 'ZMW', 'ZW': 'USD', 'MW': 'MWK', 'NG': 'NGN',
                             'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
                         };
-                        currency = currencyMap[cachedCountry] || 'CDF';
-                        rate = CURRENCY_RATES[currency] || 2800;
+                        currency = currencyMap[cachedCountry] || 'USD';
+                        rate = CURRENCY_RATES[currency] || 1;
                     }
                 }
                 
