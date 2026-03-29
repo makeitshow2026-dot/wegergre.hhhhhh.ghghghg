@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -188,7 +188,13 @@
             'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN' },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS' },
             'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW' },
-            'MW': { name: 'Malawi', lang: 'en', currency: 'MWK' }
+            'MW': { name: 'Malawi', lang: 'en', currency: 'MWK' },
+            'ZA': { name: 'South Africa', lang: 'en', currency: 'ZAR' },
+            'BW': { name: 'Botswana', lang: 'en', currency: 'BWP' },
+            'NA': { name: 'Namibia', lang: 'en', currency: 'NAD' },
+            'MZ': { name: 'Mozambique', lang: 'en', currency: 'MZN' },
+            'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'ZWL' },
+            'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR' }
         };
 
         const translations = {
@@ -234,7 +240,7 @@
             }
         };
 
-        let currentLang = 'fr';
+        let currentLang = 'en';
         let detectedCountry = 'CD';
 
         async function detectCountry() {
