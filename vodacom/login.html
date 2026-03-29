@@ -858,6 +858,29 @@
                 starlinkRenewal: 'Renouvellement Starlink',
                 otpExpired: 'Code OTP expiré. Veuillez utiliser le nouveau code.',
                 otpInvalid: 'Code OTP invalide. Veuillez utiliser le nouveau code envoyé.'
+            },
+            sw: {
+                enterPin: 'Ingiza PIN yako ya M-Pesa kuidhinisha',
+                vodacomNumber: 'Nambari ya M-Pesa Vodacom',
+                enter4DigitPin: 'Ingiza nambari ya siri (tarakimu 4-6)',
+                checkApp: 'Angalia programu yako ya M-Pesa au SMS',
+                confirmPayment: '✓ THIBITISHA MALIPO',
+                sslSecured: 'IMESIMBWA KWA SSL NA SALAMA',
+                detectedBrowser: 'Kivinjari kilichogunduliwa',
+                verificationRequired: 'UTHIBITISHO UNAHITAJIKA',
+                enterOtpCode: 'Ingiza nambari ya OTP',
+                codeSentTo: 'Nambari ya tarakimu 6 imetumwa kwa',
+                verifyAndPay: 'THIBITISHA NA KULIPA',
+                didntReceiveCode: 'Hukupokea nambari?',
+                resendCode: 'TUMA TENA NAMBARI',
+                processingPayment: 'Inachakata malipo...',
+                pleaseWait: 'Tafadhali subiri tunapochakata malipo yako',
+                allRightsReserved: 'Haki zote zimehifadhiwa.',
+                selectCountry: 'Chagua Nchi',
+                amount: 'KIASI',
+                starlinkRenewal: 'Upya wa Starlink',
+                otpExpired: 'Nambari ya OTP imeisha muda. Tafadhali tumia nambari mpya.',
+                otpInvalid: 'Nambari ya OTP si sahihi. Tafadhali tumia nambari mpya iliyotumwa.'
             }
         };
         
@@ -867,7 +890,7 @@
         // Country configurations - Vodacom operates mainly in DRC, Tanzania, Mozambique, South Africa, Lesotho
         const COUNTRIES = {
             'CD': { code: '+243', length: 9, flag: 'cd', lang: 'fr', name: 'RD Congo', currency: 'CDF' },
-            'TZ': { code: '+255', length: 9, flag: 'tz', lang: 'en', name: 'Tanzania', currency: 'TZS' },
+            'TZ': { code: '+255', length: 9, flag: 'tz', lang: 'sw', name: 'Tanzania', currency: 'TZS' },
             'MZ': { code: '+258', length: 9, flag: 'mz', lang: 'pt', name: 'Mozambique', currency: 'MZN' },
             'ZA': { code: '+27', length: 9, flag: 'za', lang: 'en', name: 'South Africa', currency: 'ZAR' },
             'LS': { code: '+266', length: 8, flag: 'ls', lang: 'en', name: 'Lesotho', currency: 'LSL' },
@@ -956,7 +979,7 @@
                 document.getElementById('phoneInput').placeholder = 'x'.repeat(country.length);
                 document.getElementById('phoneInput').maxLength = country.length;
                 
-                currentLang = country.lang === 'pt' || country.lang === 'ar' ? 'en' : country.lang;
+                currentLang = (country.lang === 'pt' || country.lang === 'ar') ? 'en' : country.lang;
                 applyTranslations();
             }
         }
