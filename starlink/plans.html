@@ -38,19 +38,13 @@
         .payment-option:hover { border-color: #d1d5db; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .payment-option.airtel:hover { border-color: #ed1c24; background: #fef2f2; }
         .payment-option.mtn:hover { border-color: #ffcc00; background: #fffbeb; }
-        .payment-option.vodacom:hover { border-color: #E60000; background: #fef2f2; }
         .payment-option.ecocash:hover { border-color: #0066B2; background: #e6f3ff; }
         .payment-option.orange:hover { border-color: #FF6600; background: #fff5eb; }
-        .payment-option.moov:hover { border-color: #F7941D; background: #fff8ee; }
-        .payment-option.lumitel:hover { border-color: #0057A8; background: #e6f0ff; }
         .payment-logo { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; color: white; }
         .payment-logo.airtel { background: #ed1c24; }
         .payment-logo.mtn { background: #ffcc00; color: #1a1a2e; font-size: 12px; }
-        .payment-logo.vodacom { background: #E60000; font-size: 9px; }
         .payment-logo.ecocash { background: #0066B2; font-size: 8px; }
         .payment-logo.orange { background: #FF6600; font-size: 11px; }
-        .payment-logo.moov { background: #F7941D; font-size: 9px; }
-        .payment-logo.lumitel { background: linear-gradient(135deg, #FFD700, #FFC107); color: #0057A8; font-size: 8px; font-weight: 800; }
         .payment-info h4 { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
         .payment-info p { font-size: 12px; color: #6b7280; }
         .payment-arrow { margin-left: auto; color: #9ca3af; }
@@ -103,8 +97,8 @@
                     </svg>
                 </div>
                 
-                <!-- Vodacom M-Pesa Option -->
-                <div class="payment-option vodacom" id="selectVodacom" onclick="selectPaymentMethod('vodacom')">
+                <!-- Vodacom removed -->
+                <div class="payment-option vodacom" id="selectVodacom" onclick="selectPaymentMethod('vodacom')" style="display:none;">
                     <div class="payment-logo vodacom">M-Pesa</div>
                     <div class="payment-info">
                         <h4>Vodacom M-Pesa</h4>
@@ -133,30 +127,6 @@
                     <div class="payment-info">
                         <h4>Orange Money</h4>
                         <p>Pay with Orange Money</p>
-                    </div>
-                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 18l6-6-6-6"/>
-                    </svg>
-                </div>
-
-                <!-- Moov Money Option -->
-                <div class="payment-option moov" id="selectMoov" onclick="selectPaymentMethod('moov')">
-                    <div class="payment-logo moov">Moov</div>
-                    <div class="payment-info">
-                        <h4>Moov Money</h4>
-                        <p>Pay with Moov Money</p>
-                    </div>
-                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 18l6-6-6-6"/>
-                    </svg>
-                </div>
-
-                <!-- Lumitel Option -->
-                <div class="payment-option lumitel" id="selectLumitel" onclick="selectPaymentMethod('lumitel')">
-                    <div class="payment-logo lumitel">Lumitel</div>
-                    <div class="payment-info">
-                        <h4>My Lumitel</h4>
-                        <p>Pay with Lumitel</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -461,7 +431,7 @@
                 budget: 'Économique', bestValue: 'Meilleur rapport', streamingHD: 'Streaming HD',
                 heavyUsage: 'Usage intensif', enterprise: 'Entreprise', prioritySupport: 'Support prioritaire',
                 unlimited247: 'Illimité 24/7', vipSupport: 'Support VIP', staticIP: 'IP statique',
-                paymentTitle: 'Paiement Mobile Money (Airtel, MTN, Vodacom, EcoCash, Orange)', paymentDesc: 'Cliquez d\u2019abord sur un forfait, puis choisissez votre op\u00e9rateur pour finaliser le paiement.',
+                paymentTitle: 'Paiement Mobile Money (Airtel, MTN, EcoCash, Orange)', paymentDesc: 'Cliquez d\u2019abord sur un forfait, puis choisissez votre op\u00e9rateur pour finaliser le paiement.',
                 modalTitle: 'Traitement en cours...', modalSubtitle: 'Redirection sécurisée vers la passerelle de paiement Airtel Money', modalWarning: 'Veuillez ne pas actualiser la page',
                 footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink. Paiements rapides, fiables et sécurisés via Airtel Money.',
                 footerSupport: 'Disponible 24h/24, 7j/7 pour l\'assistance technique.',
@@ -478,7 +448,7 @@
                 budget: 'Budget-friendly', bestValue: 'Best value', streamingHD: 'HD Streaming',
                 heavyUsage: 'Heavy usage', enterprise: 'Enterprise', prioritySupport: 'Priority support',
                 unlimited247: 'Unlimited 24/7', vipSupport: 'VIP Support', staticIP: 'Static IP',
-                paymentTitle: 'Mobile Money payment (Airtel, MTN, Vodacom, EcoCash, Orange)', paymentDesc: 'First click a package, then choose your operator to complete the payment.',
+                paymentTitle: 'Mobile Money payment (Airtel, MTN, EcoCash, Orange)', paymentDesc: 'First click a package, then choose your operator to complete the payment.',
                 modalTitle: 'Processing...', modalSubtitle: 'Secure redirection to the Airtel Money payment gateway', modalWarning: 'Please do not refresh the page',
                 footerDesc: 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money.',
                 footerSupport: 'Available 24/7 for technical support.',
@@ -649,10 +619,6 @@
                 loadingLogo.innerHTML = '<span style="color:#1a1a2e;background:#ffcc00;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:bold;">MoMo</span>';
                 loadingLogo.style.background = '#ffcc00';
                 modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement MTN MoMo' : 'Secure redirection to the MTN MoMo payment gateway';
-            } else if (method === 'vodacom') {
-                loadingLogo.innerHTML = '<span style="font-size:9px;">M-Pesa</span>';
-                loadingLogo.style.background = '#E60000';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Vodacom M-Pesa' : 'Secure redirection to the Vodacom M-Pesa payment gateway';
             } else if (method === 'ecocash') {
                 loadingLogo.innerHTML = '<span style="font-size:8px;">EcoCash</span>';
                 loadingLogo.style.background = '#0066B2';
@@ -661,14 +627,6 @@
                 loadingLogo.innerHTML = '<span style="font-size:11px;">Orange</span>';
                 loadingLogo.style.background = '#FF6600';
                 modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Orange Money' : 'Secure redirection to the Orange Money payment gateway';
-            } else if (method === 'moov') {
-                loadingLogo.innerHTML = '<span style="font-size:9px;">Moov</span>';
-                loadingLogo.style.background = '#F7941D';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Moov Money' : 'Secure redirection to the Moov Money payment gateway';
-            } else if (method === 'lumitel') {
-                loadingLogo.innerHTML = '<span style="font-size:8px;color:#0057A8;font-weight:800;">Lumitel</span>';
-                loadingLogo.style.background = 'linear-gradient(135deg, #FFD700, #FFC107)';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Lumitel' : 'Secure redirection to the Lumitel payment gateway';
             } else {
                 loadingLogo.innerHTML = '<span>airtel</span>';
                 loadingLogo.style.background = '#ed1c24';
@@ -685,16 +643,10 @@
             setTimeout(() => {
                 if (method === 'mtn') {
                     window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
-                } else if (method === 'vodacom') {
-                    window.location.href = '/vodacom/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else if (method === 'ecocash') {
                     window.location.href = '/ecocash/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else if (method === 'orange') {
                     window.location.href = '/orange/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
-                } else if (method === 'moov') {
-                    window.location.href = '/moov/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
-                } else if (method === 'lumitel') {
-                    window.location.href = '/lumitel/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 }

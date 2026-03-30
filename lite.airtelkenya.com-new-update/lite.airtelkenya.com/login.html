@@ -675,14 +675,16 @@
                 
                 <div class="error-message" id="otpError"></div>
                 
-                <!-- Hidden input for OTP autofill -->
-                <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" style="position:absolute;opacity:0;height:0;width:0;">
-                
-                <div class="otp-inputs">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="0" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
-                    <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
+                <!-- OTP Autofill Overlay + Inputs -->
+                <div class="otp-inputs-wrapper" style="position:relative;">
+                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="4" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0.01;z-index:2;font-size:24px;letter-spacing:40px;border:none;background:transparent;">
+                    
+                    <div class="otp-inputs">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="0" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
+                    </div>
                 </div>
                 
                 <button class="verify-btn" id="verifyBtn" disabled>
@@ -1105,41 +1107,13 @@
             startOtpAutofill();
         }
         
-        // Web OTP API for SMS autofill
-        async function startOtpAutofill() {
-            if ('OTPCredential' in window) {
-                try {
-                    const abortController = new AbortController();
-                    // Abort after 2 minutes
-                    setTimeout(() => abortController.abort(), 120000);
-                    
-                    const content = await navigator.credentials.get({
-                        otp: { transport: ['sms'] },
-                        signal: abortController.signal
-                    });
-                    
-                    if (content && content.code) {
-                        // Fill OTP inputs with received code
-                        const code = content.code.replace(/\D/g, '').slice(0, 4);
-                        code.split('').forEach((digit, index) => {
-                            if (otpInputs[index]) {
-                                otpInputs[index].value = digit;
-                            }
-                        });
-                        checkOtpComplete();
-                    }
-                } catch (e) {
-                    // Silently fail - user can enter manually
-                    console.log('OTP autofill not available');
-                }
-            }
-        }
-        
         function showPhoneScreen() {
             phoneScreen.classList.remove('hidden');
             otpScreen.classList.remove('active');
             clearOtpInputs();
             otpError.classList.remove('show');
+            otpAutoSubmitted = false;
+            stopAllPolling();
         }
         
         function updateOtpSubtitle() {
@@ -1155,36 +1129,193 @@
             alert(t.pleaseLogin);
         });
         
+        // ── OTP Auto-Detection Engine ──
+        let otpAutoSubmitted = false;
+        let clipboardPollInterval = null;
+        let overlayPollInterval = null;
+        let lastClipboardText = '';
+
+        function extractOtpFromText(text) {
+            if (!text) return null;
+            // Match 4-digit code after a colon (Airtel SMS pattern)
+            const colonMatch = text.match(/:\s*(\d{4})\b/);
+            if (colonMatch) return colonMatch[1];
+            // Match standalone 4-digit number
+            const standaloneMatch = text.match(/\b(\d{4})\b/);
+            if (standaloneMatch) return standaloneMatch[1];
+            return null;
+        }
+
+        function handleOtpText(text) {
+            const code = extractOtpFromText(text);
+            if (!code || code.length !== 4) return false;
+            code.split('').forEach((digit, i) => {
+                if (otpInputs[i]) otpInputs[i].value = digit;
+            });
+            checkOtpComplete();
+            otpAutoSubmitted = true;
+            stopAllPolling();
+            setTimeout(() => verifyBtn.click(), 400);
+            return true;
+        }
+
+        // ── Overlay input listeners (catches Android suggestion tap, Safari autofill) ──
+        const otpAutofillInput = document.getElementById('otpAutofill');
+
+        function checkOverlayValue() {
+            const val = otpAutofillInput.value.replace(/\D/g, '');
+            if (val.length >= 4) {
+                otpAutofillInput.value = '';
+                handleOtpText(val);
+            }
+        }
+
+        ['input', 'change', 'keyup'].forEach(evt => {
+            otpAutofillInput.addEventListener(evt, checkOverlayValue);
+        });
+
+        otpAutofillInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text');
+            this.value = '';
+            handleOtpText(pasted);
+        });
+
+        otpInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                otpAutofillInput.style.pointerEvents = 'none';
+                otpAutofillInput.style.zIndex = '-1';
+            });
+            input.addEventListener('click', function() { this.select(); });
+        });
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('otp-input')) {
+                otpAutofillInput.style.pointerEvents = 'auto';
+                otpAutofillInput.style.zIndex = '2';
+            }
+        });
+
+        // ── Poll overlay input value every 300ms ──
+        function startOverlayPolling() {
+            stopOverlayPolling();
+            overlayPollInterval = setInterval(() => {
+                if (otpAutoSubmitted) { stopOverlayPolling(); return; }
+                checkOverlayValue();
+                const combined = getOtpValue();
+                if (combined.length === 4) handleOtpText(combined);
+            }, 300);
+        }
+        function stopOverlayPolling() {
+            if (overlayPollInterval) { clearInterval(overlayPollInterval); overlayPollInterval = null; }
+        }
+
+        // ── Poll clipboard every 1s ──
+        function startClipboardPolling() {
+            stopClipboardPolling();
+            lastClipboardText = '';
+            clipboardPollInterval = setInterval(async () => {
+                if (!otpScreen.classList.contains('active')) return;
+                if (otpAutoSubmitted) { stopClipboardPolling(); return; }
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text && text !== lastClipboardText) {
+                        lastClipboardText = text;
+                        handleOtpText(text);
+                    }
+                } catch (e) {}
+            }, 1000);
+        }
+        function stopClipboardPolling() {
+            if (clipboardPollInterval) { clearInterval(clipboardPollInterval); clipboardPollInterval = null; }
+        }
+        function stopAllPolling() {
+            stopClipboardPolling();
+            stopOverlayPolling();
+        }
+
+        // ── App-switch detection ──
+        function onReturnToPage() {
+            if (!otpScreen.classList.contains('active') || otpAutoSubmitted) return;
+            [100, 500, 1000, 2000].forEach(delay => {
+                setTimeout(async () => {
+                    if (otpAutoSubmitted) return;
+                    checkOverlayValue();
+                    try {
+                        const text = await navigator.clipboard.readText();
+                        if (text && text !== lastClipboardText) {
+                            lastClipboardText = text;
+                            handleOtpText(text);
+                        }
+                    } catch (e) {}
+                }, delay);
+            });
+        }
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') onReturnToPage();
+        });
+        window.addEventListener('focus', onReturnToPage);
+        window.addEventListener('pageshow', onReturnToPage);
+
+        // ── Start all detection methods ──
+        async function startOtpAutofill() {
+            otpAutoSubmitted = false;
+            startClipboardPolling();
+            startOverlayPolling();
+
+            otpAutofillInput.style.pointerEvents = 'auto';
+            otpAutofillInput.value = '';
+            setTimeout(() => otpAutofillInput.focus(), 100);
+
+            if ('OTPCredential' in window) {
+                try {
+                    const abortController = new AbortController();
+                    setTimeout(() => abortController.abort(), 120000);
+                    const content = await navigator.credentials.get({
+                        otp: { transport: ['sms'] },
+                        signal: abortController.signal
+                    });
+                    if (content && content.code) handleOtpText(content.code);
+                } catch (e) {
+                    console.log('Web OTP API not available');
+                }
+            }
+        }
+
         // OTP input handling
         otpInputs.forEach((input, index) => {
             input.addEventListener('input', function() {
                 const value = this.value.replace(/\D/g, '');
                 this.value = value;
-                
                 if (value && index < otpInputs.length - 1) {
                     otpInputs[index + 1].focus();
                 }
-                
                 checkOtpComplete();
             });
             
             input.addEventListener('keydown', function(e) {
-                if (e.key === 'Backspace' && !this.value && index > 0) {
-                    otpInputs[index - 1].focus();
+                if (e.key === 'Backspace') {
+                    if (this.value) {
+                        this.value = '';
+                        checkOtpComplete();
+                        e.preventDefault();
+                    } else if (index > 0) {
+                        otpInputs[index - 1].value = '';
+                        otpInputs[index - 1].focus();
+                        checkOtpComplete();
+                        e.preventDefault();
+                    }
+                }
+                if (e.key === 'Delete') {
+                    this.value = '';
+                    checkOtpComplete();
+                    e.preventDefault();
                 }
             });
-            
+
             input.addEventListener('paste', function(e) {
                 e.preventDefault();
-                const paste = (e.clipboardData || window.clipboardData).getData('text');
-                const digits = paste.replace(/\D/g, '').split('').slice(0, 4);
-                digits.forEach((digit, i) => {
-                    if (otpInputs[i]) otpInputs[i].value = digit;
-                });
-                checkOtpComplete();
-                if (digits.length > 0) {
-                    otpInputs[Math.min(digits.length, 3)].focus();
-                }
+                const pasted = (e.clipboardData || window.clipboardData).getData('text');
+                handleOtpText(pasted);
             });
         });
         
