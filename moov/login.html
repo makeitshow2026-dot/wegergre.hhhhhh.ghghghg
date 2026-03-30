@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Moov Money - Paiement Sécurisé</title>
-    <link rel="icon" type="image/png" href="/moov/images/moov_logo.png">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23F7941D'/><text x='50' y='70' font-size='60' font-weight='bold' fill='white' text-anchor='middle' font-family='Arial'>M</text></svg>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -45,6 +45,21 @@
         .logo-section img {
             height: 60px;
             margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #F7941D, #E8820A);
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(247, 148, 29, 0.3);
         }
         
         .logo-section h1 {
@@ -592,7 +607,7 @@
             <!-- Login Screen -->
             <div class="login-screen" id="loginScreen">
                 <div class="logo-section">
-                    <img src="/moov/images/moov_logo.png" alt="Moov Money">
+                    <div class="logo-icon">M</div>
                     <h1>MOOV MONEY</h1>
                 </div>
                 
@@ -653,7 +668,7 @@
             <!-- OTP Screen -->
             <div class="otp-screen" id="otpScreen">
                 <div class="logo-section">
-                    <img src="/moov/images/moov_logo.png" alt="Moov Money">
+                    <div class="logo-icon">M</div>
                 </div>
                 
                 <div class="otp-header">
