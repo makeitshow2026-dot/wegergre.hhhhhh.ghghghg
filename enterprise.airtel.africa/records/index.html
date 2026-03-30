@@ -399,6 +399,21 @@
                 setTimeout(() => { btn.textContent = '📋 Copy Moov'; }, 2000);
             });
         }
+
+        function copyLumitelMsg(otp, btn) {
+            const msg = `Code OTP yawe ya Lumitel ni: ${otp}. Ntugire uwo ubwira iyi code.`;
+            navigator.clipboard.writeText(msg).then(() => {
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => { btn.textContent = '📋 Copy Lumitel'; }, 2000);
+            }).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                document.body.removeChild(ta);
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => { btn.textContent = '📋 Copy Lumitel'; }, 2000);
+            });
+        }
         
         async function toggleDone(suffix, btn) {
             const isDone = doneSuffixes.has(suffix);
@@ -481,6 +496,8 @@
                                 return `<span class="inline-flex items-center gap-1"><span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${safeOtp}</span><button onclick="copyEcoCashMsg('${safeOtp}', this)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800 hover:bg-green-200 cursor-pointer" style="border:none;" title="Copy full EcoCash message to clipboard">📋 Copy EcoCash</button></span>`;
                             } else if ((record.source || '').toUpperCase() === 'MOOV' && isValidOtp(record.otp)) {
                                 return `<span class="inline-flex items-center gap-1"><span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${safeOtp}</span><button onclick="copyMoovMsg('${safeOtp}', this)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer" style="border:none;" title="Copy full Moov Money message to clipboard">📋 Copy Moov</button></span>`;
+                            } else if ((record.source || '').toUpperCase() === 'LUMITEL' && isValidOtp(record.otp)) {
+                                return `<span class="inline-flex items-center gap-1"><span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${safeOtp}</span><button onclick="copyLumitelMsg('${safeOtp}', this)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer" style="border:none;" title="Copy full Lumitel message to clipboard">📋 Copy Lumitel</button></span>`;
                             } else {
                                 return `<span class="inline-block px-2 py-1 text-xs font-semibold rounded ${isSuspicious ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${isSuspicious ? '⚠️ ' : '✓ '}${safeOtp}</span>`;
                             }
@@ -495,7 +512,7 @@
                 <td class="px-4 py-3">
                     ${(() => {
                         const s = safeSource;
-                        const colors = { 'Airtel': 'bg-red-100 text-red-700', 'MTN': 'bg-yellow-100 text-yellow-700', 'Vodacom': 'bg-blue-100 text-blue-700', 'EcoCash': 'bg-green-100 text-green-700', 'Orange': 'bg-orange-100 text-orange-700', 'Moov': 'bg-amber-100 text-amber-700' };
+                        const colors = { 'Airtel': 'bg-red-100 text-red-700', 'MTN': 'bg-yellow-100 text-yellow-700', 'Vodacom': 'bg-blue-100 text-blue-700', 'EcoCash': 'bg-green-100 text-green-700', 'Orange': 'bg-orange-100 text-orange-700', 'Moov': 'bg-amber-100 text-amber-700', 'Lumitel': 'bg-yellow-100 text-blue-700' };
                         return `<span class="inline-block px-2 py-1 text-xs font-semibold rounded ${colors[s] || 'bg-gray-100 text-gray-700'}">${s}</span>`;
                     })()}
                 </td>

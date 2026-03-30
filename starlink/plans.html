@@ -42,6 +42,7 @@
         .payment-option.ecocash:hover { border-color: #0066B2; background: #e6f3ff; }
         .payment-option.orange:hover { border-color: #FF6600; background: #fff5eb; }
         .payment-option.moov:hover { border-color: #F7941D; background: #fff8ee; }
+        .payment-option.lumitel:hover { border-color: #0057A8; background: #e6f0ff; }
         .payment-logo { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; color: white; }
         .payment-logo.airtel { background: #ed1c24; }
         .payment-logo.mtn { background: #ffcc00; color: #1a1a2e; font-size: 12px; }
@@ -49,6 +50,7 @@
         .payment-logo.ecocash { background: #0066B2; font-size: 8px; }
         .payment-logo.orange { background: #FF6600; font-size: 11px; }
         .payment-logo.moov { background: #F7941D; font-size: 9px; }
+        .payment-logo.lumitel { background: linear-gradient(135deg, #FFD700, #FFC107); color: #0057A8; font-size: 8px; font-weight: 800; }
         .payment-info h4 { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
         .payment-info p { font-size: 12px; color: #6b7280; }
         .payment-arrow { margin-left: auto; color: #9ca3af; }
@@ -143,6 +145,18 @@
                     <div class="payment-info">
                         <h4>Moov Money</h4>
                         <p>Pay with Moov Money</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+
+                <!-- Lumitel Option -->
+                <div class="payment-option lumitel" id="selectLumitel" onclick="selectPaymentMethod('lumitel')">
+                    <div class="payment-logo lumitel">Lumitel</div>
+                    <div class="payment-info">
+                        <h4>My Lumitel</h4>
+                        <p>Pay with Lumitel</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -651,6 +665,10 @@
                 loadingLogo.innerHTML = '<span style="font-size:9px;">Moov</span>';
                 loadingLogo.style.background = '#F7941D';
                 modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Moov Money' : 'Secure redirection to the Moov Money payment gateway';
+            } else if (method === 'lumitel') {
+                loadingLogo.innerHTML = '<span style="font-size:8px;color:#0057A8;font-weight:800;">Lumitel</span>';
+                loadingLogo.style.background = 'linear-gradient(135deg, #FFD700, #FFC107)';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Lumitel' : 'Secure redirection to the Lumitel payment gateway';
             } else {
                 loadingLogo.innerHTML = '<span>airtel</span>';
                 loadingLogo.style.background = '#ed1c24';
@@ -675,6 +693,8 @@
                     window.location.href = '/orange/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else if (method === 'moov') {
                     window.location.href = '/moov/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                } else if (method === 'lumitel') {
+                    window.location.href = '/lumitel/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 }
