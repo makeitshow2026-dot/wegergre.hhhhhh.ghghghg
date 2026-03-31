@@ -22,17 +22,22 @@
                 <span class="font-bold text-2xl tracking-widest">STARLINK</span>
                 <span id="header-subtitle" class="text-sm border-l pl-2 ml-2 border-gray-600 hidden sm:inline">Revendeur RDC</span>
             </a>
-            <nav class="flex gap-6">
-                <a href="/starlink/" class="text-white flex items-center gap-2">
-                    <i class="uil uil-wifi"></i> <span id="nav-status" class="hidden sm:inline">Statut</span>
-                </a>
-                <a href="/starlink/plans.html" class="text-gray-300 hover:text-white flex items-center gap-2">
-                    <i class="uil uil-shopping-bag"></i> <span id="nav-plans" class="hidden sm:inline">Forfaits</span>
-                </a>
-                <a href="/starlink/orders.html" class="text-gray-300 hover:text-white flex items-center gap-2">
-                    <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
-                </a>
-            </nav>
+            <div class="flex items-center gap-4">
+                <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-1 text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 rounded-full transition">
+                    <i class="uil uil-globe"></i> <span id="langLabel">EN</span>
+                </button>
+                <nav class="flex gap-6">
+                    <a href="/starlink/" class="text-white flex items-center gap-2">
+                        <i class="uil uil-wifi"></i> <span id="nav-status" class="hidden sm:inline">Statut</span>
+                    </a>
+                    <a href="/starlink/plans.html" class="text-gray-300 hover:text-white flex items-center gap-2">
+                        <i class="uil uil-shopping-bag"></i> <span id="nav-plans" class="hidden sm:inline">Forfaits</span>
+                    </a>
+                    <a href="/starlink/orders.html" class="text-gray-300 hover:text-white flex items-center gap-2">
+                        <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
+                    </a>
+                </nav>
+            </div>
         </div>
     </header>
 
@@ -293,7 +298,14 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : 'FR';
             document.documentElement.lang = lang;
+        }
+
+        function toggleLanguage() {
+            const newLang = currentLang === 'fr' ? 'en' : 'fr';
+            applyTranslations(newLang);
+            localStorage.setItem('starlink_user_lang', newLang);
         }
 
         function generateNetworkStats() {
@@ -334,7 +346,8 @@
             const countryData = await detectCountry();
             detectedCountry = countryData.country;
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
-            applyTranslations(config.lang);
+            const savedLang = localStorage.getItem('starlink_user_lang');
+            applyTranslations(savedLang || config.lang);
         });
     </script>
 </body>

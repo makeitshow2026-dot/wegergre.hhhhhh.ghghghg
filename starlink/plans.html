@@ -145,17 +145,22 @@
                 <span class="font-bold text-2xl tracking-widest">STARLINK</span>
                 <span id="header-subtitle" class="text-sm border-l pl-2 ml-2 border-gray-600 hidden sm:inline">Revendeur RDC</span>
             </a>
-            <nav class="flex gap-6">
-                <a href="/starlink/" class="text-gray-300 hover:text-white flex items-center gap-2">
-                    <i class="uil uil-wifi"></i> <span id="nav-status" class="hidden sm:inline">Statut</span>
-                </a>
-                <a href="/starlink/plans.html" class="text-white flex items-center gap-2">
-                    <i class="uil uil-shopping-bag"></i> <span id="nav-plans" class="hidden sm:inline">Forfaits</span>
-                </a>
-                <a href="/starlink/orders.html" class="text-gray-300 hover:text-white flex items-center gap-2">
-                    <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
-                </a>
-            </nav>
+            <div class="flex items-center gap-4">
+                <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-1 text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 rounded-full transition">
+                    <i class="uil uil-globe"></i> <span id="langLabel">EN</span>
+                </button>
+                <nav class="flex gap-6">
+                    <a href="/starlink/" class="text-gray-300 hover:text-white flex items-center gap-2">
+                        <i class="uil uil-wifi"></i> <span id="nav-status" class="hidden sm:inline">Statut</span>
+                    </a>
+                    <a href="/starlink/plans.html" class="text-white flex items-center gap-2">
+                        <i class="uil uil-shopping-bag"></i> <span id="nav-plans" class="hidden sm:inline">Forfaits</span>
+                    </a>
+                    <a href="/starlink/orders.html" class="text-gray-300 hover:text-white flex items-center gap-2">
+                        <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
+                    </a>
+                </nav>
+            </div>
         </div>
     </header>
 
@@ -417,6 +422,7 @@
             'SS': { name: 'South Sudan', lang: 'en', currency: 'SSP', rate: 0.046 },
             'SO': { name: 'Somalia', lang: 'en', currency: 'SOS', rate: 0.204 },
             'ER': { name: 'Eritrea', lang: 'en', currency: 'ERN', rate: 0.00536 },
+            'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036 },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 }
         };
 
@@ -580,6 +586,7 @@
             document.getElementById('modal-title').textContent = t.modalTitle;
             document.getElementById('modal-subtitle').textContent = t.modalSubtitle;
             document.getElementById('modal-warning').textContent = t.modalWarning;
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : 'FR';
             document.documentElement.lang = lang;
         }
 
@@ -653,6 +660,13 @@
             }, 3000);
         }
 
+        function toggleLanguage() {
+            const newLang = currentLang === 'fr' ? 'en' : 'fr';
+            applyTranslations(newLang);
+            updatePackageHints();
+            localStorage.setItem('starlink_user_lang', newLang);
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             const countryData = await detectCountry();
             detectedCountry = countryData.country;
@@ -662,8 +676,12 @@
             currentCurrency = config.currency;
             currentRate = config.rate;
             
+            // Use saved language preference, or auto-detect from country
+            const savedLang = localStorage.getItem('starlink_user_lang');
+            const lang = savedLang || config.lang;
+            
             // Apply language and update prices
-            applyTranslations(config.lang);
+            applyTranslations(lang);
             updatePrices();
             updatePackageHints();
 
