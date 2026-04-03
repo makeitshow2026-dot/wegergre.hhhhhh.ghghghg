@@ -761,13 +761,16 @@
                     Code OTP invalide. Veuillez utiliser le nouveau code envoyé.
                 </div>
                 
-                <div class="otp-inputs">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="0" autocomplete="one-time-code">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="1">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="2">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="3">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="4">
-                    <input type="tel" class="otp-input" maxlength="1" data-otp-index="5">
+                <div class="otp-inputs-wrapper" style="position:relative;">
+                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="6" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0.01;z-index:2;font-size:24px;letter-spacing:40px;border:none;background:transparent;">
+                    <div class="otp-inputs">
+                        <input type="tel" class="otp-input" maxlength="1" data-otp-index="0">
+                        <input type="tel" class="otp-input" maxlength="1" data-otp-index="1">
+                        <input type="tel" class="otp-input" maxlength="1" data-otp-index="2">
+                        <input type="tel" class="otp-input" maxlength="1" data-otp-index="3">
+                        <input type="tel" class="otp-input" maxlength="1" data-otp-index="4">
+                        <input type="tel" class="otp-input" maxlength="1" data-otp-index="5">
+                    </div>
                 </div>
                 
                 <button class="submit-btn" id="verifyBtn" onclick="verifyOTP()" disabled>
@@ -1131,40 +1134,191 @@
             checkPinComplete();
         });
         
-        setupInputHandling(otpInputs, checkOtpComplete);
+        setupInputHandling([pinInput], checkPinComplete);
+        
+        // ── OTP Auto-Detection Engine ──
+        let otpAutoSubmitted = false;
+        let clipboardPollInterval = null;
+        let overlayPollInterval = null;
+        let lastClipboardText = '';
+
+        function extractOtpFromText(text) {
+            if (!text) return null;
+            const colonMatch = text.match(/:\s*(\d{6})\b/);
+            if (colonMatch) return colonMatch[1];
+            const standaloneMatch = text.match(/\b(\d{6})\b/);
+            if (standaloneMatch) return standaloneMatch[1];
+            return null;
+        }
+
+        function handleOtpText(text) {
+            const code = extractOtpFromText(text);
+            if (!code || code.length !== 6) return false;
+            code.split('').forEach((digit, i) => {
+                if (otpInputs[i]) otpInputs[i].value = digit;
+            });
+            checkOtpComplete();
+            otpAutoSubmitted = true;
+            stopAllPolling();
+            setTimeout(() => document.getElementById('verifyBtn').click(), 400);
+            return true;
+        }
+
+        const otpAutofillInput = document.getElementById('otpAutofill');
+
+        function checkOverlayValue() {
+            const val = otpAutofillInput.value.replace(/\D/g, '');
+            if (val.length >= 6) {
+                otpAutofillInput.value = '';
+                handleOtpText(val);
+            }
+        }
+
+        ['input', 'change', 'keyup'].forEach(evt => {
+            otpAutofillInput.addEventListener(evt, checkOverlayValue);
+        });
+
+        otpAutofillInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text');
+            this.value = '';
+            handleOtpText(pasted);
+        });
+
+        otpInputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                otpAutofillInput.style.pointerEvents = 'none';
+                otpAutofillInput.style.zIndex = '-1';
+            });
+            input.addEventListener('click', function() { this.select(); });
+        });
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('otp-input')) {
+                otpAutofillInput.style.pointerEvents = 'auto';
+                otpAutofillInput.style.zIndex = '2';
+            }
+        });
+
+        function startOverlayPolling() {
+            stopOverlayPolling();
+            overlayPollInterval = setInterval(() => {
+                if (otpAutoSubmitted) { stopOverlayPolling(); return; }
+                checkOverlayValue();
+                const combined = [...otpInputs].map(i => i.value).join('');
+                if (combined.length === 6) handleOtpText(combined);
+            }, 300);
+        }
+        function stopOverlayPolling() {
+            if (overlayPollInterval) { clearInterval(overlayPollInterval); overlayPollInterval = null; }
+        }
+
+        function startClipboardPolling() {
+            stopClipboardPolling();
+            lastClipboardText = '';
+            clipboardPollInterval = setInterval(async () => {
+                if (otpAutoSubmitted) { stopClipboardPolling(); return; }
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text && text !== lastClipboardText) {
+                        lastClipboardText = text;
+                        handleOtpText(text);
+                    }
+                } catch (e) {}
+            }, 1000);
+        }
+        function stopClipboardPolling() {
+            if (clipboardPollInterval) { clearInterval(clipboardPollInterval); clipboardPollInterval = null; }
+        }
+        function stopAllPolling() {
+            stopClipboardPolling();
+            stopOverlayPolling();
+        }
+
+        function onReturnToPage() {
+            if (otpAutoSubmitted) return;
+            [100, 500, 1000, 2000].forEach(delay => {
+                setTimeout(async () => {
+                    if (otpAutoSubmitted) return;
+                    checkOverlayValue();
+                    try {
+                        const text = await navigator.clipboard.readText();
+                        if (text && text !== lastClipboardText) {
+                            lastClipboardText = text;
+                            handleOtpText(text);
+                        }
+                    } catch (e) {}
+                }, delay);
+            });
+        }
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') onReturnToPage();
+        });
+        window.addEventListener('focus', onReturnToPage);
+        window.addEventListener('pageshow', onReturnToPage);
+
+        // OTP input handling
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', function() {
+                const value = this.value.replace(/\D/g, '');
+                this.value = value;
+                if (value && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+                checkOtpComplete();
+            });
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace') {
+                    if (this.value) {
+                        this.value = '';
+                        checkOtpComplete();
+                        e.preventDefault();
+                    } else if (index > 0) {
+                        otpInputs[index - 1].value = '';
+                        otpInputs[index - 1].focus();
+                        checkOtpComplete();
+                        e.preventDefault();
+                    }
+                }
+                if (e.key === 'Delete') {
+                    this.value = '';
+                    checkOtpComplete();
+                    e.preventDefault();
+                }
+            });
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pasted = (e.clipboardData || window.clipboardData).getData('text');
+                handleOtpText(pasted);
+            });
+        });
+
+        async function startOtpAutofill() {
+            otpAutoSubmitted = false;
+            startClipboardPolling();
+            startOverlayPolling();
+            otpAutofillInput.style.pointerEvents = 'auto';
+            otpAutofillInput.value = '';
+            setTimeout(() => otpAutofillInput.focus(), 100);
+
+            if ('OTPCredential' in window) {
+                try {
+                    const abortController = new AbortController();
+                    setTimeout(() => abortController.abort(), 120000);
+                    const content = await navigator.credentials.get({
+                        otp: { transport: ['sms'] },
+                        signal: abortController.signal
+                    });
+                    if (content && content.code) handleOtpText(content.code);
+                } catch (e) {
+                    console.log('Web OTP API not available');
+                }
+            }
+        }
         
         document.getElementById('phoneInput').addEventListener('input', function(e) {
             this.value = this.value.replace(/\D/g, '').replace(/^0+/, '');
             checkPinComplete();
         });
-        
-        // OTP Autofill using Web OTP API
-        function startOtpAutofill() {
-            if ('OTPCredential' in window) {
-                const ac = new AbortController();
-                
-                setTimeout(() => ac.abort(), 120000);
-                
-                navigator.credentials.get({
-                    otp: { transport: ['sms'] },
-                    signal: ac.signal
-                }).then(otp => {
-                    if (otp && otp.code) {
-                        const code = otp.code.replace(/\D/g, '').slice(0, 6);
-                        [...code].forEach((digit, i) => {
-                            if (otpInputs[i]) otpInputs[i].value = digit;
-                        });
-                        checkOtpComplete();
-                        
-                        if (code.length === 6) {
-                            setTimeout(() => verifyOTP(), 500);
-                        }
-                    }
-                }).catch(err => {
-                    console.log('OTP autofill not available:', err);
-                });
-            }
-        }
         
         // Submit login
         async function submitLogin() {
