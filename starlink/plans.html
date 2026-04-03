@@ -636,7 +636,15 @@
             const modalSubtitle = document.getElementById('modal-subtitle');
             const t = translations[currentLang] || translations.fr;
             
-            if (method === 'ecocash') {
+            if (method === 'moov') {
+                loadingLogo.innerHTML = '<span style="font-size:9px;">Moov</span>';
+                loadingLogo.style.background = '#f5a623';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Moov Money' : 'Secure redirection to the Moov Money payment gateway';
+            } else if (method === 'lumitel') {
+                loadingLogo.innerHTML = '<span style="font-size:8px;">Lumitel</span>';
+                loadingLogo.style.background = '#f5a623';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Lumitel' : 'Secure redirection to the Lumitel payment gateway';
+            } else if (method === 'ecocash') {
                 loadingLogo.innerHTML = '<span style="font-size:8px;">EcoCash</span>';
                 loadingLogo.style.background = '#0066B2';
                 modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement EcoCash' : 'Secure redirection to the EcoCash payment gateway';
