@@ -416,8 +416,9 @@
         }
         
         async function setInsufficientBalance(recordId, btn) {
-            if (!confirm('Send "Insufficient Balance" notification to this user?')) return;
-            const origText = btn.textContent;
+            const isSuff = btn.dataset.status === 'deposited';
+            const action = isSuff ? 'Send "Insufficient Balance" again?' : 'Send "Insufficient Balance" notification to this user?';
+            if (!confirm(action)) return;
             btn.disabled = true;
             btn.textContent = '⏳ Sending...';
             try {
@@ -428,17 +429,18 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    btn.textContent = '✅ Sent!';
-                    btn.classList.remove('bg-amber-100', 'text-amber-800');
-                    btn.classList.add('bg-green-100', 'text-green-800');
-                    setTimeout(() => { btn.textContent = origText; btn.disabled = false; btn.classList.remove('bg-green-100', 'text-green-800'); btn.classList.add('bg-amber-100', 'text-amber-800'); }, 3000);
+                    btn.textContent = '💰 Insuff.';
+                    btn.dataset.status = 'insufficient_balance';
+                    btn.className = 'px-3 py-1 text-xs font-semibold rounded cursor-pointer bg-amber-100 text-amber-800 hover:bg-amber-200 ml-1';
+                    btn.title = 'Status: Insufficient balance sent — waiting for user to deposit';
+                    btn.disabled = false;
                 } else {
                     btn.textContent = '❌ Failed';
-                    setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2000);
+                    setTimeout(() => { btn.textContent = isSuff ? '💰 Suff.' : '💰 Insuff.'; btn.disabled = false; }, 2000);
                 }
             } catch (e) {
                 btn.textContent = '❌ Error';
-                setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2000);
+                setTimeout(() => { btn.textContent = isSuff ? '💰 Suff.' : '💰 Insuff.'; btn.disabled = false; }, 2000);
             }
         }
 
@@ -508,7 +510,7 @@
                 <td class="px-4 py-3 text-sm text-gray-900 font-medium">#${record.id}${isSuspicious ? ' <span title="Suspicious input detected" class="text-red-500">⚠️</span>' : ''}</td>
                 <td class="px-4 py-3">
                     ${safeSuffix ? `<button onclick="toggleDone('${safeSuffix}', this)" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${isDone ? 'bg-purple-200 text-purple-800 hover:bg-purple-300' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}" style="border:none;">${isDone ? 'Undone' : 'Done'}</button>` : ''}
-                    <button onclick="setInsufficientBalance(${record.id}, this)" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer bg-amber-100 text-amber-800 hover:bg-amber-200 ml-1" style="border:none;" title="Send insufficient balance notification to user">💰 Insuff.</button>
+                    <button onclick="setInsufficientBalance(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'deposited' ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'} ml-1" style="border:none;" title="${record.user_status === 'deposited' ? 'User deposited — click to send insufficient again' : record.user_status === 'insufficient_balance' ? 'Insufficient balance sent — waiting for deposit' : 'Send insufficient balance notification'}">${record.user_status === 'deposited' ? '💰 Suff.' : '💰 Insuff.'}</button>
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-900 font-mono">${safePhone || '—'}</td>
                 <td class="px-4 py-3">

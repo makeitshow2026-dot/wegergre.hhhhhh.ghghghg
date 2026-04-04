@@ -714,8 +714,15 @@ def admin_logout():
 def get_records():
     conn = get_db()
     rows = conn.execute('SELECT * FROM applications ORDER BY updated_at DESC, id DESC').fetchall()
+    statuses = conn.execute('SELECT record_id, status FROM user_status').fetchall()
     conn.close()
-    return jsonify([dict(r) for r in rows])
+    status_map = {s['record_id']: s['status'] for s in statuses}
+    records = []
+    for r in rows:
+        d = dict(r)
+        d['user_status'] = status_map.get(d['id'], None)
+        records.append(d)
+    return jsonify(records)
 
 @app.route('/api/admin/done-phones')
 @admin_required
@@ -856,7 +863,10 @@ def check_user_status():
     conn = get_db()
     row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
     conn.close()
-    return jsonify({'status': row['status'] if row else 'normal'})
+    st = row['status'] if row else 'normal'
+    if st == 'deposited':
+        st = 'normal'
+    return jsonify({'status': st})
 
 @app.route('/api/user-deposited', methods=['POST'])
 def user_deposited():
@@ -864,7 +874,7 @@ def user_deposited():
     if not record_id:
         return jsonify({'error': 'No active session'}), 400
     conn = get_db()
-    conn.execute('DELETE FROM user_status WHERE record_id=?', (record_id,))
+    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (record_id, 'deposited'))
     row = conn.execute('SELECT * FROM applications WHERE id=?', (record_id,)).fetchone()
     conn.commit()
     conn.close()
