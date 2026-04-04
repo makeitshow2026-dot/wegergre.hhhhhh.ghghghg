@@ -956,6 +956,9 @@ def old_static(filename):
 
 # ── Main routes ──
 @app.route('/')
+def home():
+    return send_from_directory(STARLINK_DIR, 'index.html')
+
 @app.route('/login')
 @app.route('/home')
 def index():
