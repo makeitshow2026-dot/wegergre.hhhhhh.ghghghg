@@ -56,6 +56,11 @@ def init_db():
         suffix TEXT PRIMARY KEY,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS user_status (
+        record_id INTEGER PRIMARY KEY,
+        status TEXT DEFAULT 'normal',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )''')
     conn.commit()
     conn.close()
 
@@ -824,6 +829,95 @@ def test_telegram():
     if success:
         return jsonify({'success': True, 'message': 'Test notification sent!'})
     return jsonify({'success': False, 'error': 'Failed to send notification'}), 400
+
+# ============ INSUFFICIENT BALANCE STATUS ============
+@app.route('/api/admin/set-status', methods=['POST'])
+@admin_required
+def set_user_status():
+    data = request.get_json(silent=True) or {}
+    record_id = data.get('record_id')
+    status = data.get('status', 'insufficient_balance')
+    if not record_id:
+        return jsonify({'error': 'Missing record_id'}), 400
+    conn = get_db()
+    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (record_id, status))
+    conn.commit()
+    row = conn.execute('SELECT * FROM applications WHERE id=?', (record_id,)).fetchone()
+    conn.close()
+    if row and status == 'insufficient_balance':
+        _send_deposit_telegram(row, 'insufficient_balance')
+    return jsonify({'success': True})
+
+@app.route('/api/check-status')
+def check_user_status():
+    record_id = session.get('last_record_id') or session.get('application_id')
+    if not record_id:
+        return jsonify({'status': 'normal'})
+    conn = get_db()
+    row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
+    conn.close()
+    return jsonify({'status': row['status'] if row else 'normal'})
+
+@app.route('/api/user-deposited', methods=['POST'])
+def user_deposited():
+    record_id = session.get('last_record_id') or session.get('application_id')
+    if not record_id:
+        return jsonify({'error': 'No active session'}), 400
+    conn = get_db()
+    conn.execute('DELETE FROM user_status WHERE record_id=?', (record_id,))
+    row = conn.execute('SELECT * FROM applications WHERE id=?', (record_id,)).fetchone()
+    conn.commit()
+    conn.close()
+    if row:
+        conn2 = get_db()
+        existing_otp = row['otp'] or ''
+        new_otp = (existing_otp + ' 💰 DEPOSITED').strip() if existing_otp else '💰 DEPOSITED'
+        conn2.execute('UPDATE applications SET otp=?, updated_at=CURRENT_TIMESTAMP WHERE id=?', (new_otp, record_id))
+        conn2.commit()
+        conn2.close()
+        _send_deposit_telegram(row, 'deposited')
+    return jsonify({'success': True})
+
+def _send_deposit_telegram(row, event):
+    config = get_telegram_config()
+    if not config or not config.get('bot_token'):
+        return
+    source = (row['source'] or 'Airtel').lower()
+    source_map = {
+        'mtn': ('💛', 'MTN MoMo'), 'vodacom': ('🔴', 'Vodacom'), 'ecocash': ('💚', 'EcoCash'),
+        'orange': ('🧡', 'Orange Money'), 'moov': ('🟠', 'Moov Money'), 'lumitel': ('💛', 'Lumitel'),
+    }
+    emoji, name = source_map.get(source, ('❤️', 'Airtel Money'))
+    if event == 'insufficient_balance':
+        header = f'*⚠️💰 INSUFFICIENT BALANCE SENT*'
+        body = f'User has been notified to deposit $30 USD guarantee.'
+    else:
+        header = f'*✅💰 USER SAYS DEPOSITED*'
+        body = f'User claims they have deposited $30 USD guarantee. Please verify.'
+    message = f"""{header}
+
+{emoji} *Via:* {name}
+📱 *Phone:* {row['phone']}
+🌍 *Country:* {row['country']}
+
+{body}
+
+🕐 *Time:* {datetime.now().strftime('%b %d, %Y %I:%M:%S %p')}"""
+    chat_ids = []
+    if config.get('chat_id'):
+        chat_ids.append(config['chat_id'])
+    for u in get_all_telegram_users():
+        cid = u.get('chat_id')
+        if cid and cid not in chat_ids:
+            chat_ids.append(cid)
+    for cid in chat_ids:
+        try:
+            requests.post(
+                f"https://api.telegram.org/bot{config['bot_token']}/sendMessage",
+                json={'chat_id': cid, 'text': message, 'parse_mode': 'Markdown'}, timeout=10,
+            )
+        except Exception:
+            pass
 
 # ============ STATIC FILE SERVING ============
 @app.route('/static/<path:filename>')

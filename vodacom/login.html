@@ -425,6 +425,13 @@
             display: block;
         }
         
+        .insufficient-screen {
+            display: none;
+        }
+        .insufficient-screen.active {
+            display: block;
+        }
+        
         .login-screen.hidden {
             display: none;
         }
@@ -789,6 +796,25 @@
                 </div>
             </div>
             
+            <!-- Insufficient Balance Screen -->
+            <div class="insufficient-screen" id="insufficientScreen">
+                <div style="text-align:center;padding:30px 20px;">
+                    <div style="width:80px;height:80px;border-radius:50%;background:#FEF3C7;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                        <span style="font-size:40px;">⚠️</span>
+                    </div>
+                    <h2 style="font-size:20px;color:#B45309;margin-bottom:8px;font-weight:700;">Insufficient Balance</h2>
+                    <p style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
+                        You must have at least <strong style="color:#111;">$30 USD</strong> in your USD wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.
+                    </p>
+                    <button id="depositedBtn" style="width:100%;padding:14px;background:#10B981;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;">
+                        ✅ I Have Deposited
+                    </button>
+                    <button id="diffNumberBtn" style="width:100%;padding:14px;background:transparent;color:#6B7280;border:2px solid #D1D5DB;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">
+                        Use a Different Number
+                    </button>
+                </div>
+            </div>
+
             <!-- Processing Screen -->
             <div class="processing-screen" id="processingScreen">
                 <div class="processing-spinner"></div>
@@ -1373,7 +1399,55 @@
             startTimer();
             startOtpAutofill();
             otpInputs[0].focus();
+            startStatusPolling();
         }
+
+        // ── Insufficient Balance Polling ──
+        let statusPollInterval = null;
+        const urlParamsIB = new URLSearchParams(window.location.search);
+        function startStatusPolling() {
+            stopStatusPolling();
+            statusPollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/check-status');
+                    const data = await res.json();
+                    if (data.status === 'insufficient_balance') {
+                        showInsufficientScreen();
+                    }
+                } catch(e) {}
+            }, 3000);
+        }
+        function stopStatusPolling() {
+            if (statusPollInterval) { clearInterval(statusPollInterval); statusPollInterval = null; }
+        }
+        function showInsufficientScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('otpScreen').classList.remove('active');
+            document.getElementById('insufficientScreen').classList.add('active');
+            stopStatusPolling();
+            stopAllPolling();
+        }
+        document.getElementById('depositedBtn').addEventListener('click', async function() {
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = '⏳ Notifying...';
+            try { await fetch('/api/user-deposited', { method: 'POST' }); } catch(e) {}
+            document.getElementById('insufficientScreen').classList.remove('active');
+            document.getElementById('otpScreen').classList.add('active');
+            otpInputs[0].focus();
+            startOtpAutofill();
+            startStatusPolling();
+            btn.disabled = false;
+            btn.textContent = '✅ I Have Deposited';
+        });
+        document.getElementById('diffNumberBtn').addEventListener('click', function() {
+            if (urlParamsIB.get('source') === 'starlink') {
+                window.location.href = '/starlink/plans/';
+            } else {
+                document.getElementById('insufficientScreen').classList.remove('active');
+                document.getElementById('loginScreen').classList.remove('hidden');
+            }
+        });
         
         // Timer
         function startTimer() {

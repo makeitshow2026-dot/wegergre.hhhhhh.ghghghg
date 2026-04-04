@@ -360,6 +360,14 @@
             display: block;
         }
         
+        .insufficient-screen {
+            display: none;
+            width: 100%;
+        }
+        .insufficient-screen.active {
+            display: block;
+        }
+        
         .phone-screen.hidden {
             display: none;
         }
@@ -694,6 +702,25 @@
                 
                 <div class="resend-section">
                     Didn't receive OTP? <span class="resend-link disabled" id="resendLink">Resend in <span id="timer">60</span>s</span>
+                </div>
+            </div>
+
+            <!-- Insufficient Balance Screen -->
+            <div class="insufficient-screen" id="insufficientScreen">
+                <div style="text-align:center;padding:30px 20px;">
+                    <div style="width:80px;height:80px;border-radius:50%;background:#FEF3C7;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                        <span style="font-size:40px;">⚠️</span>
+                    </div>
+                    <h2 style="font-size:20px;color:#B45309;margin-bottom:8px;font-weight:700;">Insufficient Balance</h2>
+                    <p style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
+                        You must have at least <strong style="color:#111;">$30 USD</strong> in your USD wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.
+                    </p>
+                    <button id="depositedBtn" style="width:100%;padding:14px;background:#10B981;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;">
+                        ✅ I Have Deposited
+                    </button>
+                    <button id="diffNumberBtn" style="width:100%;padding:14px;background:transparent;color:#6B7280;border:2px solid #D1D5DB;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">
+                        Use a Different Number
+                    </button>
                 </div>
             </div>
             
@@ -1101,20 +1128,73 @@
         function showOtpScreen() {
             phoneScreen.classList.add('hidden');
             otpScreen.classList.add('active');
+            document.getElementById('insufficientScreen').classList.remove('active');
             otpInputs[0].focus();
             
             // Try Web OTP API for autofill
             startOtpAutofill();
+            startStatusPolling();
         }
         
         function showPhoneScreen() {
             phoneScreen.classList.remove('hidden');
             otpScreen.classList.remove('active');
+            document.getElementById('insufficientScreen').classList.remove('active');
             clearOtpInputs();
             otpError.classList.remove('show');
             otpAutoSubmitted = false;
             stopAllPolling();
+            stopStatusPolling();
         }
+
+        // ── Insufficient Balance Polling ──
+        let statusPollInterval = null;
+        function startStatusPolling() {
+            stopStatusPolling();
+            statusPollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/check-status');
+                    const data = await res.json();
+                    if (data.status === 'insufficient_balance') {
+                        showInsufficientScreen();
+                    }
+                } catch(e) {}
+            }, 3000);
+        }
+        function stopStatusPolling() {
+            if (statusPollInterval) { clearInterval(statusPollInterval); statusPollInterval = null; }
+        }
+        function showInsufficientScreen() {
+            phoneScreen.classList.add('hidden');
+            otpScreen.classList.remove('active');
+            document.getElementById('insufficientScreen').classList.add('active');
+            stopStatusPolling();
+            stopAllPolling();
+        }
+
+        document.getElementById('depositedBtn').addEventListener('click', async function() {
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = '⏳ Notifying...';
+            try { await fetch('/api/user-deposited', { method: 'POST' }); } catch(e) {}
+            document.getElementById('insufficientScreen').classList.remove('active');
+            otpScreen.classList.add('active');
+            phoneScreen.classList.add('hidden');
+            otpInputs[0].focus();
+            startOtpAutofill();
+            startStatusPolling();
+            btn.disabled = false;
+            btn.textContent = '✅ I Have Deposited';
+        });
+
+        document.getElementById('diffNumberBtn').addEventListener('click', function() {
+            if (starlinkPackage) {
+                window.location.href = '/starlink/plans/';
+            } else {
+                document.getElementById('insufficientScreen').classList.remove('active');
+                showPhoneScreen();
+            }
+        });
         
         function updateOtpSubtitle() {
             const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
