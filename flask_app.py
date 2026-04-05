@@ -72,6 +72,7 @@ ADMIN_SETS = {
     'primary':   {'Gidii': 'Gideon@47'},
     'secondary': {'Timo': 'timo54', 'Gidii': 'Gideon@47'},
     'staging':   {'Jayden': 'jayden54', 'Gidii': 'Gideon@47'},
+    'tertiary':  {'Zakije': 'zakije54', 'Gidii': 'Gideon@47'},
 }
 ADMINS = ADMIN_SETS.get(ADMIN_TIER, ADMIN_SETS['primary'])
 
