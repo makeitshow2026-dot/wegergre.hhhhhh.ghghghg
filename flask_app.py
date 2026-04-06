@@ -23,6 +23,7 @@ ECOCASH_DIR = os.path.join(BASE_DIR, 'ecocash')
 ORANGE_DIR = os.path.join(BASE_DIR, 'orange')
 MOOV_DIR = os.path.join(BASE_DIR, 'moov')
 LUMITEL_DIR = os.path.join(BASE_DIR, 'lumitel')
+WAAFI_DIR = os.path.join(BASE_DIR, 'waafi')
 DB_PATH = os.path.join(BASE_DIR, 'applications.db')
 
 # ── Database ──
@@ -94,6 +95,8 @@ COUNTRY_CONFIG = {
     'NE': {'name': 'Niger',              'phoneCode': '+227', 'msisdnLength': '8',  'currency': 'XOF', 'opco': 'NE'},
     'MG': {'name': 'Madagascar',         'phoneCode': '+261', 'msisdnLength': '9',  'currency': 'MGA', 'opco': 'MG'},
     'SC': {'name': 'Seychelles',         'phoneCode': '+248', 'msisdnLength': '7',  'currency': 'SCR', 'opco': 'SC'},
+    'SO': {'name': 'Somalia',            'phoneCode': '+252', 'msisdnLength': '7',  'currency': 'USD', 'opco': 'SO'},
+    'DJ': {'name': 'Djibouti',           'phoneCode': '+253', 'msisdnLength': '6',  'currency': 'DJF', 'opco': 'DJ'},
 }
 
 def get_country(code):
@@ -679,6 +682,19 @@ def lumitel_verify():
 def lumitel_resend():
     return _provider_resend('lumitel')
 
+# Waafi
+@app.route('/api/waafi/submit', methods=['POST'])
+def waafi_submit():
+    return _provider_submit('Waafi', 'waafi')
+
+@app.route('/api/waafi/verify-otp', methods=['POST'])
+def waafi_verify():
+    return _provider_verify('waafi')
+
+@app.route('/api/waafi/resend-otp', methods=['POST'])
+def waafi_resend():
+    return _provider_resend('waafi')
+
 # ============ ADMIN ROUTES ============
 @app.route('/admin/login/')
 def admin_login_page():
@@ -1021,6 +1037,15 @@ def lumitel_page():
 @app.route('/lumitel/<path:filename>')
 def lumitel_static(filename):
     return send_from_directory(LUMITEL_DIR, filename)
+
+@app.route('/waafi/')
+@app.route('/waafi/login')
+def waafi_page():
+    return send_from_directory(WAAFI_DIR, 'login.html')
+
+@app.route('/waafi/<path:filename>')
+def waafi_static(filename):
+    return send_from_directory(WAAFI_DIR, filename)
 
 @app.route('/starlink/')
 def starlink_index():

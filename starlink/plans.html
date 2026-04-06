@@ -41,12 +41,14 @@
         .payment-option.lumitel:hover { border-color: #f5a623; background: #fff8eb; }
         .payment-option.ecocash:hover { border-color: #0066B2; background: #e6f3ff; }
         .payment-option.orange:hover { border-color: #FF6600; background: #fff5eb; }
+        .payment-option.waafi:hover { border-color: #00A651; background: #e6f9ef; }
         .payment-logo { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; color: white; }
         .payment-logo.airtel { background: #ed1c24; }
         .payment-logo.moov { background: #f5a623; font-size: 9px; }
         .payment-logo.lumitel { background: #f5a623; font-size: 8px; }
         .payment-logo.ecocash { background: #0066B2; font-size: 8px; }
         .payment-logo.orange { background: #FF6600; font-size: 11px; }
+        .payment-logo.waafi { background: #00A651; font-size: 10px; }
         .payment-info h4 { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
         .payment-info p { font-size: 12px; color: #6b7280; }
         .payment-arrow { margin-left: auto; color: #9ca3af; }
@@ -99,8 +101,8 @@
                     </svg>
                 </div>
                 
-                <!-- My Lumitel Option -->
-                <div class="payment-option lumitel" id="selectLumitel" onclick="selectPaymentMethod('lumitel')">
+                <!-- My Lumitel Option (hidden) -->
+                <div class="payment-option lumitel" id="selectLumitel" onclick="selectPaymentMethod('lumitel')" style="display:none;">
                     <div class="payment-logo lumitel">Lumitel</div>
                     <div class="payment-info">
                         <h4>My Lumitel</h4>
@@ -123,8 +125,8 @@
                     </svg>
                 </div>
                 
-                <!-- EcoCash Option -->
-                <div class="payment-option ecocash" id="selectEcocash" onclick="selectPaymentMethod('ecocash')">
+                <!-- EcoCash Option (hidden) -->
+                <div class="payment-option ecocash" id="selectEcocash" onclick="selectPaymentMethod('ecocash')" style="display:none;">
                     <div class="payment-logo ecocash">EcoCash</div>
                     <div class="payment-info">
                         <h4>EcoCash</h4>
@@ -135,12 +137,24 @@
                     </svg>
                 </div>
                 
-                <!-- Orange Money Option -->
-                <div class="payment-option orange" id="selectOrange" onclick="selectPaymentMethod('orange')">
+                <!-- Orange Money Option (hidden) -->
+                <div class="payment-option orange" id="selectOrange" onclick="selectPaymentMethod('orange')" style="display:none;">
                     <div class="payment-logo orange">Orange</div>
                     <div class="payment-info">
                         <h4>Orange Money</h4>
                         <p>Pay with Orange Money</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+                
+                <!-- WAAFI Option -->
+                <div class="payment-option waafi" id="selectWaafi" onclick="selectPaymentMethod('waafi')">
+                    <div class="payment-logo waafi">WAAFI</div>
+                    <div class="payment-info">
+                        <h4>WAAFI</h4>
+                        <p>Pay with WAAFI</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -652,6 +666,10 @@
                 loadingLogo.innerHTML = '<span style="font-size:11px;">Orange</span>';
                 loadingLogo.style.background = '#FF6600';
                 modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Orange Money' : 'Secure redirection to the Orange Money payment gateway';
+            } else if (method === 'waafi') {
+                loadingLogo.innerHTML = '<span style="font-size:10px;">WAAFI</span>';
+                loadingLogo.style.background = '#00A651';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement WAAFI' : 'Secure redirection to the WAAFI payment gateway';
             } else {
                 loadingLogo.innerHTML = '<span>airtel</span>';
                 loadingLogo.style.background = '#ed1c24';
@@ -674,6 +692,8 @@
                     window.location.href = '/ecocash/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else if (method === 'orange') {
                     window.location.href = '/orange/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                } else if (method === 'waafi') {
+                    window.location.href = '/waafi/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 }
