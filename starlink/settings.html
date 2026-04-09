@@ -187,7 +187,8 @@
             'KE': { name: 'Kenya', lang: 'en' }, 'UG': { name: 'Uganda', lang: 'en' }, 'TZ': { name: 'Tanzania', lang: 'en' },
             'RW': { name: 'Rwanda', lang: 'en' }, 'NG': { name: 'Nigeria', lang: 'en' }, 'GH': { name: 'Ghana', lang: 'en' },
             'ZM': { name: 'Zambia', lang: 'en' }, 'MW': { name: 'Malawi', lang: 'en' },
-            'ZW': { name: 'Zimbabwe', lang: 'en' }
+            'ZW': { name: 'Zimbabwe', lang: 'en' },
+            'MM': { name: 'မြန်မာ', lang: 'my' }
         };
 
         const translations = {
@@ -212,6 +213,17 @@
                 footerDesc: 'Authorized reseller of data packages for Starlink services.',
                 footerSupport: 'Available 24/7.', footerPayment: 'Pay securely with Airtel Money.',
                 footerCopyright: '© 2026 Starlink Reseller. All rights reserved.'
+            },
+            my: {
+                pageTitle: 'ဆက်တင်များ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
+                navOrders: 'မှာယူမှုများ', navSettings: 'ဆက်တင်များ', settingsSubtitle: 'ပြင်ဆင်ခြင်း', settingsTitle: 'ဆက်တင်များ',
+                settingsDesc: 'သင့်နှစ်သက်မှုများနှင့် အကောင့် ဆက်တင်များကို စီမံခန့်ခွဲပါ။',
+                account: 'အကောင့်', profile: 'ပရိုဖိုင်', security: 'လုံခြုံရေး', preferences: 'နှစ်သက်မှုများ',
+                notifications: 'အကြောင်းစာများ', language: 'ဘာသာ', currentLang: 'မြန်မာစာ',
+                support: 'ပံ့ပိုးမှု', help: 'အကူညီ & FAQ', contact: 'ပံ့ပိုးမှုကို ဆက်သွယ်ပါ', terms: 'အသုံးပြုချက်များ',
+                footerDesc: 'Starlink ဍန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဍင်ပြန်လည်ရောင်းချသူ။',
+                footerSupport: '၄၄/၇ ရရှိနိုင်ပါသည်။', footerPayment: 'မိုဘိုင်းငွေဖြင့် လုံခြုံစွာ ပေးချေပါ။',
+                footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'
             }
         };
 
@@ -265,12 +277,12 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : 'FR';
             document.documentElement.lang = lang;
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
         }

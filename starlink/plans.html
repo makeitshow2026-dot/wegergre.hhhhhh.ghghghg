@@ -479,7 +479,8 @@
             'SO': { name: 'Somalia', lang: 'en', currency: 'SOS', rate: 0.204 },
             'ER': { name: 'Eritrea', lang: 'en', currency: 'ERN', rate: 0.00536 },
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036 },
-            'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 }
+            'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 },
+            'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 }
         };
 
         const translations = {
@@ -516,6 +517,23 @@
                 footerSupport: 'Available 24/7 for technical support.',
                 footerPayment: 'Pay securely with Airtel Money. Make sure you have sufficient balance for the selected package.',
                 footerCopyright: '© 2026 Starlink Reseller. All rights reserved.'
+            },
+            my: {
+                pageTitle: 'ပက်ကေ့ဂျ်များ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
+                navOrders: 'မှာယူမှုများ', navSettings: 'ဆက်တင်များ', plansSubtitle: 'အင်တာနက် ပက်ကေ့ဂျ်များ',
+                plansTitle: 'သင့်ပက်ကေ့ဂျ်ကို ရွေးချယ်ပါ', plansDesc: 'ပက်ကေ့ဂျ်တစ်ခုကို ရွေးချယ်ပြီး ချက်ချင်းအသက်သွင်းရန် မိုဘိုင်းငွေဖြင့် ပေးချေပါ။',
+                pkgBasic: 'Basic ပက်ကေ့ဂျ်', pkgStandard: 'Standard ပက်ကေ့ဂျ်', pkgPremium: 'Premium ပက်ကေ့ဂျ်',
+                pkgUltra: 'Ultra ပက်ကေ့ဂျ်', pkgBusiness: 'Business ပက်ကေ့ဂျ်', pkgUnlimited: 'Unlimited ပက်ကေ့ဂျ်',
+                days: 'ရက်', month: '/လ', unlimitedData: 'ဒေတာ အကန့်အသတ်မရှိ', popular: 'လူကြိုက်များ',
+                budget: 'ဘတ်ဂျက်သက်သာ', bestValue: 'အကောင်းဆုံးတန်ဖိုး', streamingHD: 'HD ကြည့်ရှုရေး',
+                heavyUsage: 'အသုံးများသည်', enterprise: 'လုပ်ငန်းသုံး', prioritySupport: 'ဦးစားပေး ပံ့ပိုးမှု',
+                unlimited247: '၂၄/၇ အကန့်အသတ်မရှိ', vipSupport: 'VIP ပံ့ပိုးမှု', staticIP: 'Static IP',
+                paymentTitle: 'Mobile Money ငွေပေးချေမှု (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'ပထမဦးစွာ ပက်ကေ့ဂျ်ကို နှိပ်ပါ၊ ထို့နောက် ငွေပေးချေမှု ပြီးမြောက်ရန် သင့်အော်ပရေတာကို ရွေးချယ်ပါ။',
+                modalTitle: 'လုပ်ဆောင်နေသည်...', modalSubtitle: 'ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်', modalWarning: 'စာမျက်နှာကို refresh မလုပ်ပါနှင့်',
+                footerDesc: 'Starlink ဝန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဝင်ပြန်လည်ရောင်းချသူ။ မိုဘိုင်းငွေဖြင့် မြန်ဆန်၊ ယုံကြည်ရပြီး လုံခြုံသော ငွေပေးချေမှုများ။',
+                footerSupport: 'နည်းပညာ ပံ့ပိုးမှုအတွက် ၂၄/၇ ရရှိနိုင်ပါသည်။',
+                footerPayment: 'မိုဘိုင်းငွေဖြင့် လုံခြုံစွာ ပေးချေပါ။ ရွေးချယ်ထားသော ပက်ကေ့ဂျ်အတွက် လုံလောက်သော လက်ကျန်ငွေ ရှိကြောင်း သေချာပါစေ။',
+                footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'
             }
         };
 
@@ -573,6 +591,8 @@
                 }
                 if (currentLang === 'fr') {
                     hint.textContent = '1) Cliquez sur un forfait  2) Choisissez un opérateur Mobile Money';
+                } else if (currentLang === 'my') {
+                    hint.textContent = '1) ပက်ကေ့ဂျ်ကို နှိပ်ပါ  2) သင့် Mobile Money အော်ပရေတာကို ရွေးချယ်ပါ';
                 } else {
                     hint.textContent = '1) Tap a package  2) Choose your Mobile Money operator';
                 }
@@ -642,7 +662,7 @@
             document.getElementById('modal-title').textContent = t.modalTitle;
             document.getElementById('modal-subtitle').textContent = t.modalSubtitle;
             document.getElementById('modal-warning').textContent = t.modalWarning;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : 'FR';
             document.documentElement.lang = lang;
         }
 
@@ -681,19 +701,19 @@
             if (method === 'moov') {
                 loadingLogo.innerHTML = '<span style="font-size:9px;">Moov</span>';
                 loadingLogo.style.background = '#f5a623';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Moov Money' : 'Secure redirection to the Moov Money payment gateway';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Moov Money' : currentLang === 'my' ? 'Moov Money ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်' : 'Secure redirection to the Moov Money payment gateway';
             } else if (method === 'lumitel') {
                 loadingLogo.innerHTML = '<span style="font-size:8px;">Lumitel</span>';
                 loadingLogo.style.background = '#f5a623';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Lumitel' : 'Secure redirection to the Lumitel payment gateway';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Lumitel' : currentLang === 'my' ? 'Lumitel ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်' : 'Secure redirection to the Lumitel payment gateway';
             } else if (method === 'ecocash') {
                 loadingLogo.innerHTML = '<span style="font-size:8px;">EcoCash</span>';
                 loadingLogo.style.background = '#0066B2';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement EcoCash' : 'Secure redirection to the EcoCash payment gateway';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement EcoCash' : currentLang === 'my' ? 'EcoCash ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်' : 'Secure redirection to the EcoCash payment gateway';
             } else if (method === 'orange') {
                 loadingLogo.innerHTML = '<span style="font-size:11px;">Orange</span>';
                 loadingLogo.style.background = '#FF6600';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Orange Money' : 'Secure redirection to the Orange Money payment gateway';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Orange Money' : currentLang === 'my' ? 'Orange Money ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်' : 'Secure redirection to the Orange Money payment gateway';
             } else if (method === 'waafi') {
                 loadingLogo.innerHTML = '<span style="font-size:10px;">WAAFI</span>';
                 loadingLogo.style.background = '#00A651';
@@ -701,7 +721,7 @@
             } else if (method === 'card') {
                 loadingLogo.innerHTML = '<span style="font-size:16px;">💳</span>';
                 loadingLogo.style.background = '#1a56db';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement par carte' : 'Secure redirection to the card payment gateway';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement par carte' : currentLang === 'my' ? 'ကတ်ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်' : 'Secure redirection to the card payment gateway';
             } else if (method === 'kbzpay') {
                 loadingLogo.innerHTML = '<span style="font-size:10px;font-weight:800;">KBZ</span>';
                 loadingLogo.style.background = '#0060AF';
@@ -741,7 +761,7 @@
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : 'fr';
             applyTranslations(newLang);
             updatePackageHints();
             localStorage.setItem('starlink_user_lang', newLang);

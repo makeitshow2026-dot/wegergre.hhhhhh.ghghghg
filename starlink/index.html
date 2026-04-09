@@ -199,7 +199,8 @@
             'NA': { name: 'Namibia', lang: 'en', currency: 'NAD' },
             'MZ': { name: 'Mozambique', lang: 'en', currency: 'MZN' },
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'ZWL' },
-            'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR' }
+            'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR' },
+            'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK' }
         };
 
         const translations = {
@@ -242,6 +243,26 @@
                 footerSupport: 'Available 24/7 for technical support.',
                 footerPayment: 'Pay securely with Airtel Money. Make sure you have sufficient balance for the selected package.',
                 footerCopyright: '© 2026 Starlink Reseller. All rights reserved.'
+            },
+            my: {
+                pageTitle: 'ကွန်ရက် အခြေအနေ - Starlink',
+                headerSubtitle: 'ပြန်လည်ရောင်းချသူ',
+                navStatus: 'အခြေအနေ',
+                navPlans: 'ပက်ကေ့ဂျ်များ',
+                navOrders: 'မှာယူမှုများ',
+                navSettings: 'ဆက်တင်များ',
+                choosePackage: 'သင့်ပက်ကေ့ဂျ်ကို ရွေးချယ်ပါ',
+                serviceInfo: 'ဍန်ဆောင်မှု အချက်အလက်',
+                serviceDesc: 'အမြန်ဆုံး ဂြိုးတုိင် အင်တာနက် အသက်သွင်းရန် ပက်ကေ့ဂျ်တစ်ခုကို ရွေးချယ်ပါ။',
+                download: 'ဒေါင်းလုတ်',
+                upload: 'အပ်လုတ်',
+                dataUsage: 'ဒေတာ အသုံးပြုမှု',
+                launchDiagnostic: 'စမ်းသပ်ချက် စမ်းသပ်မှု စတင်ပါ',
+                analyzing: 'ခွဲခြမ်းစိစစ်နေသည်...',
+                footerDesc: 'Starlink ဍန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဍင်ပြန်လည်ရောင်းချသူ။ မိုဘိုင်းငွေဖြင့် မြန်ဆုံးခင်မာတွဲ၌ ယုံကြည်ရပြီး လုံခြုံသော ငွေပေးချေမှုများ။',
+                footerSupport: 'နည်းပညာ ပံ့ပိုးမှုအတွက် ၄၄/၇ ရရှိနိုင်ပါသည်။',
+                footerPayment: 'မိုဘိုင်းငွေဖြင့် လုံခြုံစွာ ပေးချေပါ။ ရွေးချယ်ထားသော ပက်ကေ့ဂျ်အတွက် လုံလောက်သော လက်ကျန်ငွေ ရှိကြောင်း သေချာပါစေ။',
+                footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'
             }
         };
 
@@ -298,12 +319,12 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : 'FR';
             document.documentElement.lang = lang;
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
         }
