@@ -43,6 +43,7 @@
         .payment-option.orange:hover { border-color: #FF6600; background: #fff5eb; }
         .payment-option.waafi:hover { border-color: #00A651; background: #e6f9ef; }
         .payment-option.card:hover { border-color: #1a56db; background: #e8f0fe; }
+        .payment-option.kbzpay:hover { border-color: #0060AF; background: #e8f2ff; }
         .payment-logo { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; color: white; }
         .payment-logo.airtel { background: #ed1c24; }
         .payment-logo.moov { background: #f5a623; font-size: 9px; }
@@ -51,6 +52,7 @@
         .payment-logo.orange { background: #FF6600; font-size: 11px; }
         .payment-logo.waafi { background: #00A651; font-size: 10px; }
         .payment-logo.card { background: #1a56db; font-size: 16px; }
+        .payment-logo.kbzpay { background: #0060AF; font-size: 10px; font-weight: 800; }
         .payment-info h4 { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
         .payment-info p { font-size: 12px; color: #6b7280; }
         .payment-arrow { margin-left: auto; color: #9ca3af; }
@@ -151,12 +153,24 @@
                     </svg>
                 </div>
                 
-                <!-- WAAFI Option -->
-                <div class="payment-option waafi" id="selectWaafi" onclick="selectPaymentMethod('waafi')">
+                <!-- WAAFI Option (hidden) -->
+                <div class="payment-option waafi" id="selectWaafi" onclick="selectPaymentMethod('waafi')" style="display:none;">
                     <div class="payment-logo waafi">WAAFI</div>
                     <div class="payment-info">
                         <h4>WAAFI</h4>
                         <p>Pay with WAAFI</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+                
+                <!-- KBZPay Option -->
+                <div class="payment-option kbzpay" id="selectKbzpay" onclick="selectPaymentMethod('kbzpay')">
+                    <div class="payment-logo kbzpay">KBZ</div>
+                    <div class="payment-info">
+                        <h4>KBZPay</h4>
+                        <p>Pay with KBZPay</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -688,6 +702,10 @@
                 loadingLogo.innerHTML = '<span style="font-size:16px;">💳</span>';
                 loadingLogo.style.background = '#1a56db';
                 modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement par carte' : 'Secure redirection to the card payment gateway';
+            } else if (method === 'kbzpay') {
+                loadingLogo.innerHTML = '<span style="font-size:10px;font-weight:800;">KBZ</span>';
+                loadingLogo.style.background = '#0060AF';
+                modalSubtitle.textContent = 'KBZPay ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်';
             } else {
                 loadingLogo.innerHTML = '<span>airtel</span>';
                 loadingLogo.style.background = '#ed1c24';
@@ -714,6 +732,8 @@
                     window.location.href = '/waafi/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else if (method === 'card') {
                     window.location.href = '/card/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                } else if (method === 'kbzpay') {
+                    window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 }
