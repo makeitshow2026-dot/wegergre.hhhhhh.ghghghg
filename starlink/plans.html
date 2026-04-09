@@ -785,6 +785,12 @@
             updatePrices();
             updatePackageHints();
 
+            // Zambia: show ONLY Debit Card
+            if (detectedCountry === 'ZM') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectCard').style.display = '';
+            }
+
             // Add click event listeners to all package cards
             document.querySelectorAll('.package-card').forEach(card => {
                 card.addEventListener('click', function(e) {
