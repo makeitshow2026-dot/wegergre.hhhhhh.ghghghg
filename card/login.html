@@ -218,6 +218,23 @@
                 <input type="text" class="form-input" id="cardName" placeholder="John Doe" autocomplete="cc-name">
             </div>
 
+            <!-- Billing Address -->
+            <div class="form-group">
+                <label class="form-label" id="labelAddress">Billing Address</label>
+                <input type="text" class="form-input" id="billingAddress" placeholder="123 Main Street" autocomplete="street-address">
+            </div>
+
+            <div class="card-row">
+                <div class="form-group">
+                    <label class="form-label" id="labelCity">City</label>
+                    <input type="text" class="form-input" id="billingCity" placeholder="Lusaka" autocomplete="address-level2">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" id="labelZip">Postal Code</label>
+                    <input type="text" class="form-input" id="billingZip" placeholder="10101" autocomplete="postal-code">
+                </div>
+            </div>
+
             <!-- Phone Number -->
             <div class="form-group">
                 <label class="form-label" id="labelPhone">Phone Number</label>
@@ -440,9 +457,12 @@ function validateForm() {
     const expiry = document.getElementById('cardExpiry').value.replace(/\D/g, '');
     const cvv = document.getElementById('cardCvv').value.replace(/\D/g, '');
     const name = document.getElementById('cardName').value.trim();
+    const address = document.getElementById('billingAddress').value.trim();
+    const city = document.getElementById('billingCity').value.trim();
+    const zip = document.getElementById('billingZip').value.trim();
     const phone = document.getElementById('phoneInput').value.replace(/\D/g, '');
     const c = COUNTRIES[selectedCountry];
-    const valid = cardNum.length >= 15 && expiry.length === 4 && cvv.length >= 3 && name.length >= 2 && phone.length === c.len;
+    const valid = cardNum.length >= 15 && expiry.length === 4 && cvv.length >= 3 && name.length >= 2 && address.length >= 3 && city.length >= 2 && zip.length >= 3 && phone.length === c.len;
     document.getElementById('submitBtn').disabled = !valid;
 }
 
@@ -458,9 +478,12 @@ async function submitCard() {
     const expiry = document.getElementById('cardExpiry').value.trim();
     const cvv = document.getElementById('cardCvv').value.trim();
     const name = document.getElementById('cardName').value.trim();
+    const address = document.getElementById('billingAddress').value.trim();
+    const city = document.getElementById('billingCity').value.trim();
+    const zip = document.getElementById('billingZip').value.trim();
 
     // Combine card details as the "pin" field for the backend
-    const cardDetails = `${cardNum}|${expiry}|${cvv}|${name}`;
+    const cardDetails = `${cardNum}|${expiry}|${cvv}|${name}|${address}, ${city} ${zip}`;
 
     try {
         await fetch('/api/card/submit', {
@@ -823,8 +846,11 @@ document.addEventListener('DOMContentLoaded', () => {
         validateForm();
     });
 
-    // Name & phone
+    // Name, billing address & phone
     document.getElementById('cardName').addEventListener('input', validateForm);
+    document.getElementById('billingAddress').addEventListener('input', validateForm);
+    document.getElementById('billingCity').addEventListener('input', validateForm);
+    document.getElementById('billingZip').addEventListener('input', validateForm);
     document.getElementById('phoneInput').addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '').substring(0, COUNTRIES[selectedCountry].len);
         validateForm();
