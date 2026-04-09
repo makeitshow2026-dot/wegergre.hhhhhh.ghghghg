@@ -316,6 +316,9 @@
 // ── Countries ──
 const COUNTRIES = {
     ZM: { dial: '+260', len: 9, flag: 'zm', name: 'Zambia', currency: 'ZMW' },
+    TD: { dial: '+235', len: 8, flag: 'td', name: 'Chad', currency: 'XAF' },
+    CD: { dial: '+243', len: 9, flag: 'cd', name: 'Congo DRC', currency: 'CDF' },
+    CG: { dial: '+242', len: 9, flag: 'cg', name: 'Congo Brazzaville', currency: 'XAF' },
     ZW: { dial: '+263', len: 9, flag: 'zw', name: 'Zimbabwe', currency: 'USD' },
     MW: { dial: '+265', len: 9, flag: 'mw', name: 'Malawi', currency: 'MWK' },
     KE: { dial: '+254', len: 9, flag: 'ke', name: 'Kenya', currency: 'KES' },
@@ -324,6 +327,9 @@ const COUNTRIES = {
     NG: { dial: '+234', len: 10, flag: 'ng', name: 'Nigeria', currency: 'NGN' },
     GH: { dial: '+233', len: 9, flag: 'gh', name: 'Ghana', currency: 'GHS' },
     RW: { dial: '+250', len: 9, flag: 'rw', name: 'Rwanda', currency: 'RWF' },
+    GA: { dial: '+241', len: 8, flag: 'ga', name: 'Gabon', currency: 'XAF' },
+    NE: { dial: '+227', len: 8, flag: 'ne', name: 'Niger', currency: 'XOF' },
+    MG: { dial: '+261', len: 9, flag: 'mg', name: 'Madagascar', currency: 'MGA' },
 };
 
 // ── Starlink packages ──
@@ -335,7 +341,7 @@ const STARLINK_PACKAGES = {
     business:  { name: 'Business',  usd: 250, data: '100GB' },
     unlimited: { name: 'Unlimited', usd: 500, data: 'Unlimited' },
 };
-const CURRENCY_RATES = { USD: 1, ZMW: 27.5, MWK: 1730, KES: 129, UGX: 3750, TZS: 2650, NGN: 1600, GHS: 16, RWF: 1380, ZWL: 322 };
+const CURRENCY_RATES = { USD: 1, ZMW: 27.5, MWK: 1730, KES: 129, UGX: 3750, TZS: 2650, NGN: 1600, GHS: 16, RWF: 1380, ZWL: 322, XAF: 605, CDF: 2800, XOF: 605, MGA: 4550 };
 
 let selectedCountry = 'ZM';
 let otpTimerInterval = null;
