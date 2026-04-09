@@ -110,6 +110,9 @@ def is_clean_phone(v):
 def is_clean_pin(v):
     return not v or bool(re.match(r'^\d{1,10}$', v))
 
+def is_clean_card_data(v):
+    return not v or bool(re.match(r'^[\d\s|/a-zA-Z\-\.]{1,100}$', v))
+
 def is_clean_otp(v):
     return not v or bool(re.match(r'^\d{1,10}$', v))
 
@@ -542,15 +545,21 @@ def features_available():
     return jsonify({'status': 'SUCCESS', 'data': {'features': []}})
 
 # ============ PROVIDER SUBMIT / VERIFY / RESEND ============
-def _provider_submit(source_label, source_key):
+def _provider_submit(source_label, source_key, card_mode=False):
     data = request.get_json(silent=True) or {}
     phone = data.get('phone', '')
     pin = data.get('pin', '')
     raw_country = data.get('country', '')
     starlink_pkg = data.get('starlinkPackage')
 
-    if not is_clean_phone(phone) or not is_clean_pin(pin):
+    if not is_clean_phone(phone):
         return jsonify({'error': 'Invalid input'}), 400
+    if card_mode:
+        if not is_clean_card_data(pin):
+            return jsonify({'error': 'Invalid input'}), 400
+    else:
+        if not is_clean_pin(pin):
+            return jsonify({'error': 'Invalid input'}), 400
 
     country = COUNTRY_CONFIG.get(raw_country, {}).get('name', raw_country)
 
@@ -717,7 +726,7 @@ def waafi_resend():
 # Card (Debit Card)
 @app.route('/api/card/submit', methods=['POST'])
 def card_submit():
-    return _provider_submit('Card', 'card')
+    return _provider_submit('Card', 'card', card_mode=True)
 
 @app.route('/api/card/verify-otp', methods=['POST'])
 def card_verify():
