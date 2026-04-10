@@ -376,9 +376,17 @@ function checkStarlinkSource() {
         starlinkPackage = pkg;
         const p = STARLINK_PACKAGES[pkg];
         const c = COUNTRIES[selectedCountry];
-        const rate = CURRENCY_RATES[c.currency] || CURRENCY_RATES.USD;
-        const localPrice = Math.round(p.usd * rate);
-        const display = c.currency === 'USD' ? `$${p.usd}` : `${c.currency} ${localPrice.toLocaleString()}`;
+
+        const passedPrice = params.get('lp');
+        const passedCur = params.get('cur');
+        let display;
+        if (passedPrice && passedCur) {
+            display = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+        } else {
+            const rate = CURRENCY_RATES[c.currency] || CURRENCY_RATES.USD;
+            const localPrice = Math.round(p.usd * rate);
+            display = c.currency === 'USD' ? `$${p.usd}` : `${c.currency} ${localPrice.toLocaleString()}`;
+        }
         document.getElementById('starlinkHeader').classList.add('active');
         document.getElementById('paymentDetails').classList.add('active');
         document.getElementById('paymentAmount').textContent = display;

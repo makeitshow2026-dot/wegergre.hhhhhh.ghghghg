@@ -740,23 +740,24 @@
             
             // Redirect based on payment method
             setTimeout(() => {
+                const localPrice = Math.round(cdfPrice * currentRate);
+                const priceParams = '&cur=' + currentCurrency + '&lp=' + localPrice;
                 if (method === 'moov') {
-                    window.location.href = '/moov/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    window.location.href = '/moov/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'lumitel') {
-                    window.location.href = '/lumitel/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    window.location.href = '/lumitel/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'ecocash') {
-                    window.location.href = '/ecocash/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    window.location.href = '/ecocash/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'orange') {
-                    window.location.href = '/orange/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    window.location.href = '/orange/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'waafi') {
-                    window.location.href = '/waafi/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    window.location.href = '/waafi/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'card') {
-                    const localPrice = Math.round(cdfPrice * currentRate);
-                    window.location.href = '/card/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + '&cur=' + currentCurrency + '&lp=' + localPrice;
+                    window.location.href = '/card/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'kbzpay') {
-                    window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else {
-                    window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 }
             }, 3000);
         }

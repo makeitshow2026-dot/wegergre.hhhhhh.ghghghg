@@ -885,6 +885,15 @@
             const urlParams = new URLSearchParams(window.location.search);
             const packageType = urlParams.get('package');
             const urlCdf = urlParams.get('cdf');
+            const passedPrice = urlParams.get('lp');
+            const passedCur = urlParams.get('cur');
+            
+            // Use price passed from plans page if available
+            if (passedPrice && passedCur) {
+                const display = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+                document.getElementById('paymentAmount').textContent = display;
+                return;
+            }
             
             const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
             

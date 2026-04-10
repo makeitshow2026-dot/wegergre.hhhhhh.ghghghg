@@ -1050,12 +1050,22 @@
         }
         
         function updateStarlinkAmount(pkg) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const passedPrice = urlParams.get('lp');
+            const passedCur = urlParams.get('cur');
+            
+            // Use price passed from plans page if available
+            if (passedPrice && passedCur) {
+                const display = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString('fr-FR')}`;
+                document.getElementById('paymentAmount').textContent = display;
+                return;
+            }
+            
             const country = COUNTRIES[selectedCountryCode];
             const currency = country ? country.currency : 'CDF';
             const rate = CURRENCY_RATES[currency] || 1;
             
             // Check for CDF amount from URL first, otherwise use package default
-            const urlParams = new URLSearchParams(window.location.search);
             const urlCdf = urlParams.get('cdf');
             const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
             

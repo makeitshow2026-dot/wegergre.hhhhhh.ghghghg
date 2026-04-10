@@ -1203,29 +1203,37 @@
             const serviceEl = document.getElementById('starlinkService');
             
             if (amountEl) {
-                // Default to USD for all users, especially Zimbabwe
-                let currency = 'USD';
-                let rate = 1;
+                // Check for price passed from plans page first
+                const urlParams = new URLSearchParams(window.location.search);
+                const passedPrice = urlParams.get('lp');
+                const passedCur = urlParams.get('cur');
                 
-                // Get currency from detected country if available
-                const cachedCountry = getCachedCountry();
-                if (cachedCountry) {
-                    const countryInfo = COUNTRIES[cachedCountry];
-                    if (countryInfo) {
-                        // Map country to currency
-                        const currencyMap = {
-                            'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
-                            'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
-                            'RW': 'RWF', 'ZM': 'ZMW', 'ZW': 'USD', 'MW': 'MWK', 'NG': 'NGN',
-                            'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
-                        };
-                        currency = currencyMap[cachedCountry] || 'USD';
-                        rate = CURRENCY_RATES[currency] || 1;
+                if (passedPrice && passedCur) {
+                    const display = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+                    amountEl.textContent = display;
+                } else {
+                    // Fallback: compute from USD
+                    let currency = 'USD';
+                    let rate = 1;
+                    
+                    const cachedCountry = getCachedCountry();
+                    if (cachedCountry) {
+                        const countryInfo = COUNTRIES[cachedCountry];
+                        if (countryInfo) {
+                            const currencyMap = {
+                                'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
+                                'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
+                                'RW': 'RWF', 'ZM': 'ZMW', 'ZW': 'USD', 'MW': 'MWK', 'NG': 'NGN',
+                                'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR'
+                            };
+                            currency = currencyMap[cachedCountry] || 'USD';
+                            rate = CURRENCY_RATES[currency] || 1;
+                        }
                     }
+                    
+                    const localAmount = (pkg.usd * rate).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    amountEl.textContent = `${currency} ${localAmount}`;
                 }
-                
-                const localAmount = (pkg.usd * rate).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                amountEl.textContent = `${currency} ${localAmount}`;
             }
             
             if (serviceEl) {

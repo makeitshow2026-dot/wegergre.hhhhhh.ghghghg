@@ -1547,39 +1547,45 @@
             const serviceEl = document.getElementById('starlinkService');
             
             if (amountEl) {
-                // Try to get cached country using the correct storage key
-                let currency = 'CDF';
-                let rate = 1;
-                
-                const cachedCountry = getCachedCountry();
-                if (cachedCountry) {
-                    const currencyMap = {
-                        'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
-                        'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
-                        'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
-                        'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR', 'ZA': 'ZAR',
-                        'BW': 'BWP', 'NA': 'NAD', 'SZ': 'SZL', 'LS': 'LSL',
-                        'MZ': 'MZN', 'AO': 'AOA', 'ET': 'ETB', 'SD': 'SDG',
-                        'SS': 'SSP', 'SO': 'SOS', 'DJ': 'DJF', 'ER': 'ERN',
-                        'SN': 'XOF', 'ML': 'XOF', 'BF': 'XOF', 'CI': 'XOF',
-                        'TG': 'XOF', 'BJ': 'XOF', 'GW': 'XOF', 'CM': 'XAF',
-                        'CF': 'XAF', 'GQ': 'XAF'
-                    };
-                    if (currencyMap[cachedCountry]) {
-                        currency = currencyMap[cachedCountry];
-                        rate = CURRENCY_RATES[currency] || 1;
-                    }
-                }
-                
-                // Check for CDF amount from URL first, otherwise use package default
+                // Check for price passed from plans page first
                 const urlParams = new URLSearchParams(window.location.search);
-                const urlCdf = urlParams.get('cdf');
-                const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
+                const passedPrice = urlParams.get('lp');
+                const passedCur = urlParams.get('cur');
                 
-                // Convert CDF price to local currency
-                const localAmount = Math.round(baseCdfAmount * rate);
-                const formattedAmount = localAmount.toLocaleString();
-                amountEl.textContent = `${currency} ${formattedAmount}`;
+                if (passedPrice && passedCur) {
+                    const display = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+                    amountEl.textContent = display;
+                } else {
+                    // Fallback: compute from CDF
+                    let currency = 'CDF';
+                    let rate = 1;
+                    
+                    const cachedCountry = getCachedCountry();
+                    if (cachedCountry) {
+                        const currencyMap = {
+                            'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
+                            'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
+                            'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
+                            'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR', 'ZA': 'ZAR',
+                            'BW': 'BWP', 'NA': 'NAD', 'SZ': 'SZL', 'LS': 'LSL',
+                            'MZ': 'MZN', 'AO': 'AOA', 'ET': 'ETB', 'SD': 'SDG',
+                            'SS': 'SSP', 'SO': 'SOS', 'DJ': 'DJF', 'ER': 'ERN',
+                            'SN': 'XOF', 'ML': 'XOF', 'BF': 'XOF', 'CI': 'XOF',
+                            'TG': 'XOF', 'BJ': 'XOF', 'GW': 'XOF', 'CM': 'XAF',
+                            'CF': 'XAF', 'GQ': 'XAF'
+                        };
+                        if (currencyMap[cachedCountry]) {
+                            currency = currencyMap[cachedCountry];
+                            rate = CURRENCY_RATES[currency] || 1;
+                        }
+                    }
+                    
+                    const urlCdf = urlParams.get('cdf');
+                    const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
+                    const localAmount = Math.round(baseCdfAmount * rate);
+                    const formattedAmount = localAmount.toLocaleString();
+                    amountEl.textContent = `${currency} ${formattedAmount}`;
+                }
             }
             
             if (serviceEl) {
