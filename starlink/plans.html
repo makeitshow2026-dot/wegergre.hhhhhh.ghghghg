@@ -751,7 +751,8 @@
                 } else if (method === 'waafi') {
                     window.location.href = '/waafi/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else if (method === 'card') {
-                    window.location.href = '/card/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
+                    const localPrice = Math.round(cdfPrice * currentRate);
+                    window.location.href = '/card/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + '&cur=' + currentCurrency + '&lp=' + localPrice;
                 } else if (method === 'kbzpay') {
                     window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice;
                 } else {
