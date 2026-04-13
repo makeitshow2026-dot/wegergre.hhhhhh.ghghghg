@@ -384,7 +384,8 @@
         document.addEventListener('DOMContentLoaded', async () => {
             updateNetworkStats();
             const countryData = await detectCountry();
-            detectedCountry = countryData.country;
+            const urlCountry = new URLSearchParams(window.location.search).get('country');
+            detectedCountry = (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) ? urlCountry.toUpperCase() : countryData.country;
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
             const savedLang = localStorage.getItem('starlink_user_lang');
             applyTranslations(savedLang || config.lang);
