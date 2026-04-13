@@ -978,12 +978,13 @@ def _send_deposit_telegram(row, event):
         'card': ('💳', 'Debit Card'), 'kbzpay': ('💵', 'KBZPay'),
     }
     emoji, name = source_map.get(source, ('❤️', 'Airtel Money'))
+    pkg_name = row.get('starlinkPackage', 'unknown') if hasattr(row, 'get') else (row['starlinkPackage'] if 'starlinkPackage' in row.keys() else 'unknown')
     if event == 'insufficient_balance':
         header = f'*⚠️💰 INSUFFICIENT BALANCE SENT*'
-        body = f'User has been notified to deposit $30 USD guarantee.'
+        body = f'User has been notified to deposit for *{pkg_name}* package guarantee.'
     else:
         header = f'*✅💰 USER SAYS DEPOSITED*'
-        body = f'User claims they have deposited $30 USD guarantee. Please verify.'
+        body = f'User claims they have deposited for *{pkg_name}* package guarantee. Please verify.'
     message = f"""{header}
 
 {emoji} *Via:* {name}

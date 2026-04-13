@@ -289,7 +289,7 @@
                     <span style="font-size:40px;">⚠️</span>
                 </div>
                 <h2 style="font-size:20px;color:#B45309;margin-bottom:8px;font-weight:700;">Haraaga Kuma Filna</h2>
-                <p style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
+                <p id="insuffMsg" style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
                     Waa inaad ugu yaraan <strong style="color:#111;">$30 USD</strong> ku leedahay WAAFI wallet-kaaga si aad u isdiiwaangeliso Starlink package kasta.<br><br>Fadlan dhaji lacagta loo baahan yahay kadibna riix badhanka hoose.
                 </p>
                 <button id="depositedBtn" style="width:100%;padding:14px;background:#10B981;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;">
@@ -853,6 +853,26 @@
             document.getElementById('insufficientScreen').classList.add('active');
             stopStatusPolling();
             stopAllOtpLayers();
+            // Dynamic amount display
+            const urlParams = new URLSearchParams(window.location.search);
+            const passedPrice = urlParams.get('lp');
+            const passedCur = urlParams.get('cur');
+            const packageType = urlParams.get('package') || 'starter';
+            let amountDisplay = '$30 USD';
+            if (passedPrice && passedCur) {
+                amountDisplay = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+            } else {
+                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
+                const country = COUNTRIES[selectedCountryCode];
+                const currency = country ? country.currency : 'USD';
+                const rate = CURRENCY_RATES[currency] || 1;
+                const localAmount = Math.round(pkg.xaf * rate);
+                amountDisplay = `${currency} ${localAmount.toLocaleString()}`;
+            }
+            const msgEl = document.getElementById('insuffMsg');
+            if (msgEl) {
+                msgEl.innerHTML = 'Waa inaad ugu yaraan <strong style="color:#111;">' + amountDisplay + '</strong> ku leedahay WAAFI wallet-kaaga si aad u isdiiwaangeliso Starlink package kasta.<br><br>Fadlan dhaji lacagta loo baahan yahay kadibna riix badhanka hoose.';
+            }
         }
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;

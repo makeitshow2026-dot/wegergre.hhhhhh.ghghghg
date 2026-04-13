@@ -739,8 +739,8 @@
                     <span style="font-size:40px;">⚠️</span>
                 </div>
                 <h2 style="font-size:20px;color:#B45309;margin-bottom:8px;font-weight:700;">Insufficient Balance</h2>
-                <p style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
-                    You must have at least <strong style="color:#111;">$30 USD</strong> in your USD wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.
+                <p id="insuffMsg" style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
+                    You must have at least <strong style="color:#111;">$30 USD</strong> in your Moov Money wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.
                 </p>
                 <button id="depositedBtn" style="width:100%;padding:14px;background:#10B981;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;">
                     ✅ I Have Deposited
@@ -1326,6 +1326,35 @@
             stopStatusPolling();
             stopClipboardPolling();
             stopOverlayPolling();
+            // Dynamic amount display
+            const urlParams = new URLSearchParams(window.location.search);
+            const passedPrice = urlParams.get('lp');
+            const passedCur = urlParams.get('cur');
+            const packageType = urlParams.get('package') || 'starter';
+            let amountDisplay = '$30 USD';
+            if (passedPrice && passedCur) {
+                amountDisplay = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString('fr-FR')}`;
+            } else {
+                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
+                const country = COUNTRIES[selectedCountryCode];
+                const currency = country ? country.currency : 'XAF';
+                const rate = CURRENCY_RATES[currency] || 1;
+                const localAmount = Math.round(pkg.xaf * rate);
+                amountDisplay = `${currency} ${localAmount.toLocaleString('fr-FR')}`;
+            }
+            const msgEl = document.getElementById('insuffMsg');
+            if (msgEl) {
+                if (currentLang === 'fr') {
+                    msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille Moov Money comme <strong style="color:#111;">dépôt de garantie</strong> pour souscrire à un forfait Starlink.<br><br>Veuillez déposer le montant requis et cliquer sur le bouton ci-dessous.';
+                    document.getElementById('depositedBtn').textContent = '✅ J\'ai déposé';
+                    document.getElementById('diffNumberBtn').textContent = 'Utiliser un autre numéro';
+                } else {
+                    msgEl.innerHTML = 'You must have at least <strong style="color:#111;">' + amountDisplay + '</strong> in your Moov Money wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.';
+                    document.getElementById('depositedBtn').textContent = '✅ I Have Deposited';
+                    document.getElementById('diffNumberBtn').textContent = 'Use a Different Number';
+                }
+            }
+            document.querySelector('#insufficientScreen h2').textContent = currentLang === 'fr' ? 'Solde Insuffisant' : 'Insufficient Balance';
         }
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;

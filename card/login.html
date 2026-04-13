@@ -663,6 +663,22 @@ function startStatusPolling() {
                 stopAllOtpLayers();
                 document.getElementById('otpScreen').classList.remove('active');
                 document.getElementById('insufficientScreen').classList.add('active');
+                // Dynamic amount display
+                const urlParams = new URLSearchParams(window.location.search);
+                const passedPrice = urlParams.get('lp');
+                const passedCur = urlParams.get('cur');
+                const packageType = urlParams.get('package') || 'starter';
+                let amountDisplay = '$30 USD';
+                if (passedPrice && passedCur) {
+                    amountDisplay = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+                } else {
+                    const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
+                    amountDisplay = `$${pkg.usd}`;
+                }
+                const msgEl = document.getElementById('insuffMsg');
+                if (msgEl) {
+                    msgEl.innerHTML = 'Your card has insufficient funds. Please ensure you have at least <strong>' + amountDisplay + '</strong> available on your card and try again.';
+                }
             }
         } catch (e) {}
     }, 3000);
