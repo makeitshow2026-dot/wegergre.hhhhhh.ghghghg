@@ -808,6 +808,13 @@
                 document.getElementById('selectCard').style.display = '';
             }
 
+            // Burundi: show Lumitel + Debit Card
+            if (detectedCountry === 'BI') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectLumitel').style.display = '';
+                document.getElementById('selectCard').style.display = '';
+            }
+
             // Add click event listeners to all package cards
             document.querySelectorAll('.package-card').forEach(card => {
                 card.addEventListener('click', function(e) {
