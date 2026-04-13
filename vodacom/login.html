@@ -932,18 +932,19 @@
         
         // Starlink packages (CDF base prices)
         const STARLINK_PACKAGES = {
-            'basic': { cdf: 1500, name: 'Basic Bundle', data: '10GB' },
-            'standard': { cdf: 3000, name: 'Standard Bundle', data: '20GB' },
-            'premium': { cdf: 5000, name: 'Premium Bundle', data: '30GB' },
-            'ultra': { cdf: 10000, name: 'Ultra Bundle', data: '60GB' },
-            'business': { cdf: 25000, name: 'Business Bundle', data: '100GB' },
-            'unlimited': { cdf: 50000, name: 'Unlimited Bundle', data: 'Unlimited' }
+            'starter': { cdf: 30000, name: 'Starter Bundle', data: '120GB' },
+            'standard': { cdf: 50000, name: 'Standard Bundle', data: '250GB' },
+            'premium': { cdf: 75000, name: 'Premium Bundle', data: '400GB' },
+            'pro': { cdf: 100000, name: 'Pro Bundle', data: '600GB' },
+            'business': { cdf: 150000, name: 'Business Bundle', data: '1TB' },
+            'unlimited': { cdf: 250000, name: 'Unlimited Bundle', data: 'Unlimited' }
         };
         
         // Currency conversion rates (CDF to local currency)
         const CURRENCY_RATES = {
             'CDF': 1, 'TZS': 0.893, 'MZN': 0.0229, 'ZAR': 0.00643, 'LSL': 0.00643,
-            'KES': 0.046, 'GHS': 0.00536, 'EGP': 0.011, 'USD': 0.000357
+            'KES': 0.046, 'GHS': 0.00536, 'EGP': 0.011, 'USD': 0.000357, 'ZMW': 0.027,
+            'BIF': 2.97, 'XAF': 0.667, 'XOF': 0.667
         };
         
         // Country Selector Functions
@@ -981,7 +982,7 @@
             const urlParams = new URLSearchParams(window.location.search);
             const packageType = urlParams.get('package');
             if (packageType) {
-                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
                 updateStarlinkAmount(pkg);
             }
         }
@@ -1043,7 +1044,7 @@
                     if (sslBadge) sslBadge.classList.add('active');
                     if (browserSection) browserSection.style.display = 'none';
                     
-                    const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+                    const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
                     updateStarlinkAmount(pkg);
                 }
             }
@@ -1629,7 +1630,7 @@
             const urlParams = new URLSearchParams(window.location.search);
             const packageType = urlParams.get('package');
             if (packageType) {
-                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+                const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
                 updateStarlinkAmount(pkg);
             }
         }

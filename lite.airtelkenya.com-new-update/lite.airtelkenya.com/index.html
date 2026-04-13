@@ -683,7 +683,7 @@
         // Capture Starlink package from URL
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('source') === 'starlink') {
-            starlinkPackage = urlParams.get('package') || 'basic';
+            starlinkPackage = urlParams.get('package') || 'starter';
         }
         
         // Country configurations
@@ -1151,20 +1151,19 @@
         
         // Starlink package prices in local currency
         const STARLINK_PACKAGES = {
-            'mini': { usd: 15, name: 'Mini Package' },
-            'starter': { usd: 25, name: 'Starter Package' },
-            'lite': { usd: 35, name: 'Lite Package' },
-            'basic': { usd: 45, name: 'Basic Package' },
-            'standard': { usd: 75, name: 'Standard Package' },
-            'premium': { usd: 120, name: 'Premium Package' },
-            'unlimited': { usd: 199, name: 'Unlimited Package' }
+            'starter': { usd: 11, name: 'Starter Package' },
+            'standard': { usd: 18, name: 'Standard Package' },
+            'premium': { usd: 27, name: 'Premium Package' },
+            'pro': { usd: 36, name: 'Pro Package' },
+            'business': { usd: 54, name: 'Business Package' },
+            'unlimited': { usd: 89, name: 'Unlimited Package' }
         };
         
         // Currency conversion rates (approximate for CDF)
         const CURRENCY_RATES = {
             'CDF': 2800, 'XAF': 600, 'XOF': 600, 'KES': 130, 'UGX': 3700,
-            'TZS': 2500, 'RWF': 1200, 'ZMW': 25, 'USD': 1, 'MWK': 1700, 'NGN': 1550,
-            'GHS': 15, 'MGA': 4500, 'SCR': 14
+            'TZS': 2500, 'RWF': 1200, 'ZMW': 75, 'USD': 1, 'MWK': 1700, 'NGN': 1550,
+            'GHS': 15, 'MGA': 4500, 'SCR': 14, 'BIF': 8300
         };
         
         // Check if coming from Starlink
@@ -1188,7 +1187,7 @@
                     if (browserSection) browserSection.style.display = 'none';
                     
                     // Get package info
-                    const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+                    const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
                     
                     // Wait for country detection then update amount
                     setTimeout(() => {

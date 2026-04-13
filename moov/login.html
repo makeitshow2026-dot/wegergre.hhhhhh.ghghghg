@@ -849,12 +849,12 @@
         
         // Starlink packages (XAF base prices)
         const STARLINK_PACKAGES = {
-            'basic': { xaf: 9000, name: 'Basic Bundle', data: '10GB' },
-            'standard': { xaf: 18000, name: 'Standard Bundle', data: '20GB' },
-            'premium': { xaf: 30000, name: 'Premium Bundle', data: '30GB' },
-            'ultra': { xaf: 60000, name: 'Ultra Bundle', data: '60GB' },
-            'business': { xaf: 150000, name: 'Business Bundle', data: '100GB' },
-            'unlimited': { xaf: 300000, name: 'Unlimited Bundle', data: 'Unlimited' }
+            'starter': { xaf: 20000, name: 'Starter Bundle', data: '120GB' },
+            'standard': { xaf: 35000, name: 'Standard Bundle', data: '250GB' },
+            'premium': { xaf: 50000, name: 'Premium Bundle', data: '400GB' },
+            'pro': { xaf: 60000, name: 'Pro Bundle', data: '600GB' },
+            'business': { xaf: 90000, name: 'Business Bundle', data: '1TB' },
+            'unlimited': { xaf: 150000, name: 'Unlimited Bundle', data: 'Unlimited' }
         };
         
         // Currency conversion rates (XAF to local currency)
@@ -973,7 +973,7 @@
                 return;
             }
             
-            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
             
             const country = COUNTRIES[selectedCountryCode];
             const currency = country ? country.currency : 'XAF';

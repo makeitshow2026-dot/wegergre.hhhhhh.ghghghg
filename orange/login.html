@@ -832,25 +832,25 @@
         
         // Package prices in CDF
         const STARLINK_PACKAGES = {
-            'basic': { cdf: 1000, name: 'Basic Bundle', data: '5GB' },
-            'standard': { cdf: 2500, name: 'Standard Bundle', data: '15GB' },
-            'premium': { cdf: 5000, name: 'Premium Bundle', data: '30GB' },
-            'ultra': { cdf: 10000, name: 'Ultra Bundle', data: '60GB' },
-            'business': { cdf: 25000, name: 'Business Bundle', data: '100GB' },
-            'unlimited': { cdf: 50000, name: 'Unlimited Bundle', data: 'Unlimited' }
+            'starter': { cdf: 30000, name: 'Starter Bundle', data: '120GB' },
+            'standard': { cdf: 50000, name: 'Standard Bundle', data: '250GB' },
+            'premium': { cdf: 75000, name: 'Premium Bundle', data: '400GB' },
+            'pro': { cdf: 100000, name: 'Pro Bundle', data: '600GB' },
+            'business': { cdf: 150000, name: 'Business Bundle', data: '1TB' },
+            'unlimited': { cdf: 250000, name: 'Unlimited Bundle', data: 'Unlimited' }
         };
         
         // Currency rates (CDF to local)
         const CURRENCY_RATES = {
             'GHS': 0.00536, 'NGN': 0.554, 'UGX': 1.321, 'RWF': 0.429,
-            'ZMW': 0.00893, 'XAF': 0.214, 'XOF': 0.214, 'CDF': 1,
+            'ZMW': 0.027, 'XAF': 0.667, 'XOF': 0.667, 'CDF': 1,
             'ZAR': 0.00643, 'USD': 0.000357, 'KES': 0.046, 'TZS': 0.893,
             'ETB': 0.02, 'GNF': 3.07, 'SLL': 7.5, 'LRD': 0.068,
             'AOA': 0.296, 'MZN': 0.0229, 'MWK': 0.607, 'ZWL': 0.001,
             'BWP': 0.005, 'NAD': 0.00643, 'SZL': 0.00643, 'LSL': 0.00643,
             'MGA': 1.607, 'MUR': 0.016, 'SCR': 0.005, 'SDG': 0.214,
             'SSP': 0.046, 'ERN': 0.00536, 'DJF': 0.0636, 'SOS': 0.204,
-            'BIF': 1.0
+            'BIF': 2.97
         };
         
         // French-speaking African countries
@@ -1055,7 +1055,7 @@
         // Capture Starlink package from URL
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('source') === 'starlink') {
-            starlinkPackage = urlParams.get('package') || 'basic';
+            starlinkPackage = urlParams.get('package') || 'starter';
         }
         
         // Detect country
@@ -1118,7 +1118,7 @@
         }
         
         function showStarlinkHeader() {
-            const pkg = STARLINK_PACKAGES[starlinkPackage] || STARLINK_PACKAGES['basic'];
+            const pkg = STARLINK_PACKAGES[starlinkPackage] || STARLINK_PACKAGES['starter'];
             const country = COUNTRIES[currentCountry];
             const currency = country ? country.currency : 'USD';
             const rate = CURRENCY_RATES[currency] || 0.000357; // USD fallback

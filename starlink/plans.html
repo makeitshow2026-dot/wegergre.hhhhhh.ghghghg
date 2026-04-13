@@ -240,31 +240,31 @@
 
             <!-- Package Cards -->
             <div class="space-y-4">
-                <!-- Basic Bundle - 5GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basic" data-cdf="1000">
+                <!-- Starter Bundle - 120GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="starter" data-cdf="30000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
                                 <i class="uil uil-signal-alt-3 text-2xl text-green-600"></i>
                             </div>
                             <div>
-                                <h3 id="pkg-basic-name" class="font-bold text-lg text-gray-900">Forfait Basic</h3>
-                                <p id="pkg-basic-data" class="text-gray-500 text-sm">5 GB / 30 jours</p>
+                                <h3 id="pkg-starter-name" class="font-bold text-lg text-gray-900">Forfait Starter</h3>
+                                <p id="pkg-starter-data" class="text-gray-500 text-sm">120 GB / 2 mois</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-green-600">CDF 1,000</p>
-                            <p id="pkg-basic-period" class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-price text-2xl font-black text-green-600">CDF 30,000</p>
+                            <p id="pkg-starter-period" class="text-xs text-gray-500">/2 mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
                         <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Données illimitées</span>
-                        <span id="pkg-basic-feature" class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Économique</span>
+                        <span id="pkg-starter-feature" class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Économique</span>
                     </div>
                 </div>
 
-                <!-- Standard Bundle - 15GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard" data-cdf="2500">
+                <!-- Standard Bundle - 250GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard" data-cdf="50000">
                     <span id="popular-badge" class="popular-badge">Populaire</span>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
@@ -273,12 +273,12 @@
                             </div>
                             <div>
                                 <h3 id="pkg-standard-name" class="font-bold text-lg text-gray-900">Forfait Standard</h3>
-                                <p id="pkg-standard-data" class="text-gray-500 text-sm">15 GB / 30 jours</p>
+                                <p id="pkg-standard-data" class="text-gray-500 text-sm">250 GB / 2 mois</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 2,500</p>
-                            <p id="pkg-standard-period" class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 50,000</p>
+                            <p id="pkg-standard-period" class="text-xs text-gray-500">/2 mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -287,8 +287,8 @@
                     </div>
                 </div>
 
-                <!-- Premium Bundle - 30GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium" data-cdf="5000">
+                <!-- Premium Bundle - 400GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium" data-cdf="75000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
@@ -296,12 +296,12 @@
                             </div>
                             <div>
                                 <h3 id="pkg-premium-name" class="font-bold text-lg text-gray-900">Forfait Premium</h3>
-                                <p id="pkg-premium-data" class="text-gray-500 text-sm">30 GB / 30 jours</p>
+                                <p id="pkg-premium-data" class="text-gray-500 text-sm">400 GB / 2 mois</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 5,000</p>
-                            <p id="pkg-premium-period" class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 75,000</p>
+                            <p id="pkg-premium-period" class="text-xs text-gray-500">/2 mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -310,31 +310,31 @@
                     </div>
                 </div>
 
-                <!-- Ultra Bundle - 60GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="ultra" data-cdf="10000">
+                <!-- Pro Bundle - 600GB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="pro" data-cdf="100000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-cyan-100 rounded-xl flex items-center justify-center">
                                 <i class="uil uil-cloud-data-connection text-2xl text-cyan-600"></i>
                             </div>
                             <div>
-                                <h3 id="pkg-ultra-name" class="font-bold text-lg text-gray-900">Forfait Ultra</h3>
-                                <p id="pkg-ultra-data" class="text-gray-500 text-sm">60 GB / 30 jours</p>
+                                <h3 id="pkg-pro-name" class="font-bold text-lg text-gray-900">Forfait Pro</h3>
+                                <p id="pkg-pro-data" class="text-gray-500 text-sm">600 GB / 3 mois</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-cyan-600">CDF 10,000</p>
-                            <p id="pkg-ultra-period" class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-price text-2xl font-black text-cyan-600">CDF 100,000</p>
+                            <p id="pkg-pro-period" class="text-xs text-gray-500">/3 mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
                         <span class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">Données illimitées</span>
-                        <span id="pkg-ultra-feature1" class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">Usage intensif</span>
+                        <span id="pkg-pro-feature1" class="text-xs bg-cyan-100 text-cyan-600 px-3 py-1 rounded-full">Usage intensif</span>
                     </div>
                 </div>
 
-                <!-- Business Bundle - 100GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="business" data-cdf="25000">
+                <!-- Business Bundle - 1TB -->
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="business" data-cdf="150000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center">
@@ -342,12 +342,12 @@
                             </div>
                             <div>
                                 <h3 id="pkg-business-name" class="font-bold text-lg text-gray-900">Forfait Business</h3>
-                                <p id="pkg-business-data" class="text-gray-500 text-sm">100 GB / 30 jours</p>
+                                <p id="pkg-business-data" class="text-gray-500 text-sm">1 TB / 3 mois</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-indigo-600">CDF 25,000</p>
-                            <p id="pkg-business-period" class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-price text-2xl font-black text-indigo-600">CDF 150,000</p>
+                            <p id="pkg-business-period" class="text-xs text-gray-500">/3 mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -358,7 +358,7 @@
                 </div>
 
                 <!-- Unlimited Bundle -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="unlimited" data-cdf="50000">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="unlimited" data-cdf="250000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center">
@@ -366,12 +366,12 @@
                             </div>
                             <div>
                                 <h3 id="pkg-unlimited-name" class="font-bold text-lg text-gray-900">Forfait Illimité</h3>
-                                <p id="pkg-unlimited-data" class="text-gray-500 text-sm">Données illimitées / 30 jours</p>
+                                <p id="pkg-unlimited-data" class="text-gray-500 text-sm">Données illimitées / 3 mois</p>
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-orange-500">CDF 50,000</p>
-                            <p id="pkg-unlimited-period" class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-price text-2xl font-black text-orange-500">CDF 250,000</p>
+                            <p id="pkg-unlimited-period" class="text-xs text-gray-500">/3 mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -443,21 +443,24 @@
 
     <script>
         // Country configurations with currency conversion rates (CDF as base)
+        const XAF_PRICES = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000, 250000: 150000 };
+        const XOF_PRICES = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000, 250000: 150000 };
+
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
-            'CG': { name: 'Congo', lang: 'fr', currency: 'XAF', rate: 0.214 },
-            'GA': { name: 'Gabon', lang: 'fr', currency: 'XAF', rate: 0.214 },
-            'TD': { name: 'Tchad', lang: 'fr', currency: 'XAF', rate: 0.214 },
-            'NE': { name: 'Niger', lang: 'fr', currency: 'XOF', rate: 0.214 },
-            'CM': { name: 'Cameroun', lang: 'fr', currency: 'XAF', rate: 0.214 },
-            'CF': { name: 'Centrafrique', lang: 'fr', currency: 'XAF', rate: 0.214 },
-            'GQ': { name: 'Guinée Équatoriale', lang: 'fr', currency: 'XAF', rate: 0.214 },
-            'SN': { name: 'Sénégal', lang: 'fr', currency: 'XOF', rate: 0.214 },
-            'ML': { name: 'Mali', lang: 'fr', currency: 'XOF', rate: 0.214 },
-            'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.214 },
-            'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.214 },
-            'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.214 },
-            'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.214 },
+            'CG': { name: 'Congo', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
+            'GA': { name: 'Gabon', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
+            'TD': { name: 'Tchad', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
+            'NE': { name: 'Niger', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
+            'CM': { name: 'Cameroun', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
+            'CF': { name: 'Centrafrique', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
+            'GQ': { name: 'Guinée Équatoriale', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
+            'SN': { name: 'Sénégal', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
+            'ML': { name: 'Mali', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
+            'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
+            'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
+            'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
+            'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
             'MG': { name: 'Madagascar', lang: 'fr', currency: 'MGA', rate: 1.607 },
             'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF', rate: 0.0636 },
             'KE': { name: 'Kenya', lang: 'en', currency: 'KES', rate: 0.046 },
@@ -466,7 +469,7 @@
             'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429 },
             'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554 },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS', rate: 0.00536 },
-            'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.00893 },
+            'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027 },
             'MW': { name: 'Malawi', lang: 'en', currency: 'MWK', rate: 0.607 },
             'ZA': { name: 'South Africa', lang: 'en', currency: 'ZAR', rate: 0.00643 },
             'BW': { name: 'Botswana', lang: 'en', currency: 'BWP', rate: 0.005 },
@@ -480,6 +483,7 @@
             'ER': { name: 'Eritrea', lang: 'en', currency: 'ERN', rate: 0.00536 },
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036 },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 },
+            'BI': { name: 'Burundi', lang: 'fr', currency: 'BIF', rate: 2.97 },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 }
         };
 
@@ -488,9 +492,9 @@
                 pageTitle: 'Forfaits - Starlink', headerSubtitle: 'Revendeur', navStatus: 'Statut', navPlans: 'Forfaits',
                 navOrders: 'Commandes', navSettings: 'Paramètres', plansSubtitle: 'Forfaits Internet',
                 plansTitle: 'Choisissez Votre Forfait', plansDesc: 'Sélectionnez un forfait et payez via Airtel Money pour activer immédiatement.',
-                pkgBasic: 'Forfait Basic', pkgStandard: 'Forfait Standard', pkgPremium: 'Forfait Premium',
-                pkgUltra: 'Forfait Ultra', pkgBusiness: 'Forfait Business', pkgUnlimited: 'Forfait Illimité',
-                days: 'jours', month: '/mois', unlimitedData: 'Données illimitées', popular: 'Populaire',
+                pkgStarter: 'Forfait Starter', pkgStandard: 'Forfait Standard', pkgPremium: 'Forfait Premium',
+                pkgPro: 'Forfait Pro', pkgBusiness: 'Forfait Business', pkgUnlimited: 'Forfait Illimité',
+                days: 'jours', twoMonths: '/2 mois', threeMonths: '/3 mois', unlimitedData: 'Données illimitées', popular: 'Populaire',
                 budget: 'Économique', bestValue: 'Meilleur rapport', streamingHD: 'Streaming HD',
                 heavyUsage: 'Usage intensif', enterprise: 'Entreprise', prioritySupport: 'Support prioritaire',
                 unlimited247: 'Illimité 24/7', vipSupport: 'Support VIP', staticIP: 'IP statique',
@@ -505,9 +509,9 @@
                 pageTitle: 'Packages - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
                 navOrders: 'Orders', navSettings: 'Settings', plansSubtitle: 'Internet Packages',
                 plansTitle: 'Choose Your Package', plansDesc: 'Select a package and pay via Airtel Money to activate immediately.',
-                pkgBasic: 'Basic Bundle', pkgStandard: 'Standard Bundle', pkgPremium: 'Premium Bundle',
-                pkgUltra: 'Ultra Bundle', pkgBusiness: 'Business Bundle', pkgUnlimited: 'Unlimited Bundle',
-                days: 'days', month: '/month', unlimitedData: 'Unlimited data', popular: 'Popular',
+                pkgStarter: 'Starter Bundle', pkgStandard: 'Standard Bundle', pkgPremium: 'Premium Bundle',
+                pkgPro: 'Pro Bundle', pkgBusiness: 'Business Bundle', pkgUnlimited: 'Unlimited Bundle',
+                days: 'days', twoMonths: '/2 months', threeMonths: '/3 months', unlimitedData: 'Unlimited data', popular: 'Popular',
                 budget: 'Budget-friendly', bestValue: 'Best value', streamingHD: 'HD Streaming',
                 heavyUsage: 'Heavy usage', enterprise: 'Enterprise', prioritySupport: 'Priority support',
                 unlimited247: 'Unlimited 24/7', vipSupport: 'VIP Support', staticIP: 'Static IP',
@@ -522,9 +526,9 @@
                 pageTitle: 'ပက်ကေ့ဂျ်များ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
                 navOrders: 'မှာယူမှုများ', navSettings: 'ဆက်တင်များ', plansSubtitle: 'အင်တာနက် ပက်ကေ့ဂျ်များ',
                 plansTitle: 'သင့်ပက်ကေ့ဂျ်ကို ရွေးချယ်ပါ', plansDesc: 'ပက်ကေ့ဂျ်တစ်ခုကို ရွေးချယ်ပြီး ချက်ချင်းအသက်သွင်းရန် မိုဘိုင်းငွေဖြင့် ပေးချေပါ။',
-                pkgBasic: 'Basic ပက်ကေ့ဂျ်', pkgStandard: 'Standard ပက်ကေ့ဂျ်', pkgPremium: 'Premium ပက်ကေ့ဂျ်',
-                pkgUltra: 'Ultra ပက်ကေ့ဂျ်', pkgBusiness: 'Business ပက်ကေ့ဂျ်', pkgUnlimited: 'Unlimited ပက်ကေ့ဂျ်',
-                days: 'ရက်', month: '/လ', unlimitedData: 'ဒေတာ အကန့်အသတ်မရှိ', popular: 'လူကြိုက်များ',
+                pkgStarter: 'Starter ပက်ကေ့ဂျ်', pkgStandard: 'Standard ပက်ကေ့ဂျ်', pkgPremium: 'Premium ပက်ကေ့ဂျ်',
+                pkgPro: 'Pro ပက်ကေ့ဂျ်', pkgBusiness: 'Business ပက်ကေ့ဂျ်', pkgUnlimited: 'Unlimited ပက်ကေ့ဂျ်',
+                days: 'ရက်', twoMonths: '/၂ လ', threeMonths: '/၃ လ', unlimitedData: 'ဒေတာ အကန့်အသတ်မရှိ', popular: 'လူကြိုက်များ',
                 budget: 'ဘတ်ဂျက်သက်သာ', bestValue: 'အကောင်းဆုံးတန်ဖိုး', streamingHD: 'HD ကြည့်ရှုရေး',
                 heavyUsage: 'အသုံးများသည်', enterprise: 'လုပ်ငန်းသုံး', prioritySupport: 'ဦးစားပေး ပံ့ပိုးမှု',
                 unlimited247: '၂၄/၇ အကန့်အသတ်မရှိ', vipSupport: 'VIP ပံ့ပိုးမှု', staticIP: 'Static IP',
@@ -572,11 +576,17 @@
         }
 
         function updatePrices() {
+            const config = COUNTRY_CONFIG[detectedCountry];
+            const priceOverrides = config?.prices;
             document.querySelectorAll('.package-card').forEach(card => {
                 const cdfPrice = parseInt(card.getAttribute('data-cdf'));
                 const priceEl = card.querySelector('.pkg-price');
                 if (priceEl && cdfPrice) {
-                    priceEl.textContent = formatPrice(cdfPrice, currentCurrency, currentRate);
+                    if (priceOverrides && priceOverrides[cdfPrice] !== undefined) {
+                        priceEl.textContent = `${currentCurrency} ${priceOverrides[cdfPrice].toLocaleString()}`;
+                    } else {
+                        priceEl.textContent = formatPrice(cdfPrice, currentCurrency, currentRate);
+                    }
                 }
             });
         }
@@ -613,37 +623,40 @@
             document.getElementById('plans-title').textContent = t.plansTitle;
             document.getElementById('plans-desc').textContent = t.plansDesc;
             
-            // Package names
-            document.getElementById('pkg-basic-name').textContent = t.pkgBasic;
-            document.getElementById('pkg-basic-data').textContent = '5 GB / 30 ' + t.days;
-            document.getElementById('pkg-basic-period').textContent = t.month;
-            document.getElementById('pkg-basic-feature').textContent = t.budget;
+            // Package names - data amounts vary by country (RDC has higher amounts)
+            const isRDC = (detectedCountry === 'CD');
+            
+            document.getElementById('pkg-starter-name').textContent = t.pkgStarter;
+            document.getElementById('pkg-starter-data').textContent = (isRDC ? '150' : '120') + ' GB / 2 ' + t.days.replace('jours','').replace('days','').replace('ရက်','') + t.twoMonths.replace('/','');
+            document.getElementById('pkg-starter-data').textContent = (isRDC ? '150 GB' : '120 GB') + ' ' + t.twoMonths;
+            document.getElementById('pkg-starter-period').textContent = t.twoMonths;
+            document.getElementById('pkg-starter-feature').textContent = t.budget;
             
             document.getElementById('popular-badge').textContent = t.popular;
             document.getElementById('pkg-standard-name').textContent = t.pkgStandard;
-            document.getElementById('pkg-standard-data').textContent = '15 GB / 30 ' + t.days;
-            document.getElementById('pkg-standard-period').textContent = t.month;
+            document.getElementById('pkg-standard-data').textContent = (isRDC ? '300 GB' : '250 GB') + ' ' + t.twoMonths;
+            document.getElementById('pkg-standard-period').textContent = t.twoMonths;
             document.getElementById('pkg-standard-feature1').textContent = t.bestValue;
             
             document.getElementById('pkg-premium-name').textContent = t.pkgPremium;
-            document.getElementById('pkg-premium-data').textContent = '30 GB / 30 ' + t.days;
-            document.getElementById('pkg-premium-period').textContent = t.month;
+            document.getElementById('pkg-premium-data').textContent = (isRDC ? '500 GB' : '400 GB') + ' ' + t.twoMonths;
+            document.getElementById('pkg-premium-period').textContent = t.twoMonths;
             document.getElementById('pkg-premium-feature1').textContent = t.streamingHD;
             
-            document.getElementById('pkg-ultra-name').textContent = t.pkgUltra;
-            document.getElementById('pkg-ultra-data').textContent = '60 GB / 30 ' + t.days;
-            document.getElementById('pkg-ultra-period').textContent = t.month;
-            document.getElementById('pkg-ultra-feature1').textContent = t.heavyUsage;
+            document.getElementById('pkg-pro-name').textContent = t.pkgPro;
+            document.getElementById('pkg-pro-data').textContent = (isRDC ? '750 GB' : '600 GB') + ' ' + t.threeMonths;
+            document.getElementById('pkg-pro-period').textContent = t.threeMonths;
+            document.getElementById('pkg-pro-feature1').textContent = t.heavyUsage;
             
             document.getElementById('pkg-business-name').textContent = t.pkgBusiness;
-            document.getElementById('pkg-business-data').textContent = '100 GB / 30 ' + t.days;
-            document.getElementById('pkg-business-period').textContent = t.month;
+            document.getElementById('pkg-business-data').textContent = (isRDC ? '1.5 TB' : '1 TB') + ' ' + t.threeMonths;
+            document.getElementById('pkg-business-period').textContent = t.threeMonths;
             document.getElementById('pkg-business-feature1').textContent = t.enterprise;
             document.getElementById('pkg-business-feature2').textContent = t.prioritySupport;
             
             document.getElementById('pkg-unlimited-name').textContent = t.pkgUnlimited;
-            document.getElementById('pkg-unlimited-data').textContent = t.unlimitedData + ' / 30 ' + t.days;
-            document.getElementById('pkg-unlimited-period').textContent = t.month;
+            document.getElementById('pkg-unlimited-data').textContent = t.unlimitedData + ' ' + t.threeMonths;
+            document.getElementById('pkg-unlimited-period').textContent = t.threeMonths;
             document.getElementById('pkg-unlimited-feature1').textContent = t.vipSupport;
             document.getElementById('pkg-unlimited-feature2').textContent = t.staticIP;
             
@@ -740,7 +753,9 @@
             
             // Redirect based on payment method
             setTimeout(() => {
-                const localPrice = Math.round(cdfPrice * currentRate);
+                const config = COUNTRY_CONFIG[detectedCountry];
+                const priceOverrides = config?.prices;
+                const localPrice = (priceOverrides && priceOverrides[cdfPrice] !== undefined) ? priceOverrides[cdfPrice] : Math.round(cdfPrice * currentRate);
                 const priceParams = '&cur=' + currentCurrency + '&lp=' + localPrice;
                 if (method === 'moov') {
                     window.location.href = '/moov/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;

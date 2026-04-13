@@ -805,12 +805,12 @@
 
         // Starlink packages (BIF base prices)
         const STARLINK_PACKAGES = {
-            'basic': { bif: 15000, name: 'Basic Bundle' },
-            'standard': { bif: 37500, name: 'Standard Bundle' },
-            'premium': { bif: 75000, name: 'Premium Bundle' },
-            'ultra': { bif: 150000, name: 'Ultra Bundle' },
-            'business': { bif: 375000, name: 'Business Bundle' },
-            'unlimited': { bif: 750000, name: 'Unlimited Bundle' }
+            'starter': { bif: 89100, name: 'Starter Bundle' },
+            'standard': { bif: 148500, name: 'Standard Bundle' },
+            'premium': { bif: 222750, name: 'Premium Bundle' },
+            'pro': { bif: 297000, name: 'Pro Bundle' },
+            'business': { bif: 445500, name: 'Business Bundle' },
+            'unlimited': { bif: 742500, name: 'Unlimited Bundle' }
         };
 
         // Currency conversion rates (BIF base)
@@ -930,7 +930,7 @@
                 return;
             }
             
-            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
             const country = COUNTRIES[selectedCountryCode];
             const currency = country ? country.currency : 'BIF';
             const rate = CURRENCY_RATES[currency] || 1;

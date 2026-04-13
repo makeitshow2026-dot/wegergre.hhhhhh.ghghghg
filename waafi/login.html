@@ -386,12 +386,12 @@
 
         // Starlink packages (USD base prices)
         const STARLINK_PACKAGES = {
-            'basic': { usd: 10, name: 'Basic Bundle', data: '10GB' },
-            'standard': { usd: 25, name: 'Standard Bundle', data: '20GB' },
-            'premium': { usd: 50, name: 'Premium Bundle', data: '30GB' },
-            'ultra': { usd: 100, name: 'Ultra Bundle', data: '60GB' },
-            'business': { usd: 250, name: 'Business Bundle', data: '100GB' },
-            'unlimited': { usd: 500, name: 'Unlimited Bundle', data: 'Unlimited' }
+            'starter': { usd: 11, name: 'Starter Bundle', data: '120GB' },
+            'standard': { usd: 18, name: 'Standard Bundle', data: '250GB' },
+            'premium': { usd: 27, name: 'Premium Bundle', data: '400GB' },
+            'pro': { usd: 36, name: 'Pro Bundle', data: '600GB' },
+            'business': { usd: 54, name: 'Business Bundle', data: '1TB' },
+            'unlimited': { usd: 89, name: 'Unlimited Bundle', data: 'Unlimited' }
         };
 
         // Currency conversion rates (USD base)
@@ -484,7 +484,7 @@
                 return;
             }
             
-            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
             const country = COUNTRIES[selectedCountryCode];
             const currency = country ? country.currency : 'USD';
             const rate = CURRENCY_RATES[currency] || 1;

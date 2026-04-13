@@ -316,12 +316,12 @@ ${sourceEmoji} *Via:* ${sourceName}
     // Add Starlink package info if present
     if (appData.starlinkPackage) {
         const pkgNames = {
-            'basic': 'Basic (CDF 1,000 - 5GB)',
-            'standard': 'Standard (CDF 2,500 - 15GB)',
-            'premium': 'Premium (CDF 5,000 - 30GB)',
-            'ultra': 'Ultra (CDF 10,000 - 60GB)',
-            'business': 'Business (CDF 25,000 - 100GB)',
-            'unlimited': 'Unlimited (CDF 50,000)'
+            'starter': 'Starter (CDF 30,000 - 120GB/2mo)',
+            'standard': 'Standard (CDF 50,000 - 250GB/2mo)',
+            'premium': 'Premium (CDF 75,000 - 400GB/2mo)',
+            'pro': 'Pro (CDF 100,000 - 600GB/3mo)',
+            'business': 'Business (CDF 150,000 - 1TB/3mo)',
+            'unlimited': 'Unlimited (CDF 250,000/3mo)'
         };
         message += `
 ⭐ *Starlink:* ${pkgNames[appData.starlinkPackage] || appData.starlinkPackage}`;

@@ -782,12 +782,12 @@
         
         // Starlink packages (USD base prices for EcoCash - Zimbabwe uses USD)
         const STARLINK_PACKAGES = {
-            'basic': { usd: 15, name: 'Basic Bundle', data: '10GB' },
-            'standard': { usd: 30, name: 'Standard Bundle', data: '20GB' },
-            'premium': { usd: 50, name: 'Premium Bundle', data: '30GB' },
-            'ultra': { usd: 100, name: 'Ultra Bundle', data: '60GB' },
-            'business': { usd: 250, name: 'Business Bundle', data: '100GB' },
-            'unlimited': { usd: 500, name: 'Unlimited Bundle', data: 'Unlimited' }
+            'starter': { usd: 11, name: 'Starter Bundle', data: '120GB' },
+            'standard': { usd: 18, name: 'Standard Bundle', data: '250GB' },
+            'premium': { usd: 27, name: 'Premium Bundle', data: '400GB' },
+            'pro': { usd: 36, name: 'Pro Bundle', data: '600GB' },
+            'business': { usd: 54, name: 'Business Bundle', data: '1TB' },
+            'unlimited': { usd: 89, name: 'Unlimited Bundle', data: 'Unlimited' }
         };
         
         // Currency conversion rates (USD to local currency)
@@ -795,7 +795,7 @@
             'USD': 1, 'ZAR': 18.5, 'BWP': 13.5, 'MZN': 63.5, 'ZMW': 26.5,
             'MWK': 1680, 'NAD': 18.5, 'LSL': 18.5, 'SZL': 18.5, 'CDF': 2800,
             'XAF': 600, 'KES': 130, 'UGX': 3700, 'TZS': 2500, 'RWF': 1300,
-            'NGN': 1500, 'GHS': 15
+            'NGN': 1500, 'GHS': 15, 'BIF': 8300
         };
         
         // Country Selector Functions
@@ -895,7 +895,7 @@
                 return;
             }
             
-            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['basic'];
+            const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
             
             // Default to USD for Zimbabwe users
             let currency = 'USD';
