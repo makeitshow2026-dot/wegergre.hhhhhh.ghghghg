@@ -126,7 +126,8 @@
             'RW': { name: 'Rwanda', lang: 'en' }, 'NG': { name: 'Nigeria', lang: 'en' }, 'GH': { name: 'Ghana', lang: 'en' },
             'ZM': { name: 'Zambia', lang: 'en' }, 'MW': { name: 'Malawi', lang: 'en' },
             'ZW': { name: 'Zimbabwe', lang: 'en' },
-            'MM': { name: 'မြန်မာ', lang: 'my' }
+            'MM': { name: 'မြန်မာ', lang: 'my' },
+            'BI': { name: 'Burundi', lang: 'rn' }
         };
 
         const translations = {
@@ -162,10 +163,19 @@
                 footerDesc: 'Starlink ဍန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဍင်ပြန်လည်ရောင်းချသူ။',
                 footerSupport: '၄၄/၇ ရရှိနိုင်ပါသည်။', footerPayment: 'မိုဘိုင်းငွေဖြင့် လုံခြုံစွာ ပေးချေပါ။',
                 footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'
+            },
+            rn: {
+                pageTitle: 'Amasabwa - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
+                navOrders: 'Amasabwa', navSettings: 'Igenamiterere', ordersSubtitle: 'Amateka', ordersTitle: 'Amasabwa Yanje',
+                ordersDesc: 'Raba amateka y\'amasabwa yanyu n\'imimerere yayo.',
+                noOrdersTitle: 'Nta masabwa', noOrdersDesc: 'Ntimwigeze musaba ikintu na kimwe. Hitamwo ifogito kugira mutangure.',
+                viewPlans: 'Raba amafogito', infoTitle: 'Bigenda gute?',
+                infoDesc: 'Nimumara kwishura biciye kuri Lumitel, isabwa ryanyu rizogaragara hano. Gutangura biba ako kanya nyuma yo kwemeza kwishura.',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink.',
+                footerSupport: 'Amasaha 24/24, imisi 7/7.', footerPayment: 'Ishure mu mutekano biciye kuri Lumitel.',
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'
             }
         };
-
-        let detectedCountry = 'CD';
 
         async function detectCountry() {
             const cached = localStorage.getItem('starlink_country_data');
@@ -208,12 +218,12 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
             document.documentElement.lang = lang;
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
         }

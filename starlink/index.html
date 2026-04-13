@@ -200,7 +200,8 @@
             'MZ': { name: 'Mozambique', lang: 'en', currency: 'MZN' },
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'ZWL' },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR' },
-            'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK' }
+            'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK' },
+            'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF' }
         };
 
         const translations = {
@@ -262,8 +263,26 @@
                 footerDesc: 'Starlink ဍန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဍင်ပြန်လည်ရောင်းချသူ။ မိုဘိုင်းငွေဖြင့် မြန်ဆုံးခင်မာတွဲ၌ ယုံကြည်ရပြီး လုံခြုံသော ငွေပေးချေမှုများ။',
                 footerSupport: 'နည်းပညာ ပံ့ပိုးမှုအတွက် ၄၄/၇ ရရှိနိုင်ပါသည်။',
                 footerPayment: 'မိုဘိုင်းငွေဖြင့် လုံခြုံစွာ ပေးချေပါ။ ရွေးချယ်ထားသော ပက်ကေ့ဂျ်အတွက် လုံလောက်သော လက်ကျန်ငွေ ရှိကြောင်း သေချာပါစေ။',
-                footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'
-            }
+                footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'            },
+            rn: {
+                pageTitle: 'Imimerere ya Réseau - Starlink',
+                headerSubtitle: 'Umucuruzi',
+                navStatus: 'Imimerere',
+                navPlans: 'Amafogito',
+                navOrders: 'Amasabwa',
+                navSettings: 'Igenamiterere',
+                choosePackage: 'Hitamwo Ifogito Ryanyu',
+                serviceInfo: 'Amakuru y\'ikoreshwa',
+                serviceDesc: 'Hitamwo ifogito kugira mushobore gukoresha internet y\'icuramutsima.',
+                download: 'Gukurura',
+                upload: 'Kohereza',
+                dataUsage: 'Ikoreshwa ry\'amakuru',
+                launchDiagnostic: 'Tangura igenzura',
+                analyzing: 'Biriko birasuzumwa...',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri Lumitel.',
+                footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
+                footerPayment: 'Ishure mu mutekano biciye kuri Lumitel. Murabe mufise amafaranga ahagije ku fogito mwahisemwo.',
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'            }
         };
 
         let currentLang = 'en';
@@ -319,12 +338,12 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
             document.documentElement.lang = lang;
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
         }

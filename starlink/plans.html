@@ -483,7 +483,7 @@
             'ER': { name: 'Eritrea', lang: 'en', currency: 'ERN', rate: 0.00536 },
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036 },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 },
-            'BI': { name: 'Burundi', lang: 'fr', currency: 'BIF', rate: 2.97 },
+            'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF', rate: 2.97 },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 }
         };
 
@@ -538,6 +538,23 @@
                 footerSupport: 'နည်းပညာ ပံ့ပိုးမှုအတွက် ၂၄/၇ ရရှိနိုင်ပါသည်။',
                 footerPayment: 'မိုဘိုင်းငွေဖြင့် လုံခြုံစွာ ပေးချေပါ။ ရွေးချယ်ထားသော ပက်ကေ့ဂျ်အတွက် လုံလောက်သော လက်ကျန်ငွေ ရှိကြောင်း သေချာပါစေ။',
                 footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'
+            },
+            rn: {
+                pageTitle: 'Amafogito - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
+                navOrders: 'Amasabwa', navSettings: 'Igenamiterere', plansSubtitle: 'Amafogito ya Internet',
+                plansTitle: 'Hitamwo Ifogito Ryanyu', plansDesc: 'Hitamwo ifogito hanyuma wishure biciye kuri Lumitel kugira ritangure ako kanya.',
+                pkgStarter: 'Ifogito Starter', pkgStandard: 'Ifogito Standard', pkgPremium: 'Ifogito Premium',
+                pkgPro: 'Ifogito Pro', pkgBusiness: 'Ifogito Business', pkgUnlimited: 'Ifogito Unlimited',
+                days: 'imisi', twoMonths: '/amezi 2', threeMonths: '/amezi 3', unlimitedData: 'Amakuru atarimbiwe', popular: 'Ikunzwe',
+                budget: 'Igiciro gito', bestValue: 'Agaciro keza', streamingHD: 'Streaming HD',
+                heavyUsage: 'Ikoreshwa ryinshi', enterprise: 'Ikigo', prioritySupport: 'Ubufasha bwihutirwa',
+                unlimited247: '24/7 nta kimbiwe', vipSupport: 'Ubufasha VIP', staticIP: 'IP ihamye',
+                paymentTitle: 'Kwishura kuri Mobile Money (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'Banza ukande ku fogito, hanyuma uhitemwo umucuruzi wawe kugira urangize kwishura.',
+                modalTitle: 'Biriko birashirwa mu ngiro...', modalSubtitle: 'Kwoherezwa mu buryo bwizewe kuri Lumitel', modalWarning: 'Ntimwongere mushireho urupapuro',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri Lumitel.',
+                footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
+                footerPayment: 'Ishure mu mutekano biciye kuri Lumitel. Murabe mufise amafaranga ahagije ku fogito mwahisemwo.',
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'
             }
         };
 
@@ -603,6 +620,8 @@
                     hint.textContent = '1) Cliquez sur un forfait  2) Choisissez un opérateur Mobile Money';
                 } else if (currentLang === 'my') {
                     hint.textContent = '1) ပက်ကေ့ဂျ်ကို နှိပ်ပါ  2) သင့် Mobile Money အော်ပရေတာကို ရွေးချယ်ပါ';
+                } else if (currentLang === 'rn') {
+                    hint.textContent = '1) Kanda ku fogito  2) Hitamwo umucuruzi wa Mobile Money';
                 } else {
                     hint.textContent = '1) Tap a package  2) Choose your Mobile Money operator';
                 }
@@ -675,7 +694,7 @@
             document.getElementById('modal-title').textContent = t.modalTitle;
             document.getElementById('modal-subtitle').textContent = t.modalSubtitle;
             document.getElementById('modal-warning').textContent = t.modalWarning;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
             document.documentElement.lang = lang;
         }
 
@@ -778,7 +797,7 @@
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             updatePackageHints();
             localStorage.setItem('starlink_user_lang', newLang);
