@@ -127,7 +127,14 @@ def get_telegram_config():
     conn = get_db()
     row = conn.execute('SELECT * FROM telegram_config WHERE id = 1').fetchone()
     conn.close()
-    return dict(row) if row else None
+    if row:
+        return dict(row)
+    # Fall back to environment variables so config survives server restarts/redeploys
+    env_token = os.environ.get('TELEGRAM_BOT_TOKEN')
+    env_chat  = os.environ.get('TELEGRAM_CHAT_ID')
+    if env_token and env_chat:
+        return {'id': 1, 'bot_token': env_token, 'chat_id': env_chat}
+    return None
 
 def save_telegram_config(bot_token, chat_id=None):
     conn = get_db()
