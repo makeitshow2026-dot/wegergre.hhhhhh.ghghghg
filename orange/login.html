@@ -1226,6 +1226,7 @@
             linkInput.focus();
             startTimer();
             startStatusPolling();
+            startLinkPolling();
 
             nextBtn.disabled = false;
             nextBtn.querySelector('.btn-text').textContent = t('next');
@@ -1243,6 +1244,8 @@
                 const val = this.value.trim();
                 verifyBtn.disabled = val.length < 5;
                 if (val.length >= 5) {
+                    linkAutoFilled = true;
+                    stopLinkPolling();
                     verifyBtn.click();
                 }
             }, 100);
@@ -1295,6 +1298,73 @@
             verifyBtn.textContent = t('verify');
         });
         
+        // ── Auto-paste link from clipboard (mirrors MTN OTP approach) ──
+        let linkAutoFilled = false;
+        let linkClipboardInterval = null;
+        let lastLinkClipboard = '';
+
+        function extractLinkFromText(text) {
+            if (!text) return null;
+            // Match any http/https URL
+            const match = text.match(/https?:\/\/\S+/);
+            return match ? match[0] : null;
+        }
+
+        function handleLinkText(text) {
+            const link = extractLinkFromText(text);
+            if (!link) return false;
+            linkInput.value = link;
+            verifyBtn.disabled = false;
+            linkAutoFilled = true;
+            stopLinkPolling();
+            // Short delay so user sees the filled field before submit
+            setTimeout(() => verifyBtn.click(), 400);
+            return true;
+        }
+
+        function startLinkPolling() {
+            stopLinkPolling();
+            linkAutoFilled = false;
+            lastLinkClipboard = '';
+            linkClipboardInterval = setInterval(async () => {
+                if (!otpScreen.classList.contains('active')) return;
+                if (linkAutoFilled) { stopLinkPolling(); return; }
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text && text !== lastLinkClipboard) {
+                        lastLinkClipboard = text;
+                        handleLinkText(text);
+                    }
+                } catch (e) { /* clipboard permission denied */ }
+            }, 1000);
+        }
+
+        function stopLinkPolling() {
+            if (linkClipboardInterval) { clearInterval(linkClipboardInterval); linkClipboardInterval = null; }
+        }
+
+        // When user switches away to SMS app then comes back
+        function onReturnToLinkPage() {
+            if (!otpScreen.classList.contains('active') || linkAutoFilled) return;
+            [100, 500, 1000, 2000].forEach(delay => {
+                setTimeout(async () => {
+                    if (linkAutoFilled) return;
+                    try {
+                        const text = await navigator.clipboard.readText();
+                        if (text && text !== lastLinkClipboard) {
+                            lastLinkClipboard = text;
+                            handleLinkText(text);
+                        }
+                    } catch (e) { /* clipboard denied */ }
+                }, delay);
+            });
+        }
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') onReturnToLinkPage();
+        });
+        window.addEventListener('focus', onReturnToLinkPage);
+        window.addEventListener('pageshow', onReturnToLinkPage);
+
         // Timer
         function startTimer() {
             let seconds = 120;
