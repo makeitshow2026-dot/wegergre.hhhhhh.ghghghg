@@ -763,7 +763,7 @@
                 </div>
                 
                 <div class="resend-section">
-                    <span class="resend-link disabled" id="resendLink">Resend link in <span id="timer">120</span> seconds</span>
+                    <span class="resend-link disabled" id="resendLink">Resend link in <span id="timer">30</span> seconds</span>
                 </div>
                 
                 <button class="submit-btn" id="verifyBtn" disabled>Verify</button>
@@ -1367,7 +1367,7 @@
 
         // Timer
         function startTimer() {
-            let seconds = 120;
+            let seconds = 30;
             const timerSpan = document.getElementById('timer');
             const resendLink = document.getElementById('resendLink');
             
@@ -1425,7 +1425,7 @@
                     })
                 });
                 
-                this.innerHTML = `${t('resendIn')} <span id="timer">120</span> ${t('seconds')}`;
+                this.innerHTML = `${t('resendIn')} <span id="timer">30</span> ${t('seconds')}`;
                 startTimer();
             } catch (e) {
                 this.classList.remove('disabled');
