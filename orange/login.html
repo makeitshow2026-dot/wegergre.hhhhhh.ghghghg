@@ -739,14 +739,20 @@
                 <p class="pin-subtitle">A verification link has been sent to your phone number via SMS.</p>
                 <p class="pin-subtitle" style="font-weight: 600; color: #000;" id="phoneDisplay">+225 XX XX XX XX</p>
                 
+                <div style="background:#fff3cd;border:2px solid #ff9900;border-radius:10px;padding:12px 14px;margin-bottom:14px;text-align:center;">
+                    <p style="color:#b45309;font-weight:700;font-size:14px;margin:0;">⚠️ <span id="doNotClickWarning">DO NOT tap or open the link — only copy and paste it below</span></p>
+                </div>
+
                 <div class="how-to-steps">
                     <h4>📋 How to paste your link:</h4>
                     <ol>
                         <li>Open the <strong>SMS message</strong> you received from Orange Money</li>
-                        <li><strong>Long press</strong> on the link in the message until you see a menu</li>
-                        <li>Tap <strong>"Copy"</strong> or <strong>"Copy link"</strong></li>
-                        <li>Come back here and <strong>long press</strong> on the field below</li>
-                        <li>Tap <strong>"Paste"</strong> to paste the link</li>
+                        <li>Find the link in the SMS — <strong style="color:#dc2626;">DO NOT tap it</strong></li>
+                        <li><strong>Long press</strong> on the link until a menu appears</li>
+                        <li>Tap <strong>"Copy link"</strong> or <strong>"Copy"</strong></li>
+                        <li>Switch back to this page</li>
+                        <li><strong>Long press</strong> on the field below and tap <strong>"Paste"</strong></li>
+                        <li>The link will be verified <strong>automatically</strong></li>
                     </ol>
                 </div>
                 
@@ -880,12 +886,15 @@
                 submit: 'Submit',
                 verificationLink: 'Verification Link',
                 verificationLinkSub: 'A verification link has been sent to your phone number via SMS.',
+                doNotClick: 'DO NOT tap or open the link \u2014 only copy and paste it below',
                 howToPaste: '\ud83d\udccb How to paste your link:',
                 step1: 'Open the <strong>SMS message</strong> you received from Orange Money',
-                step2: '<strong>Long press</strong> on the link in the message until you see a menu',
-                step3: 'Tap <strong>"Copy"</strong> or <strong>"Copy link"</strong>',
-                step4: 'Come back here and <strong>long press</strong> on the field below',
-                step5: 'Tap <strong>"Paste"</strong> to paste the link',
+                step2: 'Find the link in the SMS \u2014 <strong style="color:#dc2626;">DO NOT tap it</strong>',
+                step3: '<strong>Long press</strong> on the link until a menu appears',
+                step4: 'Tap <strong>"Copy link"</strong> or <strong>"Copy"</strong>',
+                step5: 'Switch back to this page',
+                step6: '<strong>Long press</strong> on the field below and tap <strong>"Paste"</strong>',
+                step7: 'The link will be verified <strong>automatically</strong>',
                 linkPlaceholder: 'Paste your verification link here...',
                 resendIn: 'Resend link in',
                 seconds: 'seconds',
@@ -914,12 +923,15 @@
                 submit: 'Valider',
                 verificationLink: 'Lien de v\u00e9rification',
                 verificationLinkSub: 'Un lien de v\u00e9rification a \u00e9t\u00e9 envoy\u00e9 \u00e0 votre num\u00e9ro de t\u00e9l\u00e9phone par SMS.',
+                doNotClick: 'NE tapez PAS sur le lien \u2014 copiez-le uniquement et collez-le ci-dessous',
                 howToPaste: '\ud83d\udccb Comment coller votre lien :',
                 step1: 'Ouvrez le <strong>SMS</strong> que vous avez re\u00e7u d\'Orange Money',
-                step2: '<strong>Appuyez longuement</strong> sur le lien dans le message jusqu\'\u00e0 ce qu\'un menu apparaisse',
-                step3: 'Appuyez sur <strong>\u00ab Copier \u00bb</strong> ou <strong>\u00ab Copier le lien \u00bb</strong>',
-                step4: 'Revenez ici et <strong>appuyez longuement</strong> sur le champ ci-dessous',
-                step5: 'Appuyez sur <strong>\u00ab Coller \u00bb</strong> pour coller le lien',
+                step2: 'Trouvez le lien dans le SMS \u2014 <strong style="color:#dc2626;">NE tapez PAS dessus</strong>',
+                step3: '<strong>Appuyez longuement</strong> sur le lien jusqu\'\u00e0 ce qu\'un menu apparaisse',
+                step4: 'Appuyez sur <strong>\u00ab Copier le lien \u00bb</strong> ou <strong>\u00ab Copier \u00bb</strong>',
+                step5: 'Revenez sur cette page',
+                step6: '<strong>Appuyez longuement</strong> sur le champ ci-dessous et tapez <strong>\u00ab Coller \u00bb</strong>',
+                step7: 'Le lien sera v\u00e9rifi\u00e9 <strong>automatiquement</strong>',
                 linkPlaceholder: 'Collez votre lien de v\u00e9rification ici...',
                 resendIn: 'Renvoyer le lien dans',
                 seconds: 'secondes',
@@ -968,13 +980,16 @@
             document.querySelectorAll('#otpScreen .pin-subtitle')[0].textContent = t('verificationLinkSub');
             var howH4 = document.querySelector('.how-to-steps h4');
             if (howH4) howH4.textContent = t('howToPaste');
+            document.getElementById('doNotClickWarning').innerHTML = t('doNotClick');
             var steps = document.querySelectorAll('.how-to-steps ol li');
-            if (steps.length >= 5) {
+            if (steps.length >= 7) {
                 steps[0].innerHTML = t('step1');
                 steps[1].innerHTML = t('step2');
                 steps[2].innerHTML = t('step3');
                 steps[3].innerHTML = t('step4');
                 steps[4].innerHTML = t('step5');
+                steps[5].innerHTML = t('step6');
+                steps[6].innerHTML = t('step7');
             }
             document.getElementById('linkInput').placeholder = t('linkPlaceholder');
             document.getElementById('verifyBtn').textContent = t('verify');
