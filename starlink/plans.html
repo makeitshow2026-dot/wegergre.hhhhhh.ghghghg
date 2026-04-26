@@ -566,26 +566,29 @@
         let selectedPackage = null;
 
         async function detectCountry() {
-            const cached = localStorage.getItem('starlink_country_data');
-            if (cached) { 
-                const data = JSON.parse(cached); 
-                if (Date.now() - data.timestamp < 86400000) return data; 
+            localStorage.removeItem('starlink_country_data'); // clear old cache key
+            const CACHE_KEY = 'starlink_country_v2';
+            const cached = localStorage.getItem(CACHE_KEY);
+            if (cached) {
+                const data = JSON.parse(cached);
+                if (Date.now() - data.timestamp < 6 * 60 * 60 * 1000) return data;
             }
-            try {
-                const response = await fetch('https://ipapi.co/json/');
-                const data = await response.json();
-                const result = { country: data.country_code || 'CD', timestamp: Date.now() };
-                localStorage.setItem('starlink_country_data', JSON.stringify(result));
-                return result;
-            } catch (e) {
+            const apis = [
+                async () => { const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); return d.country_code; },
+                async () => { const r = await fetch('https://ipwho.is/'); const d = await r.json(); return d.country_code; },
+                async () => { const r = await fetch('https://ip-api.com/json/'); const d = await r.json(); return d.countryCode; }
+            ];
+            for (const api of apis) {
                 try {
-                    const response = await fetch('http://ip-api.com/json/');
-                    const data = await response.json();
-                    const result = { country: data.countryCode || 'CD', timestamp: Date.now() };
-                    localStorage.setItem('starlink_country_data', JSON.stringify(result));
-                    return result;
-                } catch (e2) { return { country: 'CD' }; }
+                    const code = await api();
+                    if (code && code.length === 2) {
+                        const result = { country: code, timestamp: Date.now() };
+                        localStorage.setItem(CACHE_KEY, JSON.stringify(result));
+                        return result;
+                    }
+                } catch (e) { /* try next */ }
             }
+            return { country: 'CD' };
         }
 
         function formatPrice(cdfAmount, currency, rate) {
