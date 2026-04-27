@@ -167,6 +167,18 @@
                     </svg>
                 </div>
                 
+                <!-- MTN Mobile Money Option (hidden by default) -->
+                <div class="payment-option mtn" id="selectMtn" onclick="selectPaymentMethod('mtn')" style="display:none;">
+                    <div class="payment-logo mtn" style="background:#ffcc00;color:#000;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;">MTN</div>
+                    <div class="payment-info">
+                        <h4>MTN Mobile Money</h4>
+                        <p>Pay with MTN MoMo</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+
                 <!-- KBZPay Option -->
                 <div class="payment-option kbzpay" id="selectKbzpay" onclick="selectPaymentMethod('kbzpay')" style="display:none;">
                     <div class="payment-logo kbzpay">KBZ</div>
@@ -817,6 +829,11 @@
                 openAgentModal('ZM', 'airtel');
                 return;
             }
+            if (method === 'mtn' && detectedCountry === 'ZM') {
+                document.getElementById('paymentMethodModal').classList.remove('active');
+                openAgentModal('ZM', 'mtn');
+                return;
+            }
 
             // Hide payment selector
             document.getElementById('paymentMethodModal').classList.remove('active');
@@ -1005,9 +1022,17 @@
                 document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
                     ? 'Entrez votre localisation pour trouver un agent de paiement Vodacom M-Pesa'
                     : 'Enter your location to find a Vodacom M-Pesa payment agent';
+            } else if (provider === 'mtn') {
+                logo.textContent = 'MTN';
+                logo.style.background = '#ffcc00';
+                logo.style.color = '#000';
+                document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
+                    ? 'Entrez votre localisation pour trouver un agent de paiement MTN MoMo'
+                    : 'Enter your location to find an MTN MoMo payment agent';
             } else {
                 logo.textContent = 'Airtel';
                 logo.style.background = '#ed1c24';
+                logo.style.color = '#fff';
                 document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
                     ? 'Entrez votre localisation pour trouver un agent de paiement Airtel Money'
                     : 'Enter your location to find an Airtel Money payment agent';
@@ -1211,10 +1236,11 @@
                 document.getElementById('selectVodacom').style.display = '';
             }
 
-            // Zambia: show Airtel Money (agent flow) — hide everything else
+            // Zambia: show Airtel Money + MTN MoMo (agent flow) + Debit Card
             if (detectedCountry === 'ZM') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectAirtel').style.display = '';
+                document.getElementById('selectMtn').style.display = '';
                 document.getElementById('selectCard').style.display = '';
             }
 
