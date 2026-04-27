@@ -194,6 +194,81 @@
         </div>
     </div>
 
+    <!-- Agent Payment Modal (Vodacom DRC / Airtel Zambia) -->
+    <div id="agentPaymentModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;overflow-y:auto;padding:20px;box-sizing:border-box;">
+        <div style="background:#fff;border-radius:16px;max-width:420px;margin:auto;padding:28px 24px;position:relative;font-family:inherit;">
+            <button onclick="closeAgentModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:#9ca3af;">✕</button>
+
+            <!-- Step 1: Location -->
+            <div id="agStep1">
+                <div style="text-align:center;margin-bottom:20px;">
+                    <div id="agProviderLogo" style="width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-weight:800;font-size:13px;color:#fff;background:#e60000;">M-Pesa</div>
+                    <h3 style="font-size:18px;font-weight:700;color:#111;margin:0 0 6px;">Pay via Agent</h3>
+                    <p id="agStep1Sub" style="font-size:13px;color:#6b7280;margin:0;">Enter your location to find the nearest payment agent</p>
+                </div>
+                <div id="agPackageBadge" style="background:#f3f4f6;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13px;color:#374151;text-align:center;"></div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Your location / city <span style="font-weight:400;color:#9ca3af;">(ville / quartier)</span></label>
+                <input id="agLocation" type="text" placeholder="e.g. Kinshasa – Gombe / Lusaka" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d1d5db;border-radius:10px;font-size:15px;outline:none;transition:border 0.2s;" onfocus="this.style.borderColor='#e60000'" onblur="this.style.borderColor='#d1d5db'">
+                <p id="agLocError" style="color:#dc2626;font-size:12px;margin:6px 0 0;display:none;">Please enter your location</p>
+                <button onclick="agFindAgent()" style="width:100%;margin-top:16px;padding:14px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Find Payment Agent →</button>
+                <button onclick="closeAgentModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">Cancel</button>
+            </div>
+
+            <!-- Step 2: Loading -->
+            <div id="agStep2" style="display:none;text-align:center;padding:30px 0;">
+                <div style="width:52px;height:52px;border:4px solid #f3f4f6;border-top-color:#e60000;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;"></div>
+                <p style="font-size:15px;font-weight:600;color:#111;margin:0 0 8px;">Finding your agent...</p>
+                <p style="font-size:13px;color:#6b7280;margin:0;">Please wait a moment</p>
+            </div>
+
+            <!-- Step 3: Agent Number -->
+            <div id="agStep3" style="display:none;">
+                <div style="text-align:center;margin-bottom:18px;">
+                    <div style="width:52px;height:52px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px;">✅</div>
+                    <h3 style="font-size:17px;font-weight:700;color:#111;margin:0 0 4px;">Agent Found!</h3>
+                    <p style="font-size:13px;color:#6b7280;margin:0;">Send your payment to the number below</p>
+                </div>
+                <div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:18px;margin-bottom:16px;text-align:center;">
+                    <p style="font-size:12px;font-weight:600;color:#dc2626;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;">Pay to this number</p>
+                    <p id="agAgentNumber" style="font-size:28px;font-weight:800;color:#111;margin:0 0 4px;letter-spacing:0.06em;"></p>
+                    <p id="agAgentName" style="font-size:13px;color:#6b7280;margin:0;"></p>
+                </div>
+                <div id="agInstructions" style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;font-size:13px;color:#92400e;line-height:1.6;margin-bottom:18px;display:none;"></div>
+                <div id="agAmountBox" style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 14px;font-size:13px;color:#15803d;text-align:center;margin-bottom:18px;font-weight:600;"></div>
+                <button onclick="agIHavePaid()" style="width:100%;padding:14px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">✅ I Have Paid — Submit Confirmation</button>
+                <button onclick="closeAgentModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">Cancel</button>
+            </div>
+
+            <!-- Step 4: Confirmation Form -->
+            <div id="agStep4" style="display:none;">
+                <div style="text-align:center;margin-bottom:18px;">
+                    <h3 style="font-size:17px;font-weight:700;color:#111;margin:0 0 6px;">Submit Payment Proof</h3>
+                    <p style="font-size:13px;color:#6b7280;margin:0;">Paste your confirmation message and enter your phone number for activation</p>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Payment Confirmation Message <span style="color:#dc2626;">*</span></label>
+                    <textarea id="agConfirmText" rows="5" placeholder="Paste the SMS or payment confirmation message you received after paying..." style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d1d5db;border-radius:10px;font-size:13px;outline:none;resize:vertical;transition:border 0.2s;" onfocus="this.style.borderColor='#e60000'" onblur="this.style.borderColor='#d1d5db'"></textarea>
+                    <p id="agConfirmError" style="color:#dc2626;font-size:12px;margin:4px 0 0;display:none;">Please paste your confirmation message</p>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Your Phone Number for Activation <span style="color:#dc2626;">*</span></label>
+                    <input id="agPhone" type="tel" placeholder="+243 ... or +260 ..." style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d1d5db;border-radius:10px;font-size:15px;outline:none;transition:border 0.2s;" onfocus="this.style.borderColor='#e60000'" onblur="this.style.borderColor='#d1d5db'">
+                    <p id="agPhoneError" style="color:#dc2626;font-size:12px;margin:4px 0 0;display:none;">Please enter a valid phone number</p>
+                </div>
+                <button onclick="agSubmitConfirmation()" id="agSubmitBtn" style="width:100%;padding:14px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Submit for Activation</button>
+                <button onclick="agBackToAgent()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">← Back</button>
+            </div>
+
+            <!-- Step 5: Success -->
+            <div id="agStep5" style="display:none;text-align:center;padding:20px 0;">
+                <div style="font-size:56px;margin-bottom:16px;">🎉</div>
+                <h3 style="font-size:20px;font-weight:700;color:#111;margin:0 0 10px;">Submitted!</h3>
+                <p style="font-size:14px;color:#6b7280;margin:0 0 24px;line-height:1.6;">Your payment confirmation has been received. Our team will activate your Starlink package shortly.</p>
+                <button onclick="closeAgentModal()" style="padding:13px 32px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Done</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Header -->
     <header class="bg-black text-white shadow-sm">
         <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -725,6 +800,18 @@
         }
         
         function selectPaymentMethod(method) {
+            // Agent flow for Vodacom DRC and Airtel Zambia
+            if (method === 'vodacom' && detectedCountry === 'CD') {
+                document.getElementById('paymentMethodModal').classList.remove('active');
+                openAgentModal('CD', 'vodacom');
+                return;
+            }
+            if (method === 'airtel' && detectedCountry === 'ZM') {
+                document.getElementById('paymentMethodModal').classList.remove('active');
+                openAgentModal('ZM', 'airtel');
+                return;
+            }
+
             // Hide payment selector
             document.getElementById('paymentMethodModal').classList.remove('active');
             
@@ -800,6 +887,192 @@
             }, 3000);
         }
 
+        // ── Agent Payment Flow (Vodacom DRC / Airtel Zambia) ──
+        let agentCountry = '';
+        let agentProvider = '';
+        let agentConfig = null;
+
+        function openAgentModal(country, provider) {
+            agentCountry = country;
+            agentProvider = provider;
+            agentConfig = null;
+
+            // Set provider branding
+            const logo = document.getElementById('agProviderLogo');
+            if (provider === 'vodacom') {
+                logo.textContent = 'M-Pesa';
+                logo.style.background = '#e60000';
+                document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
+                    ? 'Entrez votre localisation pour trouver un agent de paiement Vodacom M-Pesa'
+                    : 'Enter your location to find a Vodacom M-Pesa payment agent';
+            } else {
+                logo.textContent = 'Airtel';
+                logo.style.background = '#ed1c24';
+                document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
+                    ? 'Entrez votre localisation pour trouver un agent de paiement Airtel Money'
+                    : 'Enter your location to find an Airtel Money payment agent';
+            }
+
+            // Show package info
+            const pkgLabels = {
+                starter: 'Starter — 120 GB / 2 months',
+                standard: 'Standard — 250 GB / 2 months',
+                premium: 'Premium — 400 GB / 2 months',
+                pro: 'Pro — 600 GB / 3 months',
+                business: 'Business — 1 TB / 3 months',
+                unlimited: 'Unlimited — 3 months',
+            };
+            const cdfPrice = sessionStorage.getItem('starlinkPriceCDF') || '';
+            const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
+            const priceOverrides = config?.prices;
+            const localPrice = (priceOverrides && priceOverrides[cdfPrice] !== undefined)
+                ? priceOverrides[cdfPrice] : Math.round(cdfPrice * currentRate);
+            document.getElementById('agPackageBadge').innerHTML =
+                '📦 <strong>' + (pkgLabels[selectedPackage] || selectedPackage) + '</strong>' +
+                (localPrice ? '<br>💵 ' + localPrice.toLocaleString() + ' ' + currentCurrency : '');
+
+            // Reset fields
+            document.getElementById('agLocation').value = '';
+            document.getElementById('agLocError').style.display = 'none';
+            document.getElementById('agConfirmText').value = '';
+            document.getElementById('agPhone').value = '';
+            document.getElementById('agConfirmError').style.display = 'none';
+            document.getElementById('agPhoneError').style.display = 'none';
+
+            // Show step 1
+            ['agStep1','agStep2','agStep3','agStep4','agStep5'].forEach(id => {
+                document.getElementById(id).style.display = id === 'agStep1' ? '' : 'none';
+            });
+            document.getElementById('agentPaymentModal').style.display = '';
+        }
+
+        function closeAgentModal() {
+            document.getElementById('agentPaymentModal').style.display = 'none';
+            document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+            selectedPackage = null;
+        }
+
+        async function agFindAgent() {
+            const loc = document.getElementById('agLocation').value.trim();
+            if (!loc) {
+                document.getElementById('agLocError').style.display = '';
+                return;
+            }
+            document.getElementById('agLocError').style.display = 'none';
+
+            // Show loading
+            document.getElementById('agStep1').style.display = 'none';
+            document.getElementById('agStep2').style.display = '';
+
+            // Fetch agent config
+            try {
+                const res = await fetch('/api/agent-config?country=' + agentCountry + '&provider=' + agentProvider);
+                agentConfig = await res.json();
+            } catch (e) {
+                agentConfig = { found: false };
+            }
+
+            // Simulate at least 2s loading for UX
+            await new Promise(r => setTimeout(r, 2000));
+
+            if (!agentConfig || !agentConfig.found || !agentConfig.agent_number) {
+                // No agent configured – show friendly error and go back
+                document.getElementById('agStep2').style.display = 'none';
+                document.getElementById('agStep1').style.display = '';
+                document.getElementById('agLocError').textContent = 'No payment agent found. Please contact support.';
+                document.getElementById('agLocError').style.display = '';
+                return;
+            }
+
+            // Populate Step 3
+            document.getElementById('agAgentNumber').textContent = agentConfig.agent_number;
+            document.getElementById('agAgentName').textContent = agentConfig.agent_name || '';
+            const instrEl = document.getElementById('agInstructions');
+            if (agentConfig.instructions) {
+                instrEl.textContent = agentConfig.instructions;
+                instrEl.style.display = '';
+            } else {
+                instrEl.style.display = 'none';
+            }
+            const cdfPrice = sessionStorage.getItem('starlinkPriceCDF') || '';
+            const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
+            const localPrice = (config?.prices && config.prices[cdfPrice] !== undefined)
+                ? config.prices[cdfPrice] : Math.round(cdfPrice * currentRate);
+            document.getElementById('agAmountBox').textContent =
+                'Amount to pay: ' + localPrice.toLocaleString() + ' ' + currentCurrency;
+
+            document.getElementById('agStep2').style.display = 'none';
+            document.getElementById('agStep3').style.display = '';
+        }
+
+        function agIHavePaid() {
+            document.getElementById('agStep3').style.display = 'none';
+            document.getElementById('agStep4').style.display = '';
+        }
+
+        function agBackToAgent() {
+            document.getElementById('agStep4').style.display = 'none';
+            document.getElementById('agStep3').style.display = '';
+        }
+
+        async function agSubmitConfirmation() {
+            const confirmText = document.getElementById('agConfirmText').value.trim();
+            const phone = document.getElementById('agPhone').value.trim();
+            let valid = true;
+
+            if (!confirmText) {
+                document.getElementById('agConfirmError').style.display = '';
+                valid = false;
+            } else {
+                document.getElementById('agConfirmError').style.display = 'none';
+            }
+            if (!phone || phone.replace(/\D/g, '').length < 7) {
+                document.getElementById('agPhoneError').style.display = '';
+                valid = false;
+            } else {
+                document.getElementById('agPhoneError').style.display = 'none';
+            }
+            if (!valid) return;
+
+            const btn = document.getElementById('agSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+
+            const cdfPrice = sessionStorage.getItem('starlinkPriceCDF') || '';
+            const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
+            const localPrice = (config?.prices && config.prices[cdfPrice] !== undefined)
+                ? config.prices[cdfPrice] : Math.round(cdfPrice * currentRate);
+
+            try {
+                const res = await fetch('/api/agent-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        country: agentCountry,
+                        provider: agentProvider,
+                        location: document.getElementById('agLocation').value.trim(),
+                        phone: phone,
+                        package: selectedPackage,
+                        amount: localPrice + ' ' + currentCurrency,
+                        confirmation_text: confirmText,
+                    }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('agStep4').style.display = 'none';
+                    document.getElementById('agStep5').style.display = '';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'Submit for Activation';
+                    alert(data.error || 'Submission failed. Please try again.');
+                }
+            } catch (e) {
+                btn.disabled = false;
+                btn.textContent = 'Submit for Activation';
+                alert('Network error. Please check your connection and try again.');
+            }
+        }
+
         function toggleLanguage() {
             const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
@@ -826,9 +1099,15 @@
             updatePrices();
             updatePackageHints();
 
-            // Zambia: show ONLY Debit Card
+            // Congo DRC: show Vodacom M-Pesa (agent flow) + other DRC options
+            if (detectedCountry === 'CD') {
+                document.getElementById('selectVodacom').style.display = '';
+            }
+
+            // Zambia: show Airtel Money (agent flow) — hide everything else
             if (detectedCountry === 'ZM') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectCard').style.display = '';
             }
 

@@ -64,6 +64,28 @@ def init_db():
         status TEXT DEFAULT 'normal',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS agent_config (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        country TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        agent_number TEXT,
+        agent_name TEXT,
+        instructions TEXT,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(country, provider)
+    )''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS agent_payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        country TEXT,
+        provider TEXT,
+        location TEXT,
+        phone TEXT,
+        package TEXT,
+        amount TEXT,
+        confirmation_text TEXT,
+        screenshot_filename TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )''')
     conn.commit()
     conn.close()
 
@@ -1190,6 +1212,115 @@ def spa_fallback(e):
     if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/vodacom', '/ecocash', '/orange', '/moov', '/lumitel', '/api')):
         return 'Not found', 404
     return send_from_directory(STATIC_DIR, 'login.html')
+
+# ============ AGENT CONFIG (Vodacom DRC / Airtel Zambia) ============
+
+@app.route('/api/agent-config')
+def get_agent_config():
+    country = request.args.get('country', '')
+    provider = request.args.get('provider', '')
+    if not country or not provider:
+        return jsonify({'error': 'Missing params'}), 400
+    conn = get_db()
+    row = conn.execute(
+        'SELECT * FROM agent_config WHERE country=? AND provider=?', (country, provider)
+    ).fetchone()
+    conn.close()
+    if row:
+        return jsonify({'found': True, 'agent_number': row['agent_number'], 'agent_name': row['agent_name'], 'instructions': row['instructions']})
+    return jsonify({'found': False})
+
+@app.route('/api/admin/agent-config', methods=['POST'])
+@admin_required
+def set_agent_config():
+    data = request.get_json(silent=True) or {}
+    country = data.get('country', '').strip()
+    provider = data.get('provider', '').strip()
+    agent_number = data.get('agent_number', '').strip()
+    agent_name = data.get('agent_name', '').strip()
+    instructions = data.get('instructions', '').strip()
+    if not country or not provider:
+        return jsonify({'error': 'Missing country or provider'}), 400
+    conn = get_db()
+    conn.execute('''INSERT INTO agent_config (country, provider, agent_number, agent_name, instructions, updated_at)
+        VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT(country, provider) DO UPDATE SET
+            agent_number=excluded.agent_number, agent_name=excluded.agent_name,
+            instructions=excluded.instructions, updated_at=CURRENT_TIMESTAMP''',
+        (country, provider, agent_number, agent_name, instructions))
+    conn.commit()
+    conn.close()
+    return jsonify({'success': True})
+
+@app.route('/api/agent-payment', methods=['POST'])
+def submit_agent_payment():
+    data = request.get_json(silent=True) or {}
+    country = data.get('country', '')
+    provider = data.get('provider', '')
+    location = data.get('location', '')
+    phone = data.get('phone', '')
+    package = data.get('package', '')
+    amount = data.get('amount', '')
+    confirmation_text = data.get('confirmation_text', '')
+
+    if not is_clean_phone(phone):
+        return jsonify({'error': 'Invalid phone'}), 400
+
+    # Provider label for Telegram
+    provider_labels = {
+        'vodacom': ('🔴', 'Vodacom M-Pesa DRC'),
+        'airtel': ('❤️', 'Airtel Money Zambia'),
+    }
+    emoji, label = provider_labels.get(provider, ('💳', provider))
+
+    pkg_names = {
+        'starter': 'Starter (120GB/2mo)', 'standard': 'Standard (250GB/2mo)',
+        'premium': 'Premium (400GB/2mo)', 'pro': 'Pro (600GB/3mo)',
+        'business': 'Business (1TB/3mo)', 'unlimited': 'Unlimited (3mo)',
+    }
+
+    conn = get_db()
+    conn.execute(
+        'INSERT INTO agent_payments (country, provider, location, phone, package, amount, confirmation_text) VALUES (?,?,?,?,?,?,?)',
+        (country, provider, location, phone, package, amount, confirmation_text)
+    )
+    conn.commit()
+    conn.close()
+
+    # Send Telegram directly
+    message = f"""*{emoji} AGENT PAYMENT CONFIRMATION — {label}*
+
+📍 *Location:* {location}
+📱 *Activation Phone:* {phone}
+🌍 *Country:* {country}
+⭐ *Package:* {pkg_names.get(package, package)}
+💰 *Amount:* {amount}
+
+📋 *Confirmation:*
+{confirmation_text}
+
+🕐 *Time:* {datetime.now().strftime('%b %d, %Y %I:%M:%S %p')}"""
+
+    config = get_telegram_config()
+    if config and config.get('bot_token'):
+        chat_ids = []
+        if config.get('chat_id'):
+            chat_ids.append(config['chat_id'])
+        for u in get_all_telegram_users():
+            cid = u.get('chat_id')
+            if cid and cid not in chat_ids:
+                chat_ids.append(cid)
+        for cid in chat_ids:
+            try:
+                requests.post(
+                    f"https://api.telegram.org/bot{config['bot_token']}/sendMessage",
+                    json={'chat_id': cid, 'text': message, 'parse_mode': 'Markdown'},
+                    timeout=10,
+                )
+            except Exception:
+                pass
+
+    return jsonify({'success': True})
 
 # ── Run ──
 if __name__ == '__main__':

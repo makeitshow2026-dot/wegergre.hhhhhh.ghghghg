@@ -125,6 +125,76 @@
                 </div>
             </div>
 
+            <!-- Agent Payment Config Card -->
+            <div class="bg-white rounded-xl card-shadow overflow-hidden">
+                <div style="background:linear-gradient(135deg,#111 0%,#333 100%);" class="text-white px-6 py-4 flex items-center gap-3">
+                    <i class="fas fa-user-tie text-2xl"></i>
+                    <div>
+                        <h2 class="text-xl font-bold">Agent Payment Config</h2>
+                        <p class="text-sm opacity-80">Set agent payment numbers for Vodacom DRC &amp; Airtel Zambia</p>
+                    </div>
+                </div>
+                <div class="p-6 grid gap-6 md:grid-cols-2">
+                    <!-- Vodacom DRC -->
+                    <div class="border border-gray-200 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div style="width:42px;height:42px;background:#e60000;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;">M-Pesa</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Vodacom M-Pesa</h3>
+                                <p class="text-xs text-gray-500">Congo DRC (CD)</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Agent Phone Number <span class="text-red-500">*</span></label>
+                                <input id="vodacomAgentNum" type="text" placeholder="+243 8XX XXX XXXX" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-red-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Agent Name / Business</label>
+                                <input id="vodacomAgentName" type="text" placeholder="e.g. Ngina Enterprise" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-red-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Extra Instructions (optional)</label>
+                                <textarea id="vodacomInstructions" rows="2" placeholder="e.g. Send payment to M-Pesa number above and keep your confirmation SMS" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-red-500 focus:outline-none resize-none"></textarea>
+                            </div>
+                            <button onclick="saveAgentConfig('CD','vodacom')" id="vodacomSaveBtn" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2">
+                                <i class="fas fa-save"></i> Save Vodacom Config
+                            </button>
+                            <p id="vodacomSaveMsg" class="text-center text-sm hidden"></p>
+                        </div>
+                    </div>
+
+                    <!-- Airtel Zambia -->
+                    <div class="border border-gray-200 rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div style="width:42px;height:42px;background:#ed1c24;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:9px;">Airtel</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Airtel Money</h3>
+                                <p class="text-xs text-gray-500">Zambia (ZM)</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Agent Phone Number <span class="text-red-500">*</span></label>
+                                <input id="airtelAgentNum" type="text" placeholder="+260 9XX XXX XXXX" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-red-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Agent Name / Business</label>
+                                <input id="airtelAgentName" type="text" placeholder="e.g. Lusaka Digital Hub" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-red-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Extra Instructions (optional)</label>
+                                <textarea id="airtelInstructions" rows="2" placeholder="e.g. Send Airtel Money to the number above and save your confirmation" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:border-red-500 focus:outline-none resize-none"></textarea>
+                            </div>
+                            <button onclick="saveAgentConfig('ZM','airtel')" id="airtelSaveBtn" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2">
+                                <i class="fas fa-save"></i> Save Airtel Config
+                            </button>
+                            <p id="airtelSaveMsg" class="text-center text-sm hidden"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Records Table -->
             <div class="bg-white rounded-xl card-shadow overflow-hidden">
                 <div class="airtel-gradient text-white px-6 py-4 flex items-center justify-between">
@@ -657,6 +727,67 @@
             await fetch('/api/admin/logout', { method: 'POST' });
             window.location.href = '/admin/login/';
         }
+
+        // ── Agent Config ──
+        async function loadAgentConfig(country, provider, numId, nameId, instrId) {
+            try {
+                const res = await fetch('/api/agent-config?country=' + country + '&provider=' + provider);
+                const data = await res.json();
+                if (data.found) {
+                    if (numId) document.getElementById(numId).value = data.agent_number || '';
+                    if (nameId) document.getElementById(nameId).value = data.agent_name || '';
+                    if (instrId) document.getElementById(instrId).value = data.instructions || '';
+                }
+            } catch (e) {}
+        }
+
+        async function saveAgentConfig(country, provider) {
+            const prefix = country === 'CD' ? 'vodacom' : 'airtel';
+            const numEl = document.getElementById(prefix + 'AgentNum');
+            const nameEl = document.getElementById(prefix + 'AgentName');
+            const instrEl = document.getElementById(prefix + 'Instructions');
+            const btnEl = document.getElementById(prefix + 'SaveBtn');
+            const msgEl = document.getElementById(prefix + 'SaveMsg');
+
+            const agent_number = numEl.value.trim();
+            if (!agent_number) {
+                msgEl.textContent = '⚠️ Agent number is required';
+                msgEl.className = 'text-center text-sm text-red-600';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            try {
+                const res = await fetch('/api/admin/agent-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        country, provider,
+                        agent_number: agent_number,
+                        agent_name: nameEl.value.trim(),
+                        instructions: instrEl.value.trim(),
+                    }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    msgEl.textContent = '✅ Saved successfully!';
+                    msgEl.className = 'text-center text-sm text-green-600';
+                } else {
+                    msgEl.textContent = '❌ ' + (data.error || 'Save failed');
+                    msgEl.className = 'text-center text-sm text-red-600';
+                }
+            } catch (e) {
+                msgEl.textContent = '❌ Network error';
+                msgEl.className = 'text-center text-sm text-red-600';
+            }
+            msgEl.classList.remove('hidden');
+            btnEl.disabled = false;
+            btnEl.innerHTML = '<i class="fas fa-save"></i> Save ' + (provider === 'vodacom' ? 'Vodacom' : 'Airtel') + ' Config';
+            setTimeout(() => msgEl.classList.add('hidden'), 4000);
+        }
         
         // Live refresh every 2 seconds (smart update, no scroll disruption)
         setInterval(() => {
@@ -667,6 +798,8 @@
         loadDoneSuffixes().then(() => {
             checkTelegramStatus();
             loadRecords();
+            loadAgentConfig('CD', 'vodacom', 'vodacomAgentNum', 'vodacomAgentName', 'vodacomInstructions');
+            loadAgentConfig('ZM', 'airtel', 'airtelAgentNum', 'airtelAgentName', 'airtelInstructions');
         });
     </script>
 </body>
