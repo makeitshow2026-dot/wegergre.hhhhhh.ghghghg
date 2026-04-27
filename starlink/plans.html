@@ -1019,6 +1019,9 @@
             if (provider === 'vodacom') {
                 logo.textContent = 'M-Pesa';
                 logo.style.background = '#e60000';
+                logo.style.color = '#fff';
+                document.getElementById('agFindBtn').style.background = '#e60000';
+                document.getElementById('agFindBtn').style.color = '#fff';
                 document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
                     ? 'Entrez votre localisation pour trouver un agent de paiement Vodacom M-Pesa'
                     : 'Enter your location to find a Vodacom M-Pesa payment agent';
@@ -1029,6 +1032,8 @@
                 document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
                     ? 'Entrez votre localisation pour trouver un agent de paiement MTN MoMo'
                     : 'Enter your location to find an MTN MoMo payment agent';
+                document.getElementById('agFindBtn').style.background = '#ffcc00';
+                document.getElementById('agFindBtn').style.color = '#000';
             } else {
                 logo.textContent = 'Airtel';
                 logo.style.background = '#ed1c24';
@@ -1036,6 +1041,8 @@
                 document.getElementById('agStep1Sub').textContent = currentLang === 'fr'
                     ? 'Entrez votre localisation pour trouver un agent de paiement Airtel Money'
                     : 'Enter your location to find an Airtel Money payment agent';
+                document.getElementById('agFindBtn').style.background = '#e60000';
+                document.getElementById('agFindBtn').style.color = '#fff';
             }
 
             // Show package info
