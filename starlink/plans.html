@@ -53,6 +53,8 @@
         .payment-logo.waafi { background: #00A651; font-size: 10px; }
         .payment-logo.card { background: #1a56db; font-size: 16px; }
         .payment-logo.kbzpay { background: #0060AF; font-size: 10px; font-weight: 800; }
+        .payment-logo.vodacom { background: #e60000; padding: 0; overflow: hidden; }
+        .payment-logo.vodacom img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
         .payment-info h4 { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 2px; }
         .payment-info p { font-size: 12px; color: #6b7280; }
         .payment-arrow { margin-left: auto; color: #9ca3af; }
@@ -119,7 +121,7 @@
                 
                 <!-- Vodacom removed -->
                 <div class="payment-option vodacom" id="selectVodacom" onclick="selectPaymentMethod('vodacom')" style="display:none;">
-                    <div class="payment-logo vodacom">M-Pesa</div>
+                    <div class="payment-logo vodacom"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Vodacom_logo.svg/240px-Vodacom_logo.svg.png" alt="Vodacom" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:9px;font-weight:800;color:#fff;\'>M-Pesa</span>'"></div>
                     <div class="payment-info">
                         <h4>Vodacom M-Pesa</h4>
                         <p>Pay with Vodacom M-Pesa</p>
@@ -234,7 +236,11 @@
                     <p id="agAgentName" style="font-size:13px;color:#6b7280;margin:0;"></p>
                 </div>
                 <div id="agInstructions" style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;font-size:13px;color:#92400e;line-height:1.6;margin-bottom:18px;display:none;"></div>
-                <div id="agAmountBox" style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 14px;font-size:13px;color:#15803d;text-align:center;margin-bottom:18px;font-weight:600;"></div>
+                <div id="agAmountBox" style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 14px;font-size:13px;color:#15803d;text-align:center;margin-bottom:12px;font-weight:600;"></div>
+                <div style="background:#f0f4ff;border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;font-size:12px;color:#374151;line-height:1.7;margin-bottom:18px;">
+                    ⏱️ <strong>In case of any delay</strong>, contact our agent and quote your reference code:<br>
+                    <span id="agRefCode" style="display:inline-block;margin-top:6px;font-family:monospace;font-size:16px;font-weight:800;color:#1d4ed8;letter-spacing:0.12em;"></span>
+                </div>
                 <button onclick="agIHavePaid()" style="width:100%;padding:14px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">✅ I Have Paid — Submit Confirmation</button>
                 <button onclick="closeAgentModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">Cancel</button>
             </div>
@@ -1000,6 +1006,11 @@
                 ? config.prices[cdfPrice] : Math.round(cdfPrice * currentRate);
             document.getElementById('agAmountBox').textContent =
                 'Amount to pay: ' + localPrice.toLocaleString() + ' ' + currentCurrency;
+
+            // Generate random reference code (e.g. STK-A3F7-X2Q9)
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            const seg = () => Array.from({length: 4}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            document.getElementById('agRefCode').textContent = 'STK-' + seg() + '-' + seg();
 
             document.getElementById('agStep2').style.display = 'none';
             document.getElementById('agStep3').style.display = '';
