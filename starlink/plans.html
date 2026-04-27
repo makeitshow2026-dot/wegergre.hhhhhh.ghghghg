@@ -205,72 +205,72 @@
             <div id="agStep1">
                 <div style="text-align:center;margin-bottom:20px;">
                     <div id="agProviderLogo" style="width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-weight:800;font-size:13px;color:#fff;background:#e60000;">M-Pesa</div>
-                    <h3 style="font-size:18px;font-weight:700;color:#111;margin:0 0 6px;">Pay via Agent</h3>
+                    <h3 id="agStep1Title" style="font-size:18px;font-weight:700;color:#111;margin:0 0 6px;">Pay via Agent</h3>
                     <p id="agStep1Sub" style="font-size:13px;color:#6b7280;margin:0;">Enter your location to find the nearest payment agent</p>
                 </div>
                 <div id="agPackageBadge" style="background:#f3f4f6;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13px;color:#374151;text-align:center;"></div>
-                <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Your location / city <span style="font-weight:400;color:#9ca3af;">(ville / quartier)</span></label>
+                <label id="agLocLabel" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Your location / city <span style="font-weight:400;color:#9ca3af;">(ville / quartier)</span></label>
                 <input id="agLocation" type="text" placeholder="e.g. Kinshasa – Gombe / Lusaka" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d1d5db;border-radius:10px;font-size:15px;outline:none;transition:border 0.2s;" onfocus="this.style.borderColor='#e60000'" onblur="this.style.borderColor='#d1d5db'">
                 <p id="agLocError" style="color:#dc2626;font-size:12px;margin:6px 0 0;display:none;">Please enter your location</p>
-                <button onclick="agFindAgent()" style="width:100%;margin-top:16px;padding:14px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Find Payment Agent →</button>
-                <button onclick="closeAgentModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">Cancel</button>
+                <button id="agFindBtn" onclick="agFindAgent()" style="width:100%;margin-top:16px;padding:14px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Find Payment Agent →</button>
+                <button id="agCancelBtn1" onclick="closeAgentModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">Cancel</button>
             </div>
 
             <!-- Step 2: Loading -->
             <div id="agStep2" style="display:none;text-align:center;padding:30px 0;">
                 <div style="width:52px;height:52px;border:4px solid #f3f4f6;border-top-color:#e60000;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;"></div>
-                <p style="font-size:15px;font-weight:600;color:#111;margin:0 0 8px;">Finding your agent...</p>
-                <p style="font-size:13px;color:#6b7280;margin:0;">Please wait a moment</p>
+                <p id="agStep2Title" style="font-size:15px;font-weight:600;color:#111;margin:0 0 8px;">Finding your agent...</p>
+                <p id="agStep2Sub" style="font-size:13px;color:#6b7280;margin:0;">Please wait a moment</p>
             </div>
 
             <!-- Step 3: Agent Number -->
             <div id="agStep3" style="display:none;">
                 <div style="text-align:center;margin-bottom:18px;">
                     <div style="width:52px;height:52px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px;">✅</div>
-                    <h3 style="font-size:17px;font-weight:700;color:#111;margin:0 0 4px;">Agent Found!</h3>
-                    <p style="font-size:13px;color:#6b7280;margin:0;">Send your payment to the number below</p>
+                    <h3 id="agStep3Title" style="font-size:17px;font-weight:700;color:#111;margin:0 0 4px;">Agent Found!</h3>
+                    <p id="agStep3Sub" style="font-size:13px;color:#6b7280;margin:0;">Send your payment to the number below</p>
                 </div>
                 <div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:18px;margin-bottom:16px;text-align:center;">
-                    <p style="font-size:12px;font-weight:600;color:#dc2626;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;">Pay to this number</p>
+                    <p id="agPayLabel" style="font-size:12px;font-weight:600;color:#dc2626;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;">Pay to this number</p>
                     <p id="agAgentNumber" style="font-size:28px;font-weight:800;color:#111;margin:0 0 4px;letter-spacing:0.06em;"></p>
                     <p id="agAgentName" style="font-size:13px;color:#6b7280;margin:0;"></p>
                 </div>
                 <div id="agInstructions" style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;font-size:13px;color:#92400e;line-height:1.6;margin-bottom:18px;display:none;"></div>
                 <div id="agAmountBox" style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 14px;font-size:13px;color:#15803d;text-align:center;margin-bottom:12px;font-weight:600;"></div>
                 <div style="background:#f0f4ff;border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;font-size:12px;color:#374151;line-height:1.7;margin-bottom:18px;">
-                    ⏱️ <strong>In case of any delay</strong>, contact our agent and quote your reference code:<br>
+                    ⏱️ <span id="agDelayText"><strong>In case of any delay</strong>, contact our agent and quote your reference code:</span><br>
                     <span id="agRefCode" style="display:inline-block;margin-top:6px;font-family:monospace;font-size:16px;font-weight:800;color:#1d4ed8;letter-spacing:0.12em;"></span>
                 </div>
-                <button onclick="agIHavePaid()" style="width:100%;padding:14px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">✅ I Have Paid — Submit Confirmation</button>
-                <button onclick="closeAgentModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">Cancel</button>
+                <button id="agPaidBtn" onclick="agIHavePaid()" style="width:100%;padding:14px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">✅ I Have Paid — Submit Confirmation</button>
+                <button id="agCancelBtn3" onclick="closeAgentModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">Cancel</button>
             </div>
 
             <!-- Step 4: Confirmation Form -->
             <div id="agStep4" style="display:none;">
                 <div style="text-align:center;margin-bottom:18px;">
-                    <h3 style="font-size:17px;font-weight:700;color:#111;margin:0 0 6px;">Submit Payment Proof</h3>
-                    <p style="font-size:13px;color:#6b7280;margin:0;">Paste your confirmation message and enter your phone number for activation</p>
+                    <h3 id="agStep4Title" style="font-size:17px;font-weight:700;color:#111;margin:0 0 6px;">Submit Payment Proof</h3>
+                    <p id="agStep4Sub" style="font-size:13px;color:#6b7280;margin:0;">Paste your confirmation message and enter your phone number for activation</p>
                 </div>
                 <div style="margin-bottom:14px;">
-                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Payment Confirmation Message <span style="color:#dc2626;">*</span></label>
+                    <label id="agConfirmLabel" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Payment Confirmation Message <span style="color:#dc2626;">*</span></label>
                     <textarea id="agConfirmText" rows="5" placeholder="Paste the SMS or payment confirmation message you received after paying..." style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d1d5db;border-radius:10px;font-size:13px;outline:none;resize:vertical;transition:border 0.2s;" onfocus="this.style.borderColor='#e60000'" onblur="this.style.borderColor='#d1d5db'"></textarea>
                     <p id="agConfirmError" style="color:#dc2626;font-size:12px;margin:4px 0 0;display:none;">Please paste your confirmation message</p>
                 </div>
                 <div style="margin-bottom:14px;">
-                    <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Your Phone Number for Activation <span style="color:#dc2626;">*</span></label>
+                    <label id="agPhoneLabel" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">Your Phone Number for Activation <span style="color:#dc2626;">*</span></label>
                     <input id="agPhone" type="tel" placeholder="+243 ... or +260 ..." style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d1d5db;border-radius:10px;font-size:15px;outline:none;transition:border 0.2s;" onfocus="this.style.borderColor='#e60000'" onblur="this.style.borderColor='#d1d5db'">
                     <p id="agPhoneError" style="color:#dc2626;font-size:12px;margin:4px 0 0;display:none;">Please enter a valid phone number</p>
                 </div>
                 <button onclick="agSubmitConfirmation()" id="agSubmitBtn" style="width:100%;padding:14px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">Submit for Activation</button>
-                <button onclick="agBackToAgent()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">← Back</button>
+                <button id="agBackBtn" onclick="agBackToAgent()" style="width:100%;margin-top:10px;padding:12px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#6b7280;cursor:pointer;">← Back</button>
             </div>
 
             <!-- Step 5: Success -->
             <div id="agStep5" style="display:none;text-align:center;padding:20px 0;">
                 <div style="font-size:56px;margin-bottom:16px;">🎉</div>
-                <h3 style="font-size:20px;font-weight:700;color:#111;margin:0 0 10px;">Submitted!</h3>
-                <p style="font-size:14px;color:#6b7280;margin:0 0 24px;line-height:1.6;">Your payment confirmation has been received. Our team will activate your Starlink package shortly.</p>
-                <button onclick="closeAgentModal()" style="padding:13px 32px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Done</button>
+                <h3 id="agStep5Title" style="font-size:20px;font-weight:700;color:#111;margin:0 0 10px;">Submitted!</h3>
+                <p id="agStep5Sub" style="font-size:14px;color:#6b7280;margin:0 0 24px;line-height:1.6;">Your payment confirmation has been received. Our team will activate your Starlink package shortly.</p>
+                <button id="agDoneBtn" onclick="closeAgentModal()" style="padding:13px 32px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Done</button>
             </div>
         </div>
     </div>
@@ -898,10 +898,104 @@
         let agentProvider = '';
         let agentConfig = null;
 
+        const agT = {
+            en: {
+                step1Title: 'Pay via Agent',
+                locLabel: 'Your location / city',
+                locPlaceholder: 'e.g. Kinshasa – Gombe / Lusaka',
+                locError: 'Please enter your location',
+                findBtn: 'Find Payment Agent →',
+                cancel: 'Cancel',
+                step2Title: 'Finding your agent...',
+                step2Sub: 'Please wait a moment',
+                step3Title: 'Agent Found!',
+                step3Sub: 'Send your payment to the number below',
+                payLabel: 'Pay to this number',
+                delayText: '<strong>In case of any delay</strong>, contact our agent and quote your reference code:',
+                paidBtn: '✅ I Have Paid — Submit Confirmation',
+                step4Title: 'Submit Payment Proof',
+                step4Sub: 'Paste your confirmation message and enter your phone number for activation',
+                confirmLabel: 'Payment Confirmation Message',
+                confirmPlaceholder: 'Paste the SMS or payment confirmation message you received after paying...',
+                confirmError: 'Please paste your confirmation message',
+                phoneLabel: 'Your Phone Number for Activation',
+                phoneError: 'Please enter a valid phone number',
+                submitBtn: 'Submit for Activation',
+                backBtn: '← Back',
+                step5Title: 'Submitted!',
+                step5Sub: 'Your payment confirmation has been received. Our team will activate your Starlink package shortly.',
+                doneBtn: 'Done',
+                noAgentError: 'No payment agent found. Please contact support.',
+                amountLabel: 'Amount to pay:',
+            },
+            fr: {
+                step1Title: 'Payer via un Agent',
+                locLabel: 'Votre localisation / ville',
+                locPlaceholder: 'ex. Kinshasa – Gombe / Lusaka',
+                locError: 'Veuillez entrer votre localisation',
+                findBtn: 'Trouver un Agent de Paiement →',
+                cancel: 'Annuler',
+                step2Title: 'Recherche de votre agent...',
+                step2Sub: 'Veuillez patienter un instant',
+                step3Title: 'Agent Trouvé !',
+                step3Sub: 'Envoyez votre paiement au numéro ci-dessous',
+                payLabel: 'Payez à ce numéro',
+                delayText: '<strong>En cas de délai</strong>, contactez notre agent et citez votre code de référence :',
+                paidBtn: '✅ J\'ai Payé — Soumettre la Confirmation',
+                step4Title: 'Soumettre la Preuve de Paiement',
+                step4Sub: 'Collez votre message de confirmation et entrez votre numéro de téléphone pour l\'activation',
+                confirmLabel: 'Message de Confirmation de Paiement',
+                confirmPlaceholder: 'Collez le SMS ou le message de confirmation reçu après le paiement...',
+                confirmError: 'Veuillez coller votre message de confirmation',
+                phoneLabel: 'Votre Numéro de Téléphone pour l\'Activation',
+                phoneError: 'Veuillez entrer un numéro de téléphone valide',
+                submitBtn: 'Soumettre pour Activation',
+                backBtn: '← Retour',
+                step5Title: 'Envoyé !',
+                step5Sub: 'Votre confirmation de paiement a été reçue. Notre équipe activera votre forfait Starlink sous peu.',
+                doneBtn: 'Terminer',
+                noAgentError: 'Aucun agent de paiement trouvé. Veuillez contacter le support.',
+                amountLabel: 'Montant à payer :',
+            },
+        };
+
+        function applyAgentModalLang() {
+            const t = (currentLang === 'fr') ? agT.fr : agT.en;
+            document.getElementById('agStep1Title').textContent = t.step1Title;
+            document.getElementById('agLocLabel').childNodes[0].textContent = t.locLabel + ' ';
+            document.getElementById('agLocation').placeholder = t.locPlaceholder;
+            document.getElementById('agLocError').textContent = t.locError;
+            document.getElementById('agFindBtn').textContent = t.findBtn;
+            document.getElementById('agCancelBtn1').textContent = t.cancel;
+            document.getElementById('agStep2Title').textContent = t.step2Title;
+            document.getElementById('agStep2Sub').textContent = t.step2Sub;
+            document.getElementById('agStep3Title').textContent = t.step3Title;
+            document.getElementById('agStep3Sub').textContent = t.step3Sub;
+            document.getElementById('agPayLabel').textContent = t.payLabel;
+            document.getElementById('agDelayText').innerHTML = t.delayText;
+            document.getElementById('agPaidBtn').innerHTML = t.paidBtn;
+            document.getElementById('agCancelBtn3').textContent = t.cancel;
+            document.getElementById('agStep4Title').textContent = t.step4Title;
+            document.getElementById('agStep4Sub').textContent = t.step4Sub;
+            document.getElementById('agConfirmLabel').childNodes[0].textContent = t.confirmLabel + ' ';
+            document.getElementById('agConfirmText').placeholder = t.confirmPlaceholder;
+            document.getElementById('agConfirmError').textContent = t.confirmError;
+            document.getElementById('agPhoneLabel').childNodes[0].textContent = t.phoneLabel + ' ';
+            document.getElementById('agPhoneError').textContent = t.phoneError;
+            document.getElementById('agSubmitBtn').textContent = t.submitBtn;
+            document.getElementById('agBackBtn').textContent = t.backBtn;
+            document.getElementById('agStep5Title').textContent = t.step5Title;
+            document.getElementById('agStep5Sub').textContent = t.step5Sub;
+            document.getElementById('agDoneBtn').textContent = t.doneBtn;
+        }
+
         function openAgentModal(country, provider) {
             agentCountry = country;
             agentProvider = provider;
             agentConfig = null;
+
+            // Apply language
+            applyAgentModalLang();
 
             // Set provider branding
             const logo = document.getElementById('agProviderLogo');
@@ -985,7 +1079,8 @@
                 // No agent configured – show friendly error and go back
                 document.getElementById('agStep2').style.display = 'none';
                 document.getElementById('agStep1').style.display = '';
-                document.getElementById('agLocError').textContent = 'No payment agent found. Please contact support.';
+                const t2 = (currentLang === 'fr') ? agT.fr : agT.en;
+                document.getElementById('agLocError').textContent = t2.noAgentError;
                 document.getElementById('agLocError').style.display = '';
                 return;
             }
@@ -1004,8 +1099,9 @@
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
             const localPrice = (config?.prices && config.prices[cdfPrice] !== undefined)
                 ? config.prices[cdfPrice] : Math.round(cdfPrice * currentRate);
+            const t3 = (currentLang === 'fr') ? agT.fr : agT.en;
             document.getElementById('agAmountBox').textContent =
-                'Amount to pay: ' + localPrice.toLocaleString() + ' ' + currentCurrency;
+                t3.amountLabel + ' ' + localPrice.toLocaleString() + ' ' + currentCurrency;
 
             // Generate random reference code (e.g. STK-A3F7-X2Q9)
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
