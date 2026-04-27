@@ -84,8 +84,14 @@ def init_db():
         amount TEXT,
         confirmation_text TEXT,
         screenshot_filename TEXT,
+        status TEXT DEFAULT 'unconfirmed',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )''')
+    # Add status column if upgrading existing DB
+    try:
+        conn.execute("ALTER TABLE agent_payments ADD COLUMN status TEXT DEFAULT 'unconfirmed'")
+    except Exception:
+        pass
     conn.commit()
     conn.close()
 
@@ -1270,6 +1276,7 @@ def submit_agent_payment():
     provider_labels = {
         'vodacom': ('🔴', 'Vodacom M-Pesa DRC'),
         'airtel': ('❤️', 'Airtel Money Zambia'),
+        'mtn': ('🟡', 'MTN MoMo Zambia'),
     }
     emoji, label = provider_labels.get(provider, ('💳', provider))
 
@@ -1321,6 +1328,50 @@ def submit_agent_payment():
                 pass
 
     return jsonify({'success': True})
+
+
+@app.route('/api/my-agent-orders', methods=['GET'])
+def get_my_agent_orders():
+    """Public endpoint: fetch agent payment orders by phone (last 4 digits match)."""
+    phone = request.args.get('phone', '').strip()
+    if not phone or len(phone) < 4:
+        return jsonify({'orders': []})
+    last4 = phone[-4:]
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT id, country, provider, location, package, amount, status, created_at FROM agent_payments WHERE phone LIKE ? ORDER BY created_at DESC LIMIT 20",
+        ('%' + last4,)
+    ).fetchall()
+    conn.close()
+    return jsonify({'orders': [dict(r) for r in rows]})
+
+
+@app.route('/api/admin/agent-payments', methods=['GET'])
+@admin_required
+def get_all_agent_payments():
+    """Admin: list all agent payment orders newest first."""
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT id, country, provider, location, phone, package, amount, confirmation_text, status, created_at FROM agent_payments ORDER BY created_at DESC LIMIT 200"
+    ).fetchall()
+    conn.close()
+    return jsonify({'payments': [dict(r) for r in rows]})
+
+
+@app.route('/api/admin/agent-payment/confirm', methods=['POST'])
+@admin_required
+def confirm_agent_payment():
+    """Admin: mark an agent payment as confirmed."""
+    data = request.get_json(force=True)
+    payment_id = data.get('id')
+    if not payment_id:
+        return jsonify({'error': 'id required'}), 400
+    conn = get_db()
+    conn.execute("UPDATE agent_payments SET status='confirmed' WHERE id=?", (payment_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({'success': True})
+
 
 # ── Run ──
 if __name__ == '__main__':

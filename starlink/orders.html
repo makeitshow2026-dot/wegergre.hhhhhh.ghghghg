@@ -51,15 +51,32 @@
                 <p id="orders-desc" class="text-gray-400 text-sm">Consultez l'historique de vos commandes et leur statut.</p>
             </div>
 
-            <div class="bg-white rounded-2xl p-8 sm:p-12 card-shadow border border-gray-100 text-center">
-                <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <i class="uil uil-clipboard-notes text-5xl text-gray-400"></i>
+            <div class="bg-white rounded-2xl p-6 sm:p-8 card-shadow border border-gray-100">
+                <!-- Phone lookup -->
+                <div id="ordersLookupSection">
+                    <p id="lookup-label" class="text-sm font-semibold text-gray-600 mb-2">Enter your phone number to view your orders:</p>
+                    <div class="flex gap-2">
+                        <input id="lookupPhone" type="tel" placeholder="+260 97X XXX XXX" class="flex-1 border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+                        <button onclick="loadMyOrders()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 rounded-xl text-sm transition">Go</button>
+                    </div>
+                    <p id="lookupError" class="text-red-500 text-xs mt-1 hidden"></p>
                 </div>
-                <h3 id="no-orders-title" class="text-xl font-bold text-gray-900 mb-2">Aucune commande</h3>
-                <p id="no-orders-desc" class="text-gray-500 mb-6">Vous n'avez pas encore passé de commande. Sélectionnez un forfait pour commencer.</p>
-                <a href="/starlink/plans.html" id="view-plans-btn" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition">
-                    <i class="uil uil-shopping-bag"></i> Voir les forfaits
-                </a>
+
+                <!-- Orders list -->
+                <div id="ordersListSection" class="mt-6 hidden">
+                    <div id="ordersContainer"></div>
+                    <button onclick="document.getElementById('ordersListSection').classList.add('hidden');document.getElementById('ordersLookupSection').classList.remove('hidden');" class="mt-4 text-xs text-gray-400 underline">Search different number</button>
+                </div>
+
+                <!-- Empty state -->
+                <div id="emptyOrdersSection" class="hidden text-center py-8">
+                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="uil uil-clipboard-notes text-4xl text-gray-400"></i>
+                    </div>
+                    <h3 id="no-orders-title" class="text-xl font-bold text-gray-900 mb-2">No orders</h3>
+                    <p id="no-orders-desc" class="text-gray-500 mb-4">No orders found for this number.</p>
+                    <button onclick="document.getElementById('emptyOrdersSection').classList.add('hidden');document.getElementById('ordersLookupSection').classList.remove('hidden');" class="text-xs text-gray-400 underline">Try another number</button>
+                </div>
             </div>
 
             <div class="bg-blue-50 rounded-2xl p-6 border border-blue-100">
@@ -231,6 +248,67 @@
             const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
+        }
+
+        async function loadMyOrders() {
+            const phone = document.getElementById('lookupPhone').value.trim();
+            const errEl = document.getElementById('lookupError');
+            if (phone.replace(/\D/g, '').length < 6) {
+                errEl.textContent = 'Please enter a valid phone number.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const res = await fetch('/api/my-agent-orders?phone=' + encodeURIComponent(phone));
+            const data = await res.json();
+
+            document.getElementById('ordersLookupSection').classList.add('hidden');
+
+            if (!data.orders || data.orders.length === 0) {
+                document.getElementById('emptyOrdersSection').classList.remove('hidden');
+                return;
+            }
+
+            const pkgNames = {
+                starter: 'Starter — 120 GB / 2 mo', standard: 'Standard — 250 GB / 2 mo',
+                premium: 'Premium — 400 GB / 2 mo', pro: 'Pro — 600 GB / 3 mo',
+                business: 'Business — 1 TB / 3 mo', unlimited: 'Unlimited — 3 mo',
+            };
+            const providerColors = { vodacom: '#e60000', airtel: '#ed1c24', mtn: '#ffcc00' };
+            const providerTextColors = { vodacom: '#fff', airtel: '#fff', mtn: '#000' };
+            const providerNames = { vodacom: 'Vodacom M-Pesa', airtel: 'Airtel Money', mtn: 'MTN MoMo' };
+
+            const container = document.getElementById('ordersContainer');
+            container.innerHTML = data.orders.map(o => {
+                const confirmed = o.status === 'confirmed';
+                const statusBg = confirmed ? '#dcfce7' : '#fef9c3';
+                const statusColor = confirmed ? '#15803d' : '#854d0e';
+                const statusText = confirmed ? '✅ Confirmed' : '⏳ Unconfirmed';
+                const bg = providerColors[o.provider] || '#6b7280';
+                const tc = providerTextColors[o.provider] || '#fff';
+                const pName = providerNames[o.provider] || o.provider;
+                const date = new Date(o.created_at).toLocaleString();
+                return `<div style="border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="width:38px;height:38px;border-radius:50%;background:${bg};color:${tc};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;">${pName.split(' ')[0]}</div>
+                            <div>
+                                <div style="font-weight:700;font-size:14px;">${pkgNames[o.package] || o.package}</div>
+                                <div style="font-size:12px;color:#6b7280;">${pName} &bull; ${o.location}</div>
+                            </div>
+                        </div>
+                        <span style="background:${statusBg};color:${statusColor};font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;">${statusText}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#6b7280;">
+                        <span>💰 ${o.amount}</span>
+                        <span>${date}</span>
+                    </div>
+                    ${!confirmed ? '<p style="font-size:11px;color:#b45309;margin-top:8px;background:#fef3c7;padding:6px 10px;border-radius:8px;">⏱️ Pending admin confirmation. You will be activated shortly.</p>' : ''}
+                </div>`;
+            }).join('');
+
+            document.getElementById('ordersListSection').classList.remove('hidden');
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
