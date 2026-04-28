@@ -538,6 +538,7 @@
         // Country configurations with currency conversion rates (CDF as base)
         const XAF_PRICES = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000, 250000: 150000 };
         const XOF_PRICES = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000, 250000: 150000 };
+        const ZMW_PRICES = { 30000: 300, 50000: 600, 75000: 750, 100000: 1200, 150000: 2200, 250000: 3200 };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -562,7 +563,7 @@
             'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429 },
             'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554 },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS', rate: 0.00536 },
-            'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027 },
+            'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027, prices: ZMW_PRICES },
             'MW': { name: 'Malawi', lang: 'en', currency: 'MWK', rate: 0.607 },
             'ZA': { name: 'South Africa', lang: 'en', currency: 'ZAR', rate: 0.00643 },
             'BW': { name: 'Botswana', lang: 'en', currency: 'BWP', rate: 0.005 },
