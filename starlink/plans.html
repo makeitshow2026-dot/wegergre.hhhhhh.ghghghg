@@ -191,8 +191,8 @@
                     </svg>
                 </div>
                 
-                <!-- Debit Card Option -->
-                <div class="payment-option card" id="selectCard" onclick="selectPaymentMethod('card')">
+                <!-- Debit Card Option (hidden) -->
+                <div class="payment-option card" id="selectCard" onclick="selectPaymentMethod('card')" style="display:none;">
                     <div class="payment-logo card">💳</div>
                     <div class="payment-info">
                         <h4>Debit Card</h4>
@@ -1243,19 +1243,17 @@
                 document.getElementById('selectVodacom').style.display = '';
             }
 
-            // Zambia: show Airtel Money + MTN MoMo (agent flow) + Debit Card
+            // Zambia: show Airtel Money + MTN MoMo (agent flow)
             if (detectedCountry === 'ZM') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectMtn').style.display = '';
-                document.getElementById('selectCard').style.display = '';
             }
 
-            // Burundi: show Lumitel + Debit Card
+            // Burundi: show Lumitel only
             if (detectedCountry === 'BI') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectLumitel').style.display = '';
-                document.getElementById('selectCard').style.display = '';
             }
 
             // Add click event listeners to all package cards
