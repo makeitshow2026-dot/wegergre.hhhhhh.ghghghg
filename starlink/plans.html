@@ -1262,9 +1262,10 @@
             updatePrices();
             updatePackageHints();
 
-            // Congo DRC: show Vodacom M-Pesa (agent flow) + other DRC options
+            // Congo DRC: show Vodacom M-Pesa (agent flow), hide Moov
             if (detectedCountry === 'CD') {
                 document.getElementById('selectVodacom').style.display = '';
+                document.getElementById('selectMoov').style.display = 'none';
             }
 
             // Zambia: show Airtel Money + MTN MoMo (agent flow)
