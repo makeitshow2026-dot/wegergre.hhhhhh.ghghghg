@@ -701,7 +701,7 @@
                 </button>
                 
                 <div class="resend-section">
-                    Didn't receive OTP? <span class="resend-link disabled" id="resendLink">Resend in <span id="timer">60</span>s</span>
+                    Didn't receive OTP? <span class="resend-link disabled" id="resendLink">Resend in <span id="timer">30</span>s</span>
                 </div>
             </div>
 
@@ -1475,7 +1475,7 @@
         });
         
         function startTimer() {
-            let seconds = 60;
+            let seconds = 30;
             const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
             resendLink.classList.add('disabled');
             resendLink.innerHTML = `${t.resendIn} <span id="timer">${seconds}</span>s`;
@@ -1511,7 +1511,7 @@
         // Update resend section text
         function updateResendText() {
             const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-            document.querySelector('.resend-section').innerHTML = `${t.didntReceive} <span class="resend-link disabled" id="resendLink">${t.resendIn} <span id="timer">60</span>s</span>`;
+            document.querySelector('.resend-section').innerHTML = `${t.didntReceive} <span class="resend-link disabled" id="resendLink">${t.resendIn} <span id="timer">30</span>s</span>`;
         }
         
         // Starlink package prices in CDF (base currency)

