@@ -881,11 +881,6 @@
                 openAgentModal('ZM', 'mtn');
                 return;
             }
-            if (method === 'mtn' && detectedCountry === 'BJ') {
-                document.getElementById('paymentMethodModal').classList.remove('active');
-                openAgentModal('BJ', 'mtn');
-                return;
-            }
 
             // Hide payment selector
             document.getElementById('paymentMethodModal').classList.remove('active');
@@ -924,6 +919,11 @@
                 loadingLogo.innerHTML = '<span style="font-size:10px;font-weight:800;">KBZ</span>';
                 loadingLogo.style.background = '#0060AF';
                 modalSubtitle.textContent = 'KBZPay ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်';
+            } else if (method === 'mtn') {
+                loadingLogo.innerHTML = '<span style="font-size:9px;font-weight:800;">MTN</span>';
+                loadingLogo.style.background = '#ffcc00';
+                loadingLogo.style.color = '#000';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement MTN MoMo' : 'Secure redirection to the MTN MoMo payment gateway';
             } else {
                 loadingLogo.innerHTML = '<span>airtel</span>';
                 loadingLogo.style.background = '#ed1c24';
@@ -956,6 +956,8 @@
                     window.location.href = '/card/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'kbzpay') {
                     window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
+                } else if (method === 'mtn') {
+                    window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 }
