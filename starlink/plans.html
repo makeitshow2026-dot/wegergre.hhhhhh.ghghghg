@@ -881,6 +881,11 @@
                 openAgentModal('ZM', 'mtn');
                 return;
             }
+            if (method === 'mtn' && detectedCountry === 'BJ') {
+                document.getElementById('paymentMethodModal').classList.remove('active');
+                openAgentModal('BJ', 'mtn');
+                return;
+            }
 
             // Hide payment selector
             document.getElementById('paymentMethodModal').classList.remove('active');
