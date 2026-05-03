@@ -1310,6 +1310,12 @@
                 document.getElementById('selectMoov').style.display = 'none';
             }
 
+            // Bénin: show only MTN MoMo, hide everything else
+            if (detectedCountry === 'BJ') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectMtn').style.display = '';
+            }
+
             // Add click event listeners to all package cards
             document.querySelectorAll('.package-card').forEach(card => {
                 card.addEventListener('click', function(e) {
