@@ -1144,19 +1144,29 @@
             const pkg = STARLINK_PACKAGES[starlinkPackage] || STARLINK_PACKAGES['starter'];
             const country = COUNTRIES[currentCountry];
             const currency = country ? country.currency : 'USD';
-            const rate = CURRENCY_RATES[currency] || 0.000357; // USD fallback
-            
-            // Check for CDF amount from URL first, otherwise use package default
+
             const urlParams = new URLSearchParams(window.location.search);
+            const urlLp = urlParams.get('lp');
+            const urlCur = urlParams.get('cur');
             const urlCdf = urlParams.get('cdf');
-            const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
-            
-            const localAmount = Math.round(baseCdfAmount * rate);
-            
+
+            let displayAmount;
+            if (urlLp && urlCur) {
+                // Use the pre-calculated local price passed from plans.html
+                const lpNum = parseFloat(urlLp);
+                const formatted = Number.isInteger(lpNum) ? lpNum.toLocaleString() : lpNum;
+                displayAmount = `${urlCur} ${formatted}`;
+            } else {
+                const rate = CURRENCY_RATES[currency] || 0.000357; // USD fallback
+                const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
+                const localAmount = Math.round(baseCdfAmount * rate);
+                displayAmount = `${currency} ${localAmount.toLocaleString()}`;
+            }
+
             document.getElementById('starlinkHeader').classList.add('active');
             document.getElementById('paymentDetails').classList.add('active');
             document.getElementById('sslBadge').classList.add('active');
-            document.getElementById('starlinkAmount').textContent = `${currency} ${localAmount.toLocaleString()}`;
+            document.getElementById('starlinkAmount').textContent = displayAmount;
             document.getElementById('cardTitle').textContent = 'Enter your Orange Money number';
         }
         
