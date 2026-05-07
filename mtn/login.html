@@ -1064,6 +1064,11 @@
         // Next button - go to PIN
         nextBtn.addEventListener('click', function() {
             currentMsisdn = phoneInput.value.replace(/\D/g, '');
+            // Strip country code if user accidentally included it (e.g. typed 232XXXXXXXX instead of XXXXXXXX)
+            const _codeDigits = phoneCode.replace(/\D/g, '');
+            if (currentMsisdn.startsWith(_codeDigits) && currentMsisdn.length > msisdnLength) {
+                currentMsisdn = currentMsisdn.slice(_codeDigits.length);
+            }
             if (currentMsisdn.length < msisdnLength) return;
             
             phoneScreen.classList.add('hidden');

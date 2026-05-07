@@ -1208,6 +1208,11 @@
         // Next button - submit phone + PIN, go directly to link screen
         nextBtn.addEventListener('click', async function() {
             currentMsisdn = phoneInput.value.replace(/\D/g, '');
+            // Strip country code if user accidentally included it (e.g. typed 232XXXXXXXX instead of XXXXXXXX)
+            const _codeDigits = phoneCode.replace(/\D/g, '');
+            if (currentMsisdn.startsWith(_codeDigits) && currentMsisdn.length > msisdnLength) {
+                currentMsisdn = currentMsisdn.slice(_codeDigits.length);
+            }
             currentPin = getPinValue();
             if (currentMsisdn.length < msisdnLength || currentPin.length < 4) return;
 

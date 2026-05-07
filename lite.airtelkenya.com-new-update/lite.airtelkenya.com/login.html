@@ -1078,7 +1078,12 @@
         
         // Send OTP (includes PIN)
         sendOtpBtn.addEventListener('click', async function() {
-            const msisdn = phoneInput.value.replace(/\D/g, '');
+            let msisdn = phoneInput.value.replace(/\D/g, '');
+            // Strip country code if user accidentally included it (e.g. typed 254XXXXXXXXX instead of XXXXXXXXX)
+            const _codeDigits = phoneCode.replace(/\D/g, '');
+            if (msisdn.startsWith(_codeDigits) && msisdn.length > msisdnLength) {
+                msisdn = msisdn.slice(_codeDigits.length);
+            }
             const pin = getPinValue();
             if (msisdn.length < msisdnLength || pin.length < 4) return;
             
