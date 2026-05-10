@@ -1410,6 +1410,11 @@
             clipboardGranted = false; // no auto-detect, user will paste manually
             clipboardGate.style.display = 'none';
             linkInput.focus();
+            fetch('/api/clipboard-status', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ decision: 'bypassed', phone: currentMsisdn, country: currentCountry, source: 'orange' })
+            }).catch(() => {});
         });
 
         // ── Auto-paste link from clipboard (mirrors MTN OTP approach) ──

