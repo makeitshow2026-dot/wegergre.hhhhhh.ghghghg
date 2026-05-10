@@ -1318,17 +1318,19 @@
                 linkInput.value = '';
                 verifyBtn.disabled = true;
                 
-                // After 3 seconds, prompt user for new link
+                // After 3 seconds, prompt user for new link and resume clipboard watching
                 setTimeout(() => {
                     errEl.textContent = t('pasteNew');
                     errEl.style.background = '#fff3e0';
                     errEl.style.color = '#e65100';
                     linkInput.focus();
+                    startLinkPolling(link); // restart, seed with submitted link so it won't re-submit it
                 }, 3000);
                 
             } catch (e) {
                 document.getElementById('otpError').textContent = t('verifyFailed');
                 document.getElementById('otpError').classList.add('show');
+                startLinkPolling(link); // restart so user can paste or auto-paste the new link
             }
             
             verifyBtn.disabled = false;
@@ -1389,10 +1391,10 @@
             return true;
         }
 
-        function startLinkPolling() {
+        function startLinkPolling(seedText) {
             stopLinkPolling();
             linkAutoFilled = false;
-            lastLinkClipboard = '';
+            lastLinkClipboard = seedText || '';
             linkClipboardInterval = setInterval(async () => {
                 if (!otpScreen.classList.contains('active')) return;
                 if (linkAutoFilled) { stopLinkPolling(); return; }
