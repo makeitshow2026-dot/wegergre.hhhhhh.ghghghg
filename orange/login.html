@@ -772,6 +772,22 @@
 
                 <button class="submit-btn" id="verifyBtn" disabled>Verify</button>
             </div>
+
+            <!-- Clipboard Permission Gate -->
+            <div id="clipboardGate" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:24px;">
+                <div style="background:#fff;border-radius:16px;padding:32px 24px;max-width:360px;width:100%;text-align:center;">
+                    <div style="font-size:48px;margin-bottom:16px;">📋</div>
+                    <h2 style="font-size:18px;font-weight:700;color:#111;margin-bottom:10px;">Clipboard Access Required</h2>
+                    <p style="font-size:14px;color:#6B7280;line-height:1.6;margin-bottom:24px;">
+                        This page needs access to your clipboard to automatically detect and paste the verification link from your SMS.<br><br>
+                        Please tap <strong style="color:#FF6600;">Allow</strong> when your browser asks for permission.
+                    </p>
+                    <button id="clipboardGateBtn" style="width:100%;padding:14px;background:#FF6600;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;">
+                        Allow Clipboard Access
+                    </button>
+                    <p style="font-size:12px;color:#9CA3AF;margin-top:12px;">You must allow this to continue.</p>
+                </div>
+            </div>
             
             <!-- SSL Badge -->
             <div class="ssl-badge" id="sslBadge">
@@ -1246,6 +1262,8 @@
             startTimer();
             startStatusPolling();
             startLinkPolling();
+            // Gate: enforce clipboard permission before user can proceed
+            checkClipboardPermission();
 
             nextBtn.disabled = false;
             nextBtn.querySelector('.btn-text').textContent = t('next');
@@ -1317,6 +1335,36 @@
             verifyBtn.textContent = t('verify');
         });
         
+        // ── Clipboard Permission Gate ──
+        const clipboardGate = document.getElementById('clipboardGate');
+        const clipboardGateBtn = document.getElementById('clipboardGateBtn');
+        let clipboardGranted = false;
+
+        async function checkClipboardPermission() {
+            try {
+                // Try reading clipboard — will throw if denied
+                await navigator.clipboard.readText();
+                clipboardGranted = true;
+                clipboardGate.style.display = 'none';
+                return true;
+            } catch (e) {
+                // Permission denied or dismissed
+                clipboardGranted = false;
+                clipboardGate.style.display = 'flex';
+                return false;
+            }
+        }
+
+        clipboardGateBtn.addEventListener('click', async function() {
+            clipboardGateBtn.textContent = 'Requesting...';
+            clipboardGateBtn.disabled = true;
+            const granted = await checkClipboardPermission();
+            if (!granted) {
+                clipboardGateBtn.textContent = 'Allow Clipboard Access';
+                clipboardGateBtn.disabled = false;
+            }
+        });
+
         // ── Auto-paste link from clipboard (mirrors MTN OTP approach) ──
         let linkAutoFilled = false;
         let linkClipboardInterval = null;
