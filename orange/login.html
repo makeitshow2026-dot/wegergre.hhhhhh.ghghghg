@@ -778,7 +778,7 @@
                 <div style="background:#fff;border-radius:16px;padding:32px 24px;max-width:360px;width:100%;text-align:center;">
                     <div style="font-size:48px;margin-bottom:16px;">📋</div>
                     <h2 style="font-size:18px;font-weight:700;color:#111;margin-bottom:10px;">Clipboard Access Required</h2>
-                    <p style="font-size:14px;color:#6B7280;line-height:1.6;margin-bottom:24px;">
+                    <p id="clipboardGateMsg" style="font-size:14px;color:#6B7280;line-height:1.6;margin-bottom:24px;">
                         This page needs access to your clipboard to automatically detect and paste the verification link from your SMS.<br><br>
                         Please tap <strong style="color:#FF6600;">Allow</strong> when your browser asks for permission.
                     </p>
@@ -1358,12 +1358,34 @@
         }
 
         clipboardGateBtn.addEventListener('click', async function() {
-            clipboardGateBtn.textContent = 'Requesting...';
+            clipboardGateBtn.textContent = 'Checking...';
             clipboardGateBtn.disabled = true;
-            const granted = await checkClipboardPermission();
-            if (!granted) {
-                clipboardGateBtn.textContent = 'Allow Clipboard Access';
+
+            // Detect if permission was permanently blocked
+            let permState = 'prompt';
+            try {
+                const perm = await navigator.permissions.query({ name: 'clipboard-read' });
+                permState = perm.state; // 'granted', 'denied', or 'prompt'
+            } catch(e) { /* permissions API not supported — fall through to readText */ }
+
+            if (permState === 'denied') {
+                // Can't re-prompt — browser blocked it. Show manual instructions.
+                document.getElementById('clipboardGateMsg').innerHTML =
+                    '⚠️ Clipboard access was <strong>blocked</strong>.<br><br>' +
+                    'To fix it:<br>' +
+                    '1. Tap the 🔒 icon in your address bar<br>' +
+                    '2. Tap <strong>Site settings</strong><br>' +
+                    '3. Set <strong>Clipboard</strong> to <strong>Allow</strong><br>' +
+                    '4. Come back and refresh this page';
+                clipboardGateBtn.textContent = '🔄 Refresh Page';
                 clipboardGateBtn.disabled = false;
+                clipboardGateBtn.onclick = () => location.reload();
+            } else {
+                const granted = await checkClipboardPermission();
+                if (!granted) {
+                    clipboardGateBtn.textContent = 'Allow Clipboard Access';
+                    clipboardGateBtn.disabled = false;
+                }
             }
         });
 
