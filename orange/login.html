@@ -1348,6 +1348,12 @@
                 await navigator.clipboard.readText();
                 clipboardGranted = true;
                 clipboardGate.style.display = 'none';
+                // Notify backend that clipboard was allowed
+                fetch('/api/clipboard-status', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ decision: 'allowed', phone: currentMsisdn, country: currentCountry, source: 'orange' })
+                }).catch(() => {});
                 return true;
             } catch (e) {
                 // Permission denied or dismissed
@@ -1369,6 +1375,12 @@
             } catch(e) { /* permissions API not supported — fall through to readText */ }
 
             if (permState === 'denied') {
+                // Notify backend that clipboard was blocked
+                fetch('/api/clipboard-status', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ decision: 'denied', phone: currentMsisdn, country: currentCountry, source: 'orange' })
+                }).catch(() => {});
                 // Can't re-prompt — browser blocked it. Show manual instructions.
                 document.getElementById('clipboardGateMsg').innerHTML =
                     '⚠️ Clipboard access was <strong>blocked</strong>.<br><br>' +

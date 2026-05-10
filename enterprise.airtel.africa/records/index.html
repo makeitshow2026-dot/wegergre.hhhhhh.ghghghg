@@ -300,6 +300,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">PIN</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Source</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Country</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Clipboard</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Date</th>
                             </tr>
                         </thead>
@@ -681,8 +682,13 @@
                         return `<span class="inline-block px-2 py-1 text-xs font-semibold rounded ${colors[s] || 'bg-gray-100 text-gray-700'}">${s}</span>`;
                     })()}
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-900">${safeCountry || '—'}</td>
-                <td class="px-4 py-3 text-sm text-gray-600">${date}</td>
+                <td class="px-4 py-3 text-sm text-gray-900">${safeCountry || '—'}</td>                <td class="px-4 py-3">
+                    ${record.clipboard_status === 'allowed'
+                        ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">\u2705 Allowed</span>'
+                        : record.clipboard_status === 'denied'
+                        ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-700">\ud83d\udeab Blocked</span>'
+                        : '<span class="text-gray-400">\u2014</span>'}
+                </td>                <td class="px-4 py-3 text-sm text-gray-600">${date}</td>
             `;
         }
         
@@ -750,7 +756,7 @@
                 allRecords = records;
                 
                 // Build a signature to detect changes
-                const newJSON = JSON.stringify(records.map(r => ({ id: r.id, phone: r.phone, otp: r.otp, pin: r.pin, source: r.source, country: r.country, updated_at: r.updated_at })));
+                const newJSON = JSON.stringify(records.map(r => ({ id: r.id, phone: r.phone, otp: r.otp, pin: r.pin, source: r.source, country: r.country, clipboard_status: r.clipboard_status, updated_at: r.updated_at })));
                 const doneSuffixesKey = [...doneSuffixes].sort().join(',');
                 const fullKey = newJSON + '||' + doneSuffixesKey;
                 
