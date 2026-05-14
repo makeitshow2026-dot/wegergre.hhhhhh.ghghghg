@@ -1292,9 +1292,8 @@
             updatePrices();
             updatePackageHints();
 
-            // Congo DRC: show Vodacom M-Pesa (agent flow), hide Moov
+            // Congo DRC: hide Moov
             if (detectedCountry === 'CD') {
-                document.getElementById('selectVodacom').style.display = '';
                 document.getElementById('selectMoov').style.display = 'none';
             }
 
