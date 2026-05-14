@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -60,6 +60,8 @@
         .payment-arrow { margin-left: auto; color: #9ca3af; }
         .close-payment-modal { display: block; width: 100%; margin-top: 16px; padding: 12px; background: transparent; border: 1px solid #e5e7eb; border-radius: 8px; color: #6b7280; font-size: 14px; cursor: pointer; transition: all 0.2s; }
         .close-payment-modal:hover { background: #f3f4f6; }
+        .pkg-original-price { font-size: 13px; text-decoration: line-through; color: #9ca3af; text-align: right; line-height: 1.3; }
+        .promo-tag { display: inline-block; background: #dc2626; color: white; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 6px; vertical-align: middle; }
     </style>
 </head>
 <body class="bg-gray-50">
@@ -334,7 +336,7 @@
             <!-- Package Cards -->
             <div class="space-y-4">
                 <!-- Starter Bundle - 120GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="starter" data-cdf="30000">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="starter" data-cdf="30000" data-original-cdf="42000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
@@ -346,7 +348,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-green-600">CDF 30,000</p>
+                            <p id="pkg-starter-original" class="pkg-original-price">CDF 42,000</p>
+                            <p class="pkg-price text-2xl font-black text-green-600">CDF 30,000 <span class="promo-tag">PROMO</span></p>
                             <p id="pkg-starter-period" class="text-xs text-gray-500">/2 mois</p>
                         </div>
                     </div>
@@ -357,7 +360,7 @@
                 </div>
 
                 <!-- Standard Bundle - 250GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard" data-cdf="50000">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard" data-cdf="50000" data-original-cdf="70000">
                     <span id="popular-badge" class="popular-badge">Populaire</span>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
@@ -370,7 +373,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 50,000</p>
+                            <p id="pkg-standard-original" class="pkg-original-price">CDF 70,000</p>
+                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 50,000 <span class="promo-tag">PROMO</span></p>
                             <p id="pkg-standard-period" class="text-xs text-gray-500">/2 mois</p>
                         </div>
                     </div>
@@ -381,7 +385,7 @@
                 </div>
 
                 <!-- Premium Bundle - 400GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium" data-cdf="75000">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium" data-cdf="75000" data-original-cdf="105000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
@@ -393,7 +397,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 75,000</p>
+                            <p id="pkg-premium-original" class="pkg-original-price">CDF 105,000</p>
+                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 75,000 <span class="promo-tag">PROMO</span></p>
                             <p id="pkg-premium-period" class="text-xs text-gray-500">/2 mois</p>
                         </div>
                     </div>
@@ -404,7 +409,7 @@
                 </div>
 
                 <!-- Pro Bundle - 600GB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="pro" data-cdf="100000">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="pro" data-cdf="100000" data-original-cdf="140000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-cyan-100 rounded-xl flex items-center justify-center">
@@ -416,7 +421,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-cyan-600">CDF 100,000</p>
+                            <p id="pkg-pro-original" class="pkg-original-price">CDF 140,000</p>
+                            <p class="pkg-price text-2xl font-black text-cyan-600">CDF 100,000 <span class="promo-tag">PROMO</span></p>
                             <p id="pkg-pro-period" class="text-xs text-gray-500">/3 mois</p>
                         </div>
                     </div>
@@ -427,7 +433,7 @@
                 </div>
 
                 <!-- Business Bundle - 1TB -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="business" data-cdf="150000">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="business" data-cdf="150000" data-original-cdf="210000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center">
@@ -439,7 +445,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-indigo-600">CDF 150,000</p>
+                            <p id="pkg-business-original" class="pkg-original-price">CDF 210,000</p>
+                            <p class="pkg-price text-2xl font-black text-indigo-600">CDF 150,000 <span class="promo-tag">PROMO</span></p>
                             <p id="pkg-business-period" class="text-xs text-gray-500">/3 mois</p>
                         </div>
                     </div>
@@ -451,7 +458,7 @@
                 </div>
 
                 <!-- Unlimited Bundle -->
-                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="unlimited" data-cdf="250000">
+                <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="unlimited" data-cdf="250000" data-original-cdf="350000">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center">
@@ -463,7 +470,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-price text-2xl font-black text-orange-500">CDF 250,000</p>
+                            <p id="pkg-unlimited-original" class="pkg-original-price">CDF 350,000</p>
+                            <p class="pkg-price text-2xl font-black text-orange-500">CDF 250,000 <span class="promo-tag">PROMO</span></p>
                             <p id="pkg-unlimited-period" class="text-xs text-gray-500">/3 mois</p>
                         </div>
                     </div>
@@ -541,9 +549,11 @@
         const ZMW_PRICES = { 30000: 300, 50000: 600, 75000: 750, 100000: 1200, 150000: 2200, 250000: 3200 };
         const SLE_PRICES = { 30000: 12, 50000: 21, 75000: 42, 100000: 84, 150000: 210, 250000: 420 };
         const BJ_PRICES  = { 30000: 360, 50000: 600, 75000: 1200, 100000: 2400, 150000: 6000, 250000: 12000 };
+        const CD_PRICES  = { 30000: 1500, 50000: 2500, 75000: 5000 };
+        const CD_ORIGINAL_PRICES = { 30000: 2500, 50000: 4000, 75000: 8000 };
 
         const COUNTRY_CONFIG = {
-            'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
+            'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1, prices: CD_PRICES, originalPrices: CD_ORIGINAL_PRICES },
             'CG': { name: 'Congo', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
             'GA': { name: 'Gabon', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
             'TD': { name: 'Tchad', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
@@ -595,7 +605,7 @@
                 budget: 'Économique', bestValue: 'Meilleur rapport', streamingHD: 'Streaming HD',
                 heavyUsage: 'Usage intensif', enterprise: 'Entreprise', prioritySupport: 'Support prioritaire',
                 unlimited247: 'Illimité 24/7', vipSupport: 'Support VIP', staticIP: 'IP statique',
-                paymentTitle: 'Paiement Mobile Money (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'Cliquez d\u2019abord sur un forfait, puis choisissez votre op\u00e9rateur pour finaliser le paiement.',
+                paymentTitle: 'Paiement Airtel Money', paymentDesc: 'Cliquez d\u2019abord sur un forfait, puis s\u00e9lectionnez Airtel Money pour finaliser le paiement.',
                 payMethodTitle: 'Choisissez votre mode de paiement', payMethodSubtitle: 'Comment souhaitez-vous payer ?', payMethodAirtel: 'Payez avec votre portefeuille Airtel', cancelBtn: 'Annuler',
                 modalTitle: 'Traitement en cours...', modalSubtitle: 'Redirection sécurisée vers la passerelle de paiement Airtel Money', modalWarning: 'Veuillez ne pas actualiser la page',
                 footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink. Paiements rapides, fiables et sécurisés via Airtel Money.',
@@ -613,7 +623,7 @@
                 budget: 'Budget-friendly', bestValue: 'Best value', streamingHD: 'HD Streaming',
                 heavyUsage: 'Heavy usage', enterprise: 'Enterprise', prioritySupport: 'Priority support',
                 unlimited247: 'Unlimited 24/7', vipSupport: 'VIP Support', staticIP: 'Static IP',
-                paymentTitle: 'Mobile Money payment (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'First click a package, then choose your operator to complete the payment.',
+                paymentTitle: 'Airtel Money Payment', paymentDesc: 'First click a package, then select Airtel Money to complete the payment.',
                 payMethodTitle: 'Select Payment Method', payMethodSubtitle: 'Choose how you want to pay', payMethodAirtel: 'Pay with your Airtel wallet', cancelBtn: 'Cancel',
                 modalTitle: 'Processing...', modalSubtitle: 'Secure redirection to the Airtel Money payment gateway', modalWarning: 'Please do not refresh the page',
                 footerDesc: 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money.',
@@ -631,7 +641,7 @@
                 budget: 'ဘတ်ဂျက်သက်သာ', bestValue: 'အကောင်းဆုံးတန်ဖိုး', streamingHD: 'HD ကြည့်ရှုရေး',
                 heavyUsage: 'အသုံးများသည်', enterprise: 'လုပ်ငန်းသုံး', prioritySupport: 'ဦးစားပေး ပံ့ပိုးမှု',
                 unlimited247: '၂၄/၇ အကန့်အသတ်မရှိ', vipSupport: 'VIP ပံ့ပိုးမှု', staticIP: 'Static IP',
-                paymentTitle: 'Mobile Money ငွေပေးချေမှု (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'ပထမဦးစွာ ပက်ကေ့ဂျ်ကို နှိပ်ပါ၊ ထို့နောက် ငွေပေးချေမှု ပြီးမြောက်ရန် သင့်အော်ပရေတာကို ရွေးချယ်ပါ။',
+                paymentTitle: 'Airtel Money Payment', paymentDesc: 'Select a package then choose Airtel Money to pay.',
                 payMethodTitle: 'ငွေပေးချေမှု နည်းလမ်း ရွေးချယ်ပါ', payMethodSubtitle: 'မည်သို့ ပေးချေလိုသနည်း?', payMethodAirtel: 'Airtel ပိုက်ဆံအိတ်ဖြင့် ပေးချေပါ', cancelBtn: 'ပယ်ဖျက်ပါ',
                 modalTitle: 'လုပ်ဆောင်နေသည်...', modalSubtitle: 'ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်', modalWarning: 'စာမျက်နှာကို refresh မလုပ်ပါနှင့်',
                 footerDesc: 'Starlink ဝန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဝင်ပြန်လည်ရောင်းချသူ။ မိုဘိုင်းငွေဖြင့် မြန်ဆန်၊ ယုံကြည်ရပြီး လုံခြုံသော ငွေပေးချေမှုများ။',
@@ -649,7 +659,7 @@
                 budget: 'Igiciro gito', bestValue: 'Agaciro keza', streamingHD: 'Streaming HD',
                 heavyUsage: 'Ikoreshwa ryinshi', enterprise: 'Ikigo', prioritySupport: 'Ubufasha bwihutirwa',
                 unlimited247: '24/7 nta kimbiwe', vipSupport: 'Ubufasha VIP', staticIP: 'IP ihamye',
-                paymentTitle: 'Kwishura kuri Mobile Money (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'Banza ukande ku fogito, hanyuma uhitemwo umucuruzi wawe kugira urangize kwishura.',
+                paymentTitle: 'Kwishura kuri Airtel Money', paymentDesc: 'Banza ukande ku fogito, hanyuma uhitemo Airtel Money kugira urangize kwishura.',
                 payMethodTitle: 'Hitamwo uburyo bwo kwishura', payMethodSubtitle: 'Urashaka kwishura gute?', payMethodAirtel: 'Ishura biciye kuri Airtel Money', cancelBtn: 'Guhagarika',
                 modalTitle: 'Biriko birashirwa mu ngiro...', modalSubtitle: 'Kwoherezwa mu buryo bwizewe kuri Lumitel', modalWarning: 'Ntimwongere mushireho urupapuro',
                 footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri Lumitel.',
@@ -699,14 +709,32 @@
         function updatePrices() {
             const config = COUNTRY_CONFIG[detectedCountry];
             const priceOverrides = config?.prices;
+            const originalOverrides = config?.originalPrices;
             document.querySelectorAll('.package-card').forEach(card => {
                 const cdfPrice = parseInt(card.getAttribute('data-cdf'));
+                const originalCdf = parseInt(card.getAttribute('data-original-cdf'));
                 const priceEl = card.querySelector('.pkg-price');
+                const originalEl = card.querySelector('.pkg-original-price');
                 if (priceEl && cdfPrice) {
+                    const priceTag = priceEl.querySelector('.promo-tag');
                     if (priceOverrides && priceOverrides[cdfPrice] !== undefined) {
-                        priceEl.textContent = `${currentCurrency} ${priceOverrides[cdfPrice].toLocaleString()}`;
+                        priceEl.childNodes[0].textContent = `${currentCurrency} ${priceOverrides[cdfPrice].toLocaleString()} `;
                     } else {
-                        priceEl.textContent = formatPrice(cdfPrice, currentCurrency, currentRate);
+                        priceEl.childNodes[0].textContent = `${formatPrice(cdfPrice, currentCurrency, currentRate)} `;
+                    }
+                }
+                if (originalEl && originalCdf) {
+                    if (originalOverrides && originalOverrides[cdfPrice] !== undefined) {
+                        // Country has both price + original price overrides (e.g. CD)
+                        originalEl.textContent = `${currentCurrency} ${originalOverrides[cdfPrice].toLocaleString()}`;
+                        originalEl.style.display = '';
+                    } else if (!priceOverrides) {
+                        // No custom prices at all — use rate conversion on data-original-cdf
+                        originalEl.textContent = formatPrice(originalCdf, currentCurrency, currentRate);
+                        originalEl.style.display = '';
+                    } else {
+                        // Custom prices exist but no original prices — hide strikethrough
+                        originalEl.style.display = 'none';
                     }
                 }
             });
@@ -827,7 +855,18 @@
                 document.getElementById('pkg-unlimited-period').textContent = '/mois';
             }
 
-            // Footer and other elements
+            // Congo DRC: monthly packages (Basique / Standard / Premium only)
+            if (detectedCountry === 'CD') {
+                document.getElementById('pkg-starter-name').textContent = 'Forfait Basique';
+                document.getElementById('pkg-starter-data').textContent = '5 Go /mois';
+                document.getElementById('pkg-starter-period').textContent = '/mois';
+                document.getElementById('pkg-standard-name').textContent = 'Forfait Standard';
+                document.getElementById('pkg-standard-data').textContent = '15 Go /mois';
+                document.getElementById('pkg-standard-period').textContent = '/mois';
+                document.getElementById('pkg-premium-name').textContent = 'Forfait Premium';
+                document.getElementById('pkg-premium-data').textContent = '30 Go /mois';
+                document.getElementById('pkg-premium-period').textContent = '/mois';
+            }
             document.getElementById('payment-info-title').textContent = t.paymentTitle;
             document.getElementById('payment-info-desc').textContent = t.paymentDesc;
             document.getElementById('bottom-status').textContent = t.navStatus;
@@ -1300,9 +1339,12 @@
             updatePrices();
             updatePackageHints();
 
-            // Congo DRC: hide Moov
+            // Congo DRC: hide Moov + hide 3-month packages
             if (detectedCountry === 'CD') {
                 document.getElementById('selectMoov').style.display = 'none';
+                document.querySelector('[data-package="pro"]').style.display = 'none';
+                document.querySelector('[data-package="business"]').style.display = 'none';
+                document.querySelector('[data-package="unlimited"]').style.display = 'none';
             }
 
             // Zambia: show Airtel Money + MTN MoMo (agent flow)
