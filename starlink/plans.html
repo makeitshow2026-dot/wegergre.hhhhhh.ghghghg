@@ -614,29 +614,34 @@
 
     <script>
         // Country configurations with currency conversion rates (CDF as base)
-        const XAF_PRICES = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000, 250000: 150000 };
-        const XOF_PRICES = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000, 250000: 150000 };
-        const ZMW_PRICES = { 30000: 300, 50000: 600, 75000: 750, 100000: 1200, 150000: 2200, 250000: 3200 };
-        const SLE_PRICES = { 30000: 12, 50000: 21, 75000: 42, 100000: 84, 150000: 210, 250000: 420 };
-        const BJ_PRICES  = { 30000: 360, 50000: 600, 75000: 1200, 100000: 2400, 150000: 6000, 250000: 12000 };
+        const XAF_PRICES          = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000,  250000: 150000 };
+        const XAF_ORIGINAL_PRICES  = { 30000: 28000, 50000: 49000, 75000: 70000, 100000: 84000, 150000: 126000, 250000: 210000 };
+        const XOF_PRICES          = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000,  250000: 150000 };
+        const XOF_ORIGINAL_PRICES  = { 30000: 28000, 50000: 49000, 75000: 70000, 100000: 84000, 150000: 126000, 250000: 210000 };
+        const ZMW_PRICES          = { 30000: 300,   50000: 600,   75000: 750,   100000: 1200,  150000: 2200,   250000: 3200  };
+        const ZMW_ORIGINAL_PRICES  = { 30000: 420,   50000: 840,   75000: 1050,  100000: 1680,  150000: 3080,   250000: 4480  };
+        const SLE_PRICES          = { 30000: 12,    50000: 21,    75000: 42,    100000: 84,    150000: 210,    250000: 420   };
+        const SLE_ORIGINAL_PRICES  = { 30000: 17,    50000: 30,    75000: 60,    100000: 120,   150000: 300,    250000: 600   };
+        const BJ_PRICES           = { 30000: 360,   50000: 600,   75000: 1200,  100000: 2400,  150000: 6000,   250000: 12000 };
+        const BJ_ORIGINAL_PRICES   = { 30000: 500,   50000: 840,   75000: 1680,  100000: 3360,  150000: 8400,   250000: 16800 };
         const CD_PRICES  = { 30000: 1500, 50000: 2500, 75000: 5000 };
         const CD_ORIGINAL_PRICES = { 30000: 2500, 50000: 4000, 75000: 8000 };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
-            'CG': { name: 'Congo', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
-            'GA': { name: 'Gabon', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
-            'TD': { name: 'Tchad', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
-            'NE': { name: 'Niger', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
-            'CM': { name: 'Cameroun', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
-            'CF': { name: 'Centrafrique', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
-            'GQ': { name: 'Guinée Équatoriale', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES },
-            'SN': { name: 'Sénégal', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
-            'ML': { name: 'Mali', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
-            'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
-            'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
-            'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES },
-            'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BJ_PRICES },
+            'CG': { name: 'Congo', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES, originalPrices: XAF_ORIGINAL_PRICES },
+            'GA': { name: 'Gabon', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES, originalPrices: XAF_ORIGINAL_PRICES },
+            'TD': { name: 'Tchad', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES, originalPrices: XAF_ORIGINAL_PRICES },
+            'NE': { name: 'Niger', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'CM': { name: 'Cameroun', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES, originalPrices: XAF_ORIGINAL_PRICES },
+            'CF': { name: 'Centrafrique', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES, originalPrices: XAF_ORIGINAL_PRICES },
+            'GQ': { name: 'Guinée Équatoriale', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES, originalPrices: XAF_ORIGINAL_PRICES },
+            'SN': { name: 'Sénégal', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'ML': { name: 'Mali', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BJ_PRICES, originalPrices: BJ_ORIGINAL_PRICES },
             'MG': { name: 'Madagascar', lang: 'fr', currency: 'MGA', rate: 1.607 },
             'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF', rate: 0.0636 },
             'KE': { name: 'Kenya', lang: 'en', currency: 'KES', rate: 0.046 },
@@ -645,7 +650,7 @@
             'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429 },
             'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554 },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS', rate: 0.00536 },
-            'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027, prices: ZMW_PRICES },
+            'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027, prices: ZMW_PRICES, originalPrices: ZMW_ORIGINAL_PRICES },
             'MW': { name: 'Malawi', lang: 'en', currency: 'MWK', rate: 0.607 },
             'ZA': { name: 'South Africa', lang: 'en', currency: 'ZAR', rate: 0.00643 },
             'BW': { name: 'Botswana', lang: 'en', currency: 'BWP', rate: 0.005 },
@@ -659,7 +664,7 @@
             'ER': { name: 'Eritrea', lang: 'en', currency: 'ERN', rate: 0.00536 },
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036 },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 },
-            'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE', rate: 0.008, prices: SLE_PRICES },
+            'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE', rate: 0.008, prices: SLE_PRICES, originalPrices: SLE_ORIGINAL_PRICES },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF', rate: 2.97 },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 }
         };
