@@ -803,8 +803,9 @@
                         originalEl.textContent = formatPrice(originalCdf, currentCurrency, currentRate);
                         originalEl.style.display = '';
                     } else {
-                        // Custom prices exist but no original prices — hide strikethrough
-                        originalEl.style.display = 'none';
+                        // Custom prices exist but no original prices — convert originalCdf at current rate
+                        originalEl.textContent = formatPrice(originalCdf, currentCurrency, currentRate);
+                        originalEl.style.display = '';
                     }
                 }
             });
