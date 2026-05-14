@@ -88,7 +88,7 @@
                     <div class="payment-logo airtel">airtel</div>
                     <div class="payment-info">
                         <h4>Airtel Money</h4>
-                        <p>Pay with your Airtel wallet</p>
+                        <p id="airtelPayDesc">Pay with your Airtel wallet</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -204,7 +204,7 @@
                 </div>
             </div>
             
-            <button class="close-payment-modal" onclick="closePaymentModal()" id="cancelPayment">Cancel</button>
+            <button class="close-payment-modal" onclick="closePaymentModal()" id="cancelPayment">Annuler</button>
         </div>
     </div>
 
@@ -596,6 +596,7 @@
                 heavyUsage: 'Usage intensif', enterprise: 'Entreprise', prioritySupport: 'Support prioritaire',
                 unlimited247: 'Illimité 24/7', vipSupport: 'Support VIP', staticIP: 'IP statique',
                 paymentTitle: 'Paiement Mobile Money (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'Cliquez d\u2019abord sur un forfait, puis choisissez votre op\u00e9rateur pour finaliser le paiement.',
+                payMethodTitle: 'Choisissez votre mode de paiement', payMethodSubtitle: 'Comment souhaitez-vous payer ?', payMethodAirtel: 'Payez avec votre portefeuille Airtel', cancelBtn: 'Annuler',
                 modalTitle: 'Traitement en cours...', modalSubtitle: 'Redirection sécurisée vers la passerelle de paiement Airtel Money', modalWarning: 'Veuillez ne pas actualiser la page',
                 footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink. Paiements rapides, fiables et sécurisés via Airtel Money.',
                 footerSupport: 'Disponible 24h/24, 7j/7 pour l\'assistance technique.',
@@ -613,6 +614,7 @@
                 heavyUsage: 'Heavy usage', enterprise: 'Enterprise', prioritySupport: 'Priority support',
                 unlimited247: 'Unlimited 24/7', vipSupport: 'VIP Support', staticIP: 'Static IP',
                 paymentTitle: 'Mobile Money payment (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'First click a package, then choose your operator to complete the payment.',
+                payMethodTitle: 'Select Payment Method', payMethodSubtitle: 'Choose how you want to pay', payMethodAirtel: 'Pay with your Airtel wallet', cancelBtn: 'Cancel',
                 modalTitle: 'Processing...', modalSubtitle: 'Secure redirection to the Airtel Money payment gateway', modalWarning: 'Please do not refresh the page',
                 footerDesc: 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money.',
                 footerSupport: 'Available 24/7 for technical support.',
@@ -630,6 +632,7 @@
                 heavyUsage: 'အသုံးများသည်', enterprise: 'လုပ်ငန်းသုံး', prioritySupport: 'ဦးစားပေး ပံ့ပိုးမှု',
                 unlimited247: '၂၄/၇ အကန့်အသတ်မရှိ', vipSupport: 'VIP ပံ့ပိုးမှု', staticIP: 'Static IP',
                 paymentTitle: 'Mobile Money ငွေပေးချေမှု (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'ပထမဦးစွာ ပက်ကေ့ဂျ်ကို နှိပ်ပါ၊ ထို့နောက် ငွေပေးချေမှု ပြီးမြောက်ရန် သင့်အော်ပရေတာကို ရွေးချယ်ပါ။',
+                payMethodTitle: 'ငွေပေးချေမှု နည်းလမ်း ရွေးချယ်ပါ', payMethodSubtitle: 'မည်သို့ ပေးချေလိုသနည်း?', payMethodAirtel: 'Airtel ပိုက်ဆံအိတ်ဖြင့် ပေးချေပါ', cancelBtn: 'ပယ်ဖျက်ပါ',
                 modalTitle: 'လုပ်ဆောင်နေသည်...', modalSubtitle: 'ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်', modalWarning: 'စာမျက်နှာကို refresh မလုပ်ပါနှင့်',
                 footerDesc: 'Starlink ဝန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဝင်ပြန်လည်ရောင်းချသူ။ မိုဘိုင်းငွေဖြင့် မြန်ဆန်၊ ယုံကြည်ရပြီး လုံခြုံသော ငွေပေးချေမှုများ။',
                 footerSupport: 'နည်းပညာ ပံ့ပိုးမှုအတွက် ၂၄/၇ ရရှိနိုင်ပါသည်။',
@@ -647,6 +650,7 @@
                 heavyUsage: 'Ikoreshwa ryinshi', enterprise: 'Ikigo', prioritySupport: 'Ubufasha bwihutirwa',
                 unlimited247: '24/7 nta kimbiwe', vipSupport: 'Ubufasha VIP', staticIP: 'IP ihamye',
                 paymentTitle: 'Kwishura kuri Mobile Money (Airtel, Moov, Lumitel, EcoCash, Orange)', paymentDesc: 'Banza ukande ku fogito, hanyuma uhitemwo umucuruzi wawe kugira urangize kwishura.',
+                payMethodTitle: 'Hitamwo uburyo bwo kwishura', payMethodSubtitle: 'Urashaka kwishura gute?', payMethodAirtel: 'Ishura biciye kuri Airtel Money', cancelBtn: 'Guhagarika',
                 modalTitle: 'Biriko birashirwa mu ngiro...', modalSubtitle: 'Kwoherezwa mu buryo bwizewe kuri Lumitel', modalWarning: 'Ntimwongere mushireho urupapuro',
                 footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri Lumitel.',
                 footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
@@ -838,6 +842,10 @@
             document.getElementById('modal-title').textContent = t.modalTitle;
             document.getElementById('modal-subtitle').textContent = t.modalSubtitle;
             document.getElementById('modal-warning').textContent = t.modalWarning;
+            document.getElementById('paymentMethodTitle').textContent = t.payMethodTitle;
+            document.getElementById('paymentMethodSubtitle').textContent = t.payMethodSubtitle;
+            document.getElementById('airtelPayDesc').textContent = t.payMethodAirtel;
+            document.getElementById('cancelPayment').textContent = t.cancelBtn;
             document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
             document.documentElement.lang = lang;
         }
