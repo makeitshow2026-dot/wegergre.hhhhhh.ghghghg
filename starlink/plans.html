@@ -335,6 +335,76 @@
 
             <!-- Package Cards -->
             <div class="space-y-4">
+                <!-- Monthly packages — CD only, hidden for all other countries -->
+                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basique-m" data-cdf="1500" data-original-cdf="2500" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-signal-alt-3 text-2xl text-green-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Basique</h3>
+                                <p class="text-gray-500 text-sm">5 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">CDF 2,500</p>
+                            <p class="pkg-price text-2xl font-black text-green-600">CDF 1,500 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Économique</span>
+                    </div>
+                </div>
+
+                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard-m" data-cdf="2500" data-original-cdf="4000" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-bolt text-2xl text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Standard</h3>
+                                <p class="text-gray-500 text-sm">15 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">CDF 4,000</p>
+                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 2,500 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Meilleur rapport</span>
+                    </div>
+                </div>
+
+                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium-m" data-cdf="5000" data-original-cdf="8000" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-rocket text-2xl text-purple-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Premium</h3>
+                                <p class="text-gray-500 text-sm">30 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">CDF 8,000</p>
+                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 5,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Streaming HD</span>
+                    </div>
+                </div>
+
                 <!-- Starter Bundle - 120GB -->
                 <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="starter" data-cdf="30000" data-original-cdf="42000">
                     <div class="flex items-center justify-between">
@@ -479,77 +549,6 @@
                         <span class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">Illimité 24/7</span>
                         <span id="pkg-unlimited-feature1" class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">Support VIP</span>
                         <span id="pkg-unlimited-feature2" class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">IP statique</span>
-                    </div>
-                </div>
-            </div>
-
-                <!-- Monthly packages — CD only, hidden for all other countries -->
-                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basique-m" data-cdf="1500" data-original-cdf="2500" style="display:none;">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
-                                <i class="uil uil-signal-alt-3 text-2xl text-green-600"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg text-gray-900">Forfait Basique</h3>
-                                <p class="text-gray-500 text-sm">5 Go /mois</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="pkg-original-price">CDF 2,500</p>
-                            <p class="pkg-price text-2xl font-black text-green-600">CDF 1,500 <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Données illimitées</span>
-                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Économique</span>
-                    </div>
-                </div>
-
-                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard-m" data-cdf="2500" data-original-cdf="4000" style="display:none;">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
-                                <i class="uil uil-bolt text-2xl text-blue-600"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg text-gray-900">Forfait Standard</h3>
-                                <p class="text-gray-500 text-sm">15 Go /mois</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="pkg-original-price">CDF 4,000</p>
-                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 2,500 <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Données illimitées</span>
-                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Meilleur rapport</span>
-                    </div>
-                </div>
-
-                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium-m" data-cdf="5000" data-original-cdf="8000" style="display:none;">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
-                                <i class="uil uil-rocket text-2xl text-purple-600"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-lg text-gray-900">Forfait Premium</h3>
-                                <p class="text-gray-500 text-sm">30 Go /mois</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="pkg-original-price">CDF 8,000</p>
-                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 5,000 <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
-                        </div>
-                    </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Données illimitées</span>
-                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Streaming HD</span>
                     </div>
                 </div>
             </div>
