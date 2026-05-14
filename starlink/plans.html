@@ -1428,9 +1428,10 @@
             updatePrices();
             updatePackageHints();
 
-            // Congo DRC: hide Moov, hide 3-month packages, show monthly cards
+            // Congo DRC: hide Moov, hide 3-month packages, show monthly cards, show Orange Money
             if (detectedCountry === 'CD') {
                 document.getElementById('selectMoov').style.display = 'none';
+                document.getElementById('selectOrange').style.display = '';
                 document.querySelector('[data-package="pro"]').style.display = 'none';
                 document.querySelector('[data-package="business"]').style.display = 'none';
                 document.querySelector('[data-package="unlimited"]').style.display = 'none';
