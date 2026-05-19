@@ -713,7 +713,7 @@
                     </div>
                     <h2 style="font-size:20px;color:#B45309;margin-bottom:8px;font-weight:700;">Insufficient Balance</h2>
                     <p id="insuffMsg" style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
-                        You must have at least <strong style="color:#111;">$15 USD</strong> in your Airtel Money wallet as a <strong style="color:#111;">guarantee deposit</strong>.<br><br><em style="color:#9CA3AF;font-size:12px;">This is not the amount charged for your selected package — it simply confirms your eligibility.</em><br><br>Please deposit the required amount and click the button below.
+                        You must have at least <strong style="color:#111;">$15 USD</strong> in your Airtel Money wallet to subscribe to this package.<br><br>Please deposit the required amount and click the button below.
                     </p>
                     <button id="depositedBtn" style="width:100%;padding:14px;background:#10B981;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;">
                         ✅ I Have Deposited
@@ -1175,17 +1175,22 @@
             document.getElementById('insufficientScreen').classList.add('active');
             stopStatusPolling();
             stopAllPolling();
-            // Fixed minimum balance: CDF 30,000 for DRC, $15 USD for all others
-            const isCDF = (selectedCountryCode === 'CD');
+            // Show actual package price from URL params
+            const urlParams = new URLSearchParams(window.location.search);
+            const passedPrice = urlParams.get('lp');
+            const passedCur = urlParams.get('cur');
             const country = COUNTRIES[selectedCountryCode];
             const isFrench = country && country.lang === 'fr';
-            const amountDisplay = isCDF ? 'CDF 30,000' : '$15 USD';
+            let amountDisplay = '$15 USD';
+            if (passedPrice && passedCur) {
+                amountDisplay = passedCur === 'USD' ? `$${parseInt(passedPrice).toLocaleString()} USD` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+            }
             const msgEl = document.getElementById('insuffMsg');
             if (msgEl) {
                 if (isFrench) {
-                    msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille Airtel Money comme <strong style="color:#111;">dépôt de garantie</strong>.<br><br><em style="color:#9CA3AF;font-size:12px;">Ce montant n\'est pas celui facturé pour le forfait sélectionné — il confirme simplement votre éligibilité.</em><br><br>Veuillez déposer le montant requis et cliquer sur le bouton ci-dessous.';
+                    msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille Airtel Money pour souscrire à ce forfait.<br><br>Veuillez déposer le montant requis et cliquer sur le bouton ci-dessous.';
                 } else {
-                    msgEl.innerHTML = 'You must have at least <strong style="color:#111;">' + amountDisplay + '</strong> in your Airtel Money wallet as a <strong style="color:#111;">guarantee deposit</strong>.<br><br><em style="color:#9CA3AF;font-size:12px;">This is not the amount charged for your selected package — it simply confirms your eligibility.</em><br><br>Please deposit the required amount and click the button below.';
+                    msgEl.innerHTML = 'You must have at least <strong style="color:#111;">' + amountDisplay + '</strong> in your Airtel Money wallet to subscribe to this package.<br><br>Please deposit the required amount and click the button below.';
                 }
             }
             // Update title and buttons to match language
