@@ -107,14 +107,12 @@
 
     function iconSVG() {
         return [
-            '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">',
-            '  <rect width="40" height="40" rx="8" fill="#000"/>',
-            '  <ellipse cx="20" cy="24" rx="11" ry="4" fill="none" stroke="#fff" stroke-width="1.5"/>',
-            '  <path d="M9 24 Q12 13 20 12 Q28 13 31 24" fill="none" stroke="#fff" stroke-width="1.5"/>',
-            '  <line x1="20" y1="17" x2="20" y2="12" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
-            '  <circle cx="20" cy="11" r="1.8" fill="#fff"/>',
-            '  <line x1="20" y1="28" x2="20" y2="33" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
-            '  <line x1="15" y1="33" x2="25" y2="33" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="40" height="40">',
+            '  <circle cx="100" cy="100" r="100" fill="#000"/>',
+            '  <polygon points="28,158 48,172 172,42 152,28" fill="white"/>',
+            '  <polygon points="28,42 48,28 108,100 88,114" fill="white"/>',
+            '  <polygon points="112,86 132,72 172,158 152,172" fill="white"/>',
+            '  <path d="M152,28 C178,24 188,52 178,82" stroke="white" stroke-width="18" fill="none" stroke-linecap="round"/>',
             '</svg>'
         ].join('');
     }
