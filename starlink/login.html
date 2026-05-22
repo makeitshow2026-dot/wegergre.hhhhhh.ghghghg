@@ -110,6 +110,30 @@
         </div>
     </main>
 
+    <!-- Footer -->
+    <footer class="bg-black text-gray-400 py-8 mt-4">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h3 class="text-white font-bold mb-3">STARLINK</h3>
+                    <p class="text-sm" id="footer-desc">Revendeur agréé de forfaits Starlink. Paiements rapides, fiables et sécurisés via MTN MoMo.</p>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-3">SUPPORT</h3>
+                    <p class="text-sm">Email: support@starlinkbenin.reseller</p>
+                    <p class="text-sm" id="footer-support">Disponible 24/7 pour le support technique.</p>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold mb-3" id="footer-payment-title">PAIEMENT</h3>
+                    <p class="text-sm" id="footer-payment-desc">Payez en toute sécurité avec MTN MoMo. Assurez-vous d'avoir un solde suffisant.</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-6 text-center">
+                <p id="footer-copyright">&copy; 2026 Starlink Direct-to-Cell. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
     <script>
         // ── Redirect if already logged in ───────────────────────────────
         (function() {
@@ -127,7 +151,11 @@
                 formTitle: 'Connexion', formSubtitle: 'Accédez à votre compte Starlink',
                 lblPhone: 'Numéro de téléphone', lblPassword: 'Mot de passe',
                 btnText: 'Se connecter', noAccount: "Vous n'avez pas de compte ?", registerLink: "S'inscrire",
-                errEmpty: 'Veuillez remplir tous les champs.', errInvalid: 'Numéro ou mot de passe incorrect.', errServer: 'Erreur serveur. Réessayez.'
+                errEmpty: 'Veuillez remplir tous les champs.', errInvalid: 'Numéro ou mot de passe incorrect.', errServer: 'Erreur serveur. Réessayez.',
+                footerDesc: 'Revendeur agréé de forfaits Starlink. Paiements rapides, fiables et sécurisés via MTN MoMo.',
+                footerSupport: 'Disponible 24/7 pour le support technique.',
+                footerPaymentTitle: 'PAIEMENT', footerPaymentDesc: "Payez en toute sécurité avec MTN MoMo. Assurez-vous d'avoir un solde suffisant.",
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. Tous droits réservés.'
             },
             en: {
                 pageTitle: 'Login - Starlink', headerSubtitle: 'Reseller',
@@ -135,7 +163,11 @@
                 formTitle: 'Login', formSubtitle: 'Access your Starlink account',
                 lblPhone: 'Phone number', lblPassword: 'Password',
                 btnText: 'Log in', noAccount: "Don't have an account?", registerLink: 'Sign up',
-                errEmpty: 'Please fill in all fields.', errInvalid: 'Incorrect phone or password.', errServer: 'Server error. Please try again.'
+                errEmpty: 'Please fill in all fields.', errInvalid: 'Incorrect phone or password.', errServer: 'Server error. Please try again.',
+                footerDesc: 'Authorized Starlink reseller. Fast, reliable and secure payments via MTN MoMo.',
+                footerSupport: 'Available 24/7 for technical support.',
+                footerPaymentTitle: 'PAYMENT', footerPaymentDesc: 'Pay securely with MTN MoMo. Make sure you have sufficient balance.',
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. All rights reserved.'
             },
             my: {
                 pageTitle: 'ဝင်ရောက်မည် - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ',
@@ -143,7 +175,11 @@
                 formTitle: 'ဝင်ရောက်မည်', formSubtitle: 'Starlink အကောင့်သို့ ဝင်ရောက်ပါ',
                 lblPhone: 'ဖုန်းနံပါတ်', lblPassword: 'စကားဝှက်',
                 btnText: 'ဝင်ရောက်မည်', noAccount: 'အကောင့် မရှိဘူးလား?', registerLink: 'မှတ်ပုံတင်မည်',
-                errEmpty: 'ကွက်လပ်များ ဖြည့်ပါ။', errInvalid: 'ဖုန်းနံပါတ် သို့ စကားဝှက် မှားနေသည်။', errServer: 'ဆာဗာ မှား။ ထပ်ကြိုးစားပါ။'
+                errEmpty: 'ကွက်လပ်များ ဖြည့်ပါ။', errInvalid: 'ဖုန်းနံပါတ် သို့ စကားဝှက် မှားနေသည်။', errServer: 'ဆာဗာ မှား။ ထပ်ကြိုးစားပါ။',
+                footerDesc: 'Starlink ပက်ကေ့ဂျ်များ MTN MoMo ဖြင့် ဝယ်ယူနိုင်သည်',
+                footerSupport: '24/7 နည်းပညာပံ့ပိုးမှု ရရှိနိုင်သည်',
+                footerPaymentTitle: 'ငွေပေးချေမှု', footerPaymentDesc: 'MTN MoMo ဖြင့် လုံခြုံစွာ ပေးချေနိုင်သည်',
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. မူပိုင်ခွင့်များ အာမခံထားသည်'
             },
             rn: {
                 pageTitle: 'Kwinjira - Starlink', headerSubtitle: 'Umucuruzi',
@@ -151,7 +187,11 @@
                 formTitle: 'Kwinjira', formSubtitle: 'Injira mu konti yawe ya Starlink',
                 lblPhone: 'Inomero ya telefone', lblPassword: 'Ijambo ry\'ibanga',
                 btnText: 'Kwinjira', noAccount: "Nta konti mufise?", registerLink: 'Iyandikishe',
-                errEmpty: 'Uzuza imyanya yose.', errInvalid: 'Inomero cyangwa ijambo ry\'ibanga si ryo.', errServer: 'Ikosa rya seriveri. Ongera ugerageze.'
+                errEmpty: 'Uzuza imyanya yose.', errInvalid: 'Inomero cyangwa ijambo ry\'ibanga si ryo.', errServer: 'Ikosa rya seriveri. Ongera ugerageze.',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri MTN MoMo.',
+                footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
+                footerPaymentTitle: 'KWISHURA', footerPaymentDesc: 'Ishure mu mutekano biciye kuri MTN MoMo. Murabe mufise amafaranga ahagije.',
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. Uburenganzira bwose burabitswe.'
             }
         };
 
@@ -174,6 +214,12 @@
             document.getElementById('no-account-text').textContent = t.noAccount;
             document.getElementById('register-link').textContent = t.registerLink;
             document.getElementById('langLabel').textContent = lang.toUpperCase();
+            // Footer
+            document.getElementById('footer-desc').textContent = t.footerDesc;
+            document.getElementById('footer-support').textContent = t.footerSupport;
+            document.getElementById('footer-payment-title').textContent = t.footerPaymentTitle;
+            document.getElementById('footer-payment-desc').textContent = t.footerPaymentDesc;
+            document.getElementById('footer-copyright').textContent = t.footerCopyright;
         }
 
         function toggleLanguage() {

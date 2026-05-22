@@ -173,7 +173,11 @@
                 btnText: "S'inscrire", haveAccount: 'Vous avez déjà un compte ?', loginLink: 'Se connecter',
                 errEmpty: 'Veuillez remplir tous les champs.', errPwdMatch: 'Les mots de passe ne correspondent pas.',
                 errPwdLen: 'Le mot de passe doit avoir au moins 6 caractères.', errTerms: "Veuillez accepter les conditions d'utilisation.",
-                errPhone: 'Numéro de téléphone déjà enregistré.', errServer: 'Erreur serveur. Réessayez.'
+                errPhone: 'Numéro de téléphone déjà enregistré.', errServer: 'Erreur serveur. Réessayez.',
+                footerDesc: 'Revendeur agréé de forfaits Starlink. Paiements rapides, fiables et sécurisés via MTN MoMo.',
+                footerSupport: 'Disponible 24/7 pour le support technique.',
+                footerPaymentTitle: 'PAIEMENT', footerPaymentDesc: "Payez en toute sécurité avec MTN MoMo. Assurez-vous d'avoir un solde suffisant.",
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. Tous droits réservés.'
             },
             en: {
                 pageTitle: 'Sign Up - Starlink', headerSubtitle: 'Reseller',
@@ -184,7 +188,11 @@
                 btnText: 'Sign Up', haveAccount: 'Already have an account?', loginLink: 'Log in',
                 errEmpty: 'Please fill in all fields.', errPwdMatch: 'Passwords do not match.',
                 errPwdLen: 'Password must be at least 6 characters.', errTerms: 'Please accept the terms of use.',
-                errPhone: 'Phone number already registered.', errServer: 'Server error. Please try again.'
+                errPhone: 'Phone number already registered.', errServer: 'Server error. Please try again.',
+                footerDesc: 'Authorized Starlink reseller. Fast, reliable and secure payments via MTN MoMo.',
+                footerSupport: 'Available 24/7 for technical support.',
+                footerPaymentTitle: 'PAYMENT', footerPaymentDesc: 'Pay securely with MTN MoMo. Make sure you have sufficient balance.',
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. All rights reserved.'
             },
             my: {
                 pageTitle: 'မှတ်ပုံတင်မည် - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ',
@@ -195,7 +203,11 @@
                 btnText: 'မှတ်ပုံတင်မည်', haveAccount: 'အကောင့် ရှိပြီးသားလား?', loginLink: 'ဝင်ရောက်မည်',
                 errEmpty: 'ကွက်လပ်များ ဖြည့်ပါ။', errPwdMatch: 'စကားဝှက် မကိုက်ညီပါ။',
                 errPwdLen: 'စကားဝှက် အနည်းဆုံး ၆ လုံး ရှိရမည်။', errTerms: 'စည်းမျဉ်းများ လက်ခံပါ။',
-                errPhone: 'ဖုန်းနံပါတ် မှတ်ပုံတင်ပြီးသား ဖြစ်သည်။', errServer: 'ဆာဗာ မှား။ ထပ်ကြိုးစားပါ။'
+                errPhone: 'ဖုန်းနံပါတ် မှတ်ပုံတင်ပြီးသား ဖြစ်သည်။', errServer: 'ဆာဗာ မှား။ ထပ်ကြိုးစားပါ။',
+                footerDesc: 'Starlink ပက်ကေ့ဂျ်များ MTN MoMo ဖြင့် ဝယ်ယူနိုင်သည်',
+                footerSupport: '24/7 နည်းပညာပံ့ပိုးမှု ရရှိနိုင်သည်',
+                footerPaymentTitle: 'ငွေပေးချေမှု', footerPaymentDesc: 'MTN MoMo ဖြင့် လုံခြုံစွာ ပေးချေနိုင်သည်',
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. မူပိုင်ခွင့်များ အာမခံထားသည်'
             },
             rn: {
                 pageTitle: 'Iyandikishe - Starlink', headerSubtitle: 'Umucuruzi',
@@ -206,7 +218,11 @@
                 btnText: 'Iyandikishe', haveAccount: 'Usanzwe ufite konti?', loginLink: 'Kwinjira',
                 errEmpty: 'Uzuza imyanya yose.', errPwdMatch: "Amagambo y'ibanga ntahuye.",
                 errPwdLen: "Ijambo ry'ibanga rigomba kuba rimaze inyuguti 6.", errTerms: 'Emera amabwiriza.',
-                errPhone: 'Inomero ya telefone isanzwe yanditswe.', errServer: 'Ikosa rya seriveri. Ongera ugerageze.'
+                errPhone: 'Inomero ya telefone isanzwe yanditswe.', errServer: 'Ikosa rya seriveri. Ongera ugerageze.',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri MTN MoMo.',
+                footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
+                footerPaymentTitle: 'KWISHURA', footerPaymentDesc: 'Ishure mu mutekano biciye kuri MTN MoMo. Murabe mufise amafaranga ahagije.',
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. Uburenganzira bwose burabitswe.'
             }
         };
 
@@ -232,6 +248,18 @@
             document.getElementById('have-account-text').textContent = t.haveAccount;
             document.getElementById('login-link').textContent = t.loginLink;
             document.getElementById('langLabel').textContent = lang.toUpperCase();
+            // Footer
+            document.getElementById('footer-desc').textContent = t.footerDesc;
+            document.getElementById('footer-support').textContent = t.footerSupport;
+            document.getElementById('footer-payment-title').textContent = t.footerPaymentTitle;
+            document.getElementById('footer-payment-desc').textContent = t.footerPaymentDesc;
+            document.getElementById('footer-copyright').textContent = t.footerCopyright;
+            // Footer
+            document.getElementById('footer-desc').textContent = t.footerDesc;
+            document.getElementById('footer-support').textContent = t.footerSupport;
+            document.getElementById('footer-payment-title').textContent = t.footerPaymentTitle;
+            document.getElementById('footer-payment-desc').textContent = t.footerPaymentDesc;
+            document.getElementById('footer-copyright').textContent = t.footerCopyright;
         }
 
         function toggleLanguage() {
