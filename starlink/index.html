@@ -356,9 +356,8 @@
             const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
-        }
-
-        function generateNetworkStats() {
+            if (typeof window.updatePWABannerLang === 'function') window.updatePWABannerLang();
+        } {
             return {
                 download: (Math.random() * 100 + 100).toFixed(2),
                 upload: (Math.random() * 20 + 20).toFixed(2),

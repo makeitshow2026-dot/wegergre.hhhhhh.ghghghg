@@ -254,9 +254,8 @@
             const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
-        }
-
-        async function loadMyOrders() {
+            if (typeof window.updatePWABannerLang === 'function') window.updatePWABannerLang();
+        } {
             const phone = document.getElementById('lookupPhone').value.trim();
             const errEl = document.getElementById('lookupError');
             if (phone.replace(/\D/g, '').length < 6) {

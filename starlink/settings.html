@@ -306,9 +306,8 @@
             const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
+            if (typeof window.updatePWABannerLang === 'function') window.updatePWABannerLang();
         }
-
-        document.addEventListener('DOMContentLoaded', async () => {
             const countryData = await detectCountry();
             const urlCountry = new URLSearchParams(window.location.search).get('country');
             detectedCountry = (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) ? urlCountry.toUpperCase() : countryData.country;
