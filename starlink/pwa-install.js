@@ -46,9 +46,10 @@
                localStorage.getItem('pwa_installed') === '1';
     }
 
+    var _snoozedUntil = 0; // in-memory only — resets on page navigation
+
     function isSnoozed() {
-        var until = parseInt(localStorage.getItem('pwa_snooze_until') || '0', 10);
-        return Date.now() < until;
+        return Date.now() < _snoozedUntil;
     }
 
     // ── DOM helpers ───────────────────────────────────────────────
@@ -174,9 +175,10 @@
     }
 
     function onDismiss() {
-        // Snooze 24 h
-        localStorage.setItem('pwa_snooze_until', Date.now() + 86400000);
         removeBanner();
+        // Re-show after 15 seconds — keeps appearing until the user installs
+        _snoozedUntil = Date.now() + 15000;
+        setTimeout(showBanner, 15000);
     }
 
     // ── PWA events ────────────────────────────────────────────────
