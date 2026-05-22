@@ -304,8 +304,53 @@
             }
         }
 
-        // Init
-        applyLang(currentLang);
+        // ── Country → Language map ───────────────────────────────────
+        const COUNTRY_LANG = {
+            // French-speaking Africa
+            CD:'fr',CG:'fr',GA:'fr',TD:'fr',CM:'fr',SN:'fr',CI:'fr',BJ:'fr',
+            ML:'fr',BF:'fr',NE:'fr',TG:'fr',GN:'fr',MG:'fr',DJ:'fr',KM:'fr',
+            CF:'fr',GQ:'fr',RW:'fr',
+            // Kirundi
+            BI:'rn',
+            // Burmese
+            MM:'my',
+            // English-speaking Africa + rest of world
+            KE:'en',TZ:'en',UG:'en',ZM:'en',SL:'en',GH:'en',NG:'en',
+            ET:'en',ZW:'en',MW:'en',MZ:'en',AO:'en'
+        };
+
+        async function detectLang() {
+            // 1. User manually chose a language → respect it
+            const saved = localStorage.getItem('starlink_user_lang');
+            if (saved && T[saved]) return saved;
+            // 2. Country already cached by another page
+            const cached = localStorage.getItem('starlink_country_v2');
+            if (cached) {
+                try {
+                    const d = JSON.parse(cached);
+                    if (Date.now() - d.timestamp < 6 * 60 * 60 * 1000) {
+                        return COUNTRY_LANG[d.country] || 'fr';
+                    }
+                } catch(e) {}
+            }
+            // 3. Detect country via IP
+            const apis = [
+                async () => { const r = await fetch('https://ipapi.co/json/'); return (await r.json()).country_code; },
+                async () => { const r = await fetch('https://ipwho.is/'); return (await r.json()).country_code; },
+                async () => { const r = await fetch('https://ip-api.com/json/'); return (await r.json()).countryCode; }
+            ];
+            for (const api of apis) {
+                try {
+                    const code = await api();
+                    if (code && code.length === 2) {
+                        localStorage.setItem('starlink_country_v2', JSON.stringify({ country: code, timestamp: Date.now() }));
+                        return COUNTRY_LANG[code] || 'fr';
+                    }
+                } catch(e) { /* try next */ }
+            }
+            return 'fr';
+        }
+
+        // Init — auto-detect language, then render
+        detectLang().then(lang => applyLang(lang));
     </script>
-</body>
-</html>
