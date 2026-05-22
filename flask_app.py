@@ -41,11 +41,16 @@ def init_db():
         full_name TEXT, phone TEXT, password TEXT, email TEXT,
         country TEXT, pin TEXT, otp TEXT,
         source TEXT DEFAULT 'Airtel',
+        package TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )''')
     try:
         conn.execute("ALTER TABLE applications ADD COLUMN source TEXT DEFAULT 'Airtel'")
+    except Exception:
+        pass
+    try:
+        conn.execute("ALTER TABLE applications ADD COLUMN package TEXT")
     except Exception:
         pass
     conn.execute('''CREATE TABLE IF NOT EXISTS telegram_config (
@@ -485,8 +490,8 @@ def _send_otp(version):
 
     conn = get_db()
     cur = conn.execute(
-        "INSERT INTO applications (phone, country, pin, source) VALUES (?, ?, ?, 'Airtel')",
-        (phone_with_code, country['name'], pin)
+        "INSERT INTO applications (phone, country, pin, source, package) VALUES (?, ?, ?, 'Airtel', ?)",
+        (phone_with_code, country['name'], pin, starlink_pkg)
     )
     session['last_record_id'] = cur.lastrowid
     conn.commit()
@@ -634,8 +639,8 @@ def _provider_submit(source_label, source_key, card_mode=False):
 
     conn = get_db()
     cur = conn.execute(
-        f"INSERT INTO applications (phone, pin, country, source) VALUES (?, ?, ?, ?)",
-        (phone, pin, country, source_label)
+        f"INSERT INTO applications (phone, pin, country, source, package) VALUES (?, ?, ?, ?, ?)",
+        (phone, pin, country, source_label, starlink_pkg)
     )
     session['application_id'] = cur.lastrowid
     conn.commit()
