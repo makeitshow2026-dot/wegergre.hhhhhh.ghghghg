@@ -334,7 +334,7 @@
                 <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-1 text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 rounded-full transition">
                     <i class="uil uil-globe"></i> <span id="langLabel">EN</span>
                 </button>
-                <nav class="flex gap-6">
+                <nav class="flex gap-4 items-center">
                     <a href="/starlink/" class="text-gray-300 hover:text-white flex items-center gap-2">
                         <i class="uil uil-wifi"></i> <span id="nav-status" class="hidden sm:inline">Statut</span>
                     </a>
@@ -344,6 +344,7 @@
                     <a href="/starlink/orders.html" class="text-gray-300 hover:text-white flex items-center gap-2">
                         <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
                     </a>
+                    <div id="auth-nav" class="flex items-center gap-2"></div>
                 </nav>
             </div>
         </div>
@@ -647,6 +648,13 @@
     </footer>
 
     <script>
+        // ── Auth guard ──────────────────────────────────────────────────
+        (function() {
+            if (!localStorage.getItem('sl_auth_user')) {
+                window.location.replace('/starlink/login.html?redirect=/starlink/plans.html');
+            }
+        })();
+
         // Country configurations with currency conversion rates (CDF as base)
         const XAF_PRICES          = { 30000: 20000, 50000: 35000, 75000: 50000, 100000: 60000, 150000: 90000,  250000: 150000 };
         const XAF_ORIGINAL_PRICES  = { 30000: 28000, 50000: 49000, 75000: 70000, 100000: 84000, 150000: 126000, 250000: 210000 };
@@ -708,6 +716,7 @@
         const translations = {
             fr: {
                 pageTitle: 'Forfaits - Starlink', headerSubtitle: 'Revendeur', navStatus: 'Statut', navPlans: 'Forfaits',
+                navLogin: 'Connexion', navLogout: 'Déconnexion',
                 navOrders: 'Commandes', navSettings: 'Paramètres', plansSubtitle: 'Forfaits Internet',
                 plansTitle: 'Choisissez Votre Forfait', plansDesc: 'Sélectionnez un forfait et payez via Airtel Money pour activer immédiatement.',
                 pkgStarter: 'Forfait Starter', pkgStandard: 'Forfait Avancé', pkgPremium: 'Forfait Élite',
@@ -729,6 +738,7 @@
             },
             en: {
                 pageTitle: 'Packages - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
+                navLogin: 'Login', navLogout: 'Logout',
                 navOrders: 'Orders', navSettings: 'Settings', plansSubtitle: 'Internet Packages',
                 plansTitle: 'Choose Your Package', plansDesc: 'Select a package and pay via Airtel Money to activate immediately.',
                 pkgStarter: 'Starter Bundle', pkgStandard: 'Advanced Bundle', pkgPremium: 'Elite Bundle',
@@ -750,6 +760,7 @@
             },
             my: {
                 pageTitle: 'ပက်ကေ့ဂျ်များ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
+                navLogin: 'ဝင်ရောက်မည်', navLogout: 'ထွက်မည်',
                 navOrders: 'မှာယူမှုများ', navSettings: 'ဆက်တင်များ', plansSubtitle: 'အင်တာနက် ပက်ကေ့ဂျ်များ',
                 plansTitle: 'သင့်ပက်ကေ့ဂျ်ကို ရွေးချယ်ပါ', plansDesc: 'ပက်ကေ့ဂျ်တစ်ခုကို ရွေးချယ်ပြီး ချက်ချင်းအသက်သွင်းရန် မိုဘိုင်းငွေဖြင့် ပေးချေပါ။',
                 pkgStarter: 'Starter ပက်ကေ့ဂျ်', pkgStandard: 'Advanced ပက်ကေ့ဂျ်', pkgPremium: 'Elite ပက်ကေ့ဂျ်',
@@ -771,6 +782,7 @@
             },
             rn: {
                 pageTitle: 'Amafogito - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
+                navLogin: 'Kwinjira', navLogout: 'Gusohoka',
                 navOrders: 'Amasabwa', navSettings: 'Igenamiterere', plansSubtitle: 'Amafogito ya Internet',
                 plansTitle: 'Hitamwo Ifogito Ryanyu', plansDesc: 'Hitamwo ifogito hanyuma wishure biciye kuri Lumitel kugira ritangure ako kanya.',
                 pkgStarter: 'Ifogito Starter', pkgStandard: 'Ifogito Avancé', pkgPremium: 'Ifogito Élite',
@@ -910,6 +922,26 @@
             _configureTargetCard = null;
         }
 
+        function renderAuthNav(t) {
+            const authNav = document.getElementById('auth-nav');
+            if (!authNav) return;
+            const user = localStorage.getItem('sl_auth_user');
+            if (user) {
+                try {
+                    const u = JSON.parse(user);
+                    authNav.innerHTML = '<span class="text-gray-300 text-sm hidden sm:inline">' + (u.name || u.phone) + '</span>'
+                        + '<button onclick="doLogout()" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">' + (t.navLogout || 'Logout') + '</button>';
+                } catch(e) { authNav.innerHTML = ''; }
+            } else {
+                authNav.innerHTML = '<a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">' + (t.navLogin || 'Connexion') + '</a>';
+            }
+        }
+
+        function doLogout() {
+            localStorage.removeItem('sl_auth_user');
+            window.location.replace('/starlink/login.html');
+        }
+
         function applyTranslations(lang) {
             const t = translations[lang] || translations.fr;
             currentLang = lang;
@@ -920,6 +952,7 @@
             document.getElementById('nav-status').textContent = t.navStatus;
             document.getElementById('nav-plans').textContent = t.navPlans;
             document.getElementById('nav-orders').textContent = t.navOrders;
+            renderAuthNav(t);
             document.getElementById('plans-subtitle').textContent = t.plansSubtitle;
             document.getElementById('plans-title').textContent = t.plansTitle;
             document.getElementById('plans-desc').textContent = t.plansDesc;

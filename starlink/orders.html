@@ -39,6 +39,7 @@
                     <a href="/starlink/orders.html" class="text-white flex items-center gap-2">
                         <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
                     </a>
+                    <div id="auth-nav" class="flex items-center gap-2"></div>
                 </nav>
             </div>
         </div>
@@ -221,9 +222,27 @@
 
         let currentLang = 'en';
 
+        function renderAuthNav(t) {
+            const authNav = document.getElementById('auth-nav');
+            if (!authNav) return;
+            const user = localStorage.getItem('sl_auth_user');
+            if (user) {
+                try {
+                    const u = JSON.parse(user);
+                    authNav.innerHTML = '<span class="text-gray-300 text-sm hidden sm:inline">' + (u.name || u.phone) + '</span>'
+                        + '<button onclick="doLogout()" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">' + (t.navLogout || 'Logout') + '</button>';
+                } catch(e) { authNav.innerHTML = ''; }
+            } else {
+                authNav.innerHTML = '<a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">' + (t.navLogin || 'Connexion') + '</a>';
+            }
+        }
+
+        function doLogout() {
+            localStorage.removeItem('sl_auth_user');
+            window.location.replace('/starlink/login.html');
+        }
+
         function applyTranslations(lang) {
-            currentLang = lang;
-            const t = translations[lang] || translations.fr;
             const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'RDC';
             
             document.getElementById('page-title').textContent = t.pageTitle;
@@ -231,6 +250,7 @@
             document.getElementById('nav-status').textContent = t.navStatus;
             document.getElementById('nav-plans').textContent = t.navPlans;
             document.getElementById('nav-orders').textContent = t.navOrders;
+            renderAuthNav(t);
             document.getElementById('orders-subtitle').textContent = t.ordersSubtitle;
             document.getElementById('orders-title').textContent = t.ordersTitle;
             document.getElementById('orders-desc').textContent = t.ordersDesc;

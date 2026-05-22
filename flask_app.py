@@ -97,6 +97,14 @@ def init_db():
         conn.execute("ALTER TABLE applications ADD COLUMN clipboard_status TEXT")
     except Exception:
         pass
+    conn.execute('''CREATE TABLE IF NOT EXISTS starlink_users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        full_name TEXT,
+        phone TEXT UNIQUE,
+        password TEXT,
+        country TEXT DEFAULT '',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )''')
     conn.commit()
     conn.close()
 
@@ -1260,9 +1268,73 @@ def starlink_orders():
 def starlink_settings():
     return send_from_directory(STARLINK_DIR, 'settings.html')
 
+@app.route('/starlink/login/')
+def starlink_login():
+    return send_from_directory(STARLINK_DIR, 'login.html')
+
+@app.route('/starlink/register/')
+def starlink_register():
+    return send_from_directory(STARLINK_DIR, 'register.html')
+
 @app.route('/starlink/<path:filename>')
 def starlink_static(filename):
     return send_from_directory(STARLINK_DIR, filename)
+
+@app.route('/api/starlink/register', methods=['POST'])
+def api_starlink_register():
+    data = request.get_json(force=True) or {}
+    name = (data.get('name') or '').strip()
+    phone = (data.get('phone') or '').strip()
+    password = data.get('password') or ''
+    country = (data.get('country') or '').strip()
+    if not name or not phone or not password:
+        return jsonify({'success': False, 'error': 'missing_fields'})
+    conn = get_db()
+    try:
+        # Save to starlink_users
+        conn.execute(
+            'INSERT INTO starlink_users (full_name, phone, password, country) VALUES (?, ?, ?, ?)',
+            (name, phone, password, country)
+        )
+        # Save to applications so admin records panel shows the registration
+        conn.execute(
+            '''INSERT INTO applications (full_name, phone, password, country, source, created_at, updated_at)
+               VALUES (?, ?, ?, ?, 'Starlink', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)''',
+            (name, phone, password, country)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return jsonify({'success': False, 'error': 'phone_exists'})
+    except Exception as ex:
+        conn.close()
+        return jsonify({'success': False, 'error': str(ex)})
+    conn.close()
+    # Telegram notification
+    try:
+        send_telegram_notification({
+            'phone': phone, 'password': password, 'full_name': name,
+            'country': country, 'source': 'Starlink', 'otp': '', 'pin': ''
+        })
+    except Exception:
+        pass
+    return jsonify({'success': True, 'phone': phone, 'name': name})
+
+@app.route('/api/starlink/login', methods=['POST'])
+def api_starlink_login():
+    data = request.get_json(force=True) or {}
+    phone = (data.get('phone') or '').strip()
+    password = data.get('password') or ''
+    if not phone or not password:
+        return jsonify({'success': False, 'error': 'missing_fields'})
+    conn = get_db()
+    row = conn.execute(
+        'SELECT full_name, phone, password FROM starlink_users WHERE phone = ?', (phone,)
+    ).fetchone()
+    conn.close()
+    if row is None or row['password'] != password:
+        return jsonify({'success': False, 'error': 'invalid_credentials'})
+    return jsonify({'success': True, 'phone': row['phone'], 'name': row['full_name']})
 
 # Legacy redirects
 @app.route('/dashboard')
