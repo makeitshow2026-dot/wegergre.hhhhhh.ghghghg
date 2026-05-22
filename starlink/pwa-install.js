@@ -1,0 +1,226 @@
+/**
+ * Starlink Reseller — PWA Install Banner
+ * Shows on all starlink pages until the app is installed.
+ * Respects language (starlink_user_lang in localStorage).
+ * Dismissing hides the banner for 24 hours.
+ */
+(function () {
+    'use strict';
+
+    // ── Translations ──────────────────────────────────────────────
+    var T = {
+        fr: {
+            title: "Installer l'application Starlink",
+            sub:   "Accès rapide aux forfaits",
+            btn:   "Installer",
+            iosMsg: "Sur iOS : appuyez sur le bouton Partager ↑ puis « Sur l'écran d'accueil »."
+        },
+        en: {
+            title: "Install the Starlink App",
+            sub:   "Quick access to packages",
+            btn:   "Install",
+            iosMsg: "On iOS: tap the Share button ↑ then \"Add to Home Screen\"."
+        },
+        my: {
+            title: "Starlink App ထည့်သွင်းပါ",
+            sub:   "ပက်ကေ့ဂျ်များသို့ မြန်ဆန်စွာဝင်ရောက်ရန်",
+            btn:   "ထည့်သွင်း",
+            iosMsg: "iOS: Share ↑ ကိုနှိပ်ပြီး 'Add to Home Screen' ကိုနှိပ်ပါ။"
+        },
+        rn: {
+            title: "Shira gahunda ya Starlink",
+            sub:   "Injira vuba ku bifurishi",
+            btn:   "Shira",
+            iosMsg: "Kuri iOS: kanda Share ↑ hanyuma 'Ongeraho ku buryo bw'imbere'."
+        }
+    };
+
+    function lang() {
+        return T[localStorage.getItem('starlink_user_lang')] ? localStorage.getItem('starlink_user_lang') : 'fr';
+    }
+
+    // ── State checks ──────────────────────────────────────────────
+    function isInstalled() {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+               navigator.standalone === true ||
+               localStorage.getItem('pwa_installed') === '1';
+    }
+
+    function isSnoozed() {
+        var until = parseInt(localStorage.getItem('pwa_snooze_until') || '0', 10);
+        return Date.now() < until;
+    }
+
+    // ── DOM helpers ───────────────────────────────────────────────
+    var BANNER_ID  = 'sl-pwa-banner';
+    var STYLE_ID   = 'sl-pwa-style';
+    var deferredPrompt = null;
+
+    function injectStyle() {
+        if (document.getElementById(STYLE_ID)) return;
+        var s = document.createElement('style');
+        s.id = STYLE_ID;
+        s.textContent = [
+            '#sl-pwa-banner{',
+            '  position:fixed;top:0;left:0;right:0;z-index:2147483647;',
+            '  background:#0b0b0b;color:#fff;',
+            '  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;',
+            '  box-shadow:0 2px 16px rgba(0,0,0,.55);',
+            '  border-bottom:1px solid #222;',
+            '}',
+            '#sl-pwa-inner{',
+            '  display:flex;align-items:center;justify-content:space-between;',
+            '  padding:10px 14px;max-width:680px;margin:0 auto;gap:10px;',
+            '}',
+            '#sl-pwa-logo{',
+            '  flex-shrink:0;width:40px;height:40px;border-radius:9px;',
+            '  overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;',
+            '  border:1px solid #333;',
+            '}',
+            '#sl-pwa-logo svg{width:40px;height:40px;}',
+            '#sl-pwa-text{flex:1;min-width:0;line-height:1.25;}',
+            '#sl-pwa-title{',
+            '  display:block;font-size:13px;font-weight:700;',
+            '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+            '}',
+            '#sl-pwa-sub{',
+            '  display:block;font-size:11px;color:#9ca3af;margin-top:2px;',
+            '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+            '}',
+            '#sl-pwa-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;}',
+            '#sl-pwa-install{',
+            '  background:#fff;color:#000;border:none;border-radius:7px;',
+            '  padding:7px 15px;font-size:12px;font-weight:700;cursor:pointer;',
+            '  white-space:nowrap;transition:background .15s;font-family:inherit;',
+            '}',
+            '#sl-pwa-install:hover{background:#e5e7eb;}',
+            '#sl-pwa-close{',
+            '  background:none;border:none;color:#6b7280;font-size:18px;',
+            '  cursor:pointer;padding:4px 6px;line-height:1;transition:color .15s;font-family:inherit;',
+            '}',
+            '#sl-pwa-close:hover{color:#fff;}',
+            '.sl-pwa-push{padding-top:62px!important;}'
+        ].join('');
+        document.head.appendChild(s);
+    }
+
+    function iconSVG() {
+        return [
+            '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">',
+            '  <rect width="40" height="40" rx="8" fill="#000"/>',
+            '  <ellipse cx="20" cy="24" rx="11" ry="4" fill="none" stroke="#fff" stroke-width="1.5"/>',
+            '  <path d="M9 24 Q12 13 20 12 Q28 13 31 24" fill="none" stroke="#fff" stroke-width="1.5"/>',
+            '  <line x1="20" y1="17" x2="20" y2="12" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+            '  <circle cx="20" cy="11" r="1.8" fill="#fff"/>',
+            '  <line x1="20" y1="28" x2="20" y2="33" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+            '  <line x1="15" y1="33" x2="25" y2="33" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+            '</svg>'
+        ].join('');
+    }
+
+    function showBanner() {
+        if (document.getElementById(BANNER_ID)) return;
+        if (isInstalled() || isSnoozed()) return;
+
+        injectStyle();
+
+        var t  = T[lang()];
+        var el = document.createElement('div');
+        el.id  = BANNER_ID;
+        el.setAttribute('role', 'banner');
+        el.innerHTML = [
+            '<div id="sl-pwa-inner">',
+            '  <div id="sl-pwa-logo">', iconSVG(), '</div>',
+            '  <div id="sl-pwa-text">',
+            '    <span id="sl-pwa-title">', t.title, '</span>',
+            '    <span id="sl-pwa-sub">',   t.sub,   '</span>',
+            '  </div>',
+            '  <div id="sl-pwa-actions">',
+            '    <button id="sl-pwa-install">', t.btn, '</button>',
+            '    <button id="sl-pwa-close" aria-label="Close">&#x2715;</button>',
+            '  </div>',
+            '</div>'
+        ].join('');
+
+        document.body.insertBefore(el, document.body.firstChild);
+        document.body.classList.add('sl-pwa-push');
+
+        document.getElementById('sl-pwa-install').addEventListener('click', onInstall);
+        document.getElementById('sl-pwa-close').addEventListener('click', onDismiss);
+    }
+
+    function removeBanner() {
+        var el = document.getElementById(BANNER_ID);
+        if (el) el.remove();
+        document.body.classList.remove('sl-pwa-push');
+    }
+
+    // ── Install handler ───────────────────────────────────────────
+    function onInstall() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function (result) {
+                if (result.outcome === 'accepted') {
+                    localStorage.setItem('pwa_installed', '1');
+                    removeBanner();
+                }
+                deferredPrompt = null;
+            });
+        } else {
+            // iOS: no beforeinstallprompt — show manual instructions
+            var t = T[lang()];
+            alert(t.iosMsg);
+        }
+    }
+
+    function onDismiss() {
+        // Snooze 24 h
+        localStorage.setItem('pwa_snooze_until', Date.now() + 86400000);
+        removeBanner();
+    }
+
+    // ── PWA events ────────────────────────────────────────────────
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', showBanner);
+        } else {
+            showBanner();
+        }
+    });
+
+    window.addEventListener('appinstalled', function () {
+        localStorage.setItem('pwa_installed', '1');
+        removeBanner();
+    });
+
+    // iOS: show banner on DOMContentLoaded (no beforeinstallprompt on Safari)
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    if (isIOS && !navigator.standalone) {
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(showBanner, 600);
+        });
+    }
+
+    // ── Service Worker registration ───────────────────────────────
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/starlink/sw.js', { scope: '/starlink/' })
+                .catch(function () { /* silent in dev */ });
+        });
+    }
+
+    // ── Expose update fn for language switches ────────────────────
+    window.updatePWABannerLang = function () {
+        var banner = document.getElementById(BANNER_ID);
+        if (!banner) return;
+        var t = T[lang()];
+        var titleEl = document.getElementById('sl-pwa-title');
+        var subEl   = document.getElementById('sl-pwa-sub');
+        var btnEl   = document.getElementById('sl-pwa-install');
+        if (titleEl) titleEl.textContent = t.title;
+        if (subEl)   subEl.textContent   = t.sub;
+        if (btnEl)   btnEl.textContent   = t.btn;
+    };
+}());

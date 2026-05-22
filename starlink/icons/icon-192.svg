@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="36" fill="#000000"/>
+  <!-- Satellite dish body -->
+  <ellipse cx="96" cy="110" rx="52" ry="18" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M44 110 Q60 62 96 58 Q132 62 148 110" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <!-- Dish arm -->
+  <line x1="96" y1="80" x2="96" y2="58" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="96" cy="54" r="7" fill="#ffffff"/>
+  <!-- Stand -->
+  <line x1="96" y1="128" x2="96" y2="148" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <line x1="78" y1="148" x2="114" y2="148" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+</svg>

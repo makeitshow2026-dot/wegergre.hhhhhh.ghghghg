@@ -6,6 +6,12 @@
     <title id="page-title">Forfaits - Starlink</title>
     <meta name="cache-version" content="v11">
     <link rel="icon" type="image/png" href="https://www.starlink.com/favicon.ico">
+    <link rel="manifest" href="/starlink/manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Starlink">
+    <link rel="apple-touch-icon" href="/starlink/icons/icon-192.svg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
@@ -1471,6 +1477,7 @@
             applyTranslations(newLang);
             updatePackageHints();
             localStorage.setItem('starlink_user_lang', newLang);
+            if (typeof window.updatePWABannerLang === 'function') window.updatePWABannerLang();
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
@@ -1553,5 +1560,6 @@
             });
         });
     </script>
+    <script src="/starlink/pwa-install.js"></script>
 </body>
 </html>
