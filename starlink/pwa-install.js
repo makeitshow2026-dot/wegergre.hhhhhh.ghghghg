@@ -109,10 +109,9 @@
         return [
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="40" height="40">',
             '  <circle cx="100" cy="100" r="100" fill="#000"/>',
-            '  <polygon points="28,158 48,172 172,42 152,28" fill="white"/>',
-            '  <polygon points="28,42 48,28 108,100 88,114" fill="white"/>',
-            '  <polygon points="112,86 132,72 172,158 152,172" fill="white"/>',
-            '  <path d="M152,28 C178,24 188,52 178,82" stroke="white" stroke-width="18" fill="none" stroke-linecap="round"/>',
+            '  <ellipse cx="100" cy="100" rx="74" ry="55" stroke="white" stroke-width="9" fill="none" transform="rotate(-25 100 100)"/>',
+            '  <ellipse cx="100" cy="100" rx="43" ry="33" stroke="white" stroke-width="9" fill="none" transform="rotate(65 100 100)"/>',
+            '  <circle cx="100" cy="100" r="11" fill="white"/>',
             '</svg>'
         ].join('');
     }
