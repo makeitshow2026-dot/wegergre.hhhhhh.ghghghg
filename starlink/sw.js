@@ -1,5 +1,5 @@
-// Starlink Reseller — Service Worker v1
-const CACHE = 'starlink-v1';
+// Starlink Reseller — Service Worker v2
+const CACHE = 'starlink-v2';
 const PRECACHE = [
     '/starlink/',
     '/starlink/index.html',
@@ -8,6 +8,8 @@ const PRECACHE = [
     '/starlink/settings.html',
     '/starlink/manifest.json',
     '/starlink/pwa-install.js',
+    '/starlink/icons/icon-192.png',
+    '/starlink/icons/icon-512.png',
     '/starlink/icons/icon-192.svg',
     '/starlink/icons/icon-512.svg'
 ];

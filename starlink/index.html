@@ -10,7 +10,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Starlink">
-    <link rel="apple-touch-icon" href="/starlink/icons/icon-192.svg">
+    <link rel="apple-touch-icon" href="/starlink/icons/icon-192.png">
+    <script src="/starlink/pwa-install.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
@@ -25,7 +26,7 @@
     <header class="bg-black text-white shadow-sm">
         <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <a href="/starlink/" class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="36" height="36" class="flex-shrink-0"><polygon points="28,158 48,172 172,42 152,28" fill="white"/><polygon points="28,42 48,28 108,100 88,114" fill="white"/><polygon points="112,86 132,72 172,158 152,172" fill="white"/><path d="M152,28 C178,24 188,52 178,82" stroke="white" stroke-width="18" fill="none" stroke-linecap="round"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="36" height="36" class="flex-shrink-0"><polygon points="37,179 21,163 163,21 179,37" fill="white"/><polygon points="21,37 37,21 108,92 92,108" fill="white"/><polygon points="92,108 108,92 179,163 163,179" fill="white"/><path d="M163,22 C193,5 202,52 184,88" stroke="white" stroke-width="18" fill="none" stroke-linecap="round"/></svg>
                 <span class="font-bold text-2xl tracking-widest">STARLINK</span>
                 <span id="header-subtitle" class="text-sm border-l pl-2 ml-2 border-gray-600 hidden sm:inline">Revendeur RDC</span>
             </a>
@@ -403,6 +404,5 @@
             applyTranslations(savedLang || config.lang);
         });
     </script>
-    <script src="/starlink/pwa-install.js"></script>
 </body>
 </html>
