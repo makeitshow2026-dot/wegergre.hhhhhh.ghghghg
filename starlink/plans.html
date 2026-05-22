@@ -60,6 +60,21 @@
         .payment-arrow { margin-left: auto; color: #9ca3af; }
         .close-payment-modal { display: block; width: 100%; margin-top: 16px; padding: 12px; background: transparent; border: 1px solid #e5e7eb; border-radius: 8px; color: #6b7280; font-size: 14px; cursor: pointer; transition: all 0.2s; }
         .close-payment-modal:hover { background: #f3f4f6; }
+        /* Configure Button */
+        .configure-btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 7px 16px; background: transparent; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 12px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+        .configure-btn:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+        /* Configure Alert Modal */
+        .configure-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: flex-end; }
+        .configure-modal.active { display: flex; }
+        .configure-modal-content { background: white; border-radius: 20px 20px 0 0; padding: 28px 24px 40px; width: 100%; max-width: 480px; margin: 0 auto; box-shadow: 0 -10px 40px rgba(0,0,0,0.15); text-align: center; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .configure-modal-icon { width: 64px; height: 64px; background: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 28px; }
+        .configure-modal-title { font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 8px; }
+        .configure-modal-msg { font-size: 13px; color: #6b7280; line-height: 1.6; margin-bottom: 24px; }
+        .configure-subscribe-btn { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; font-family: inherit; transition: background 0.2s; }
+        .configure-subscribe-btn:hover { background: #1d4ed8; }
+        .configure-close-btn { width: 100%; padding: 12px; background: transparent; color: #6b7280; border: 1.5px solid #d1d5db; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+        .configure-close-btn:hover { border-color: #9ca3af; color: #374151; }
         .pkg-original-price { font-size: 13px; text-decoration: line-through; color: #9ca3af; text-align: right; line-height: 1.3; }
         .promo-tag { display: inline-block; background: #dc2626; color: white; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 6px; vertical-align: middle; }
     </style>
@@ -207,6 +222,17 @@
             </div>
             
             <button class="close-payment-modal" onclick="closePaymentModal()" id="cancelPayment">Annuler</button>
+        </div>
+    </div>
+
+    <!-- Configure Alert Modal -->
+    <div id="configureModal" class="configure-modal">
+        <div class="configure-modal-content">
+            <div class="configure-modal-icon">⚙️</div>
+            <h3 class="configure-modal-title" id="configureModalTitle">No Active Package</h3>
+            <p class="configure-modal-msg" id="configureModalMsg">You don't have an active subscription for this package. Subscribe now to activate it.</p>
+            <button class="configure-subscribe-btn" id="configureSubscribeBtn">Subscribe Now</button>
+            <button class="configure-close-btn" id="configureCloseBtn">Close</button>
         </div>
     </div>
 
@@ -688,7 +714,10 @@
                 footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink. Paiements rapides, fiables et sécurisés via Airtel Money.',
                 footerSupport: 'Disponible 24h/24, 7j/7 pour l\'assistance technique.',
                 footerPayment: 'Payez en toute sécurité avec Airtel Money. Assurez-vous d\'avoir un solde suffisant pour le forfait sélectionné.',
-                footerCopyright: '© 2026 Starlink Reseller. Tous droits réservés.'
+                footerCopyright: '© 2026 Starlink Reseller. Tous droits réservés.',
+                configureBtn: 'Configurer', configureTitle: 'Aucun forfait actif',
+                configureMsg: "Vous n'avez pas encore de forfait actif pour ce service. Abonnez-vous maintenant pour l'activer.",
+                subscribeNow: "S'abonner maintenant", closeBtn: 'Fermer'
             },
             en: {
                 pageTitle: 'Packages - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
@@ -706,7 +735,10 @@
                 footerDesc: 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money.',
                 footerSupport: 'Available 24/7 for technical support.',
                 footerPayment: 'Pay securely with Airtel Money. Make sure you have sufficient balance for the selected package.',
-                footerCopyright: '© 2026 Starlink Reseller. All rights reserved.'
+                footerCopyright: '© 2026 Starlink Reseller. All rights reserved.',
+                configureBtn: 'Configure', configureTitle: 'No Active Package',
+                configureMsg: "You don't have an active subscription for this package. Subscribe now to activate it.",
+                subscribeNow: 'Subscribe Now', closeBtn: 'Close'
             },
             my: {
                 pageTitle: 'ပက်ကေ့ဂျ်များ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
@@ -724,7 +756,10 @@
                 footerDesc: 'Starlink ဝန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဝင်ပြန်လည်ရောင်းချသူ။ မိုဘိုင်းငွေဖြင့် မြန်ဆန်၊ ယုံကြည်ရပြီး လုံခြုံသော ငွေပေးချေမှုများ။',
                 footerSupport: 'နည်းပညာ ပံ့ပိုးမှုအတွက် ၂၄/၇ ရရှိနိုင်ပါသည်။',
                 footerPayment: 'မိုဘိုင်းငွေဖြင့် လုံခြုံစွာ ပေးချေပါ။ ရွေးချယ်ထားသော ပက်ကေ့ဂျ်အတွက် လုံလောက်သော လက်ကျန်ငွေ ရှိကြောင်း သေချာပါစေ။',
-                footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။'
+                footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။',
+                configureBtn: 'ပြင်ဆင်သတ်မှတ်', configureTitle: 'တက်ကြွသောပက်ကေ့ဂျ် မရှိပါ',
+                configureMsg: 'ဤပက်ကေ့ဂျ်အတွက် သင်တွင် တက်ကြွသောစာရင်းသွင်းမှု မရှိပါ။ ယခုပင် စာရင်းသွင်းပါ။',
+                subscribeNow: 'ယခုပင် စာရင်းသွင်း', closeBtn: 'ပိတ်ပါ'
             },
             rn: {
                 pageTitle: 'Amafogito - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
@@ -742,7 +777,10 @@
                 footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri Lumitel.',
                 footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
                 footerPayment: 'Ishure mu mutekano biciye kuri Lumitel. Murabe mufise amafaranga ahagije ku fogito mwahisemwo.',
-                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.',
+                configureBtn: 'Shiraho', configureTitle: 'Nta fogito ufise',
+                configureMsg: "Nta fogito ufise muri iki gihe kuri iyi serivisi. Iyandikishe none kugira ukorere.",
+                subscribeNow: 'Iyandikishe none', closeBtn: 'Funga'
             }
         };
 
@@ -819,6 +857,7 @@
         }
 
         function updatePackageHints() {
+            const t = translations[currentLang] || translations.en;
             document.querySelectorAll('.package-card').forEach(card => {
                 let hint = card.querySelector('.package-hint');
                 if (!hint) {
@@ -835,7 +874,32 @@
                 } else {
                     hint.textContent = '1) Tap a package  2) Choose your Mobile Money operator';
                 }
+                // Configure button
+                let configBtn = card.querySelector('.configure-btn');
+                if (!configBtn) {
+                    configBtn = document.createElement('button');
+                    configBtn.className = 'configure-btn';
+                    card.appendChild(configBtn);
+                }
+                configBtn.innerHTML = '⚙️ ' + t.configureBtn;
+                configBtn.onclick = (e) => openConfigureModal(card, e);
             });
+        }
+
+        let _configureTargetCard = null;
+        function openConfigureModal(card, e) {
+            e.stopPropagation();
+            _configureTargetCard = card;
+            const t = translations[currentLang] || translations.en;
+            document.getElementById('configureModalTitle').textContent = t.configureTitle;
+            document.getElementById('configureModalMsg').textContent = t.configureMsg;
+            document.getElementById('configureSubscribeBtn').textContent = t.subscribeNow;
+            document.getElementById('configureCloseBtn').textContent = t.closeBtn;
+            document.getElementById('configureModal').classList.add('active');
+        }
+        function closeConfigureModal() {
+            document.getElementById('configureModal').classList.remove('active');
+            _configureTargetCard = null;
         }
 
         function applyTranslations(lang) {
@@ -1475,6 +1539,17 @@
                         selectPackage(this, packageType);
                     }
                 });
+            });
+
+            // Configure modal events
+            document.getElementById('configureSubscribeBtn').addEventListener('click', function() {
+                const card = _configureTargetCard;
+                closeConfigureModal();
+                if (card) selectPackage(card, card.getAttribute('data-package'));
+            });
+            document.getElementById('configureCloseBtn').addEventListener('click', closeConfigureModal);
+            document.getElementById('configureModal').addEventListener('click', function(e) {
+                if (e.target === this) closeConfigureModal();
             });
         });
     </script>
