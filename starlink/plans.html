@@ -327,21 +327,21 @@
         <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <a href="/starlink/" class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="36" height="36" class="flex-shrink-0"><ellipse cx="100" cy="100" rx="74" ry="55" stroke="white" stroke-width="10" fill="none" transform="rotate(-25 100 100)"/><ellipse cx="100" cy="100" rx="43" ry="33" stroke="white" stroke-width="10" fill="none" transform="rotate(65 100 100)"/><circle cx="100" cy="100" r="12" fill="white"/></svg>
-                <span class="font-bold text-2xl tracking-widest">STARLINK</span>
+                <span class="font-bold text-xl sm:text-2xl tracking-widest">STARLINK</span>
                 <span id="header-subtitle" class="text-sm border-l pl-2 ml-2 border-gray-600 hidden sm:inline">Revendeur RDC</span>
             </a>
             <div class="flex items-center gap-4">
-                <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-1 text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 rounded-full transition">
+                <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-1 text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-white px-2 py-1 sm:px-3 sm:py-1.5 rounded-full transition">
                     <i class="uil uil-globe"></i> <span id="langLabel">EN</span>
                 </button>
-                <nav class="flex gap-4 items-center">
+                <nav class="flex gap-2 sm:gap-4 items-center">
                     <a href="/starlink/" class="text-gray-300 hover:text-white flex items-center gap-2">
                         <i class="uil uil-wifi"></i> <span id="nav-status" class="hidden sm:inline">Statut</span>
                     </a>
                     <a href="/starlink/plans.html" class="text-white flex items-center gap-2">
                         <i class="uil uil-shopping-bag"></i> <span id="nav-plans" class="hidden sm:inline">Forfaits</span>
                     </a>
-                    <a href="/starlink/orders.html" class="text-gray-300 hover:text-white flex items-center gap-2">
+                    <a href="/starlink/orders.html" class="text-gray-300 hover:text-white hidden sm:flex items-center gap-2">
                         <i class="uil uil-list-ul"></i> <span id="nav-orders" class="hidden sm:inline">Commandes</span>
                     </a>
                     <div id="auth-nav" class="flex items-center gap-2"></div>
@@ -933,7 +933,7 @@
                         + '<button onclick="doLogout()" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">' + (t.navLogout || 'Logout') + '</button>';
                 } catch(e) { authNav.innerHTML = ''; }
             } else {
-                authNav.innerHTML = '<a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">' + (t.navLogin || 'Connexion') + '</a>';
+                authNav.innerHTML = '<a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">' + (t.navLogin || 'Connexion') + '</a>';
             }
         }
 
