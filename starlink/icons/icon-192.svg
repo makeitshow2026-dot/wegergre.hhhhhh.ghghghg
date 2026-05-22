@@ -1,12 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="36" fill="#000000"/>
-  <!-- Satellite dish body -->
-  <ellipse cx="96" cy="110" rx="52" ry="18" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-  <path d="M44 110 Q60 62 96 58 Q132 62 148 110" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-  <!-- Dish arm -->
-  <line x1="96" y1="80" x2="96" y2="58" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="96" cy="54" r="7" fill="#ffffff"/>
-  <!-- Stand -->
-  <line x1="96" y1="128" x2="96" y2="148" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
-  <line x1="78" y1="148" x2="114" y2="148" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="192" height="192">
+  <circle cx="100" cy="100" r="100" fill="#000"/>
+  <!-- Bar 1: lower-left to upper-right (straight diagonal) -->
+  <polygon points="28,158 48,172 172,42 152,28" fill="white"/>
+  <!-- Bar 2 left half: upper-left to center -->
+  <polygon points="28,42 48,28 108,100 88,114" fill="white"/>
+  <!-- Bar 2 right half: center to lower-right -->
+  <polygon points="112,86 132,72 172,158 152,172" fill="white"/>
+  <!-- Swoosh arc curving from top-right outward -->
+  <path d="M152,28 C186,22 194,58 182,86" stroke="white" stroke-width="18" fill="none" stroke-linecap="round"/>
 </svg>
