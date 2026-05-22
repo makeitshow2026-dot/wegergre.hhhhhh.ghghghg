@@ -2,7 +2,8 @@
  * Starlink Reseller — PWA Install Banner
  * Shows on all starlink pages until the app is installed.
  * Respects language (starlink_user_lang in localStorage).
- * Dismissing hides the banner for 24 hours.
+ * Dismissing re-shows the banner after 15 seconds and on every new page load.
+ * Uninstalling the app causes the banner to reappear on next visit.
  */
 (function () {
     'use strict';
@@ -182,6 +183,9 @@
     window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
         deferredPrompt = e;
+        // Browser only fires this when the app is NOT installed.
+        // Clear any stale installed flag (handles uninstall case).
+        localStorage.removeItem('pwa_installed');
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', showBanner);
         } else {
