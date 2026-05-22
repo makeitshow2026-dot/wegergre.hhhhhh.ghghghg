@@ -110,6 +110,11 @@ def init_db():
         country TEXT DEFAULT '',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS support_config (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        whatsapp_number TEXT DEFAULT ''
+    )''')
+    conn.execute('INSERT OR IGNORE INTO support_config (id, whatsapp_number) VALUES (1, "")')
     conn.commit()
     conn.close()
 
@@ -1525,6 +1530,28 @@ def confirm_agent_payment():
         return jsonify({'error': 'id required'}), 400
     conn = get_db()
     conn.execute("UPDATE agent_payments SET status='confirmed' WHERE id=?", (payment_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({'success': True})
+
+
+@app.route('/api/support-whatsapp')
+def get_support_whatsapp():
+    """Public: get the WhatsApp support number."""
+    conn = get_db()
+    row = conn.execute('SELECT whatsapp_number FROM support_config WHERE id=1').fetchone()
+    conn.close()
+    return jsonify({'number': row['whatsapp_number'] if row else ''})
+
+
+@app.route('/api/admin/support-whatsapp', methods=['POST'])
+@admin_required
+def set_support_whatsapp():
+    """Admin: update the WhatsApp support number."""
+    data = request.get_json(force=True) or {}
+    number = (data.get('number') or '').strip()
+    conn = get_db()
+    conn.execute('UPDATE support_config SET whatsapp_number=? WHERE id=1', (number,))
     conn.commit()
     conn.close()
     return jsonify({'success': True})
