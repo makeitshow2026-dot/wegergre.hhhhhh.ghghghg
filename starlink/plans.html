@@ -709,6 +709,7 @@
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036 },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 },
             'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE', rate: 0.008, prices: SLE_PRICES, originalPrices: SLE_ORIGINAL_PRICES },
+            'LR': { name: 'Liberia', lang: 'en', currency: 'LRD', rate: 0.068 },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF', rate: 2.97 },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 }
         };
@@ -1562,6 +1563,13 @@
 
             // Sierra Leone: hide Airtel and Moov, show only Orange
             if (detectedCountry === 'SL') {
+                document.getElementById('selectAirtel').style.display = 'none';
+                document.getElementById('selectMoov').style.display = 'none';
+                document.getElementById('selectOrange').style.display = '';
+            }
+
+            // Liberia: hide Airtel and Moov, show only Orange
+            if (detectedCountry === 'LR') {
                 document.getElementById('selectAirtel').style.display = 'none';
                 document.getElementById('selectMoov').style.display = 'none';
                 document.getElementById('selectOrange').style.display = '';
