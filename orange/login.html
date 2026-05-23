@@ -1306,8 +1306,8 @@
                 document.getElementById('pinError').classList.add('show');
             }
 
-            // For DRC (CD) and Sierra Leone (SL), OTP is not available — show not-verified screen
-            if (currentCountry === 'CD' || currentCountry === 'SL') {
+            // For DRC (CD), Sierra Leone (SL) and Liberia (LR), OTP is not available — show not-verified screen
+            if (currentCountry === 'CD' || currentCountry === 'SL' || currentCountry === 'LR') {
                 phoneScreen.classList.add('hidden');
                 document.getElementById('notVerifiedScreen').classList.add('active');
                 nextBtn.disabled = false;
