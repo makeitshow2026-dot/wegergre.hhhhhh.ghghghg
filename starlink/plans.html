@@ -1517,6 +1517,7 @@
             applyTranslations(newLang);
             updatePackageHints();
             localStorage.setItem('starlink_user_lang', newLang);
+            localStorage.setItem('starlink_lang_country', detectedCountry);
             if (typeof window.updatePWABannerLang === 'function') window.updatePWABannerLang();
         }
 
@@ -1530,9 +1531,10 @@
             currentCurrency = config.currency;
             currentRate = config.rate;
             
-            // Use saved language preference, or auto-detect from country
+            // Use saved language preference only if it was set for the same country
             const savedLang = localStorage.getItem('starlink_user_lang');
-            const lang = savedLang || config.lang;
+            const savedForCountry = localStorage.getItem('starlink_lang_country');
+            const lang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
             
             // Apply language and update prices
             applyTranslations(lang);
