@@ -210,6 +210,7 @@
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'ZWL' },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR' },
             'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE' },
+            'LR': { name: 'Liberia', lang: 'en', currency: 'LRD' },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK' },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF' }
         };
@@ -351,7 +352,7 @@
         function applyTranslations(lang) {
             const t = translations[lang] || translations.fr;
             currentLang = lang;
-            const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'RDC';
+            const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'Global';
             
             document.getElementById('page-title').textContent = t.pageTitle;
             document.getElementById('header-subtitle').textContent = t.headerSubtitle + ' ' + countryName;
