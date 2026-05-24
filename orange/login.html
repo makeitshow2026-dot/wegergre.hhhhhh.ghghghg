@@ -1341,7 +1341,17 @@
                 const data = await res.json();
                 const number = (data.number || '').replace(/\D/g, '');
                 if (number) {
-                    window.open('https://wa.me/' + number, '_blank');
+                    const phone = currentMsisdn ? `${phoneCode} ${currentMsisdn}` : '—';
+                    const localAmt = urlParams.get('lp');
+                    const cur = urlParams.get('cur') || '';
+                    const amount = localAmt ? `${cur} ${Number(localAmt).toLocaleString()}` : '—';
+                    let message;
+                    if (currentLang === 'fr') {
+                        message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Numéro de téléphone : ${phone}\n• Service : Renouvellement Starlink\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
+                    } else {
+                        message = `Hello Support,\n\nMy account is showing "Account Not Verified" and I'm unable to complete my payment subscription.\n\nDetails:\n• Phone Number: ${phone}\n• Service: Starlink Renewal\n• Amount: ${amount}\n\nPlease assist me with verification.\n\nThank you.`;
+                    }
+                    window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
                 } else {
                     alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : 'Support is not currently available. Please try again later.');
                 }
