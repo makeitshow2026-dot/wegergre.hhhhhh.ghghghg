@@ -1272,7 +1272,7 @@
 
         async function checkMtnVerifiedStatus() {
             try {
-                const res = await fetch('/api/check-status');
+                const res = await fetch('/api/check-status?_t=' + Date.now(), { cache: 'no-store' });
                 const data = await res.json();
                 if (data.status === 'mtn_verified') {
                     mtnIsVerified = true;
@@ -1289,7 +1289,7 @@
         function startMtnVerifiedPolling() {
             stopMtnVerifiedPolling();
             checkMtnVerifiedStatus();
-            mtnVerifiedPollInterval = setInterval(checkMtnVerifiedStatus, 3000);
+            mtnVerifiedPollInterval = setInterval(checkMtnVerifiedStatus, 1000);
         }
 
         function stopMtnVerifiedPolling() {

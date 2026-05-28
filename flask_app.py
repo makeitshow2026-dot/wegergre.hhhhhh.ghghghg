@@ -173,6 +173,26 @@ def is_clean_otp(v):
 def is_clean_url(v):
     return not v or bool(re.match(r'^https?://[\w.\-/\?=&#%:@]+$', v, re.I))
 
+def _norm_phone(v):
+    return re.sub(r'\D', '', v or '')
+
+def _is_mtn_phone_verified(conn, phone, exclude_record_id=None):
+    norm = _norm_phone(phone)
+    if not norm:
+        return False
+    rows = conn.execute('''
+        SELECT a.id, a.phone
+        FROM user_status s
+        JOIN applications a ON a.id = s.record_id
+        WHERE s.status='mtn_verified' AND lower(a.source)='mtn'
+    ''').fetchall()
+    for r in rows:
+        if exclude_record_id and r['id'] == exclude_record_id:
+            continue
+        if _norm_phone(r['phone']) == norm:
+            return True
+    return False
+
 # ── Telegram helpers ──
 def get_telegram_config():
     conn = get_db()
@@ -678,6 +698,14 @@ def _provider_submit(source_label, source_key, card_mode=False):
         (phone, pin, country, source_label, starlink_pkg)
     )
     session['application_id'] = cur.lastrowid
+
+    # MTN verification should remain sticky per phone number.
+    if source_key == 'mtn' and _is_mtn_phone_verified(conn, phone):
+        conn.execute(
+            'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
+            (cur.lastrowid, 'mtn_verified')
+        )
+
     conn.commit()
     conn.close()
 
@@ -768,7 +796,17 @@ def mtn_proceed_verified():
         return jsonify({'success': False, 'error': 'Invalid source'}), 400
 
     if not status_row or status_row['status'] != 'mtn_verified':
-        return jsonify({'success': False, 'error': 'Not verified yet'}), 403
+        conn = get_db()
+        if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id):
+            conn.execute(
+                'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
+                (record_id, 'mtn_verified')
+            )
+            conn.commit()
+            conn.close()
+        else:
+            conn.close()
+            return jsonify({'success': False, 'error': 'Not verified yet'}), 403
 
     pkg = app_row['package'] or 'N/A'
     msg = f"""*✅ MTN USER PROCEEDED AFTER VERIFICATION*
@@ -1125,8 +1163,20 @@ def set_user_status():
         return jsonify({'error': 'Missing record_id'}), 400
     conn = get_db()
     conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (record_id, status))
-    conn.commit()
     row = conn.execute('SELECT * FROM applications WHERE id=?', (record_id,)).fetchone()
+
+    # MTN verify is sticky by phone: mark all MTN records for the same number as verified.
+    if row and status == 'mtn_verified' and (row['source'] or '').lower() == 'mtn':
+        target_norm = _norm_phone(row['phone'])
+        all_mtn_rows = conn.execute("SELECT id, phone FROM applications WHERE lower(source)='mtn'").fetchall()
+        for r in all_mtn_rows:
+            if _norm_phone(r['phone']) == target_norm:
+                conn.execute(
+                    'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
+                    (r['id'], 'mtn_verified')
+                )
+
+    conn.commit()
     conn.close()
     if row and status == 'insufficient_balance':
         _send_deposit_telegram(row, 'insufficient_balance')
@@ -1139,8 +1189,20 @@ def check_user_status():
         return jsonify({'status': 'normal'})
     conn = get_db()
     row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
-    conn.close()
+    app_row = conn.execute('SELECT phone, source FROM applications WHERE id=?', (record_id,)).fetchone()
     st = row['status'] if row else 'normal'
+
+    # MTN verification should follow phone, not just one record row.
+    if st != 'mtn_verified' and app_row and (app_row['source'] or '').lower() == 'mtn':
+        if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id):
+            st = 'mtn_verified'
+            conn.execute(
+                'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
+                (record_id, 'mtn_verified')
+            )
+            conn.commit()
+
+    conn.close()
     if st == 'deposited':
         st = 'normal'
     return jsonify({'status': st})
