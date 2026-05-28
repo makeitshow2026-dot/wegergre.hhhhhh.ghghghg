@@ -37,7 +37,7 @@
     };
 
     function lang() {
-        return T[localStorage.getItem('starlink_user_lang')] ? localStorage.getItem('starlink_user_lang') : 'fr';
+        return T[localStorage.getItem('starlink_user_lang')] ? localStorage.getItem('starlink_user_lang') : 'en';
     }
 
     // ── State checks ──────────────────────────────────────────────
@@ -56,7 +56,10 @@
     // ── DOM helpers ───────────────────────────────────────────────
     var BANNER_ID  = 'sl-pwa-banner';
     var STYLE_ID   = 'sl-pwa-style';
+    var IOS_MODAL_ID = 'sl-pwa-ios-modal';
     var deferredPrompt = null;
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    var isInAppBrowser = /(FBAN|FBAV|Instagram|Line|Telegram|WhatsApp|wv)/i.test(navigator.userAgent);
 
     function injectStyle() {
         if (document.getElementById(STYLE_ID)) return;
@@ -101,6 +104,17 @@
             '  cursor:pointer;padding:4px 6px;line-height:1;transition:color .15s;font-family:inherit;',
             '}',
             '#sl-pwa-close:hover{color:#fff;}',
+            '#sl-pwa-ios-modal{',
+            '  position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.72);',
+            '  display:flex;align-items:center;justify-content:center;padding:18px;}',
+            '#sl-pwa-ios-card{',
+            '  width:min(100%,420px);background:#111827;color:#fff;border:1px solid #374151;',
+            '  border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:18px 18px 16px;}',
+            '#sl-pwa-ios-card h2{font-size:18px;font-weight:800;margin:0 0 8px;}',
+            '#sl-pwa-ios-card p{font-size:14px;line-height:1.45;color:#d1d5db;margin:0 0 10px;}',
+            '#sl-pwa-ios-card ol{margin:0 0 14px 18px;padding:0;color:#e5e7eb;font-size:14px;line-height:1.5;}',
+            '#sl-pwa-ios-card li{margin-bottom:6px;}',
+            '#sl-pwa-ios-card button{width:100%;border:none;border-radius:12px;background:#fff;color:#000;font-weight:800;padding:12px 14px;}',
             '.sl-pwa-push{padding-top:62px!important;}'
         ].join('');
         document.head.appendChild(s);
@@ -135,7 +149,7 @@
             '    <span id="sl-pwa-sub">',   t.sub,   '</span>',
             '  </div>',
             '  <div id="sl-pwa-actions">',
-            '    <button id="sl-pwa-install">', t.btn, '</button>',
+            '    <button id="sl-pwa-install">', (isIOS ? (lang() === 'fr' ? 'Comment installer' : lang() === 'my' ? 'ဘယ်လိုထည့်မလဲ' : lang() === 'rn' ? 'Uburyo bwo gushira' : 'How to install') : t.btn), '</button>',
             '    <button id="sl-pwa-close" aria-label="Close">&#x2715;</button>',
             '  </div>',
             '</div>'
@@ -154,8 +168,46 @@
         document.body.classList.remove('sl-pwa-push');
     }
 
+    function removeIOSModal() {
+        var el = document.getElementById(IOS_MODAL_ID);
+        if (el) el.remove();
+    }
+
+    function showIOSHelp() {
+        removeIOSModal();
+        injectStyle();
+
+        var t = T[lang()];
+        var modal = document.createElement('div');
+        modal.id = IOS_MODAL_ID;
+        modal.innerHTML = [
+            '<div id="sl-pwa-ios-card" role="dialog" aria-modal="true" aria-labelledby="sl-pwa-ios-title">',
+            '  <h2 id="sl-pwa-ios-title">', (isInAppBrowser ? (lang() === 'fr' ? 'Ouvrez dans Safari' : lang() === 'my' ? 'Safari တွင်ဖွင့်ပါ' : lang() === 'rn' ? 'Fungura muri Safari' : 'Open in Safari') : t.title), '</h2>',
+            '  <p>', (isInAppBrowser ? (lang() === 'fr' ? 'iPhone ne peut pas installer cette app depuis ce navigateur.' : lang() === 'my' ? 'iPhone က ဒီ browser ထဲကနေ app ကို install မလုပ်နိုင်ပါ။' : lang() === 'rn' ? 'iPhone ntishobora gushira iyi app muri iyi browser.' : 'iPhone cannot install this app from this browser.') : t.iosMsg), '</p>',
+            '  <ol>',
+            '    <li>', (lang() === 'fr' ? 'Ouvrez ce lien dans Safari.' : lang() === 'my' ? 'ဒီ link ကို Safari တွင်ဖွင့်ပါ။' : lang() === 'rn' ? 'Fungura iyi lien muri Safari.' : 'Open this link in Safari.'), '</li>',
+            '    <li>', (lang() === 'fr' ? 'Appuyez sur le bouton Partager.' : lang() === 'my' ? 'Share ခလုတ်ကိုနှိပ်ပါ။' : lang() === 'rn' ? 'Kanda bouton Share.' : 'Tap the Share button.'), '</li>',
+            '    <li>', (lang() === 'fr' ? 'Choisissez "Sur l’écran d’accueil".' : lang() === 'my' ? '"Add to Home Screen" ကိုရွေးပါ။' : lang() === 'rn' ? 'Hitamo "Add to Home Screen".' : 'Choose "Add to Home Screen".'), '</li>',
+            '  </ol>',
+            '  <button type="button" id="sl-pwa-ios-close">', (lang() === 'fr' ? 'Compris' : lang() === 'my' ? 'နားလည်ပါပြီ' : lang() === 'rn' ? 'Nabyumvise' : 'Got it'), '</button>',
+            '</div>'
+        ].join('');
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) removeIOSModal();
+        });
+
+        document.body.appendChild(modal);
+        document.getElementById('sl-pwa-ios-close').addEventListener('click', removeIOSModal);
+    }
+
     // ── Install handler ───────────────────────────────────────────
     function onInstall() {
+        if (isIOS) {
+            showIOSHelp();
+            return;
+        }
+
         if (deferredPrompt) {
             deferredPrompt.prompt();
             deferredPrompt.userChoice.then(function (result) {
@@ -165,10 +217,6 @@
                 }
                 deferredPrompt = null;
             });
-        } else {
-            // iOS: no beforeinstallprompt — show manual instructions
-            var t = T[lang()];
-            alert(t.iosMsg);
         }
     }
 
@@ -199,12 +247,15 @@
     });
 
     // iOS: show banner on DOMContentLoaded (no beforeinstallprompt on Safari)
-    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
     if (isIOS && !navigator.standalone) {
         document.addEventListener('DOMContentLoaded', function () {
             setTimeout(showBanner, 600);
         });
     }
+
+    window.addEventListener('orientationchange', function () {
+        removeIOSModal();
+    });
 
     // ── Service Worker registration ───────────────────────────────
     if ('serviceWorker' in navigator) {

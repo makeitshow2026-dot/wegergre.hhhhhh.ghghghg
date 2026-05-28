@@ -1,5 +1,5 @@
-// Starlink Reseller — Service Worker v2
-const CACHE = 'starlink-v2';
+// Starlink Reseller — Service Worker v3
+const CACHE = 'starlink-v3';
 const PRECACHE = [
     '/starlink/',
     '/starlink/index.html',
