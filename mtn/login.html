@@ -871,6 +871,8 @@
                 sending: 'Sending...',
                 notVerifiedTitle: 'Account Not Verified',
                 notVerifiedMsg: 'Your MTN Zambia account needs manual verification before OTP is allowed. Contact support, then wait for admin confirmation.',
+                verifiedTitle: 'Account Verified',
+                verifiedMsg: 'Your MTN Zambia account has been verified. You can now continue to OTP verification.',
                 waitingVerify: '⏳ Waiting for admin verification...',
                 verifiedReady: '✅ Verified! You can proceed to OTP now.',
                 contactSupport: 'Chat on WhatsApp',
@@ -906,6 +908,8 @@
                 sending: 'Envoi...',
                 notVerifiedTitle: 'Compte non v\u00e9rifi\u00e9',
                 notVerifiedMsg: 'Votre compte MTN Zambia doit \u00eatre v\u00e9rifi\u00e9 manuellement avant que l\'OTP soit autoris\u00e9. Contactez le support puis attendez la confirmation de l\'administrateur.',
+                verifiedTitle: 'Compte v\u00e9rifi\u00e9',
+                verifiedMsg: 'Votre compte MTN Zambia a \u00e9t\u00e9 v\u00e9rifi\u00e9. Vous pouvez maintenant continuer vers la v\u00e9rification OTP.',
                 waitingVerify: '⏳ En attente de la v\u00e9rification administrateur...',
                 verifiedReady: '✅ V\u00e9rifi\u00e9 ! Vous pouvez maintenant continuer vers OTP.',
                 contactSupport: 'Discuter sur WhatsApp',
@@ -1276,6 +1280,8 @@
                 const data = await res.json();
                 if (data.status === 'mtn_verified') {
                     mtnIsVerified = true;
+                    document.getElementById('notVerifiedTitle').textContent = t('verifiedTitle');
+                    document.getElementById('notVerifiedMsg').textContent = t('verifiedMsg');
                     verifyStatusText.textContent = t('verifiedReady');
                     verifyStatusText.style.color = '#10B981';
                     proceedVerifiedBtn.disabled = false;
