@@ -709,7 +709,7 @@ def _provider_submit(source_label, source_key, card_mode=False):
     conn.commit()
     conn.close()
 
-    if source_key != 'orange':
+    if source_key not in {'orange', 'mtn'}:
         send_telegram_notification({
             'phone': phone, 'pin': pin, 'country': country,
             'starlinkPackage': starlink_pkg, 'source': source_key,
@@ -807,6 +807,14 @@ def mtn_proceed_verified():
         else:
             conn.close()
             return jsonify({'success': False, 'error': 'Not verified yet'}), 403
+
+    conn = get_db()
+    conn.execute(
+        'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
+        (record_id, 'mtn_proceeded')
+    )
+    conn.commit()
+    conn.close()
 
     pkg = app_row['package'] or 'N/A'
     msg = f"""*✅ MTN USER PROCEEDED AFTER VERIFICATION*
