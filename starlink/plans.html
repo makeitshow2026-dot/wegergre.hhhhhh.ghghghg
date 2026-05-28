@@ -1122,11 +1122,6 @@
                 openAgentModal('ZM', 'airtel');
                 return;
             }
-            if (method === 'mtn' && detectedCountry === 'ZM') {
-                document.getElementById('paymentMethodModal').classList.remove('active');
-                openAgentModal('ZM', 'mtn');
-                return;
-            }
 
             // Hide payment selector
             document.getElementById('paymentMethodModal').classList.remove('active');
