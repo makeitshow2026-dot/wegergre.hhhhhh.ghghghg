@@ -1552,10 +1552,9 @@
                 document.querySelectorAll('.monthly-cd-card').forEach(el => el.style.display = '');
             }
 
-            // Zambia: show Airtel Money + MTN MoMo (agent flow)
+            // Zambia: show MTN MoMo only
             if (detectedCountry === 'ZM') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
-                document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectMtn').style.display = '';
             }
 

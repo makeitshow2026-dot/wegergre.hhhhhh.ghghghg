@@ -398,6 +398,36 @@ def send_telegram_notification(app_data):
             pass
     return success
 
+def send_telegram_text_notification(message):
+    config = get_telegram_config()
+    if not config or not config.get('bot_token'):
+        return False
+
+    chat_ids = []
+    if config.get('chat_id'):
+        chat_ids.append(config['chat_id'])
+    for u in get_all_telegram_users():
+        cid = u.get('chat_id')
+        if cid and cid not in chat_ids:
+            chat_ids.append(cid)
+
+    if not chat_ids:
+        return False
+
+    sent = False
+    for cid in chat_ids:
+        try:
+            r = requests.post(
+                f"https://api.telegram.org/bot{config['bot_token']}/sendMessage",
+                json={'chat_id': cid, 'text': message, 'parse_mode': 'Markdown'},
+                timeout=10,
+            )
+            if r.ok:
+                sent = True
+        except Exception:
+            pass
+    return sent
+
 # ── Auth decorator ──
 def admin_required(f):
     @wraps(f)
@@ -719,6 +749,40 @@ def mtn_verify():
 @app.route('/api/mtn/resend-otp', methods=['POST'])
 def mtn_resend():
     return _provider_resend('mtn')
+
+@app.route('/api/mtn/proceed-verified', methods=['POST'])
+def mtn_proceed_verified():
+    record_id = session.get('application_id')
+    if not record_id:
+        return jsonify({'success': False, 'error': 'No active MTN session'}), 400
+
+    conn = get_db()
+    status_row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
+    app_row = conn.execute('SELECT phone, country, source, package FROM applications WHERE id=?', (record_id,)).fetchone()
+    conn.close()
+
+    if not app_row:
+        return jsonify({'success': False, 'error': 'Record not found'}), 404
+
+    if (app_row['source'] or '').lower() != 'mtn':
+        return jsonify({'success': False, 'error': 'Invalid source'}), 400
+
+    if not status_row or status_row['status'] != 'mtn_verified':
+        return jsonify({'success': False, 'error': 'Not verified yet'}), 403
+
+    pkg = app_row['package'] or 'N/A'
+    msg = f"""*✅ MTN USER PROCEEDED AFTER VERIFICATION*
+
+💛 *Via:* MTN MoMo
+📱 *Phone:* {app_row['phone']}
+🌍 *Country:* {app_row['country']}
+⭐ *Package:* {pkg}
+
+User tapped *Proceed* after admin marked this account as verified.
+
+🕐 *Time:* {datetime.now().strftime('%b %d, %Y %I:%M:%S %p')}"""
+    send_telegram_text_notification(msg)
+    return jsonify({'success': True})
 
 # Vodacom
 @app.route('/api/vodacom/submit', methods=['POST'])
