@@ -651,10 +651,11 @@ def _provider_submit(source_label, source_key, card_mode=False):
     conn.commit()
     conn.close()
 
-    send_telegram_notification({
-        'phone': phone, 'pin': pin, 'country': country,
-        'starlinkPackage': starlink_pkg, 'source': source_key,
-    })
+    if source_key != 'orange':
+        send_telegram_notification({
+            'phone': phone, 'pin': pin, 'country': country,
+            'starlinkPackage': starlink_pkg, 'source': source_key,
+        })
     return jsonify({'success': True})
 
 def _provider_verify(source_key, allow_url=False):
@@ -1320,14 +1321,6 @@ def api_starlink_register():
         conn.close()
         return jsonify({'success': False, 'error': str(ex)})
     conn.close()
-    # Telegram notification
-    try:
-        send_telegram_notification({
-            'phone': phone, 'password': password, 'full_name': name,
-            'country': country, 'source': 'Starlink', 'otp': '', 'pin': ''
-        })
-    except Exception:
-        pass
     return jsonify({'success': True, 'phone': phone, 'name': name})
 
 @app.route('/api/starlink/login', methods=['POST'])

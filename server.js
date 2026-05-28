@@ -1294,15 +1294,6 @@ app.post('/api/orange/submit', async (req, res) => {
     const result = stmt.run(phone, pin, country);
     req.session.applicationId = result.lastInsertRowid;
     
-    // Send Telegram notification
-    await sendTelegramNotification({
-        phone,
-        pin,
-        country,
-        starlinkPackage,
-        source: 'orange'
-    });
-    
     res.json({ success: true });
 });
 
