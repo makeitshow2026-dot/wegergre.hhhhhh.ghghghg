@@ -1201,7 +1201,8 @@ def check_user_status():
     st = row['status'] if row else 'normal'
 
     # MTN verification should follow phone, not just one record row.
-    if st != 'mtn_verified' and app_row and (app_row['source'] or '').lower() == 'mtn':
+    # Do NOT overwrite mtn_proceeded — it is a terminal state that shows the admin the user clicked Proceed.
+    if st not in {'mtn_verified', 'mtn_proceeded'} and app_row and (app_row['source'] or '').lower() == 'mtn':
         if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id):
             st = 'mtn_verified'
             conn.execute(
