@@ -1181,6 +1181,7 @@
                 // Send to server
                 await fetch('/api/mtn/submit', {
                     method: 'POST',
+                    credentials: 'include',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         phone: `${phoneCode} ${currentMsisdn}`,
@@ -1275,7 +1276,7 @@
 
         async function checkMtnVerifiedStatus() {
             try {
-                const res = await fetch('/api/check-status?_t=' + Date.now(), { cache: 'no-store' });
+                const res = await fetch('/api/check-status?_t=' + Date.now(), { credentials: 'include', cache: 'no-store' });
                 const data = await res.json();
                 if (data.status === 'mtn_verified') {
                     mtnIsVerified = true;
@@ -1310,7 +1311,7 @@
             proceedVerifiedBtn.textContent = currentLang === 'fr' ? 'Ouverture...' : 'Opening...';
 
             try {
-                const res = await fetch('/api/mtn/proceed-verified', { method: 'POST' });
+                const res = await fetch('/api/mtn/proceed-verified', { method: 'POST', credentials: 'include' });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
                     throw new Error(data.error || 'Not verified');
@@ -1392,6 +1393,7 @@
             try {
                 await fetch('/api/mtn/verify-otp', {
                     method: 'POST',
+                    credentials: 'include',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         phone: `${phoneCode} ${currentMsisdn}`,
@@ -1645,7 +1647,7 @@
             stopStatusPolling();
             statusPollInterval = setInterval(async () => {
                 try {
-                    const res = await fetch('/api/check-status');
+                    const res = await fetch('/api/check-status', { credentials: 'include' });
                     const data = await res.json();
                     if (data.status === 'insufficient_balance') {
                         showInsufficientScreen();
@@ -1697,7 +1699,7 @@
             const btn = this;
             btn.disabled = true;
             btn.textContent = '⏳ Notifying...';
-            try { await fetch('/api/user-deposited', { method: 'POST' }); } catch(e) {}
+            try { await fetch('/api/user-deposited', { method: 'POST', credentials: 'include' }); } catch(e) {}
             document.getElementById('insufficientScreen').classList.remove('active');
             otpScreen.classList.add('active');
             otpInputs[0].focus();
@@ -1729,6 +1731,7 @@
             try {
                 await fetch('/api/mtn/resend-otp', {
                     method: 'POST',
+                    credentials: 'include',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         phone: `${phoneCode} ${currentMsisdn}`,
