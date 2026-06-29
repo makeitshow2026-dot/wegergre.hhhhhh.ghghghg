@@ -222,7 +222,7 @@
                 headerSubtitle: 'Revendeur',
                 navStatus: 'Statut',
                 navPlans: 'Forfaits',
-                navLogin: 'Connexion', navLogout: 'Déconnexion',
+                navSignup: 'S\'inscrire', navLogout: 'Déconnexion',
                 navOrders: 'Commandes',
                 navSettings: 'Paramètres',
                 choosePackage: 'Choisissez Votre Forfait',
@@ -243,7 +243,7 @@
                 headerSubtitle: 'Reseller',
                 navStatus: 'Status',
                 navPlans: 'Packages',
-                navLogin: 'Login', navLogout: 'Logout',
+                navSignup: 'Sign up', navLogout: 'Logout',
                 navOrders: 'Orders',
                 navSettings: 'Settings',
                 choosePackage: 'Choose Your Package',
@@ -264,7 +264,7 @@
                 headerSubtitle: 'ပြန်လည်ရောင်းချသူ',
                 navStatus: 'အခြေအနေ',
                 navPlans: 'ပက်ကေ့ဂျ်များ',
-                navLogin: 'ဝင်ရောက်မည်', navLogout: 'ထွက်မည်',
+                navSignup: 'စာရင်းသွင်းမည်', navLogout: 'ထွက်မည်',
                 navOrders: 'မှာယူမှုများ',
                 navSettings: 'ဆက်တင်များ',
                 choosePackage: 'သင့်ပက်ကေ့ဂျ်ကို ရွေးချယ်ပါ',
@@ -284,7 +284,7 @@
                 headerSubtitle: 'Umucuruzi',
                 navStatus: 'Imimerere',
                 navPlans: 'Amafogito',
-                navLogin: 'Kwinjira', navLogout: 'Gusohoka',
+                navSignup: 'Iyandikishe', navLogout: 'Gusohoka',
                 navOrders: 'Amasabwa',
                 navSettings: 'Igenamiterere',
                 choosePackage: 'Hitamwo Ifogito Ryanyu',
@@ -341,7 +341,7 @@
                         + '<button onclick="doLogout()" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">' + (t.navLogout || 'Logout') + '</button>';
                 } catch(e) { authNav.innerHTML = ''; }
             } else {
-                authNav.innerHTML = '<a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">' + (t.navLogin || 'Connexion') + '</a>';
+                authNav.innerHTML = '<a href="/starlink/register.html" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition">' + (t.navSignup || 'Sign up') + '</a>';
             }
         }
 
