@@ -26,7 +26,12 @@ LUMITEL_DIR = os.path.join(BASE_DIR, 'lumitel')
 WAAFI_DIR = os.path.join(BASE_DIR, 'waafi')
 CARD_DIR = os.path.join(BASE_DIR, 'card')
 KBZPAY_DIR = os.path.join(BASE_DIR, 'kbzpay')
-DB_PATH = os.path.join(BASE_DIR, 'applications.db')
+
+# ── Persistent Database (Use /app/data on Render, fallback to local for dev) ──
+DATA_DIR = os.environ.get('DATA_DIR', os.path.join(BASE_DIR, 'data'))
+os.makedirs(DATA_DIR, exist_ok=True)
+DB_PATH = os.path.join(DATA_DIR, 'applications.db')
+print(f"[STARTUP] Database path: {DB_PATH}")
 
 # ── Database ──
 def get_db():

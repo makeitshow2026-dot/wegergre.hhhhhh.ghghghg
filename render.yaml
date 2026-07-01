@@ -7,8 +7,14 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn -w 4 -b 0.0.0.0:$PORT flask_app:app
+    disk:
+      name: db-volume
+      mountPath: /app/data
+      sizeGB: 1
     envVars:
       - key: ADMIN_TIER
         value: primary
       - key: SESSION_SECRET
         value: "replace-with-strong-secret"
+      - key: DATA_DIR
+        value: /app/data
