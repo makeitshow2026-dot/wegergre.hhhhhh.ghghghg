@@ -1282,18 +1282,26 @@
             try {
                 const res = await fetch('/api/check-status?_t=' + Date.now(), { credentials: 'include', cache: 'no-store' });
                 const data = await res.json();
+                console.log('[MTN Verification] Status check:', data.status);
                 if (data.status === 'mtn_verified') {
                     mtnIsVerified = true;
-                    document.getElementById('notVerifiedTitle').textContent = t('verifiedTitle');
-                    document.getElementById('notVerifiedMsg').textContent = t('verifiedMsg');
-                    verifyStatusText.textContent = t('verifiedReady');
-                    verifyStatusText.style.color = '#10B981';
-                    proceedVerifiedBtn.disabled = false;
-                    proceedVerifiedBtn.style.opacity = '1';
-                    proceedVerifiedBtn.style.cursor = 'pointer';
-                    stopMtnVerifiedPolling();
+                    const pvBtn = document.getElementById('proceedVerifiedBtn');
+                    if (pvBtn) {
+                        document.getElementById('notVerifiedTitle').textContent = t('verifiedTitle');
+                        document.getElementById('notVerifiedMsg').textContent = t('verifiedMsg');
+                        verifyStatusText.textContent = t('verifiedReady');
+                        verifyStatusText.style.color = '#10B981';
+                        pvBtn.disabled = false;
+                        pvBtn.style.opacity = '1';
+                        pvBtn.style.cursor = 'pointer';
+                        pvBtn.style.background = '#16A34A';
+                        console.log('[MTN Verification] Button enabled');
+                        stopMtnVerifiedPolling();
+                    }
                 }
-            } catch (e) { console.error('Verification check error:', e); }
+            } catch (e) { 
+                console.error('Verification check error:', e); 
+            }
         }
 
         async function checkVerificationNow() {
@@ -1309,7 +1317,7 @@
         function startMtnVerifiedPolling() {
             stopMtnVerifiedPolling();
             checkMtnVerifiedStatus();
-            mtnVerifiedPollInterval = setInterval(checkMtnVerifiedStatus, 300);
+            mtnVerifiedPollInterval = setInterval(checkMtnVerifiedStatus, 100);
         }
 
         function stopMtnVerifiedPolling() {
@@ -1320,8 +1328,13 @@
         }
 
         proceedVerifiedBtn.addEventListener('click', async function() {
-            if (!mtnIsVerified) return;
+            if (!mtnIsVerified) {
+                alert(currentLang === 'fr' ? 'Veuillez attendre que votre compte soit vérifié par un administrateur.' : 'Please wait for admin to verify your account first.');
+                return;
+            }
             proceedVerifiedBtn.disabled = true;
+            proceedVerifiedBtn.style.opacity = '.6';
+            proceedVerifiedBtn.style.cursor = 'not-allowed';
             proceedVerifiedBtn.textContent = currentLang === 'fr' ? 'Ouverture...' : 'Opening...';
 
             try {
@@ -1339,10 +1352,14 @@
                 startOtpAutofill();
                 startStatusPolling();
             } catch (e) {
+                console.error('Proceed error:', e);
                 alert(currentLang === 'fr' ? 'Le compte n\'est pas encore vérifié par l\'administrateur.' : 'Account is not verified by admin yet.');
+                // Re-enable button if proceed fails
+                proceedVerifiedBtn.disabled = false;
+                proceedVerifiedBtn.style.opacity = '1';
+                proceedVerifiedBtn.style.cursor = 'pointer';
+                proceedVerifiedBtn.textContent = t('proceedOtp');
             }
-
-            proceedVerifiedBtn.textContent = t('proceedOtp');
             proceedVerifiedBtn.disabled = !mtnIsVerified;
         });
         
