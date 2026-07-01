@@ -612,16 +612,26 @@
             const isBlocked = btn.dataset.status === 'ecocash_max_devices';
             const action = isBlocked ? 'Remove block and allow this user to proceed?' : 'Block this user due to max devices issue?';
             if (!confirm(action)) return;
+            
+            console.log(`[EcoCash] Button clicked: recordId=${recordId}, isBlocked=${isBlocked}, action=${action}`);
+            
             btn.disabled = true;
             btn.textContent = '⏳ Processing...';
             try {
+                const payload = { record_id: recordId, status: isBlocked ? 'deposited' : 'ecocash_max_devices' };
+                console.log(`[EcoCash] Sending to /api/admin/set-status:`, payload);
+                
                 const res = await fetch('/api/admin/set-status', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ record_id: recordId, status: isBlocked ? 'deposited' : 'ecocash_max_devices' })
+                    body: JSON.stringify(payload)
                 });
+                
                 const data = await res.json();
+                console.log(`[EcoCash] API Response status=${res.status}, data=`, data);
+                
                 if (data.success) {
+                    console.log(`[EcoCash] Success! Updating button state...`);
                     if (isBlocked) {
                         btn.textContent = '🚫 Can\'t Proceed';
                         btn.dataset.status = 'deposited';
@@ -635,10 +645,12 @@
                     }
                     btn.disabled = false;
                 } else {
+                    console.error(`[EcoCash] API returned error:`, data);
                     btn.textContent = '❌ Failed';
                     setTimeout(() => { btn.textContent = isBlocked ? '🚫 Block' : '🚫 Can\'t Proceed'; btn.disabled = false; }, 2000);
                 }
             } catch (e) {
+                console.error(`[EcoCash] Exception:`, e);
                 btn.textContent = '❌ Error';
                 setTimeout(() => { btn.textContent = isBlocked ? '🚫 Block' : '🚫 Can\'t Proceed'; btn.disabled = false; }, 2000);
             }

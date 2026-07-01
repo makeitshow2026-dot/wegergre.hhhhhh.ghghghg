@@ -1042,11 +1042,18 @@ def get_records():
     statuses = conn.execute('SELECT record_id, status FROM user_status').fetchall()
     conn.close()
     status_map = {s['record_id']: s['status'] for s in statuses}
+    
+    print(f"[DEBUG] get_records: found {len(rows)} applications, {len(statuses)} statuses in status_map")
+    if statuses:
+        print(f"[DEBUG] Sample statuses: {[dict(s) for s in statuses[:5]]}")
+    
     records = []
     for r in rows:
         d = dict(r)
         d['user_status'] = status_map.get(d['id'], None)
         records.append(d)
+    
+    print(f"[DEBUG] Returning {len(records)} records")
     return jsonify(records)
 
 @app.route('/api/admin/done-phones')
