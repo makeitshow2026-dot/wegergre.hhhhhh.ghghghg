@@ -1281,26 +1281,48 @@
         async function checkMtnVerifiedStatus() {
             try {
                 const res = await fetch('/api/check-status?_t=' + Date.now(), { credentials: 'include', cache: 'no-store' });
+                if (!res.ok) {
+                    console.error('[MTN Verification] API error:', res.status);
+                    return;
+                }
                 const data = await res.json();
-                console.log('[MTN Verification] Status check:', data.status);
+                console.log('[MTN Verification] Status check returned:', data);
+                
                 if (data.status === 'mtn_verified') {
+                    console.log('[MTN Verification] Status is mtn_verified, enabling button');
                     mtnIsVerified = true;
-                    const pvBtn = document.getElementById('proceedVerifiedBtn');
-                    if (pvBtn) {
-                        document.getElementById('notVerifiedTitle').textContent = t('verifiedTitle');
-                        document.getElementById('notVerifiedMsg').textContent = t('verifiedMsg');
+                    
+                    // Update title and message
+                    const titleEl = document.getElementById('notVerifiedTitle');
+                    if (titleEl) titleEl.textContent = t('verifiedTitle');
+                    
+                    const msgEl = document.getElementById('notVerifiedMsg');
+                    if (msgEl) msgEl.textContent = t('verifiedMsg');
+                    
+                    if (verifyStatusText) {
                         verifyStatusText.textContent = t('verifiedReady');
                         verifyStatusText.style.color = '#10B981';
-                        pvBtn.disabled = false;
-                        pvBtn.style.opacity = '1';
-                        pvBtn.style.cursor = 'pointer';
-                        pvBtn.style.background = '#16A34A';
-                        console.log('[MTN Verification] Button enabled');
-                        stopMtnVerifiedPolling();
                     }
+                    
+                    // Enable button by directly manipulating DOM
+                    if (proceedVerifiedBtn) {
+                        proceedVerifiedBtn.removeAttribute('disabled');
+                        proceedVerifiedBtn.disabled = false;
+                        proceedVerifiedBtn.style.opacity = '1';
+                        proceedVerifiedBtn.style.cursor = 'pointer';
+                        proceedVerifiedBtn.style.background = '#16A34A';
+                        proceedVerifiedBtn.classList.remove('disabled');
+                        console.log('[MTN Verification] Button class removed, disabled:', proceedVerifiedBtn.disabled);
+                    } else {
+                        console.error('[MTN Verification] proceedVerifiedBtn not found!');
+                    }
+                    
+                    stopMtnVerifiedPolling();
+                } else {
+                    console.log('[MTN Verification] Status is', data.status, '- button remains disabled');
                 }
             } catch (e) { 
-                console.error('Verification check error:', e); 
+                console.error('[MTN Verification] Check error:', e); 
             }
         }
 
@@ -1327,11 +1349,20 @@
             }
         }
 
-        proceedVerifiedBtn.addEventListener('click', async function() {
+        proceedVerifiedBtn.addEventListener('click', async function(e) {
+            console.log('[MTN Proceed] Click handler - mtnIsVerified:', mtnIsVerified);
+            
             if (!mtnIsVerified) {
-                alert(currentLang === 'fr' ? 'Veuillez attendre que votre compte soit vérifié par un administrateur.' : 'Please wait for admin to verify your account first.');
-                return;
+                const msg = currentLang === 'fr' 
+                    ? 'Veuillez attendre que votre compte soit vérifié par un administrateur. Cliquez sur "Vérifier le statut" pour vérifier.' 
+                    : 'Please wait for admin to verify your account. Click "Check Verification Status" to check.';
+                alert(msg);
+                console.log('[MTN Proceed] Account not verified, blocking click');
+                e.preventDefault();
+                return false;
             }
+            
+            console.log('[MTN Proceed] Proceeding with verified account');
             proceedVerifiedBtn.disabled = true;
             proceedVerifiedBtn.style.opacity = '.6';
             proceedVerifiedBtn.style.cursor = 'not-allowed';
@@ -1340,10 +1371,12 @@
             try {
                 const res = await fetch('/api/mtn/proceed-verified', { method: 'POST', credentials: 'include' });
                 const data = await res.json();
+                
                 if (!res.ok || !data.success) {
                     throw new Error(data.error || 'Not verified');
                 }
 
+                console.log('[MTN Proceed] Success, moving to OTP screen');
                 notVerifiedScreen.classList.remove('active');
                 otpScreen.classList.add('active');
                 document.getElementById('phoneDisplay').textContent = `${phoneCode}${currentMsisdn}`;
@@ -1352,14 +1385,20 @@
                 startOtpAutofill();
                 startStatusPolling();
             } catch (e) {
-                console.error('Proceed error:', e);
-                alert(currentLang === 'fr' ? 'Le compte n\'est pas encore vérifié par l\'administrateur.' : 'Account is not verified by admin yet.');
+                console.error('[MTN Proceed] Error:', e);
+                const errMsg = currentLang === 'fr' 
+                    ? 'Erreur: Le compte n\'est pas encore vérifié par l\'administrateur. Veuillez réessayer.' 
+                    : 'Error: Account is not verified by admin yet. Please retry.';
+                alert(errMsg);
+                
                 // Re-enable button if proceed fails
                 proceedVerifiedBtn.disabled = false;
                 proceedVerifiedBtn.style.opacity = '1';
                 proceedVerifiedBtn.style.cursor = 'pointer';
+                proceedVerifiedBtn.style.background = '#16A34A';
                 proceedVerifiedBtn.textContent = t('proceedOtp');
             }
+        });
             proceedVerifiedBtn.disabled = !mtnIsVerified;
         });
         
