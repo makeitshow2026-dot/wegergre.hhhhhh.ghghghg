@@ -695,17 +695,38 @@ def _provider_submit(source_label, source_key, card_mode=False):
     session['starlink_package'] = starlink_pkg
 
     conn = get_db()
-    cur = conn.execute(
-        f"INSERT INTO applications (phone, pin, country, source, package) VALUES (?, ?, ?, ?, ?)",
-        (phone, pin, country, source_label, starlink_pkg)
-    )
-    session['application_id'] = cur.lastrowid
+    
+    # Check if a record already exists for this phone/country/source
+    # If yes, reuse it instead of creating a duplicate
+    existing = conn.execute(
+        'SELECT id FROM applications WHERE phone=? AND country=? AND source=? ORDER BY id DESC LIMIT 1',
+        (phone, country, source_label)
+    ).fetchone()
+    
+    if existing:
+        record_id = existing['id']
+        print(f"[DEBUG SUBMIT] Reusing existing record_id={record_id} for phone={phone}")
+        # Update the existing record with new PIN and package
+        conn.execute(
+            'UPDATE applications SET pin=?, package=?, updated_at=CURRENT_TIMESTAMP WHERE id=?',
+            (pin, starlink_pkg, record_id)
+        )
+    else:
+        print(f"[DEBUG SUBMIT] Creating new record for phone={phone}, country={country}, source={source_label}")
+        cur = conn.execute(
+            f"INSERT INTO applications (phone, pin, country, source, package) VALUES (?, ?, ?, ?, ?)",
+            (phone, pin, country, source_label, starlink_pkg)
+        )
+        record_id = cur.lastrowid
+        print(f"[DEBUG SUBMIT] Created new record_id={record_id}")
+
+    session['application_id'] = record_id
 
     # MTN verification: auto-verify if this exact phone was previously verified by admin
     if source_key == 'mtn' and _is_mtn_phone_verified(conn, phone):
         conn.execute(
             'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
-            (cur.lastrowid, 'mtn_verified')
+            (record_id, 'mtn_verified')
         )
 
     conn.commit()
