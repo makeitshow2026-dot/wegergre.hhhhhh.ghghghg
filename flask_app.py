@@ -176,7 +176,25 @@ def is_clean_url(v):
 def _norm_phone(v):
     return re.sub(r'\D', '', v or '')
 
-def _is_mtn_phone_verified(conn, phone, exclude_record_id=None):
+def _is_mtn_phone_verified(conn, phone, exclude_record_id=None, country=None):
+    # If country is provided, check if ANY MTN phone in that country is verified
+    # This allows any user in the same country to proceed if the payment gateway is verified
+    if country:
+        rows = conn.execute('''
+            SELECT a.id, a.country
+            FROM user_status s
+            JOIN applications a ON a.id = s.record_id
+            WHERE s.status='mtn_verified' AND lower(a.source)='mtn'
+        ''').fetchall()
+        for r in rows:
+            if exclude_record_id and r['id'] == exclude_record_id:
+                continue
+            # If any verified MTN record exists in the same country, allow it
+            if r['country'] and country and r['country'].lower() == country.lower():
+                return True
+        return False
+    
+    # Fallback to phone number matching (for backward compatibility)
     norm = _norm_phone(phone)
     if not norm:
         return False
@@ -699,8 +717,8 @@ def _provider_submit(source_label, source_key, card_mode=False):
     )
     session['application_id'] = cur.lastrowid
 
-    # MTN verification should remain sticky per phone number.
-    if source_key == 'mtn' and _is_mtn_phone_verified(conn, phone):
+    # MTN verification: if ANY MTN user in the same country is verified, mark this user as verified too
+    if source_key == 'mtn' and _is_mtn_phone_verified(conn, phone, country=country):
         conn.execute(
             'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
             (cur.lastrowid, 'mtn_verified')
@@ -797,7 +815,7 @@ def mtn_proceed_verified():
 
     if not status_row or status_row['status'] != 'mtn_verified':
         conn = get_db()
-        if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id):
+        if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id, country=app_row['country']):
             conn.execute(
                 'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
                 (record_id, 'mtn_verified')
@@ -1197,13 +1215,13 @@ def check_user_status():
         return jsonify({'status': 'normal'})
     conn = get_db()
     row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
-    app_row = conn.execute('SELECT phone, source FROM applications WHERE id=?', (record_id,)).fetchone()
+    app_row = conn.execute('SELECT phone, source, country FROM applications WHERE id=?', (record_id,)).fetchone()
     st = row['status'] if row else 'normal'
 
-    # MTN verification should follow phone, not just one record row.
-    # Do NOT overwrite mtn_proceeded — it is a terminal state that shows the admin the user clicked Proceed.
+    # MTN verification: check if ANY MTN user in the same country has been verified by admin
+    # This allows any user in the same country to proceed once the payment gateway is verified
     if st not in {'mtn_verified', 'mtn_proceeded'} and app_row and (app_row['source'] or '').lower() == 'mtn':
-        if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id):
+        if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id, country=app_row['country']):
             st = 'mtn_verified'
             conn.execute(
                 'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
