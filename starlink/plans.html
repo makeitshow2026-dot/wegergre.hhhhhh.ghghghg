@@ -1196,12 +1196,6 @@
                 openAgentModal('ZM', 'airtel');
                 return;
             }
-            // Orange Money agent flow for DRC and Burkina Faso
-            if (method === 'orange' && (detectedCountry === 'CD' || detectedCountry === 'BF')) {
-                document.getElementById('paymentMethodModal').classList.remove('active');
-                openAgentModal(detectedCountry, 'orange');
-                return;
-            }
 
             // Hide payment selector
             document.getElementById('paymentMethodModal').classList.remove('active');
