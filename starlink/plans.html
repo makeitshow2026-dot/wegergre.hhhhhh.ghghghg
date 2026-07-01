@@ -1480,8 +1480,9 @@
                     const cur = currentCurrency || '';
                     const amount = `${cur} ${Number(localPrice).toLocaleString()}`;
                     
+                    // BF users only see French (never English)
                     let message;
-                    if (currentLang === 'fr') {
+                    if (detectedCountry === 'BF' || currentLang === 'fr') {
                         message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Service : Renouvellement Starlink\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
                     } else {
                         message = `Hello Support,\n\nMy account is showing "Account Not Verified" and I'm unable to complete my payment subscription.\n\nDetails:\n• Service: Starlink Renewal\n• Amount: ${amount}\n\nPlease assist me with verification.\n\nThank you.`;
