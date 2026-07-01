@@ -672,6 +672,8 @@
         const TD_ORIGINAL_PRICES   = { 30000: 2100,  50000: 3500,  75000: 7000,  100000: 14000, 150000: 35000,  250000: 70000  };
         const CD_PRICES  = { 30000: 11000, 50000: 15000, 75000: 20000 };
         const CD_ORIGINAL_PRICES = { 30000: 15000, 50000: 20000, 75000: 28000 };
+        const ZW_PRICES          = { 30000: 0.5,   50000: 0.75,  75000: 1.0,   100000: 1.5,   150000: 2.0,    250000: 3.0   };
+        const ZW_ORIGINAL_PRICES  = { 30000: 1.0,   50000: 1.5,   75000: 2.0,   100000: 3.0,   150000: 4.0,    250000: 6.0   };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -708,7 +710,7 @@
             'SS': { name: 'South Sudan', lang: 'en', currency: 'SSP', rate: 0.046 },
             'SO': { name: 'Somalia', lang: 'en', currency: 'SOS', rate: 0.204 },
             'ER': { name: 'Eritrea', lang: 'en', currency: 'ERN', rate: 0.00536 },
-            'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036 },
+            'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036, prices: ZW_PRICES, originalPrices: ZW_ORIGINAL_PRICES },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 },
             'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE', rate: 0.008, prices: SLE_PRICES, originalPrices: SLE_ORIGINAL_PRICES },
             'LR': { name: 'Liberia', lang: 'en', currency: 'LRD', rate: 0.068, prices: LRD_PRICES, originalPrices: LRD_ORIGINAL_PRICES },
