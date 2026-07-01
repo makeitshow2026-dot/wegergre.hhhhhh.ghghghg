@@ -1196,6 +1196,12 @@
                 openAgentModal('ZM', 'airtel');
                 return;
             }
+            // WhatsApp contact flow for Orange Money in DRC and Burkina Faso
+            if (method === 'orange' && (detectedCountry === 'CD' || detectedCountry === 'BF')) {
+                document.getElementById('paymentMethodModal').classList.remove('active');
+                showWhatsAppContact('orange');
+                return;
+            }
 
             // Hide payment selector
             document.getElementById('paymentMethodModal').classList.remove('active');
@@ -1451,6 +1457,33 @@
             document.getElementById('agentPaymentModal').style.display = 'none';
             document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
             selectedPackage = null;
+        }
+
+        function showWhatsAppContact(provider) {
+            const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
+            const config = COUNTRY_CONFIG[detectedCountry];
+            const priceOverrides = config?.prices;
+            const localPrice = (priceOverrides && priceOverrides[cdfPrice] !== undefined) ? priceOverrides[cdfPrice] : Math.round(cdfPrice * currentRate);
+            
+            const t = translations[currentLang] || translations.fr;
+            const countryName = config.name;
+            const packageName = selectedPackage || 'Starlink Package';
+            
+            // WhatsApp message text
+            const msgText = currentLang === 'fr' 
+                ? `Bonjour, je souhaite acheter un forfait ${packageName} de Starlink (${localPrice} ${currentCurrency}) via Orange Money.`
+                : `Hi, I would like to purchase a Starlink ${packageName} package (${localPrice} ${currentCurrency}) via Orange Money.`;
+            
+            // WhatsApp support number (use your support number here)
+            const whatsappNumber = '263773123456'; // Format: country code + number without + or spaces
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msgText)}`;
+            
+            // Show alert and redirect to WhatsApp
+            alert(currentLang === 'fr' 
+                ? `Cliquez OK pour contacter notre support via WhatsApp pour ${provider.toUpperCase()} Money` 
+                : `Click OK to contact our support via WhatsApp for ${provider.toUpperCase()} Money`);
+            
+            window.open(whatsappUrl, '_blank');
         }
 
         async function agFindAgent() {
