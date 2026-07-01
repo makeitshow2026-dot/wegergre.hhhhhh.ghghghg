@@ -1553,6 +1553,12 @@
                 document.getElementById('selectMtn').style.display = '';
             }
 
+            // Zimbabwe: show EcoCash only
+            if (detectedCountry === 'ZW') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectEcocash').style.display = '';
+            }
+
             // Burundi: show Lumitel only
             if (detectedCountry === 'BI') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
