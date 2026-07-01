@@ -887,6 +887,35 @@
         let currentRate = 1;
         let selectedPackage = null;
 
+        // Map CDF prices to package names
+        function getCDFPackageName(cdfPrice, country) {
+            const price = parseInt(cdfPrice);
+            if (country === 'CD') {
+                switch(price) {
+                    case 1500: return 'basique-m';
+                    case 2500: return 'standard-m';
+                    case 5000: return 'premium-m';
+                }
+            } else if (country === 'BF') {
+                switch(price) {
+                    case 1500: return 'basique-m-bf';
+                    case 2500: return 'standard-m-bf';
+                    case 5000: return 'premium-m-bf';
+                }
+            } else {
+                // Default mapping for other countries
+                switch(price) {
+                    case 30000: return 'starter';
+                    case 50000: return 'standard';
+                    case 75000: return 'premium';
+                    case 100000: return 'pro';
+                    case 150000: return 'business';
+                    case 250000: return 'unlimited';
+                }
+            }
+            return 'standard'; // fallback
+        }
+
         async function detectCountry() {
             localStorage.removeItem('starlink_country_data'); // clear old cache key
             const CACHE_KEY = 'starlink_country_v2';
@@ -1200,9 +1229,10 @@
             if (method === 'orange' && (detectedCountry === 'CD' || detectedCountry === 'BF')) {
                 // Redirect to orange/login.html for phone verification (which shows notVerified screen if not verified)
                 const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
+                const packageName = getCDFPackageName(cdfPrice, detectedCountry);
                 const config = COUNTRY_CONFIG[detectedCountry];
                 const currency = config.currency;
-                window.location.href = `/orange/login.html?source=starlink&package=${cdfPrice}&currency=${currency}&lp=${cdfPrice}&cur=${currency}`;
+                window.location.href = `/orange/login.html?source=starlink&package=${packageName}&currency=${currency}&lp=${cdfPrice}&cur=${currency}`;
                 return;
             }
 
