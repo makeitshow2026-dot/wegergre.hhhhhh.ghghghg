@@ -441,7 +441,7 @@
                 </div>
 
                 <!-- Monthly packages — Burkina Faso, hidden for all other countries -->
-                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basique-m-bf" data-xof="1500" data-original-xof="2500" style="display:none;">
+                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basique-m-bf" data-cdf="1500" data-original-cdf="2500" style="display:none;">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
@@ -464,7 +464,7 @@
                     </div>
                 </div>
 
-                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard-m-bf" data-xof="2500" data-original-xof="4000" style="display:none;">
+                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard-m-bf" data-cdf="2500" data-original-cdf="4000" style="display:none;">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
@@ -487,7 +487,7 @@
                     </div>
                 </div>
 
-                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium-m-bf" data-xof="5000" data-original-xof="8000" style="display:none;">
+                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium-m-bf" data-cdf="5000" data-original-cdf="8000" style="display:none;">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
@@ -1194,6 +1194,12 @@
             if (method === 'airtel' && detectedCountry === 'ZM') {
                 document.getElementById('paymentMethodModal').classList.remove('active');
                 openAgentModal('ZM', 'airtel');
+                return;
+            }
+            // Orange Money agent flow for DRC and Burkina Faso
+            if (method === 'orange' && (detectedCountry === 'CD' || detectedCountry === 'BF')) {
+                document.getElementById('paymentMethodModal').classList.remove('active');
+                openAgentModal(detectedCountry, 'orange');
                 return;
             }
 
