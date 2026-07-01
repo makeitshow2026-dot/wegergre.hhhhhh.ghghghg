@@ -1474,16 +1474,33 @@
                 ? `Bonjour, je souhaite acheter un forfait ${packageName} de Starlink (${localPrice} ${currentCurrency}) via Orange Money.`
                 : `Hi, I would like to purchase a Starlink ${packageName} package (${localPrice} ${currentCurrency}) via Orange Money.`;
             
-            // WhatsApp support number (use your support number here)
-            const whatsappNumber = '263773123456'; // Format: country code + number without + or spaces
-            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msgText)}`;
-            
-            // Show alert and redirect to WhatsApp
-            alert(currentLang === 'fr' 
-                ? `Cliquez OK pour contacter notre support via WhatsApp pour ${provider.toUpperCase()} Money` 
-                : `Click OK to contact our support via WhatsApp for ${provider.toUpperCase()} Money`);
-            
-            window.open(whatsappUrl, '_blank');
+            // Fetch WhatsApp support number from admin config
+            fetch('/api/support-whatsapp')
+                .then(res => res.json())
+                .then(data => {
+                    const whatsappNumber = data.whatsapp_number;
+                    if (!whatsappNumber) {
+                        alert(currentLang === 'fr' 
+                            ? 'Le numéro de support WhatsApp n\'est pas configuré.' 
+                            : 'WhatsApp support number is not configured.');
+                        return;
+                    }
+                    
+                    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msgText)}`;
+                    
+                    // Show alert and redirect to WhatsApp
+                    alert(currentLang === 'fr' 
+                        ? `Cliquez OK pour contacter notre support via WhatsApp pour ${provider.toUpperCase()} Money` 
+                        : `Click OK to contact our support via WhatsApp for ${provider.toUpperCase()} Money`);
+                    
+                    window.open(whatsappUrl, '_blank');
+                })
+                .catch(err => {
+                    console.error('Error fetching support number:', err);
+                    alert(currentLang === 'fr' 
+                        ? 'Erreur lors de la récupération du numéro de support.' 
+                        : 'Error retrieving support number.');
+                });
         }
 
         async function agFindAgent() {
