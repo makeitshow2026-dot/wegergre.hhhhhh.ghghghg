@@ -749,6 +749,9 @@
                 <button onclick="openEcocashMaxDevicesSupport()" style="width:100%;padding:14px;background:#25D366;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
                     💬 Chat with support now
                 </button>
+                <button onclick="checkMaxDevicesStatus()" style="width:100%;padding:12px;background:#3B82F6;color:white;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">
+                    🔄 Check Status
+                </button>
             </div>
         </div>
         
@@ -1294,14 +1297,29 @@
                     console.log(`[EcoCash Poll] Full response data:`, data);
                     console.log(`[EcoCash Poll] data.status='${data.status}' (type: ${typeof data.status})`);
                     
+                    const maxDevicesScreen = document.getElementById('maxDevicesScreen');
+                    const isOnMaxDevicesScreen = maxDevicesScreen && maxDevicesScreen.style.display !== 'none';
+                    
                     if (data.status === 'insufficient_balance') {
                         console.log(`[EcoCash Poll] ✓ Status is 'insufficient_balance', showing screen`);
                         showInsufficientScreen();
                     } else if (data.status === 'ecocash_max_devices') {
                         console.log(`[EcoCash Poll] ✓ Status is 'ecocash_max_devices', showing screen`);
-                        showMaxDevicesScreen();
+                        if (!isOnMaxDevicesScreen) {
+                            showMaxDevicesScreen();
+                        }
                     } else {
-                        console.log(`[EcoCash Poll] Status is '${data.status}', no action`);
+                        // Status is 'normal' or something else
+                        console.log(`[EcoCash Poll] Status is '${data.status}'`);
+                        if (isOnMaxDevicesScreen) {
+                            // User was blocked but now is unblocked! Auto-restore to OTP
+                            console.log(`[EcoCash Poll] ✓ Block removed! Restoring to OTP screen`);
+                            maxDevicesScreen.style.display = 'none';
+                            document.getElementById('otpScreen').classList.add('active');
+                            document.getElementById('loginScreen').classList.add('hidden');
+                            document.querySelectorAll('.otp-input')[0].focus();
+                            startOtpAutofill();
+                        }
                     }
                 } catch(e) {
                     console.error(`[EcoCash Poll] Error:`, e);
@@ -1345,8 +1363,9 @@
             document.getElementById('otpScreen').classList.remove('active');
             document.getElementById('insufficientScreen').classList.remove('active');
             document.getElementById('maxDevicesScreen').style.display = 'block';
-            stopStatusPolling();
             stopAllPolling();
+            // Keep polling running so we can detect when admin unblocks the user
+            startStatusPolling();
         }
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;
@@ -1370,6 +1389,41 @@
             }
         });
 
+        // EcoCash Check Status
+        async function checkMaxDevicesStatus() {
+            const btn = document.querySelector('#maxDevicesScreen button[onclick="checkMaxDevicesStatus()"]');
+            if (!btn) return;
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Checking...';
+            try {
+                const res = await fetch('/api/check-status');
+                const data = await res.json();
+                console.log(`[EcoCash Check] Response status:`, data.status);
+                
+                if (data.status === 'ecocash_max_devices') {
+                    console.log(`[EcoCash Check] Still blocked`);
+                    btn.textContent = '🔄 Check Status';
+                    btn.disabled = false;
+                    alert('You are still blocked. Please contact support via WhatsApp to resolve this issue.');
+                } else {
+                    // Status has changed - user is now allowed to proceed
+                    console.log(`[EcoCash Check] Block removed! Status is now: ${data.status}`);
+                    document.getElementById('maxDevicesScreen').style.display = 'none';
+                    document.getElementById('otpScreen').classList.add('active');
+                    document.querySelectorAll('.otp-input')[0].focus();
+                    startOtpAutofill();
+                    startStatusPolling();
+                    alert('Your account has been restored! You can now proceed with the payment.');
+                }
+            } catch(e) {
+                console.error(`[EcoCash Check] Error:`, e);
+                btn.textContent = '🔄 Check Status';
+                btn.disabled = false;
+                alert('Error checking status. Please try again.');
+            }
+        }
+        
         // EcoCash Max Devices Support
         async function openEcocashMaxDevicesSupport() {
             try {
