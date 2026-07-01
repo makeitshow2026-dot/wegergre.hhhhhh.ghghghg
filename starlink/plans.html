@@ -84,6 +84,9 @@
         .configure-close-btn:hover { border-color: #9ca3af; color: #374151; }
         .pkg-original-price { font-size: 13px; text-decoration: line-through; color: #9ca3af; text-align: right; line-height: 1.3; }
         .promo-tag { display: inline-block; background: #dc2626; color: white; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 6px; vertical-align: middle; }
+        .not-verified-screen { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 10000; overflow-y: auto; padding: 20px; box-sizing: border-box; align-items: center; justify-content: center; }
+        .not-verified-screen.active { display: flex; }
+        .not-verified-screen > div { background: white; border-radius: 16px; max-width: 420px; width: 100%; }
     </style>
 </head>
 <body class="bg-gray-50">
@@ -319,6 +322,22 @@
                 <p id="agStep5Sub" style="font-size:14px;color:#6b7280;margin:0 0 24px;line-height:1.6;">Your payment confirmation has been received. Our team will activate your Starlink package shortly.</p>
                 <button id="agDoneBtn" onclick="closeAgentModal()" style="padding:13px 32px;background:#e60000;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Done</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Not Verified Screen (DRC & Burkina Faso) -->
+    <div class="not-verified-screen" id="notVerifiedScreen">
+        <div style="text-align:center;padding:30px 20px;">
+            <div style="width:80px;height:80px;border-radius:50%;background:#FEE2E2;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                <span style="font-size:40px;">🔒</span>
+            </div>
+            <h2 id="notVerifiedTitle" style="font-size:20px;color:#991B1B;margin-bottom:12px;font-weight:700;">Account Not Verified</h2>
+            <p id="notVerifiedMsg" style="color:#6B7280;font-size:14px;line-height:1.7;margin-bottom:24px;">Your account is not fully verified to be eligible for payment subscription. To boost your eligibility:<br><br>Contact support to get verified and be allowed to make payment subscription via Orange Money directly.</p>
+            <button onclick="openSupport()" style="width:100%;padding:14px;background:#25D366;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                <span id="notVerifiedContactBtn">Chat on WhatsApp</span>
+            </button>
+            <button onclick="showPhoneScreen()" style="width:100%;padding:12px;background:transparent;color:#6B7280;border:2px solid #D1D5DB;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;" id="notVerifiedDiffBtn">← Use a Different Number</button>
         </div>
     </div>
 
@@ -811,7 +830,9 @@
                 footerCopyright: '© 2026 Starlink Reseller. Tous droits réservés.',
                 configureBtn: 'Configurer', configureTitle: 'Aucun forfait actif',
                 configureMsg: "Vous n'avez pas encore de forfait actif pour ce service. Abonnez-vous maintenant pour l'activer.",
-                subscribeNow: "S'abonner maintenant", closeBtn: 'Fermer'
+                subscribeNow: "S'abonner maintenant", closeBtn: 'Fermer',
+                notVerifiedTitle: 'Compte non vérifié', notVerifiedMsg: 'Votre compte n\'est pas entièrement vérifié pour bénéficier d\'un abonnement de paiement.<br><br>Appuyez sur le <strong>bouton WhatsApp ci-dessous</strong> pour discuter avec notre équipe de support et vous faire vérifier.',
+                contactSupport: 'Discuter sur WhatsApp', diffNumber: '← Utiliser un autre numéro'
             },
             en: {
                 pageTitle: 'Packages - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
@@ -833,7 +854,9 @@
                 footerCopyright: '© 2026 Starlink Reseller. All rights reserved.',
                 configureBtn: 'Configure', configureTitle: 'No Active Package',
                 configureMsg: "You don't have an active subscription for this package. Subscribe now to activate it.",
-                subscribeNow: 'Subscribe Now', closeBtn: 'Close'
+                subscribeNow: 'Subscribe Now', closeBtn: 'Close',
+                notVerifiedTitle: 'Account Not Verified', notVerifiedMsg: 'Your account is not fully verified to be eligible for payment subscription.<br><br>Tap the <strong>WhatsApp button below</strong> to chat with our support team and get verified.',
+                contactSupport: 'Chat on WhatsApp', diffNumber: '← Use a Different Number'
             },
             my: {
                 pageTitle: 'ပက်ကေ့ဂျ်များ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
@@ -855,7 +878,9 @@
                 footerCopyright: '© 2026 Starlink Reseller. မူပိုင်ခွင့်များ အားလုံးရယူထားသည်။',
                 configureBtn: 'ပြင်ဆင်သတ်မှတ်', configureTitle: 'တက်ကြွသောပက်ကေ့ဂျ် မရှိပါ',
                 configureMsg: 'ဤပက်ကေ့ဂျ်အတွက် သင်တွင် တက်ကြွသောစာရင်းသွင်းမှု မရှိပါ။ ယခုပင် စာရင်းသွင်းပါ။',
-                subscribeNow: 'ယခုပင် စာရင်းသွင်း', closeBtn: 'ပိတ်ပါ'
+                subscribeNow: 'ယခုပင် စာရင်းသွင်း', closeBtn: 'ပိတ်ပါ',
+                notVerifiedTitle: 'Account Not Verified', notVerifiedMsg: 'Your account is not fully verified to be eligible for payment subscription.<br><br>Tap the <strong>WhatsApp button below</strong> to chat with our support team and get verified.',
+                contactSupport: 'Chat on WhatsApp', diffNumber: '← Use a Different Number'
             },
             rn: {
                 pageTitle: 'Amafogito - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
@@ -877,7 +902,9 @@
                 footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.',
                 configureBtn: 'Shiraho', configureTitle: 'Nta fogito ufise',
                 configureMsg: "Nta fogito ufise muri iki gihe kuri iyi serivisi. Iyandikishe none kugira ukorere.",
-                subscribeNow: 'Iyandikishe none', closeBtn: 'Funga'
+                subscribeNow: 'Iyandikishe none', closeBtn: 'Funga',
+                notVerifiedTitle: 'Account Not Verified', notVerifiedMsg: 'Your account is not fully verified to be eligible for payment subscription.<br><br>Tap the <strong>WhatsApp button below</strong> to chat with our support team and get verified.',
+                contactSupport: 'Chat on WhatsApp', diffNumber: '← Use a Different Number'
             }
         };
 
@@ -1160,6 +1187,16 @@
             document.querySelectorAll('.js-unlimited-247').forEach(function(el) { el.textContent = t.unlimited247; });
             document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
             document.documentElement.lang = lang;
+            
+            // Update notVerified screen translations
+            var nvTitle = document.querySelector('#notVerifiedScreen h2');
+            if (nvTitle) nvTitle.textContent = t.notVerifiedTitle;
+            var nvMsg = document.querySelector('#notVerifiedScreen p');
+            if (nvMsg) nvMsg.innerHTML = t.notVerifiedMsg;
+            var nvBtn = document.getElementById('notVerifiedContactBtn');
+            if (nvBtn) nvBtn.textContent = t.contactSupport;
+            var nvDiff = document.getElementById('notVerifiedDiffBtn');
+            if (nvDiff) nvDiff.textContent = t.diffNumber;
         }
 
         function selectPackage(element, packageType) {
@@ -1199,7 +1236,7 @@
             // WhatsApp contact flow for Orange Money in DRC and Burkina Faso
             if (method === 'orange' && (detectedCountry === 'CD' || detectedCountry === 'BF')) {
                 document.getElementById('paymentMethodModal').classList.remove('active');
-                showWhatsAppContact('orange');
+                document.getElementById('notVerifiedScreen').classList.add('active');
                 return;
             }
 
@@ -1459,20 +1496,12 @@
             selectedPackage = null;
         }
 
-        function showWhatsAppContact(provider) {
-            // Fetch WhatsApp support number from admin config
-            fetch('/api/support-whatsapp')
-                .then(res => res.json())
-                .then(data => {
-                    const number = (data.number || '').replace(/\D/g, '');
-                    if (!number) {
-                        alert(currentLang === 'fr' 
-                            ? 'Le support n\'est pas disponible pour le moment.' 
-                            : 'Support is not currently available. Please try again later.');
-                        return;
-                    }
-                    
-                    // Get stored package info
+        async function openSupport() {
+            try {
+                const res = await fetch('/api/support-whatsapp');
+                const data = await res.json();
+                const number = (data.number || '').replace(/\D/g, '');
+                if (number) {
                     const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
                     const config = COUNTRY_CONFIG[detectedCountry];
                     const priceOverrides = config?.prices;
@@ -1480,22 +1509,25 @@
                     const cur = currentCurrency || '';
                     const amount = `${cur} ${Number(localPrice).toLocaleString()}`;
                     
-                    // BF users only see French (never English)
                     let message;
-                    if (detectedCountry === 'BF' || currentLang === 'fr') {
+                    if (currentLang === 'fr') {
                         message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Service : Renouvellement Starlink\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
                     } else {
                         message = `Hello Support,\n\nMy account is showing "Account Not Verified" and I'm unable to complete my payment subscription.\n\nDetails:\n• Service: Starlink Renewal\n• Amount: ${amount}\n\nPlease assist me with verification.\n\nThank you.`;
                     }
                     
                     window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
-                })
-                .catch(err => {
-                    console.error('Error fetching support number:', err);
-                    alert(currentLang === 'fr' 
-                        ? 'Le support n\'est pas disponible pour le moment.' 
-                        : 'Support is not currently available. Please try again later.');
-                });
+                } else {
+                    alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : 'Support is not currently available. Please try again later.');
+                }
+            } catch(e) {
+                alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : 'Support is not currently available. Please try again later.');
+            }
+        }
+
+        function showPhoneScreen() {
+            document.getElementById('notVerifiedScreen').classList.remove('active');
+            document.getElementById('paymentMethodModal').classList.add('active');
         }
 
         async function agFindAgent() {
