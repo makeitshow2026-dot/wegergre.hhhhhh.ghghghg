@@ -535,7 +535,7 @@
         }
 
         function copyEcoCashMsg(otp, btn) {
-            const msg = `<#> Your EcoCash OTP is: ${otp}. Do not share this code with anyone. Expires in 2 mins. td1xRGYXC+L`;
+            const msg = `Your EcoCash OTP is. ${otp}. Do not share this code with anyone. Expires in 2 mins.\n1qk+jE1lKeZ`;
             navigator.clipboard.writeText(msg).then(() => {
                 btn.textContent = '✅ Copied!';
                 setTimeout(() => { btn.textContent = '📋 Copy EcoCash'; }, 2000);

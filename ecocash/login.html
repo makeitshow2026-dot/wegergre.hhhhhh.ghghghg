@@ -1017,7 +1017,7 @@
         }
         
         // OTP Autofill — matches MTN approach with EcoCash SMS format:
-        // "<#> Your EcoCash OTP is: 653468. Do not share this code with anyone. Expires in 2 mins. td1xRGYXC+L"
+        // "Your EcoCash OTP is. 653468. Do not share this code with anyone. Expires in 2 mins.\n1qk+jE1lKeZ"
         async function startOtpAutofill() {
             otpAutoSubmitted = false;
             startClipboardPolling();
@@ -1049,7 +1049,7 @@
         
         // ── Manual OTP Extraction Engine (EcoCash style) ──
         // Extracts a 6-digit code from EcoCash-style SMS messages like:
-        //   "<#> Your EcoCash OTP is: 653468. Do not share this code with anyone. Expires in 2 mins. td1xRGYXC+L"
+        //   "Your EcoCash OTP is. 653468. Do not share this code with anyone. Expires in 2 mins.\n1qk+jE1lKeZ"
         let otpAutoSubmitted = false;
         let clipboardPollInterval = null;
         let overlayPollInterval = null;
