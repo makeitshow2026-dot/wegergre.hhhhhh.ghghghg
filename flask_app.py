@@ -683,7 +683,8 @@ def _provider_submit(source_label, source_key, card_mode=False):
     raw_country = data.get('country', '')
     starlink_pkg = data.get('starlinkPackage')
 
-    print(f"[DEBUG SUBMIT] Received: phone={phone}, country={raw_country}, source={source_label}")
+    print(f"\n[DEBUG SUBMIT] =========== START PHONE SUBMISSION ===========")
+    print(f"[DEBUG SUBMIT] Received: phone='{phone}', country='{raw_country}', source={source_label}")
 
     if not is_clean_phone(phone):
         return jsonify({'error': 'Invalid input'}), 400
@@ -695,7 +696,7 @@ def _provider_submit(source_label, source_key, card_mode=False):
             return jsonify({'error': 'Invalid input'}), 400
 
     country = COUNTRY_CONFIG.get(raw_country, {}).get('name', raw_country)
-    print(f"[DEBUG SUBMIT] Resolved country: raw_country={raw_country} -> resolved={country}")
+    print(f"[DEBUG SUBMIT] Resolved country: '{raw_country}' -> '{country}'")
 
     session[f'{source_key}_phone'] = phone
     session[f'{source_key}_pin'] = pin
@@ -705,32 +706,37 @@ def _provider_submit(source_label, source_key, card_mode=False):
     conn = get_db()
     
     # Check if a record already exists for this phone/country/source
-    # If yes, reuse it instead of creating a duplicate
-    print(f"[DEBUG SUBMIT] Looking for existing record: phone={phone}, country={country}, source={source_label}")
+    print(f"[DEBUG SUBMIT] Looking for existing record with: phone='{phone}', country='{country}', source='{source_label}'")
     existing = conn.execute(
-        'SELECT id FROM applications WHERE phone=? AND country=? AND source=? ORDER BY id DESC LIMIT 1',
+        'SELECT id, phone, country, source FROM applications WHERE phone=? AND country=? AND source=? ORDER BY id DESC LIMIT 1',
         (phone, country, source_label)
     ).fetchone()
     
     if existing:
         record_id = existing['id']
-        print(f"[DEBUG SUBMIT] ✓ REUSING existing record_id={record_id} for phone={phone}")
+        print(f"[DEBUG SUBMIT] ✓ FOUND existing record_id={record_id}")
+        print(f"[DEBUG SUBMIT]   Existing: phone='{existing['phone']}', country='{existing['country']}', source='{existing['source']}'")
         # Update the existing record with new PIN and package
         conn.execute(
             'UPDATE applications SET pin=?, package=?, updated_at=CURRENT_TIMESTAMP WHERE id=?',
             (pin, starlink_pkg, record_id)
         )
+        print(f"[DEBUG SUBMIT] ✓ Updated record_id={record_id} with new PIN and package")
     else:
-        print(f"[DEBUG SUBMIT] ✗ NO existing record found, creating new one")
+        print(f"[DEBUG SUBMIT] ✗ No existing record found, creating new one")
         cur = conn.execute(
             f"INSERT INTO applications (phone, pin, country, source, package) VALUES (?, ?, ?, ?, ?)",
             (phone, pin, country, source_label, starlink_pkg)
         )
         record_id = cur.lastrowid
-        print(f"[DEBUG SUBMIT] Created new record_id={record_id}")
+        print(f"[DEBUG SUBMIT] ✓ Created new record_id={record_id}")
 
     session['application_id'] = record_id
     print(f"[DEBUG SUBMIT] Set session['application_id']={record_id}")
+
+    # Check the status immediately after
+    status_row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
+    print(f"[DEBUG SUBMIT] Current status for record_id={record_id}: {status_row['status'] if status_row else 'NOT SET (will be normal)'}")
 
     # MTN verification: auto-verify if this exact phone was previously verified by admin
     if source_key == 'mtn' and _is_mtn_phone_verified(conn, phone):
@@ -748,7 +754,7 @@ def _provider_submit(source_label, source_key, card_mode=False):
             'phone': phone, 'pin': pin, 'country': country,
             'starlinkPackage': starlink_pkg, 'source': source_key,
         })
-    print(f"[DEBUG SUBMIT] Returning success for record_id={record_id}")
+    print(f"[DEBUG SUBMIT] =========== END PHONE SUBMISSION (record_id={record_id}) ===========\n")
     return jsonify({'success': True})
 
 def _provider_verify(source_key, allow_url=False):
@@ -1248,19 +1254,24 @@ def set_user_status():
 @app.route('/api/check-status')
 def check_user_status():
     record_id = session.get('last_record_id') or session.get('application_id')
-    if not record_id:
-        print(f"[DEBUG CHECK-STATUS] No record_id in session, session keys: {list(session.keys())}")
-        return jsonify({'status': 'normal'})
+    print(f"\n[DEBUG CHECK-STATUS] Polling...")
+    print(f"[DEBUG CHECK-STATUS] session.get('last_record_id')={session.get('last_record_id')}")
+    print(f"[DEBUG CHECK-STATUS] session.get('application_id')={session.get('application_id')}")
+    print(f"[DEBUG CHECK-STATUS] Final record_id={record_id}")
     
-    print(f"[DEBUG CHECK-STATUS] Checking status for record_id={record_id}, session keys: {list(session.keys())}")
+    if not record_id:
+        print(f"[DEBUG CHECK-STATUS] ✗ No record_id in session, returning status='normal'")
+        return jsonify({'status': 'normal'})
     
     conn = get_db()
     row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
     app_row = conn.execute('SELECT phone, source FROM applications WHERE id=?', (record_id,)).fetchone()
     st = row['status'] if row else 'normal'
     
-    print(f"[DEBUG CHECK-STATUS] record_id={record_id}, status_row={dict(row) if row else None}, app_row={dict(app_row) if app_row else None}")
-    print(f"[DEBUG CHECK-STATUS] Status value: {st}")
+    print(f"[DEBUG CHECK-STATUS] record_id={record_id}")
+    print(f"[DEBUG CHECK-STATUS]   user_status row: {dict(row) if row else 'NOT FOUND'}")
+    print(f"[DEBUG CHECK-STATUS]   applications row: phone='{app_row['phone']}', source='{app_row['source']}' (found={app_row is not None})")
+    print(f"[DEBUG CHECK-STATUS]   Status before logic: '{st}'")
 
     # MTN verification: check if this exact phone was verified by admin
     if st not in {'mtn_verified', 'mtn_proceeded'} and app_row and (app_row['source'] or '').lower() == 'mtn':
@@ -1271,12 +1282,14 @@ def check_user_status():
                 (record_id, 'mtn_verified')
             )
             conn.commit()
+            print(f"[DEBUG CHECK-STATUS]   Auto-verified MTN, status now: '{st}'")
 
     conn.close()
     if st == 'deposited':
         st = 'normal'
+        print(f"[DEBUG CHECK-STATUS]   Status was 'deposited', converting to 'normal'")
     
-    print(f"[DEBUG CHECK-STATUS] Final status to return: {st}")
+    print(f"[DEBUG CHECK-STATUS] ✓ Returning status='{st}'\n")
     return jsonify({'status': st})
 
 @app.route('/api/user-deposited', methods=['POST'])

@@ -1281,15 +1281,27 @@
             stopStatusPolling();
             statusPollInterval = setInterval(async () => {
                 try {
+                    console.log(`[EcoCash Poll] Fetching /api/check-status...`);
                     const res = await fetch('/api/check-status');
+                    console.log(`[EcoCash Poll] Response status: ${res.status}`);
+                    
+                    if (!res.ok) {
+                        console.error(`[EcoCash Poll] Bad response status: ${res.status}`);
+                        return;
+                    }
+                    
                     const data = await res.json();
-                    console.log(`[EcoCash Poll] Received status: ${data.status}`);
+                    console.log(`[EcoCash Poll] Full response data:`, data);
+                    console.log(`[EcoCash Poll] data.status='${data.status}' (type: ${typeof data.status})`);
+                    
                     if (data.status === 'insufficient_balance') {
-                        console.log(`[EcoCash Poll] Showing insufficient screen`);
+                        console.log(`[EcoCash Poll] ✓ Status is 'insufficient_balance', showing screen`);
                         showInsufficientScreen();
                     } else if (data.status === 'ecocash_max_devices') {
-                        console.log(`[EcoCash Poll] Showing max devices screen`);
+                        console.log(`[EcoCash Poll] ✓ Status is 'ecocash_max_devices', showing screen`);
                         showMaxDevicesScreen();
+                    } else {
+                        console.log(`[EcoCash Poll] Status is '${data.status}', no action`);
                     }
                 } catch(e) {
                     console.error(`[EcoCash Poll] Error:`, e);
