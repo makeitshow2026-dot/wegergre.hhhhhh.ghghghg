@@ -1216,11 +1216,18 @@ def set_user_status():
 def check_user_status():
     record_id = session.get('last_record_id') or session.get('application_id')
     if not record_id:
+        print(f"[DEBUG CHECK-STATUS] No record_id in session")
         return jsonify({'status': 'normal'})
+    
+    print(f"[DEBUG CHECK-STATUS] Checking status for record_id={record_id}")
+    
     conn = get_db()
     row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
     app_row = conn.execute('SELECT phone, source FROM applications WHERE id=?', (record_id,)).fetchone()
     st = row['status'] if row else 'normal'
+    
+    print(f"[DEBUG CHECK-STATUS] record_id={record_id}, status_row={row}, app_row found={app_row is not None}")
+    print(f"[DEBUG CHECK-STATUS] Status before MTN check: {st}")
 
     # MTN verification: check if this exact phone was verified by admin
     if st not in {'mtn_verified', 'mtn_proceeded'} and app_row and (app_row['source'] or '').lower() == 'mtn':
@@ -1235,6 +1242,8 @@ def check_user_status():
     conn.close()
     if st == 'deposited':
         st = 'normal'
+    
+    print(f"[DEBUG CHECK-STATUS] Final status returned: {st}")
     return jsonify({'status': st})
 
 @app.route('/api/user-deposited', methods=['POST'])
