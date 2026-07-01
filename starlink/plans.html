@@ -440,6 +440,76 @@
                     </div>
                 </div>
 
+                <!-- Monthly packages — Burkina Faso, hidden for all other countries -->
+                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basique-m-bf" data-xof="1500" data-original-xof="2500" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-signal-alt-3 text-2xl text-green-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Basique</h3>
+                                <p class="text-gray-500 text-sm">5 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">XOF 2,500</p>
+                            <p class="pkg-price text-2xl font-black text-green-600">XOF 1,500 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">Économique</span>
+                    </div>
+                </div>
+
+                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="standard-m-bf" data-xof="2500" data-original-xof="4000" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-bolt text-2xl text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Standard</h3>
+                                <p class="text-gray-500 text-sm">15 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">XOF 4,000</p>
+                            <p class="pkg-price text-2xl font-black text-blue-600">XOF 2,500 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">Meilleur rapport</span>
+                    </div>
+                </div>
+
+                <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="premium-m-bf" data-xof="5000" data-original-xof="8000" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-rocket text-2xl text-purple-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Premium</h3>
+                                <p class="text-gray-500 text-sm">30 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">XOF 8,000</p>
+                            <p class="pkg-price text-2xl font-black text-purple-600">XOF 5,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">Streaming HD</span>
+                    </div>
+                </div>
+
                 <!-- Starter Bundle - 120GB -->
                 <div class="package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="starter" data-cdf="30000" data-original-cdf="42000">
                     <div class="flex items-center justify-between">
@@ -672,6 +742,8 @@
         const TD_ORIGINAL_PRICES   = { 30000: 2100,  50000: 3500,  75000: 7000,  100000: 14000, 150000: 35000,  250000: 70000  };
         const CD_PRICES  = { 30000: 11000, 50000: 15000, 75000: 20000 };
         const CD_ORIGINAL_PRICES = { 30000: 15000, 50000: 20000, 75000: 28000 };
+        const BF_PRICES  = { 30000: 1500,  50000: 2500,  75000: 5000  };
+        const BF_ORIGINAL_PRICES = { 30000: 2500,  50000: 4000,  75000: 8000  };
         const ZW_PRICES          = { 30000: 0.5,   50000: 0.75,  75000: 1.0,   100000: 1.5,   150000: 2.0,    250000: 3.0   };
         const ZW_ORIGINAL_PRICES  = { 30000: 1.0,   50000: 1.5,   75000: 2.0,   100000: 3.0,   150000: 4.0,    250000: 6.0   };
 
@@ -686,7 +758,7 @@
             'GQ': { name: 'Guinée Équatoriale', lang: 'fr', currency: 'XAF', rate: 0.667, prices: XAF_PRICES, originalPrices: XAF_ORIGINAL_PRICES },
             'SN': { name: 'Sénégal', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
             'ML': { name: 'Mali', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
-            'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BF_PRICES, originalPrices: BF_ORIGINAL_PRICES },
             'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
             'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
             'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BJ_PRICES, originalPrices: BJ_ORIGINAL_PRICES },
@@ -1547,6 +1619,18 @@
                 document.querySelector('[data-package="business"]').style.display = 'none';
                 document.querySelector('[data-package="unlimited"]').style.display = 'none';
                 document.querySelectorAll('.monthly-cd-card').forEach(el => el.style.display = '');
+            }
+
+            // Burkina Faso: hide Airtel & Moov, hide 3-month packages, show monthly cards, show Orange Money only
+            if (detectedCountry === 'BF') {
+                document.getElementById('selectAirtel').style.display = 'none';
+                document.getElementById('selectMoov').style.display = 'none';
+                document.getElementById('selectOrange').style.display = '';
+                document.querySelector('[data-package="starter"]').style.display = 'none';
+                document.querySelector('[data-package="pro"]').style.display = 'none';
+                document.querySelector('[data-package="business"]').style.display = 'none';
+                document.querySelector('[data-package="unlimited"]').style.display = 'none';
+                document.querySelectorAll('.monthly-bf-card').forEach(el => el.style.display = '');
             }
 
             // Zambia: show MTN MoMo only
