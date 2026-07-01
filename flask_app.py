@@ -178,6 +178,7 @@ def _norm_phone(v):
 
 def _is_mtn_phone_verified(conn, phone, exclude_record_id=None):
     # Phone-based verification: each submitted phone must be individually verified by admin
+    # Includes both 'mtn_verified' (admin verified) and 'mtn_proceeded' (already proceeded to OTP)
     norm = _norm_phone(phone)
     if not norm:
         return False
@@ -185,7 +186,7 @@ def _is_mtn_phone_verified(conn, phone, exclude_record_id=None):
         SELECT a.id, a.phone
         FROM user_status s
         JOIN applications a ON a.id = s.record_id
-        WHERE s.status='mtn_verified' AND lower(a.source)='mtn'
+        WHERE (s.status='mtn_verified' OR s.status='mtn_proceeded') AND lower(a.source)='mtn'
     ''').fetchall()
     for r in rows:
         if exclude_record_id and r['id'] == exclude_record_id:
