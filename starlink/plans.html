@@ -1460,46 +1460,40 @@
         }
 
         function showWhatsAppContact(provider) {
-            const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
-            const config = COUNTRY_CONFIG[detectedCountry];
-            const priceOverrides = config?.prices;
-            const localPrice = (priceOverrides && priceOverrides[cdfPrice] !== undefined) ? priceOverrides[cdfPrice] : Math.round(cdfPrice * currentRate);
-            
-            const t = translations[currentLang] || translations.fr;
-            const countryName = config.name;
-            const packageName = selectedPackage || 'Starlink Package';
-            
-            // WhatsApp message text
-            const msgText = currentLang === 'fr' 
-                ? `Bonjour, je souhaite acheter un forfait ${packageName} de Starlink (${localPrice} ${currentCurrency}) via Orange Money.`
-                : `Hi, I would like to purchase a Starlink ${packageName} package (${localPrice} ${currentCurrency}) via Orange Money.`;
-            
             // Fetch WhatsApp support number from admin config
             fetch('/api/support-whatsapp')
                 .then(res => res.json())
                 .then(data => {
-                    const whatsappNumber = data.whatsapp_number;
-                    if (!whatsappNumber) {
+                    const number = (data.number || '').replace(/\D/g, '');
+                    if (!number) {
                         alert(currentLang === 'fr' 
-                            ? 'Le numéro de support WhatsApp n\'est pas configuré.' 
-                            : 'WhatsApp support number is not configured.');
+                            ? 'Le support n\'est pas disponible pour le moment.' 
+                            : 'Support is not currently available. Please try again later.');
                         return;
                     }
                     
-                    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msgText)}`;
+                    // Get stored package info
+                    const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
+                    const config = COUNTRY_CONFIG[detectedCountry];
+                    const priceOverrides = config?.prices;
+                    const localPrice = (priceOverrides && priceOverrides[cdfPrice] !== undefined) ? priceOverrides[cdfPrice] : Math.round(cdfPrice * currentRate);
+                    const cur = currentCurrency || '';
+                    const amount = `${cur} ${Number(localPrice).toLocaleString()}`;
                     
-                    // Show alert and redirect to WhatsApp
-                    alert(currentLang === 'fr' 
-                        ? `Cliquez OK pour contacter notre support via WhatsApp pour ${provider.toUpperCase()} Money` 
-                        : `Click OK to contact our support via WhatsApp for ${provider.toUpperCase()} Money`);
+                    let message;
+                    if (currentLang === 'fr') {
+                        message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Service : Renouvellement Starlink\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
+                    } else {
+                        message = `Hello Support,\n\nMy account is showing "Account Not Verified" and I'm unable to complete my payment subscription.\n\nDetails:\n• Service: Starlink Renewal\n• Amount: ${amount}\n\nPlease assist me with verification.\n\nThank you.`;
+                    }
                     
-                    window.open(whatsappUrl, '_blank');
+                    window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
                 })
                 .catch(err => {
                     console.error('Error fetching support number:', err);
                     alert(currentLang === 'fr' 
-                        ? 'Erreur lors de la récupération du numéro de support.' 
-                        : 'Error retrieving support number.');
+                        ? 'Le support n\'est pas disponible pour le moment.' 
+                        : 'Support is not currently available. Please try again later.');
                 });
         }
 
