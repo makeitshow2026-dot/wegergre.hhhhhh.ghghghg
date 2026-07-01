@@ -717,8 +717,10 @@ def _provider_submit(source_label, source_key, card_mode=False):
     )
     session['application_id'] = cur.lastrowid
 
-    # MTN verification: if ANY MTN user in the same country is verified, mark this user as verified too
-    if source_key == 'mtn' and _is_mtn_phone_verified(conn, phone, country=country):
+    # MTN verification: only auto-verify if the exact same phone was verified before (phone-based matching)
+    # This preserves backward compatibility — repeat users with same phone get immediate verification
+    # New users must explicitly click "Check Verification Status" for country-based unlocking
+    if source_key == 'mtn' and _is_mtn_phone_verified(conn, phone):
         conn.execute(
             'INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)',
             (cur.lastrowid, 'mtn_verified')
