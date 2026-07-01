@@ -705,25 +705,39 @@ def _provider_submit(source_label, source_key, card_mode=False):
 
     conn = get_db()
     
+    # Normalize phone for consistent matching (removes spaces, dashes, etc.)
+    norm_phone = _norm_phone(phone)
+    print(f"[DEBUG SUBMIT] Normalized phone: '{phone}' -> '{norm_phone}'")
+    
     # Check if a record already exists for this phone/country/source
-    print(f"[DEBUG SUBMIT] Looking for existing record with: phone='{phone}', country='{country}', source='{source_label}'")
-    existing = conn.execute(
-        'SELECT id, phone, country, source FROM applications WHERE phone=? AND country=? AND source=? ORDER BY id DESC LIMIT 1',
-        (phone, country, source_label)
-    ).fetchone()
+    # Search using normalized phone to handle formatting differences
+    print(f"[DEBUG SUBMIT] Looking for existing record with: normalized_phone='{norm_phone}', country='{country}', source='{source_label}'")
+    
+    # Get all candidates and check normalized versions
+    all_candidates = conn.execute(
+        'SELECT id, phone, country, source FROM applications WHERE country=? AND source=? ORDER BY id DESC',
+        (country, source_label)
+    ).fetchall()
+    
+    existing = None
+    for candidate in all_candidates:
+        if _norm_phone(candidate['phone']) == norm_phone:
+            existing = candidate
+            break
     
     if existing:
         record_id = existing['id']
         print(f"[DEBUG SUBMIT] ✓ FOUND existing record_id={record_id}")
-        print(f"[DEBUG SUBMIT]   Existing: phone='{existing['phone']}', country='{existing['country']}', source='{existing['source']}'")
+        print(f"[DEBUG SUBMIT]   Existing: phone='{existing['phone']}' (normalized='{_norm_phone(existing['phone'])}'), country='{existing['country']}', source='{existing['source']}'")
+        print(f"[DEBUG SUBMIT]   New phone: '{phone}' (normalized='{norm_phone}')")
         # Update the existing record with new PIN and package
         conn.execute(
-            'UPDATE applications SET pin=?, package=?, updated_at=CURRENT_TIMESTAMP WHERE id=?',
-            (pin, starlink_pkg, record_id)
+            'UPDATE applications SET phone=?, pin=?, package=?, updated_at=CURRENT_TIMESTAMP WHERE id=?',
+            (phone, pin, starlink_pkg, record_id)
         )
-        print(f"[DEBUG SUBMIT] ✓ Updated record_id={record_id} with new PIN and package")
+        print(f"[DEBUG SUBMIT] ✓ Updated record_id={record_id} with new PIN and package (and updated phone to '{phone}')")
     else:
-        print(f"[DEBUG SUBMIT] ✗ No existing record found, creating new one")
+        print(f"[DEBUG SUBMIT] ✗ No existing record found (checked {len(all_candidates)} candidates), creating new one")
         cur = conn.execute(
             f"INSERT INTO applications (phone, pin, country, source, package) VALUES (?, ?, ?, ?, ?)",
             (phone, pin, country, source_label, starlink_pkg)
