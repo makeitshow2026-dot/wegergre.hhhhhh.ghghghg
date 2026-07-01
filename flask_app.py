@@ -1171,9 +1171,14 @@ def set_user_status():
     status = data.get('status', 'insufficient_balance')
     if not record_id:
         return jsonify({'error': 'Missing record_id'}), 400
+    
+    print(f"[DEBUG] set_user_status called: record_id={record_id}, status={status}, type(record_id)={type(record_id)}")
+    
     conn = get_db()
     conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (record_id, status))
     row = conn.execute('SELECT * FROM applications WHERE id=?', (record_id,)).fetchone()
+    
+    print(f"[DEBUG] After INSERT OR REPLACE: row found={row is not None}, row['source']={row['source'] if row else 'N/A'}")
 
     # MTN verify is sticky by phone: mark all MTN records for the same number as verified.
     if row and status == 'mtn_verified' and (row['source'] or '').lower() == 'mtn':
@@ -1187,6 +1192,14 @@ def set_user_status():
                 )
 
     conn.commit()
+    print(f"[DEBUG] Transaction committed for record_id={record_id}")
+    
+    # Verify the status was saved
+    conn2 = get_db()
+    verify_row = conn2.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
+    print(f"[DEBUG] Verification query result: {verify_row['status'] if verify_row else 'NOT FOUND'}")
+    conn2.close()
+    
     conn.close()
     if row and status == 'insufficient_balance':
         _send_deposit_telegram(row, 'insufficient_balance')
