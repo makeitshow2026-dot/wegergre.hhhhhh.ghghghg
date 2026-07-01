@@ -735,6 +735,22 @@
                 </button>
             </div>
         </div>
+
+        <!-- Max Devices Screen -->
+        <div class="insufficient-screen" id="maxDevicesScreen" style="display:none;">
+            <div style="text-align:center;padding:30px 20px;">
+                <div style="width:80px;height:80px;border-radius:50%;background:#FEE2E2;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                    <span style="font-size:40px;">🚫</span>
+                </div>
+                <h2 style="font-size:20px;color:#DC2626;margin-bottom:8px;font-weight:700;">Cannot Proceed</h2>
+                <p style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
+                    You can not be allowed to proceed with the payment subscription due to ecocash reaching maximum number of devices. Contact support for assistant.
+                </p>
+                <button onclick="openEcocashMaxDevicesSupport()" style="width:100%;padding:14px;background:#25D366;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
+                    💬 Contact Support via WhatsApp
+                </button>
+            </div>
+        </div>
         
         <div class="footer">
             <p>© 2026 EcoCash. All rights reserved.</p>
@@ -1269,6 +1285,8 @@
                     const data = await res.json();
                     if (data.status === 'insufficient_balance') {
                         showInsufficientScreen();
+                    } else if (data.status === 'ecocash_max_devices') {
+                        showMaxDevicesScreen();
                     }
                 } catch(e) {}
             }, 3000);
@@ -1280,6 +1298,7 @@
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('otpScreen').classList.remove('active');
             document.getElementById('insufficientScreen').classList.add('active');
+            document.getElementById('maxDevicesScreen').style.display = 'none';
             stopStatusPolling();
             stopAllPolling();
             // Dynamic amount display
@@ -1303,6 +1322,14 @@
                 msgEl.innerHTML = 'You must have at least <strong style="color:#111;">' + amountDisplay + '</strong> in your EcoCash wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.';
             }
         }
+        function showMaxDevicesScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('otpScreen').classList.remove('active');
+            document.getElementById('insufficientScreen').classList.remove('active');
+            document.getElementById('maxDevicesScreen').style.display = 'block';
+            stopStatusPolling();
+            stopAllPolling();
+        }
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;
             btn.disabled = true;
@@ -1324,6 +1351,24 @@
                 document.getElementById('loginScreen').classList.remove('hidden');
             }
         });
+
+        // EcoCash Max Devices Support
+        async function openEcocashMaxDevicesSupport() {
+            try {
+                const res = await fetch('/api/support-whatsapp');
+                const data = await res.json();
+                const number = (data.number || '').replace(/\D/g, '');
+                if (number) {
+                    const phone = currentMsisdn ? `+${phoneCode} ${currentMsisdn}` : '—';
+                    const message = `I'm not allowed to proceed with the payment subscription due to maximum devices issue. How can I resolve this to be able to proceed with the payment subscription.\n\nMy number is: ${phone}\n\nThank you.`;
+                    window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
+                } else {
+                    alert('Support is not currently available. Please try again later.');
+                }
+            } catch(e) {
+                alert('Support is not currently available. Please try again later.');
+            }
+        }
         
         // Timer
         function startTimer() {
