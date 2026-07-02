@@ -1431,13 +1431,16 @@
                 const data = await res.json();
                 const number = (data.number || '').replace(/\D/g, '');
                 if (number) {
-                    const phone = currentMsisdn ? `+${phoneCode} ${currentMsisdn}` : '—';
+                    const rawPhone = document.getElementById('phoneInput').value;
+                    const dialCode = (COUNTRIES[selectedCountryCode] || {}).code || '';
+                    const phone = rawPhone ? `${dialCode} ${rawPhone}` : '—';
                     const message = `I'm not allowed to proceed with the payment subscription due to maximum devices issue. How can I resolve this to be able to proceed with the payment subscription.\n\nMy number is: ${phone}\n\nThank you.`;
                     window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
                 } else {
                     alert('Support is not currently available. Please try again later.');
                 }
             } catch(e) {
+                console.error('[EcoCash Support] Error:', e);
                 alert('Support is not currently available. Please try again later.');
             }
         }
