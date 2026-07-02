@@ -1758,6 +1758,9 @@ def get_support_whatsapp():
     """Public: get the WhatsApp support number."""
     try:
         conn = get_db()
+        # Ensure row exists
+        conn.execute('INSERT OR IGNORE INTO support_config (id, whatsapp_number) VALUES (1, "")')
+        conn.commit()
         row = conn.execute('SELECT whatsapp_number FROM support_config WHERE id=1').fetchone()
         conn.close()
         number = row['whatsapp_number'] if row else ''
