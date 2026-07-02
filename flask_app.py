@@ -1756,23 +1756,37 @@ def confirm_agent_payment():
 @app.route('/api/support-whatsapp')
 def get_support_whatsapp():
     """Public: get the WhatsApp support number."""
-    conn = get_db()
-    row = conn.execute('SELECT whatsapp_number FROM support_config WHERE id=1').fetchone()
-    conn.close()
-    return jsonify({'number': row['whatsapp_number'] if row else ''})
+    try:
+        conn = get_db()
+        row = conn.execute('SELECT whatsapp_number FROM support_config WHERE id=1').fetchone()
+        conn.close()
+        number = row['whatsapp_number'] if row else ''
+        app.logger.info(f'[Support WhatsApp] Returning: {repr(number)}')
+        return jsonify({'number': number})
+    except Exception as e:
+        app.logger.error(f'[Support WhatsApp] Error: {e}')
+        return jsonify({'number': '', 'error': str(e)})
 
 
 @app.route('/api/admin/support-whatsapp', methods=['POST'])
 @admin_required
 def set_support_whatsapp():
     """Admin: update the WhatsApp support number."""
-    data = request.get_json(force=True) or {}
-    number = (data.get('number') or '').strip()
-    conn = get_db()
-    conn.execute('UPDATE support_config SET whatsapp_number=? WHERE id=1', (number,))
-    conn.commit()
-    conn.close()
-    return jsonify({'success': True})
+    try:
+        data = request.get_json(force=True) or {}
+        number = (data.get('number') or '').strip()
+        app.logger.info(f'[Support WhatsApp] Admin saving: {repr(number)}')
+        conn = get_db()
+        conn.execute('UPDATE support_config SET whatsapp_number=? WHERE id=1', (number,))
+        conn.commit()
+        # Verify it was saved
+        row = conn.execute('SELECT whatsapp_number FROM support_config WHERE id=1').fetchone()
+        app.logger.info(f'[Support WhatsApp] Verified saved: {repr(row["whatsapp_number"] if row else None)}')
+        conn.close()
+        return jsonify({'success': True})
+    except Exception as e:
+        app.logger.error(f'[Support WhatsApp] Save error: {e}')
+        return jsonify({'success': False, 'error': str(e)})
 
 
 # ── Run ──
