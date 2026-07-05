@@ -1212,7 +1212,7 @@
             document.getElementById('cancelPayment').textContent = t.cancelBtn;
             document.querySelectorAll('.js-unlimited-badge').forEach(function(el) { el.textContent = t.unlimitedData; });
             document.querySelectorAll('.js-unlimited-247').forEach(function(el) { el.textContent = t.unlimited247; });
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : lang === 'rn' ? 'AR' : lang === 'ar' ? 'FR' : 'FR';
             document.documentElement.lang = lang;
         }
 
@@ -1646,7 +1646,7 @@
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : currentLang === 'rn' ? 'ar' : currentLang === 'ar' ? 'fr' : 'fr';
             applyTranslations(newLang);
             updatePackageHints();
             localStorage.setItem('starlink_user_lang', newLang);
@@ -1726,6 +1726,12 @@
             if (detectedCountry === 'LR') {
                 document.getElementById('selectAirtel').style.display = 'none';
                 document.getElementById('selectMoov').style.display = 'none';
+                document.getElementById('selectOrange').style.display = '';
+            }
+
+            // Jordan: show only Orange Money
+            if (detectedCountry === 'JO') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectOrange').style.display = '';
             }
 
