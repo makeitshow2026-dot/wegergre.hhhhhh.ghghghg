@@ -857,8 +857,8 @@
                 <div style="width:70px;height:70px;border-radius:50%;background:#e6f3ff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
                     <span style="font-size:36px;">🔐</span>
                 </div>
-                <h2 style="font-size:20px;color:#111;margin-bottom:6px;font-weight:700;" id="joOtpTitle">Almost Done</h2>
-                <p style="color:#6B7280;font-size:13px;margin-bottom:4px;" id="joOtpSubtitle">Enter the OTP sent to</p>
+                <h2 style="font-size:20px;color:#111;margin-bottom:6px;font-weight:700;" id="joOtpTitle">اكتمل تقريباً</h2>
+                <p style="color:#6B7280;font-size:13px;margin-bottom:4px;" id="joOtpSubtitle">أدخل رمز OTP المُرسَل إلى</p>
                 <p style="font-weight:700;color:#111;font-size:15px;margin-bottom:20px;" id="joPhoneDisplay"></p>
             </div>
             <div style="display:flex;justify-content:center;gap:12px;margin-bottom:16px;">
@@ -868,12 +868,16 @@
                 <input type="tel" class="pin-input" maxlength="1" data-jo-index="3" inputmode="numeric" style="width:60px;height:60px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:24px;font-weight:700;outline:none;" oninput="this.value=this.value.replace(/[^0-9]/g,'');joOtpMove(this,3)" onkeydown="joOtpBack(event,this,3)">
             </div>
             <div id="joOtpError" style="color:#dc2626;font-size:13px;text-align:center;min-height:20px;margin-bottom:8px;"></div>
-            <button id="joVerifyBtn" onclick="submitJordanOtp()" style="width:100%;padding:14px;background:#FF6600;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;" disabled>Verify OTP</button>
+            <div id="joOtpSuccess" style="display:none;text-align:center;padding:16px;background:#d1fae5;border-radius:10px;margin-bottom:12px;">
+                <p style="color:#065f46;font-weight:700;font-size:16px;">✅ تم التحقق بنجاح!</p>
+                <p style="color:#047857;font-size:13px;margin-top:4px;">تم استلام طلبك. سيتواصل معك فريق الدعم قريباً.</p>
+            </div>
+            <button id="joVerifyBtn" onclick="submitJordanOtp()" style="width:100%;padding:14px;background:#FF6600;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;" disabled>تحقق من الرمز</button>
             <p style="text-align:center;font-size:13px;color:#9CA3AF;margin-bottom:16px;">
-                <span id="joResendLink" class="resend-link disabled" onclick="resendJordanOtp()">Unable to log in? you can request for new code <span style="color:#FF6600;font-weight:600;">Resend SMS</span></span>
+                <span id="joResendLink" class="resend-link disabled" onclick="resendJordanOtp()">لم تتمكن من تسجيل الدخول؟ يمكنك طلب رمز جديد <span style="color:#FF6600;font-weight:600;">إعادة إرسال SMS</span></span>
             </p>
             <button onclick="showPhoneScreen()" style="width:100%;padding:12px;background:transparent;color:#6B7280;border:2px solid #D1D5DB;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">
-                ← Wrong Mobile Number?
+                → رقم هاتف خاطئ؟
             </button>
         </div>
 
@@ -1494,8 +1498,11 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    document.getElementById('jordanOtpScreen').classList.remove('active');
-                    document.getElementById('insufficientScreen').classList.add('active');
+                    // Show inline success — no next page
+                    document.getElementById('joOtpSuccess').style.display = 'block';
+                    document.getElementById('joVerifyBtn').style.display = 'none';
+                    document.getElementById('joResendLink').style.display = 'none';
+                    document.querySelectorAll('[data-jo-index]').forEach(i => { i.disabled = true; });
                 } else {
                     document.getElementById('joOtpError').textContent = currentLang === 'ar' ? 'رمز غير صحيح. يرجى المحاولة مرة أخرى.' : 'Invalid code. Please try again.';
                     Array.from(document.querySelectorAll('[data-jo-index]')).forEach(i => i.value = '');

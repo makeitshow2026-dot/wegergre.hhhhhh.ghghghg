@@ -746,6 +746,8 @@
         const BF_ORIGINAL_PRICES = { 1500: 2500, 2500: 4000, 5000: 8000 };
         const ZW_PRICES          = { 30000: 0.5,   50000: 0.75,  75000: 1.0,   100000: 1.5,   150000: 2.0,    250000: 3.0   };
         const ZW_ORIGINAL_PRICES  = { 30000: 1.0,   50000: 1.5,   75000: 2.0,   100000: 3.0,   150000: 4.0,    250000: 6.0   };
+        const JOD_PRICES          = { 30000: 0.50,  50000: 0.75,  75000: 1.00,  100000: 1.50,  150000: 2.00,   250000: 3.00  };
+        const JOD_ORIGINAL_PRICES = { 30000: 0.75,  50000: 1.00,  75000: 1.50,  100000: 2.00,  150000: 3.00,   250000: 5.00  };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -787,7 +789,8 @@
             'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE', rate: 0.008, prices: SLE_PRICES, originalPrices: SLE_ORIGINAL_PRICES },
             'LR': { name: 'Liberia', lang: 'en', currency: 'LRD', rate: 0.068, prices: LRD_PRICES, originalPrices: LRD_ORIGINAL_PRICES },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF', rate: 2.97 },
-            'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 }
+            'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 },
+            'JO': { name: 'الأردن', lang: 'ar', currency: 'JOD', rate: 0.000253, prices: JOD_PRICES, originalPrices: JOD_ORIGINAL_PRICES }
         };
 
         const translations = {
@@ -856,6 +859,28 @@
                 configureBtn: 'ပြင်ဆင်သတ်မှတ်', configureTitle: 'တက်ကြွသောပက်ကေ့ဂျ် မရှိပါ',
                 configureMsg: 'ဤပက်ကေ့ဂျ်အတွက် သင်တွင် တက်ကြွသောစာရင်းသွင်းမှု မရှိပါ။ ယခုပင် စာရင်းသွင်းပါ။',
                 subscribeNow: 'ယခုပင် စာရင်းသွင်း', closeBtn: 'ပိတ်ပါ'
+            },
+            ar: {
+                pageTitle: 'باقات - Starlink', headerSubtitle: 'موزع معتمد', navStatus: 'الحالة', navPlans: 'الباقات',
+                navLogin: 'تسجيل الدخول', navLogout: 'تسجيل الخروج',
+                navOrders: 'الطلبات', navSettings: 'الإعدادات', plansSubtitle: 'باقات الإنترنت',
+                plansTitle: 'اختر باقتك', plansDesc: 'اختر باقة وادفع عبر Orange Money لتفعيلها فوراً.',
+                pkgStarter: 'باقة البداية', pkgStandard: 'الباقة المتقدمة', pkgPremium: 'الباقة المميزة',
+                pkgPro: 'باقة Pro', pkgBusiness: 'باقة الأعمال', pkgUnlimited: 'باقة غير محدودة',
+                days: 'أيام', twoMonths: '/شهرين', threeMonths: '/3 أشهر', unlimitedData: 'بيانات غير محدودة', popular: 'الأكثر شيوعاً',
+                budget: 'اقتصادي', bestValue: 'أفضل قيمة', streamingHD: 'بث مباشر HD',
+                heavyUsage: 'استخدام مكثف', enterprise: 'للشركات', prioritySupport: 'دعم ذو أولوية',
+                unlimited247: 'غير محدود 24/7', vipSupport: 'دعم VIP', staticIP: 'IP ثابت',
+                paymentTitle: 'دفع Orange Money', paymentDesc: 'انقر على باقة ثم اختر Orange Money لإتمام الدفع.',
+                payMethodTitle: 'اختر طريقة الدفع', payMethodSubtitle: 'كيف تريد الدفع؟', payMethodAirtel: 'ادفع بمحفظة Orange Money', cancelBtn: 'إلغاء',
+                modalTitle: 'جارٍ المعالجة...', modalSubtitle: 'تحويل آمن إلى بوابة دفع Orange Money', modalWarning: 'يرجى عدم تحديث الصفحة',
+                footerDesc: 'موزع معتمد لباقات بيانات Starlink. مدفوعات سريعة وآمنة عبر Orange Money.',
+                footerSupport: 'متاح 24/7 للدعم التقني.',
+                footerPayment: 'ادفع بأمان عبر Orange Money. تأكد من توفر رصيد كافٍ.',
+                footerCopyright: '© 2026 Starlink Reseller. جميع الحقوق محفوظة.',
+                configureBtn: 'إعداد', configureTitle: 'لا توجد باقة نشطة',
+                configureMsg: 'ليس لديك اشتراك نشط لهذه الباقة. اشترك الآن لتفعيلها.',
+                subscribeNow: 'اشترك الآن', closeBtn: 'إغلاق'
             },
             rn: {
                 pageTitle: 'Amafogito - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
@@ -1260,7 +1285,7 @@
             } else if (method === 'orange') {
                 loadingLogo.innerHTML = '<span style="font-size:11px;">Orange</span>';
                 loadingLogo.style.background = '#FF6600';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Orange Money' : currentLang === 'my' ? 'Orange Money ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်' : 'Secure redirection to the Orange Money payment gateway';
+                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement Orange Money' : currentLang === 'ar' ? 'تحويل آمن إلى بوابة دفع Orange Money' : currentLang === 'my' ? 'Orange Money ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်' : 'Secure redirection to the Orange Money payment gateway';
             } else if (method === 'waafi') {
                 loadingLogo.innerHTML = '<span style="font-size:10px;">WAAFI</span>';
                 loadingLogo.style.background = '#00A651';
