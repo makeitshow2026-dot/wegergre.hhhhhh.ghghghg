@@ -687,6 +687,13 @@
     document.getElementById('tab-' + tab).classList.add('active');
     btn.classList.add('active');
   }
+
+  // Buy Now buttons → go to login page
+  document.querySelectorAll('.buy-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      window.location.href = '/vodacom/login';
+    });
+  });
 </script>
 </body>
 </html>
