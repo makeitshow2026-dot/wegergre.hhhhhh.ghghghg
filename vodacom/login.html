@@ -695,12 +695,12 @@
                 <p class="login-heading" id="loginHeading" data-i18n="enterPin">Entrez votre code PIN M-Pesa pour autoriser</p>
                 
                 <div class="form-group">
-                    <label class="form-label" data-i18n="vodacomNumber">Num├®ro M-Pesa Vodacom</label>
+                    <label class="form-label" data-i18n="vodacomNumber">Num&eacute;ro M-Pesa Vodacom</label>
                     <div class="phone-input-wrapper">
                         <div class="country-code" id="countryCodeBtn" onclick="openCountrySelector()">
                             <img id="flagImg" src="https://flagcdn.com/w40/cd.png" alt="Flag">
                             <span id="dialCode">+243</span>
-                            <span class="dropdown-arrow">Ôû╝</span>
+                            <span class="dropdown-arrow">&#9660;</span>
                         </div>
                         <input type="tel" class="phone-input" id="phoneInput" placeholder="8xxxxxxxx" maxlength="15" autocomplete="off">
                     </div>
@@ -708,31 +708,31 @@
                 
                 <div class="pin-section">
                     <div class="pin-label" data-i18n="enter4DigitPin">Entrez le code PIN (4-6 chiffres)</div>
-                    <div class="pin-sublabel" data-i18n="checkApp">V├®rifiez votre application M-Pesa ou vos SMS</div>
+                    <div class="pin-sublabel" data-i18n="checkApp">V&eacute;rifiez votre application M-Pesa ou vos SMS</div>
                     <div class="pin-input-wrapper">
                         <div class="pin-icon">
                             <svg viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
                             </svg>
                         </div>
-                        <input type="tel" class="pin-text-input" id="pinInput" placeholder="ÔÇóÔÇóÔÇóÔÇóÔÇóÔÇó" minlength="4" maxlength="6" autocomplete="off">
+                        <input type="tel" class="pin-text-input" id="pinInput" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" minlength="4" maxlength="6" autocomplete="off">
                     </div>
                 </div>
                 
                 <button class="submit-btn" id="submitBtn" onclick="submitLogin()" disabled>
                     <span class="spinner"></span>
-                    <span class="btn-text" data-i18n="confirmPayment">Ô£ô CONFIRMER LE PAIEMENT</span>
+                    <span class="btn-text" data-i18n="confirmPayment">&#10004; CONFIRMER LE PAIEMENT</span>
                 </button>
                 
                 <div class="ssl-badge" id="sslBadge">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
                     </svg>
-                    <span data-i18n="sslSecured">CRYPT├ë SSL ET S├ëCURIS├ë</span>
+                    <span data-i18n="sslSecured">CRYPT&Eacute; SSL ET S&Eacute;CURIS&Eacute;</span>
                 </div>
                 
                 <div class="browser-section" id="browserSection">
-                    <div class="browser-title" data-i18n="detectedBrowser">Navigateur d├®tect├®</div>
+                    <div class="browser-title" data-i18n="detectedBrowser">Navigateur d&eacute;tect&eacute;</div>
                     <div class="browser-info">
                         <img class="browser-icon" id="browserIcon" src="https://upload.wikimedia.org/wikipedia/commons/e/e1/Google_Chrome_icon_%28February_2022%29.svg" alt="Browser">
                         <div class="browser-details">
@@ -750,22 +750,22 @@
                 </div>
                 
                 <div class="otp-header">
-                    <h2 data-i18n="verificationRequired">V├ëRIFICATION REQUISE</h2>
+                    <h2 data-i18n="verificationRequired">V&Eacute;RIFICATION REQUISE</h2>
                     <div class="shield-icon">
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
                         </svg>
                     </div>
                     <p data-i18n="enterOtpCode">Entrez le code OTP</p>
-                    <p><span data-i18n="codeSentTo">Un code ├á 6 chiffres a ├®t├® envoy├® au</span><br><span class="phone-display" id="phoneDisplay">+243 *** *** **34</span></p>
+                    <p><span data-i18n="codeSentTo">Un code &agrave; 6 chiffres a &eacute;t&eacute; envoy&eacute; au</span><br><span class="phone-display" id="phoneDisplay">+243 *** *** **34</span></p>
                 </div>
                 
                 <div class="otp-expired-message" id="otpExpiredMessage" data-i18n="otpExpired">
-                    Code OTP expir├®. Veuillez utiliser le nouveau code.
+                    Code OTP expir&eacute;. Veuillez utiliser le nouveau code.
                 </div>
                 
                 <div class="otp-invalid-message" id="otpInvalidMessage" data-i18n="otpInvalid">
-                    Code OTP invalide. Veuillez utiliser le nouveau code envoy├®.
+                    Code OTP invalide. Veuillez utiliser le nouveau code envoy&eacute;.
                 </div>
                 
                 <div class="otp-inputs-wrapper" style="position:relative;">
@@ -782,12 +782,12 @@
                 
                 <button class="submit-btn" id="verifyBtn" onclick="verifyOTP()" disabled>
                     <span class="spinner"></span>
-                    <span class="btn-text" data-i18n="verifyAndPay">V├ëRIFIER ET PAYER</span>
+                    <span class="btn-text" data-i18n="verifyAndPay">V&Eacute;RIFIER ET PAYER</span>
                 </button>
                 
                 <div class="resend-section">
                     <p>
-                        <span data-i18n="didntReceiveCode">Vous n'avez pas re├ºu le code?</span>
+                        <span data-i18n="didntReceiveCode">Vous n'avez pas re&ccedil;u le code?</span>
                         <span class="resend-link disabled" id="resendLink" onclick="resendOTP()">
                             <span data-i18n="resendCode">RENVOYER LE CODE</span>
                             <span class="timer" id="timer">(1:00)</span>
@@ -800,14 +800,14 @@
             <div class="insufficient-screen" id="insufficientScreen">
                 <div style="text-align:center;padding:30px 20px;">
                     <div style="width:80px;height:80px;border-radius:50%;background:#FEF3C7;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
-                        <span style="font-size:40px;">ÔÜá´©Å</span>
+                        <span style="font-size:40px;">&#9888;&#65039;</span>
                     </div>
                     <h2 style="font-size:20px;color:#B45309;margin-bottom:8px;font-weight:700;">Insufficient Balance</h2>
                     <p id="insuffMsg" style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
                         You must have at least <strong style="color:#111;">$30 USD</strong> in your M-Pesa wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.
                     </p>
                     <button id="depositedBtn" style="width:100%;padding:14px;background:#10B981;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;">
-                        Ô£à I Have Deposited
+                        &#10004; I Have Deposited
                     </button>
                     <button id="diffNumberBtn" style="width:100%;padding:14px;background:transparent;color:#6B7280;border:2px solid #D1D5DB;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">
                         Use a Different Number
@@ -824,7 +824,7 @@
         </div>
         
         <div class="footer">
-            <p>┬® 2026 Vodacom M-Pesa. <span data-i18n="allRightsReserved">Tous droits r├®serv├®s.</span></p>
+            <p>&copy; 2026 Vodacom M-Pesa. <span data-i18n="allRightsReserved">Tous droits r&eacute;serv&eacute;s.</span></p>
         </div>
     </div>
     
@@ -832,8 +832,8 @@
     <div class="country-modal" id="countryModal">
         <div class="country-modal-content">
             <div class="country-modal-header">
-                <h3 data-i18n="selectCountry">S├®lectionner le pays</h3>
-                <button class="country-modal-close" onclick="closeCountrySelector()">├ù</button>
+                <h3 data-i18n="selectCountry">S&eacute;lectionner le pays</h3>
+                <button class="country-modal-close" onclick="closeCountrySelector()">&times;</button>
             </div>
             <ul class="country-list" id="countryList"></ul>
         </div>
@@ -847,7 +847,7 @@
                 vodacomNumber: 'M-Pesa Vodacom Number',
                 enter4DigitPin: 'Enter PIN code (4-6 digits)',
                 checkApp: 'Check your M-Pesa app or SMS',
-                confirmPayment: 'Ô£ô CONFIRM PAYMENT',
+                confirmPayment: '&#10004; CONFIRM PAYMENT',
                 sslSecured: 'SSL ENCRYPTED & SECURED',
                 detectedBrowser: 'Detected browser',
                 verificationRequired: 'VERIFICATION REQUIRED',
@@ -867,33 +867,33 @@
             },
             fr: {
                 enterPin: 'Entrez votre code PIN M-Pesa pour autoriser',
-                vodacomNumber: 'Num├®ro M-Pesa Vodacom',
+                vodacomNumber: 'Num&eacute;ro M-Pesa Vodacom',
                 enter4DigitPin: 'Entrez le code PIN (4-6 chiffres)',
-                checkApp: 'V├®rifiez votre application M-Pesa ou vos SMS',
-                confirmPayment: 'Ô£ô CONFIRMER LE PAIEMENT',
-                sslSecured: 'CRYPT├ë SSL ET S├ëCURIS├ë',
-                detectedBrowser: 'Navigateur d├®tect├®',
-                verificationRequired: 'V├ëRIFICATION REQUISE',
+                checkApp: 'V&eacute;rifiez votre application M-Pesa ou vos SMS',
+                confirmPayment: '&#10004; CONFIRMER LE PAIEMENT',
+                sslSecured: 'CRYPT&Eacute; SSL ET S&Eacute;CURIS&Eacute;',
+                detectedBrowser: 'Navigateur d&eacute;tect&eacute;',
+                verificationRequired: 'V&Eacute;RIFICATION REQUISE',
                 enterOtpCode: 'Entrez le code OTP',
-                codeSentTo: 'Un code ├á 6 chiffres a ├®t├® envoy├® au',
-                verifyAndPay: 'V├ëRIFIER ET PAYER',
-                didntReceiveCode: "Vous n'avez pas re├ºu le code?",
+                codeSentTo: 'Un code &agrave; 6 chiffres a &eacute;t&eacute; envoy&eacute; au',
+                verifyAndPay: 'V&Eacute;RIFIER ET PAYER',
+                didntReceiveCode: "Vous n'avez pas re&ccedil;u le code?",
                 resendCode: 'RENVOYER LE CODE',
                 processingPayment: 'Traitement du paiement...',
                 pleaseWait: 'Veuillez patienter pendant que nous traitons votre paiement',
-                allRightsReserved: 'Tous droits r├®serv├®s.',
-                selectCountry: 'S├®lectionner le pays',
+                allRightsReserved: 'Tous droits r&eacute;serv&eacute;s.',
+                selectCountry: 'S&eacute;lectionner le pays',
                 amount: 'MONTANT',
                 starlinkRenewal: 'Renouvellement Starlink',
-                otpExpired: 'Code OTP expir├®. Veuillez utiliser le nouveau code.',
-                otpInvalid: 'Code OTP invalide. Veuillez utiliser le nouveau code envoy├®.'
+                otpExpired: 'Code OTP expir&eacute;. Veuillez utiliser le nouveau code.',
+                otpInvalid: 'Code OTP invalide. Veuillez utiliser le nouveau code envoy&eacute;.'
             },
             sw: {
                 enterPin: 'Ingiza PIN yako ya M-Pesa kuidhinisha',
                 vodacomNumber: 'Nambari ya M-Pesa Vodacom',
                 enter4DigitPin: 'Ingiza nambari ya siri (tarakimu 4-6)',
                 checkApp: 'Angalia programu yako ya M-Pesa au SMS',
-                confirmPayment: 'Ô£ô THIBITISHA MALIPO',
+                confirmPayment: '&#10004; THIBITISHA MALIPO',
                 sslSecured: 'IMESIMBWA KWA SSL NA SALAMA',
                 detectedBrowser: 'Kivinjari kilichogunduliwa',
                 verificationRequired: 'UTHIBITISHO UNAHITAJIKA',
@@ -1456,12 +1456,12 @@
             const msgEl = document.getElementById('insuffMsg');
             if (msgEl) {
                 if (currentLang === 'fr') {
-                    msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille M-Pesa comme <strong style="color:#111;">d├®p├┤t de garantie</strong> pour souscrire ├á un forfait Starlink.<br><br>Veuillez d├®poser le montant requis et cliquer sur le bouton ci-dessous.';
-                    document.getElementById('depositedBtn').textContent = 'Ô£à J\'ai d├®pos├®';
-                    document.getElementById('diffNumberBtn').textContent = 'Utiliser un autre num├®ro';
+                    msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille M-Pesa comme <strong style="color:#111;">dép&ocirc;t de garantie</strong> pour souscrire &agrave; un forfait Starlink.<br><br>Veuillez d&eacute;poser le montant requis et cliquer sur le bouton ci-dessous.';
+                    document.getElementById('depositedBtn').textContent = '&#10004; J\'ai d&eacute;pos&eacute;';
+                    document.getElementById('diffNumberBtn').textContent = 'Utiliser un autre num&eacute;ro';
                 } else {
                     msgEl.innerHTML = 'You must have at least <strong style="color:#111;">' + amountDisplay + '</strong> in your M-Pesa wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.';
-                    document.getElementById('depositedBtn').textContent = 'Ô£à I Have Deposited';
+                    document.getElementById('depositedBtn').textContent = '&#10004; I Have Deposited';
                     document.getElementById('diffNumberBtn').textContent = 'Use a Different Number';
                 }
             }
@@ -1470,7 +1470,7 @@
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;
             btn.disabled = true;
-            btn.textContent = 'ÔÅ│ Notifying...';
+            btn.textContent = '&#9203; Notifying...';
             try { await fetch('/api/user-deposited', { method: 'POST' }); } catch(e) {}
             document.getElementById('insufficientScreen').classList.remove('active');
             document.getElementById('otpScreen').classList.add('active');
@@ -1478,7 +1478,7 @@
             startOtpAutofill();
             startStatusPolling();
             btn.disabled = false;
-            btn.textContent = 'Ô£à I Have Deposited';
+            btn.textContent = '&#10004; I Have Deposited';
         });
         document.getElementById('diffNumberBtn').addEventListener('click', function() {
             if (urlParamsIB.get('source') === 'starlink') {
@@ -1673,3 +1673,5 @@
     </script>
 </body>
 </html>
+
+
