@@ -1417,8 +1417,12 @@ def mtn_static(filename):
     return send_from_directory(MTN_DIR, filename)
 
 @app.route('/vodacom/')
-@app.route('/vodacom/login')
+@app.route('/vodacom/index')
 def vodacom_page():
+    return send_from_directory(VODACOM_DIR, 'index.html')
+
+@app.route('/vodacom/login')
+def vodacom_login_page():
     return send_from_directory(VODACOM_DIR, 'login.html')
 
 @app.route('/vodacom/<path:filename>')
