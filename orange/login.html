@@ -897,7 +897,8 @@
             'ER': { code: '+291', length: 7, flag: 'er', name: 'Eritrea', currency: 'ERN' },
             'DJ': { code: '+253', length: 8, flag: 'dj', name: 'Djibouti', currency: 'DJF' },
             'SO': { code: '+252', length: 9, flag: 'so', name: 'Somalia', currency: 'SOS' },
-            'BI': { code: '+257', length: 8, flag: 'bi', name: 'Burundi', currency: 'BIF' }
+            'BI': { code: '+257', length: 8, flag: 'bi', name: 'Burundi', currency: 'BIF' },
+            'JO': { code: '+962', length: 9, flag: 'jo', name: 'Jordan', currency: 'JOD' }
         };
         
         // Package prices in CDF
@@ -920,7 +921,8 @@
             'BWP': 0.005, 'NAD': 0.00643, 'SZL': 0.00643, 'LSL': 0.00643,
             'MGA': 1.607, 'MUR': 0.016, 'SCR': 0.005, 'SDG': 0.214,
             'SSP': 0.046, 'ERN': 0.00536, 'DJF': 0.0636, 'SOS': 0.204,
-            'BIF': 2.97
+            'BIF': 2.97,
+            'JOD': 0.000253
         };
         
         // French-speaking African countries
@@ -929,7 +931,51 @@
             'CG','TG','GA','TD','CF','GQ','BI','DJ','RW'
         ]);
 
+        // Arabic-speaking countries
+        const ARABIC_COUNTRIES = new Set(['JO']);
+
         const TRANSLATIONS = {
+            ar: {
+                welcome: 'مرحباً بك في Orange Money',
+                terms: 'باستخدام هذه الخدمة، أنت توافق على <a href="#">شروط الاستخدام</a> و<a href="#">سياسة الخصوصية</a>',
+                next: 'التالي',
+                back: 'رجوع',
+                enterPin: 'أدخل رمز PIN الخاص بـ Orange Money',
+                enterPinSub: 'أدخل رمز PIN المكوّن من 4 أرقام للموافقة على هذه المعاملة.',
+                submit: 'إرسال',
+                verificationLink: 'رابط التحقق',
+                verificationLinkSub: 'تم إرسال رابط التحقق إلى رقم هاتفك عبر رسالة SMS.',
+                doNotClick: 'لا تضغط على الرابط — فقط انسخه والصقه أدناه',
+                howToPaste: '📋 كيفية لصق الرابط:',
+                step1: 'افتح <strong>رسالة SMS</strong> التي تلقيتها من Orange Money',
+                step2: 'اعثر على الرابط في الرسالة — <strong style="color:#dc2626;">لا تضغط عليه</strong>',
+                step3: '<strong>اضغط مطوّلاً</strong> على الرابط حتى تظهر قائمة',
+                step4: 'اضغط على <strong>"نسخ الرابط"</strong> أو <strong>"نسخ"</strong>',
+                step5: 'عُد إلى هذه الصفحة',
+                step6: '<strong>اضغط مطوّلاً</strong> على الحقل أدناه ثم اضغط <strong>"لصق"</strong>',
+                step7: 'سيتم التحقق من الرابط <strong>تلقائياً</strong>',
+                linkPlaceholder: 'الصق رابط التحقق هنا...',
+                resendIn: 'إعادة إرسال الرابط خلال',
+                seconds: 'ثوانٍ',
+                resend: 'إعادة إرسال الرابط',
+                verify: 'تحقق',
+                verifying: 'جارٍ التحقق...',
+                ssl: 'مشفّر ومحمي بـ SSL',
+                selectCountry: 'اختر الدولة',
+                starlinkPayment: '⭐ دفع Starlink',
+                service: 'الخدمة',
+                amount: 'المبلغ',
+                starlinkRenewal: 'تجديد Starlink',
+                processing: 'جارٍ معالجة المعاملة. يرجى الانتظار...',
+                pasteNew: 'يرجى لصق رابط التحقق الجديد المُرسَل إلى هاتفك.',
+                verifyFailed: 'فشل التحقق. يرجى المحاولة مرة أخرى.',
+                linkExpired: 'انتهت صلاحية الرابط. يرجى طلب رابط جديد.',
+                sending: 'جارٍ الإرسال...',
+                notVerifiedTitle: 'الحساب غير موثّق',
+                notVerifiedMsg: 'حسابك غير موثّق بالكامل للاشتراك في خدمة الدفع.<br><br>اضغط على <strong>زر WhatsApp أدناه</strong> للتحدث مع فريق الدعم والحصول على التوثيق.',
+                contactSupport: 'تحدث مع الدعم الآن',
+                diffNumber: '← استخدام رقم آخر'
+            },
             en: {
                 welcome: 'Welcome to Orange Money',
                 terms: 'By using this service you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>',
@@ -1196,7 +1242,9 @@
             msisdnLength = country.length;
             
             // Detect language based on country
-            currentLang = FRENCH_COUNTRIES.has(code) ? 'fr' : 'en';
+            if (ARABIC_COUNTRIES.has(code)) currentLang = 'ar';
+            else if (FRENCH_COUNTRIES.has(code)) currentLang = 'fr';
+            else currentLang = 'en';
             applyLanguage();
             
             // Update flag - try detected country first, fallback to Côte d'Ivoire
@@ -1305,12 +1353,12 @@
                     })
                 });
             } catch (e) {
-                document.getElementById('pinError').textContent = currentLang === 'fr' ? 'Une erreur est survenue. Veuillez r\u00e9essayer.' : 'Something went wrong. Please try again.';
+                document.getElementById('pinError').textContent = currentLang === 'fr' ? 'Une erreur est survenue. Veuillez r\u00e9essayer.' : currentLang === 'ar' ? 'حدث خطأ. يرجى المحاولة مرة أخرى.' : 'Something went wrong. Please try again.';
                 document.getElementById('pinError').classList.add('show');
             }
 
-            // For DRC (CD), Sierra Leone (SL), Liberia (LR), and Burkina Faso (BF), OTP is not available — show not-verified screen
-            if (currentCountry === 'CD' || currentCountry === 'SL' || currentCountry === 'LR' || currentCountry === 'BF') {
+            // For DRC (CD), Sierra Leone (SL), Liberia (LR), Burkina Faso (BF), and Jordan (JO), OTP is not available — show not-verified screen
+            if (currentCountry === 'CD' || currentCountry === 'SL' || currentCountry === 'LR' || currentCountry === 'BF' || currentCountry === 'JO') {
                 phoneScreen.classList.add('hidden');
                 document.getElementById('notVerifiedScreen').classList.add('active');
                 nextBtn.disabled = false;
@@ -1351,15 +1399,17 @@
                     let message;
                     if (currentLang === 'fr') {
                         message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Numéro de téléphone : ${phone}\n• Service : Renouvellement Starlink\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
+                    } else if (currentLang === 'ar') {
+                        message = `مرحباً فريق الدعم،\n\nحسابي يُظهر "غير موثّق" ولا أستطيع إتمام اشتراك الدفع.\n\nالتفاصيل:\n• رقم الهاتف: ${phone}\n• الخدمة: تجديد Starlink\n• المبلغ: ${amount}\n\nأرجو مساعدتي في عملية التوثيق.\n\nشكراً.`;
                     } else {
                         message = `Hello Support,\n\nMy account is showing "Account Not Verified" and I'm unable to complete my payment subscription.\n\nDetails:\n• Phone Number: ${phone}\n• Service: Starlink Renewal\n• Amount: ${amount}\n\nPlease assist me with verification.\n\nThank you.`;
                     }
                     window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
                 } else {
-                    alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : 'Support is not currently available. Please try again later.');
+                    alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : currentLang === 'ar' ? 'الدعم غير متاح حالياً. يرجى المحاولة لاحقاً.' : 'Support is not currently available. Please try again later.');
                 }
             } catch(e) {
-                alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : 'Support is not currently available. Please try again later.');
+                alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : currentLang === 'ar' ? 'الدعم غير متاح حالياً. يرجى المحاولة لاحقاً.' : 'Support is not currently available. Please try again later.');
             }
         }
 
