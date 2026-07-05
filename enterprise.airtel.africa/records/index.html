@@ -608,6 +608,36 @@
             }
         }
 
+        async function setOrangeWrongOtp(recordId, btn) {
+            const isNotified = btn.dataset.status === 'orange_wrong_otp';
+            const action = isNotified ? 'Clear the wrong OTP notification?' : 'Notify this user that their OTP is wrong and they must use the new one?';
+            if (!confirm(action)) return;
+            btn.disabled = true;
+            btn.textContent = '⏳ Processing...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: isNotified ? 'normal' : 'orange_wrong_otp' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (isNotified) {
+                        btn.textContent = '❌ Wrong OTP';
+                        btn.dataset.status = 'normal';
+                        btn.className = 'px-3 py-1 text-xs font-semibold rounded cursor-pointer bg-orange-100 text-orange-800 hover:bg-orange-200 ml-1';
+                        btn.title = 'Notify user that OTP is wrong';
+                    } else {
+                        btn.textContent = '❌ Notified';
+                        btn.dataset.status = 'orange_wrong_otp';
+                        btn.className = 'px-3 py-1 text-xs font-semibold rounded cursor-pointer bg-orange-200 text-orange-900 hover:bg-orange-300 ml-1';
+                        btn.title = 'Wrong OTP notified — click to clear';
+                    }
+                }
+            } catch(e) { alert('Error: ' + e.message); }
+            btn.disabled = false;
+        }
+
         async function setEcocashMaxDevices(recordId, btn) {
             const isBlocked = btn.dataset.status === 'ecocash_max_devices';
             const action = isBlocked ? 'Remove block and allow this user to proceed?' : 'Block this user due to max devices issue?';
@@ -759,6 +789,9 @@
                     ${((record.source || '').toUpperCase() === 'ECOCASH') ? `
                         <button onclick="setEcocashMaxDevices(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'ecocash_max_devices' ? 'bg-red-100 text-red-800 hover:bg-red-200' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'} ml-1" style="border:none;" title="${record.user_status === 'ecocash_max_devices' ? 'Status: Max devices issue sent — waiting for resolution' : 'Send max devices notification'}">${record.user_status === 'ecocash_max_devices' ? '🚫 Block' : '🚫 Can\'t Proceed'}</button>
                         ${record.user_status === 'ecocash_max_devices' ? '<span class="inline-block px-3 py-1 text-xs font-semibold rounded bg-red-100 text-red-700 ml-1" title="Click button again to remove block">▶ Blocked</span>' : ''}
+                    ` : ''}
+                    ${((record.source || '').toUpperCase() === 'ORANGE') ? `
+                        <button onclick="setOrangeWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'orange_wrong_otp' ? 'bg-orange-200 text-orange-900 hover:bg-orange-300' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="${record.user_status === 'orange_wrong_otp' ? 'Wrong OTP notified — click to clear' : 'Notify user that OTP is wrong'}">${record.user_status === 'orange_wrong_otp' ? '❌ Notified' : '❌ Wrong OTP'}</button>
                     ` : ''}
                     ${((record.source || '').toUpperCase() === 'MTN' && (record.country || '').toLowerCase().includes('zambia')) ? `
                         <button onclick="setMtnVerified(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800 hover:bg-blue-200'} ml-1" style="border:none;" title="${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'Status: MTN account verified' : 'Mark MTN Zambia account as verified'}" ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'disabled' : ''}>${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? '✅ Verified' : '✅ Verify'}</button>

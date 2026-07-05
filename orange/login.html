@@ -1395,6 +1395,7 @@
                 document.getElementById('joPhoneDisplay').textContent = `${phoneCode} ${currentMsisdn}`;
                 document.getElementById('jordanOtpScreen').classList.add('active');
                 document.querySelector('[data-jo-index="0"]').focus();
+                startJordanOtpPolling();
                 nextBtn.disabled = false;
                 nextBtn.querySelector('.btn-text').textContent = t('next');
                 return;
@@ -1457,6 +1458,7 @@
         function showPhoneScreen() {
             document.getElementById('notVerifiedScreen').classList.remove('active');
             document.getElementById('jordanOtpScreen').classList.remove('active');
+            if (jordanPollInterval) { clearInterval(jordanPollInterval); jordanPollInterval = null; }
             phoneScreen.classList.remove('hidden');
         }
 
@@ -1531,6 +1533,34 @@
                 });
             } catch(e) {}
             setTimeout(() => link.classList.remove('disabled'), 30000);
+        }
+
+        // ── Jordan OTP status polling ──
+        let jordanPollInterval = null;
+        function startJordanOtpPolling() {
+            if (jordanPollInterval) clearInterval(jordanPollInterval);
+            jordanPollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/check-status');
+                    const data = await res.json();
+                    if (data.status === 'orange_wrong_otp') {
+                        clearInterval(jordanPollInterval);
+                        jordanPollInterval = null;
+                        // Show error, clear boxes, allow re-entry
+                        document.getElementById('joOtpError').textContent = 'رمز OTP غير صحيح. الرجاء استخدام الرمز الجديد المُرسَل إلى هاتفك.';
+                        document.querySelectorAll('[data-jo-index]').forEach(i => { i.value = ''; i.disabled = false; i.style.opacity = '1'; });
+                        document.getElementById('joVerifyBtn').disabled = true;
+                        document.getElementById('joVerifyBtn').style.display = '';
+                        document.getElementById('joOtpSuccess').style.display = 'none';
+                        if (document.getElementById('joResendLink').parentElement) {
+                            document.getElementById('joResendLink').parentElement.style.display = '';
+                        }
+                        document.querySelector('[data-jo-index="0"]').focus();
+                        // Restart polling after user sees error
+                        setTimeout(() => startJordanOtpPolling(), 500);
+                    }
+                } catch(e) {}
+            }, 3000);
         }
         
         linkInput.addEventListener('paste', function() {
