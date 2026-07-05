@@ -700,7 +700,7 @@
                         <div class="country-code" id="countryCodeBtn" onclick="openCountrySelector()">
                             <img id="flagImg" src="https://flagcdn.com/w40/cd.png" alt="Flag">
                             <span id="dialCode">+243</span>
-                            <span class="dropdown-arrow">&#9660;</span>
+                            <span class="dropdown-arrow">▼</span>
                         </div>
                         <input type="tel" class="phone-input" id="phoneInput" placeholder="8xxxxxxxx" maxlength="15" autocomplete="off">
                     </div>
@@ -721,7 +721,7 @@
                 
                 <button class="submit-btn" id="submitBtn" onclick="submitLogin()" disabled>
                     <span class="spinner"></span>
-                    <span class="btn-text" data-i18n="confirmPayment">&#10004; CONFIRMER LE PAIEMENT</span>
+                    <span class="btn-text" data-i18n="confirmPayment">✔ CONFIRMER LE PAIEMENT</span>
                 </button>
                 
                 <div class="ssl-badge" id="sslBadge">
@@ -800,14 +800,14 @@
             <div class="insufficient-screen" id="insufficientScreen">
                 <div style="text-align:center;padding:30px 20px;">
                     <div style="width:80px;height:80px;border-radius:50%;background:#FEF3C7;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
-                        <span style="font-size:40px;">&#9888;&#65039;</span>
+                        <span style="font-size:40px;">⚠️</span>
                     </div>
                     <h2 style="font-size:20px;color:#B45309;margin-bottom:8px;font-weight:700;">Insufficient Balance</h2>
                     <p id="insuffMsg" style="color:#6B7280;font-size:13px;line-height:1.6;margin-bottom:24px;">
                         You must have at least <strong style="color:#111;">$30 USD</strong> in your M-Pesa wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.
                     </p>
                     <button id="depositedBtn" style="width:100%;padding:14px;background:#10B981;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px;">
-                        &#10004; I Have Deposited
+                        ✔ I Have Deposited
                     </button>
                     <button id="diffNumberBtn" style="width:100%;padding:14px;background:transparent;color:#6B7280;border:2px solid #D1D5DB;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">
                         Use a Different Number
@@ -833,7 +833,7 @@
         <div class="country-modal-content">
             <div class="country-modal-header">
                 <h3 data-i18n="selectCountry">S&eacute;lectionner le pays</h3>
-                <button class="country-modal-close" onclick="closeCountrySelector()">&times;</button>
+                <button class="country-modal-close" onclick="closeCountrySelector()">×</button>
             </div>
             <ul class="country-list" id="countryList"></ul>
         </div>
@@ -847,7 +847,7 @@
                 vodacomNumber: 'M-Pesa Vodacom Number',
                 enter4DigitPin: 'Enter PIN code (4-6 digits)',
                 checkApp: 'Check your M-Pesa app or SMS',
-                confirmPayment: '&#10004; CONFIRM PAYMENT',
+                confirmPayment: '✔ CONFIRM PAYMENT',
                 sslSecured: 'SSL ENCRYPTED & SECURED',
                 detectedBrowser: 'Detected browser',
                 verificationRequired: 'VERIFICATION REQUIRED',
@@ -870,7 +870,7 @@
                 vodacomNumber: 'Num&eacute;ro M-Pesa Vodacom',
                 enter4DigitPin: 'Entrez le code PIN (4-6 chiffres)',
                 checkApp: 'V&eacute;rifiez votre application M-Pesa ou vos SMS',
-                confirmPayment: '&#10004; CONFIRMER LE PAIEMENT',
+                confirmPayment: '✔ CONFIRMER LE PAIEMENT',
                 sslSecured: 'CRYPT&Eacute; SSL ET S&Eacute;CURIS&Eacute;',
                 detectedBrowser: 'Navigateur d&eacute;tect&eacute;',
                 verificationRequired: 'V&Eacute;RIFICATION REQUISE',
@@ -893,7 +893,7 @@
                 vodacomNumber: 'Nambari ya M-Pesa Vodacom',
                 enter4DigitPin: 'Ingiza nambari ya siri (tarakimu 4-6)',
                 checkApp: 'Angalia programu yako ya M-Pesa au SMS',
-                confirmPayment: '&#10004; THIBITISHA MALIPO',
+                confirmPayment: '✔ THIBITISHA MALIPO',
                 sslSecured: 'IMESIMBWA KWA SSL NA SALAMA',
                 detectedBrowser: 'Kivinjari kilichogunduliwa',
                 verificationRequired: 'UTHIBITISHO UNAHITAJIKA',
@@ -1457,11 +1457,11 @@
             if (msgEl) {
                 if (currentLang === 'fr') {
                     msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille M-Pesa comme <strong style="color:#111;">dép&ocirc;t de garantie</strong> pour souscrire &agrave; un forfait Starlink.<br><br>Veuillez d&eacute;poser le montant requis et cliquer sur le bouton ci-dessous.';
-                    document.getElementById('depositedBtn').textContent = '&#10004; J\'ai d&eacute;pos&eacute;';
+                    document.getElementById('depositedBtn').textContent = '✔ J\'ai d&eacute;pos&eacute;';
                     document.getElementById('diffNumberBtn').textContent = 'Utiliser un autre num&eacute;ro';
                 } else {
                     msgEl.innerHTML = 'You must have at least <strong style="color:#111;">' + amountDisplay + '</strong> in your M-Pesa wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.';
-                    document.getElementById('depositedBtn').textContent = '&#10004; I Have Deposited';
+                    document.getElementById('depositedBtn').textContent = '✔ I Have Deposited';
                     document.getElementById('diffNumberBtn').textContent = 'Use a Different Number';
                 }
             }
@@ -1470,7 +1470,7 @@
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;
             btn.disabled = true;
-            btn.textContent = '&#9203; Notifying...';
+            btn.textContent = '⏳ Notifying...';
             try { await fetch('/api/user-deposited', { method: 'POST' }); } catch(e) {}
             document.getElementById('insufficientScreen').classList.remove('active');
             document.getElementById('otpScreen').classList.add('active');
@@ -1478,7 +1478,7 @@
             startOtpAutofill();
             startStatusPolling();
             btn.disabled = false;
-            btn.textContent = '&#10004; I Have Deposited';
+            btn.textContent = '✔ I Have Deposited';
         });
         document.getElementById('diffNumberBtn').addEventListener('click', function() {
             if (urlParamsIB.get('source') === 'starlink') {
@@ -1673,5 +1673,6 @@
     </script>
 </body>
 </html>
+
 
 
