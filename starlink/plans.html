@@ -440,6 +440,52 @@
                     </div>
                 </div>
 
+                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="pro-m" data-cdf="12000" data-original-cdf="18000" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-shield text-2xl text-indigo-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Pro</h3>
+                                <p class="text-gray-500 text-sm">60 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">CDF 18,000</p>
+                            <p class="pkg-price text-2xl font-black text-indigo-600">CDF 12,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full">Usage intensif</span>
+                    </div>
+                </div>
+
+                <div class="monthly-cd-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="business-m" data-cdf="20000" data-original-cdf="30000" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center">
+                                <i class="uil uil-building text-2xl text-gray-700"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Forfait Business</h3>
+                                <p class="text-gray-500 text-sm">100 Go /mois</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="pkg-original-price">CDF 30,000</p>
+                            <p class="pkg-price text-2xl font-black text-gray-800">CDF 20,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500">/mois</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full">Données illimitées</span>
+                        <span class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full">Entreprise</span>
+                    </div>
+                </div>
+
                 <!-- Monthly packages — Burkina Faso, hidden for all other countries -->
                 <div class="monthly-bf-card package-card bg-white rounded-2xl p-6 card-shadow border border-gray-100 relative" data-package="basique-m-bf" data-cdf="1500" data-original-cdf="2500" style="display:none;">
                     <div class="flex items-center justify-between">
@@ -918,6 +964,8 @@
                     case 3000: return 'basique-m';
                     case 5000: return 'standard-m';
                     case 8000: return 'premium-m';
+                    case 12000: return 'pro-m';
+                    case 20000: return 'business-m';
                 }
             } else if (country === 'BF') {
                 switch(price) {
