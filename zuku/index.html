@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Zuku Tanzania</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#0d1117;color:#fff;min-height:100vh;display:flex;flex-direction:column;}
+/* NAV */
+.nav{background:#111827;border-bottom:1px solid #1f2937;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.nav-logo .zuku-text{font-size:22px;font-weight:900;color:#fbbf24;letter-spacing:-0.5px;}
+.nav-logo .ft{font-size:13px;color:#6b7280;margin:0 4px;}
+.vodacom-dot{width:24px;height:24px;background:#e60000;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.vodacom-dot span{font-size:7px;font-weight:800;color:#fff;letter-spacing:-0.3px;}
+.nav-links{display:flex;gap:4px;}
+.nav-link{padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:#9ca3af;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+.nav-link:hover,.nav-link.active{background:#1f2937;color:#fff;}
+.nav-link svg{width:16px;height:16px;}
+/* HERO */
+.hero{background:linear-gradient(135deg,#1e3a5f 0%,#1a2744 50%,#0d1117 100%);padding:32px 20px 24px;flex:1;}
+.hero-inner{max-width:480px;margin:0 auto;}
+.hero-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px 24px;position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(251,191,36,0.05);border-radius:50%;}
+.service-label{font-size:11px;font-weight:700;color:#fbbf24;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.hero-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;}
+.hero-title{font-size:30px;font-weight:900;color:#fff;line-height:1.1;}
+.zuku-logo{width:64px;height:64px;flex-shrink:0;}
+.zuku-logo svg{width:100%;height:100%;}
+.hero-sub{font-size:14px;color:#9ca3af;line-height:1.6;margin-bottom:24px;}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:#fff;font-weight:700;font-size:14px;padding:16px;border-radius:12px;text-decoration:none;letter-spacing:0.5px;transition:background 0.2s;}
+.btn-primary:hover{background:#1d4ed8;}
+.btn-primary svg{width:18px;height:18px;}
+/* STATS */
+.stats-section{padding:20px;}
+.stats-inner{max-width:480px;margin:0 auto;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.stat-card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:16px;}
+.stat-label{font-size:10px;font-weight:700;color:#6b7280;letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.stat-label svg{width:14px;height:14px;}
+.stat-label .down{color:#22c55e;}
+.stat-label .up{color:#3b82f6;}
+.stat-value{font-size:28px;font-weight:800;color:#fff;line-height:1;}
+.stat-unit{font-size:12px;font-weight:500;color:#6b7280;margin-top:4px;}
+/* BOTTOM NAV */
+.bottom-nav{background:#111827;border-top:1px solid #1f2937;padding:8px 0 12px;position:sticky;bottom:0;}
+.bottom-nav-inner{display:flex;justify-content:space-around;max-width:480px;margin:0 auto;}
+.bottom-btn{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#6b7280;transition:color 0.2s;padding:4px 12px;border-radius:8px;background:none;border:none;cursor:pointer;}
+.bottom-btn.active,.bottom-btn:hover{color:#2563eb;}
+.bottom-btn svg{width:22px;height:22px;}
+.bottom-btn span{font-size:11px;font-weight:600;}
+</style>
+</head>
+<body>
+<!-- NAV -->
+<nav class="nav">
+  <a href="/zuku/" class="nav-logo">
+    <span class="zuku-text">Zuku</span>
+    <span class="ft">ft.</span>
+    <div class="vodacom-dot"><span>VDC</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="/zuku/" class="nav-link active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+      Hali
+    </a>
+    <a href="/zuku/plans/" class="nav-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Vifurushi
+    </a>
+    <a href="#" class="nav-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Maagizo
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-card">
+      <div class="service-label">Taarifa ya Huduma</div>
+      <div class="hero-title-row">
+        <h1 class="hero-title">Zuku Tanzania</h1>
+        <!-- Zuku satellite logo -->
+        <div class="zuku-logo">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="38" fill="#1f2937" stroke="#374151" stroke-width="1.5"/>
+            <circle cx="40" cy="40" r="18" fill="#111827" stroke="#4b5563" stroke-width="1.5"/>
+            <circle cx="40" cy="40" r="6" fill="#6b7280"/>
+            <!-- satellite arms -->
+            <rect x="20" y="38" width="12" height="4" rx="2" fill="#fbbf24"/>
+            <rect x="48" y="38" width="12" height="4" rx="2" fill="#fbbf24"/>
+            <rect x="38" y="20" width="4" height="12" rx="2" fill="#3b82f6"/>
+            <rect x="38" y="48" width="4" height="12" rx="2" fill="#3b82f6"/>
+            <!-- solar panels -->
+            <rect x="12" y="34" width="8" height="12" rx="2" fill="#22c55e" opacity="0.8"/>
+            <rect x="60" y="34" width="8" height="12" rx="2" fill="#22c55e" opacity="0.8"/>
+          </svg>
+        </div>
+      </div>
+      <p class="hero-sub">Chagua kifurushi ili kuanza kutumia data ya kasi ya juu.</p>
+      <a href="/zuku/plans/" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        CHAGUA KIFURUSHI CHAKO
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stats-inner">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label"><svg class="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>PAKUA</div>
+        <div class="stat-value">172.95</div>
+        <div class="stat-unit">Mbps</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><svg class="up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>PAKIA</div>
+        <div class="stat-value">20.67</div>
+        <div class="stat-unit">Mbps</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">PING</div>
+        <div class="stat-value">24</div>
+        <div class="stat-unit">ms</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">JITTER</div>
+        <div class="stat-value">7</div>
+        <div class="stat-unit">ms</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <a href="/zuku/" class="bottom-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+      <span>Hali</span>
+    </a>
+    <a href="/zuku/plans/" class="bottom-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Vifurushi</span>
+    </a>
+    <a href="#" class="bottom-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>Maagizo</span>
+    </a>
+    <a href="#" class="bottom-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      <span>Mipangilio</span>
+    </a>
+  </div>
+</nav>
+</body>
+</html>

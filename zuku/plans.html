@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Vifurushi - Zuku Tanzania</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f9fafb;color:#111827;min-height:100vh;display:flex;flex-direction:column;}
+/* NAV */
+.nav{background:#111827;border-bottom:1px solid #1f2937;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.nav-logo .zuku-text{font-size:22px;font-weight:900;color:#fbbf24;letter-spacing:-0.5px;}
+.nav-logo .ft{font-size:13px;color:#6b7280;margin:0 4px;}
+.vodacom-dot{width:24px;height:24px;background:#e60000;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.vodacom-dot span{font-size:7px;font-weight:800;color:#fff;letter-spacing:-0.3px;}
+.nav-links{display:flex;gap:4px;}
+.nav-link{padding:8px 12px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:#9ca3af;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+.nav-link:hover,.nav-link.active{background:#1f2937;color:#fff;}
+.nav-link svg{width:16px;height:16px;}
+/* HERO BANNER */
+.hero-banner{background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 50%,#1e40af 100%);padding:32px 20px;color:#fff;text-align:center;}
+.hero-banner h1{font-size:26px;font-weight:900;margin-bottom:10px;line-height:1.2;}
+.hero-banner p{font-size:14px;opacity:0.85;line-height:1.6;max-width:360px;margin:0 auto;}
+/* PLANS SECTION */
+.plans-section{padding:24px 16px;flex:1;}
+.plans-inner{max-width:480px;margin:0 auto;}
+.section-heading{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;color:#111827;margin-bottom:20px;}
+.section-heading svg{width:20px;height:20px;color:#2563eb;}
+.plan-card{background:#fff;border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #e5e7eb;transition:all 0.2s;position:relative;cursor:pointer;}
+.plan-card:hover{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,0.12);transform:translateY(-2px);}
+.plan-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;}
+.plan-name{font-size:17px;font-weight:700;color:#111827;}
+.plan-badge{background:#fbbf24;color:#111827;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:0.3px;}
+.plan-desc{font-size:13px;color:#6b7280;margin-bottom:14px;line-height:1.5;}
+.plan-price{font-size:26px;font-weight:900;color:#2563eb;}
+.plan-price .cur{font-size:14px;font-weight:600;color:#2563eb;}
+.plan-price .period{font-size:13px;font-weight:500;color:#9ca3af;}
+.plan-buy-btn{display:block;width:100%;margin-top:14px;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;transition:background 0.2s;}
+.plan-buy-btn:hover{background:#1d4ed8;}
+.popular-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#e60000;color:#fff;font-size:11px;font-weight:800;padding:3px 14px;border-radius:20px;white-space:nowrap;letter-spacing:0.3px;}
+/* BOTTOM NAV */
+.bottom-nav{background:#111827;border-top:1px solid #1f2937;padding:8px 0 12px;position:sticky;bottom:0;}
+.bottom-nav-inner{display:flex;justify-content:space-around;max-width:480px;margin:0 auto;}
+.bottom-btn{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#6b7280;transition:color 0.2s;padding:4px 12px;border-radius:8px;background:none;border:none;cursor:pointer;}
+.bottom-btn.active,.bottom-btn:hover{color:#2563eb;}
+.bottom-btn svg{width:22px;height:22px;}
+.bottom-btn span{font-size:11px;font-weight:600;}
+</style>
+</head>
+<body>
+<!-- NAV -->
+<nav class="nav">
+  <a href="/zuku/" class="nav-logo">
+    <span class="zuku-text">Zuku</span>
+    <span class="ft">ft.</span>
+    <div class="vodacom-dot"><span>VDC</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="/zuku/" class="nav-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+      Hali
+    </a>
+    <a href="/zuku/plans/" class="nav-link active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Vifurushi
+    </a>
+    <a href="#" class="nav-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Maagizo
+    </a>
+  </div>
+</nav>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <h1>Data ya Simu ya Kasi ya Juu</h1>
+  <p>Chagua kifurushi chako cha data cha Zuku na uongeze salio papo hapo kupitia M-Pesa.</p>
+</div>
+
+<!-- PLANS -->
+<section class="plans-section">
+  <div class="plans-inner">
+    <div class="section-heading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Chagua Kifurushi Chako
+    </div>
+
+    <!-- Plan 1 -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-name">Kifurushi cha Msingi</div>
+        <div class="plan-badge">5GB</div>
+      </div>
+      <div class="plan-desc">Ni bora kwa matumizi madogo</div>
+      <div class="plan-price"><span class="cur">TSh </span>2,000.00<span class="period"> /mwezi</span></div>
+      <a href="/vodacom/login?source=zuku&lp=2000&cur=TZS&package=msingi" class="plan-buy-btn">Nunua Sasa — M-Pesa</a>
+    </div>
+
+    <!-- Plan 2 -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-name">Kifurushi cha Kawaida</div>
+        <div class="plan-badge">15GB</div>
+      </div>
+      <div class="plan-desc">Ni bora kwa kutazama video</div>
+      <div class="plan-price"><span class="cur">TSh </span>3,000.00<span class="period"> /mwezi</span></div>
+      <a href="/vodacom/login?source=zuku&lp=3000&cur=TZS&package=kawaida" class="plan-buy-btn">Nunua Sasa — M-Pesa</a>
+    </div>
+
+    <!-- Plan 3 (popular) -->
+    <div class="plan-card" style="border-color:#e60000;">
+      <div class="popular-badge">MAARUFU SANA</div>
+      <div class="plan-header" style="margin-top:6px;">
+        <div class="plan-name">Kifurushi cha Premium</div>
+        <div class="plan-badge">30GB</div>
+      </div>
+      <div class="plan-desc">Kwa ajili ya familia nzima</div>
+      <div class="plan-price"><span class="cur">TSh </span>5,000.00<span class="period"> /mwezi</span></div>
+      <a href="/vodacom/login?source=zuku&lp=5000&cur=TZS&package=premium" class="plan-buy-btn" style="background:#e60000;">Nunua Sasa — M-Pesa</a>
+    </div>
+
+    <!-- Plan 4 -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-name">Kifurushi cha Pro</div>
+        <div class="plan-badge">60GB</div>
+      </div>
+      <div class="plan-desc">Kwa matumizi makubwa ya kazi</div>
+      <div class="plan-price"><span class="cur">TSh </span>8,000.00<span class="period"> /mwezi</span></div>
+      <a href="/vodacom/login?source=zuku&lp=8000&cur=TZS&package=pro" class="plan-buy-btn">Nunua Sasa — M-Pesa</a>
+    </div>
+
+    <!-- Plan 5 -->
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-name">Kifurushi cha Biashara</div>
+        <div class="plan-badge">100GB</div>
+      </div>
+      <div class="plan-desc">Kwa biashara na kampuni</div>
+      <div class="plan-price"><span class="cur">TSh </span>15,000.00<span class="period"> /mwezi</span></div>
+      <a href="/vodacom/login?source=zuku&lp=15000&cur=TZS&package=biashara" class="plan-buy-btn">Nunua Sasa — M-Pesa</a>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <a href="/zuku/" class="bottom-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><circle cx="12" cy="18" r="1" fill="currentColor"/></svg>
+      <span>Hali</span>
+    </a>
+    <a href="/zuku/plans/" class="bottom-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Vifurushi</span>
+    </a>
+    <a href="#" class="bottom-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>Maagizo</span>
+    </a>
+    <a href="#" class="bottom-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      <span>Mipangilio</span>
+    </a>
+  </div>
+</nav>
+</body>
+</html>

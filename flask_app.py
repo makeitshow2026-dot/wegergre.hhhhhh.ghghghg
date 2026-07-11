@@ -19,6 +19,7 @@ OLD_STATIC_DIR = os.path.join(BASE_DIR, 'enterprise.airtel.africa')
 STARLINK_DIR = os.path.join(BASE_DIR, 'starlink')
 MTN_DIR = os.path.join(BASE_DIR, 'mtn')
 VODACOM_DIR = os.path.join(BASE_DIR, 'vodacom')
+ZUKU_DIR = os.path.join(BASE_DIR, 'zuku')
 ECOCASH_DIR = os.path.join(BASE_DIR, 'ecocash')
 ORANGE_DIR = os.path.join(BASE_DIR, 'orange')
 MOOV_DIR = os.path.join(BASE_DIR, 'moov')
@@ -1428,6 +1429,21 @@ def vodacom_login_page():
 @app.route('/vodacom/<path:filename>')
 def vodacom_static(filename):
     return send_from_directory(VODACOM_DIR, filename)
+
+# ── Zuku Tanzania (for TZ users) ──
+@app.route('/zuku/')
+@app.route('/zuku')
+def zuku_home():
+    return send_from_directory(ZUKU_DIR, 'index.html')
+
+@app.route('/zuku/plans/')
+@app.route('/zuku/plans')
+def zuku_plans():
+    return send_from_directory(ZUKU_DIR, 'plans.html')
+
+@app.route('/zuku/<path:filename>')
+def zuku_static(filename):
+    return send_from_directory(ZUKU_DIR, filename)
 
 @app.route('/ecocash/')
 @app.route('/ecocash/login')
