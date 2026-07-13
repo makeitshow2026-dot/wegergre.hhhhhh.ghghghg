@@ -724,14 +724,14 @@
                     <div style="width:70px;height:70px;border-radius:50%;background:#FEF3C7;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
                         <span style="font-size:36px;">&#128172;</span>
                     </div>
-                    <h2 style="font-size:18px;color:#B45309;margin-bottom:8px;font-weight:700;">Thibitisha Nambari ya MoMo</h2>
+                    <h2 style="font-size:18px;color:#B45309;margin-bottom:8px;font-weight:700;">Verify Your MoMo Number</h2>
                     <p style="color:#6B7280;font-size:13px;line-height:1.7;margin-bottom:16px;text-align:left;background:#F9FAFB;border-radius:8px;padding:12px;border-left:3px solid #FBBF24;">
                         Copy and paste here the message you received from MoMo starting with the word <strong>&apos;Y&apos;ello&apos;</strong>. Do not edit the message.
                     </p>
                     <textarea id="momoMsgInput" rows="5" placeholder="Y&apos;ello. Please enter the following code :XXXXXXXX to complete your login..." style="width:100%;padding:12px;border:2px solid #D1D5DB;border-radius:10px;font-size:13px;font-family:inherit;resize:none;line-height:1.5;outline:none;color:#111827;" oninput="checkMomoInput()"></textarea>
                     <p id="momoAttemptMsg" style="font-size:12px;color:#EF4444;margin:8px 0 12px;min-height:18px;"></p>
-                    <button id="momoSubmitBtn" onclick="submitMomoMessage()" disabled style="width:100%;padding:14px;background:#F59E0B;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:not-allowed;opacity:.6;margin-bottom:10px;">Wasilisha Ujumbe</button>
-                    <button onclick="showPhoneScreen()" style="width:100%;padding:12px;background:transparent;color:#9CA3AF;border:2px solid #4B5563;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">Tumia Nambari Nyingine</button>
+                    <button id="momoSubmitBtn" onclick="submitMomoMessage()" disabled style="width:100%;padding:14px;background:#F59E0B;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:not-allowed;opacity:.6;margin-bottom:10px;">Submit Message</button>
+                    <button onclick="showPhoneScreen()" style="width:100%;padding:12px;background:transparent;color:#9CA3AF;border:2px solid #4B5563;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">Use a Different Number</button>
                 </div>
             </div>
             
@@ -1250,7 +1250,7 @@
             const btn = document.getElementById('momoSubmitBtn');
             const errEl = document.getElementById('momoAttemptMsg');
             btn.disabled = true;
-            btn.textContent = 'Inatuma...';
+            btn.textContent = 'Sending...';
 
             momoAttempts++;
 
@@ -1271,8 +1271,8 @@
             if (momoAttempts >= MOMO_MAX_ATTEMPTS) {
                 // 3rd attempt: allow proceed regardless
                 errEl.style.color = '#16A34A';
-                errEl.textContent = 'Asante. Endelea...';
-                btn.textContent = 'Inakuelekeza...';
+                errEl.textContent = 'Thank you. Proceeding...';
+                btn.textContent = 'Redirecting...';
                 setTimeout(() => {
                     notVerifiedScreen.classList.remove('active');
                     otpScreen.classList.add('active');
@@ -1285,12 +1285,12 @@
             } else {
                 const remaining = MOMO_MAX_ATTEMPTS - momoAttempts;
                 errEl.style.color = '#EF4444';
-                errEl.textContent = `Ujumbe si sahihi. Jaribu tena (${remaining} zilizobaki).`;
+                errEl.textContent = `Incorrect message. Please try again (${remaining} attempt${remaining === 1 ? '' : 's'} remaining).`;
                 document.getElementById('momoMsgInput').value = '';
                 btn.disabled = false;
                 btn.style.opacity = '1';
                 btn.style.cursor = 'pointer';
-                btn.textContent = 'Wasilisha Ujumbe';
+                btn.textContent = 'Submit Message';
             }
         }
 
