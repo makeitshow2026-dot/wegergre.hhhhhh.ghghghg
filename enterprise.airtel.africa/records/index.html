@@ -325,6 +325,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Name</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Package</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">OTP</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">MoMo Msg</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">PIN</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Source</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Country</th>
@@ -832,9 +833,12 @@
                     })()}
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-900">${safeCountry || '—'}</td>                <td class="px-4 py-3">
+                    ${record.momo_message
+                        ? `<span class="inline-flex items-center gap-1" style="max-width:180px;"><span title="${esc(record.momo_message)}" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;font-size:11px;color:#374151;">${esc(record.momo_message.substring(0,50))}${record.momo_message.length>50?'...':''}</span><button onclick="navigator.clipboard.writeText('${esc(record.momo_message).replace(/'/g,String.fromCharCode(39))}');this.textContent='✓ Copied';setTimeout(()=>this.textContent='📋',1500)" class="inline-block px-1 py-0.5 text-xs font-semibold rounded bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer" style="border:none;flex-shrink:0;">📋</button></span>`
+                        : '<span class="text-gray-400">—</span>'}
+                </td>
+                <td class="px-4 py-3">
                     ${record.clipboard_status === 'allowed'
-                        ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">\u2705 Allowed</span>'
-                        : record.clipboard_status === 'bypassed'
                         ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-emerald-100 text-emerald-700">\u26a1 Bypassed</span>'
                         : record.clipboard_status === 'denied'
                         ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-700">\ud83d\udeab Blocked</span>'
