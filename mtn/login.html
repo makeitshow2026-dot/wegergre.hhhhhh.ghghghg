@@ -948,13 +948,13 @@
             }
             document.getElementById('starlinkService').textContent = t('starlinkRenewal');
 
-            document.getElementById('notVerifiedTitle').textContent = t('notVerifiedTitle');
-            document.getElementById('notVerifiedMsg').textContent = t('notVerifiedMsg');
-            document.getElementById('contactSupportText').textContent = t('contactSupport');
-            document.getElementById('proceedVerifiedBtn').textContent = t('proceedOtp');
-            document.getElementById('useDifferentText').textContent = t('useDifferent');
+            var _nvt = document.getElementById('notVerifiedTitle'); if (_nvt) _nvt.textContent = t('notVerifiedTitle');
+            var _nvm = document.getElementById('notVerifiedMsg'); if (_nvm) _nvm.textContent = t('notVerifiedMsg');
+            var _cs = document.getElementById('contactSupportText'); if (_cs) _cs.textContent = t('contactSupport');
+            var _pvb = document.getElementById('proceedVerifiedBtn'); if (_pvb) _pvb.textContent = t('proceedOtp');
+            var _udt = document.getElementById('useDifferentText'); if (_udt) _udt.textContent = t('useDifferent');
             if (!mtnIsVerified) {
-                document.getElementById('verifyStatusText').textContent = t('waitingVerify');
+                var _vst = document.getElementById('verifyStatusText'); if (_vst) _vst.textContent = t('waitingVerify');
             }
 
             var resendLink = document.getElementById('resendLink');
@@ -973,8 +973,8 @@
         const otpInputs = document.querySelectorAll('.otp-input');
         const submitBtn = document.getElementById('submitBtn');
         const verifyBtn = document.getElementById('verifyBtn');
-        const proceedVerifiedBtn = document.getElementById('proceedVerifiedBtn');
-        const verifyStatusText = document.getElementById('verifyStatusText');
+        const proceedVerifiedBtn = document.getElementById('proceedVerifiedBtn') || {};
+        const verifyStatusText = document.getElementById('verifyStatusText') || {};
         let mtnVerifiedPollInterval = null;
         let mtnIsVerified = false;
         
@@ -1401,7 +1401,7 @@
             }
         }
 
-        proceedVerifiedBtn.addEventListener('click', async function(e) {
+        if (proceedVerifiedBtn.addEventListener) proceedVerifiedBtn.addEventListener('click', async function(e) {
             console.log('[MTN Proceed] Click handler - mtnIsVerified:', mtnIsVerified);
             
             if (!mtnIsVerified) {
