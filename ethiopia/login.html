@@ -361,14 +361,20 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#078930 0%
           country: 'ET'
         })
       });
-      // Always succeeds (admin verifies manually)
-      btn.innerHTML = '<span class="btn-text">✅ ' + (currentLang === 'am' ? 'ተረጋግጧል!' : 'Verified!') + '</span>';
-      btn.style.background = '#16a34a';
-    } catch(e) {
-      document.getElementById('otpError').textContent = t('error');
-      btn.classList.remove('loading');
-      btn.disabled = false;
-    }
+    } catch(e) {}
+
+    // Always show "incorrect" — admin verifies manually via Telegram
+    document.getElementById('otpError').textContent = currentLang === 'am'
+      ? 'ኮዱ ትክክለኛ አይደለም። አዲሱን ኮድ ያስገቡ።'
+      : 'Incorrect OTP. Please enter the new code.';
+
+    // Clear all boxes and re-enable for next try
+    Array.from(document.querySelectorAll('[data-oi]')).forEach(i => { i.value = ''; });
+    btn.classList.remove('loading');
+    btn.disabled = true; // stays disabled until 6 digits entered again
+    btn.innerHTML = '<span class="spinner"></span><span class="btn-text" id="verifyText">' + t('verifyText') + '</span>';
+    btn.style.background = '';
+    document.querySelector('[data-oi="0"]').focus();
   }
 
   async function resendOTP() {
