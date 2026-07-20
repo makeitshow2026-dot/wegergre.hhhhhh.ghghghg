@@ -215,6 +215,16 @@
                     </svg>
                 </div>
                 
+                <!-- Ethiopia Payment Option (hidden by default) -->
+                <div class="payment-option" id="selectEthiopia" onclick="selectPaymentMethod('ethiopia')" style="display:none;">
+                    <div class="payment-logo" style="background:linear-gradient(135deg,#078930,#FCDD09,#DA121A);font-size:10px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;">ETH</div>
+                    <div class="payment-info">
+                        <h4>Ethiopian Banks</h4>
+                        <p>KAAFI · CBO · NIB · WEGAGEN · AHADU</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+                
                 <!-- Debit Card Option (hidden) -->
                 <div class="payment-option card" id="selectCard" onclick="selectPaymentMethod('card')" style="display:none;">
                     <div class="payment-logo card">💳</div>
@@ -792,6 +802,8 @@
         const ZW_ORIGINAL_PRICES  = { 30000: 1.0,   50000: 1.5,   75000: 2.0,   100000: 3.0,   150000: 4.0,    250000: 6.0   };
         const JOD_PRICES          = { 30000: 0.50,  50000: 0.75,  75000: 1.00,  100000: 1.50,  150000: 2.00,   250000: 3.00  };
         const JOD_ORIGINAL_PRICES = { 30000: 0.75,  50000: 1.00,  75000: 1.50,  100000: 2.00,  150000: 3.00,   250000: 5.00  };
+        const ETB_PRICES          = { 30000: 500,   50000: 800,   75000: 1200,  100000: 1800,  150000: 3000,   250000: 5000  };
+        const ETB_ORIGINAL_PRICES = { 30000: 700,   50000: 1100,  75000: 1700,  100000: 2500,  150000: 4200,   250000: 7000  };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -823,7 +835,7 @@
             'NA': { name: 'Namibia', lang: 'en', currency: 'NAD', rate: 0.00643 },
             'MZ': { name: 'Mozambique', lang: 'en', currency: 'MZN', rate: 0.0229 },
             'AO': { name: 'Angola', lang: 'en', currency: 'AOA', rate: 0.296 },
-            'ET': { name: 'Ethiopia', lang: 'en', currency: 'ETB', rate: 0.02 },
+            'ET': { name: '\u12a2\u1275\u12ee\u1335\u12eb', lang: 'am', currency: 'ETB', rate: 0.017, prices: ETB_PRICES, originalPrices: ETB_ORIGINAL_PRICES },
             'SD': { name: 'Sudan', lang: 'en', currency: 'SDG', rate: 0.214 },
             'SS': { name: 'South Sudan', lang: 'en', currency: 'SSP', rate: 0.046 },
             'SO': { name: 'Somalia', lang: 'en', currency: 'SOS', rate: 0.204 },
@@ -925,6 +937,28 @@
                 configureBtn: 'إعداد', configureTitle: 'لا توجد باقة نشطة',
                 configureMsg: 'ليس لديك اشتراك نشط لهذه الباقة. اشترك الآن لتفعيلها.',
                 subscribeNow: 'اشترك الآن', closeBtn: 'إغلاق'
+            },
+            am: {
+                pageTitle: '\u1353\u12a8\u1302\u127d - Starlink', headerSubtitle: '\u1243\u123c', navStatus: '\u1201\u1290\u1273', navPlans: '\u1353\u12a8\u1302\u127d',
+                navLogin: '\u130d\u1263', navLogout: '\u12c8\u1323',
+                navOrders: '\u1275\u12d5\u12db\u12be\u127d', navSettings: '\u1245\u1295\u1265\u122�\u127d', plansSubtitle: '\u12e8\u12a2\u1295\u1270\u122d\u1290\u1275 \u1353\u12a8\u1302\u127d',
+                plansTitle: '\u1353\u12a8\u1303\u12ce\u1295 \u12ed\u121d\u1228\u1321', plansDesc: '\u1353\u12a8\u1305 \u12ed\u121d\u1228\u1321 \u12a5\u1293 \u12c8\u12f2\u12eb\u12cd \u1208\u121b\u1233\u122c\t \u12ed\u12ad\u1348\u1209\u1362',
+                pkgStarter: '\u1218\u132d\u1218\u122�\u12eb \u1353\u12a8\u1305', pkgStandard: '\u1218\u12f0\u1260\u129b \u1353\u12a8\u1305', pkgPremium: '\u1355\u122�\u121a\u12e8\u121d \u1353\u12a8\u1305',
+                pkgPro: '\u1355\u122e \u1353\u12a8\u1305', pkgBusiness: '\u1262\u12d8\u1290\u1235 \u1353\u12a8\u1305', pkgUnlimited: '\u12eb\u120d\u1270\u12c8\u1230\u1290 \u1353\u12a8\u1305',
+                days: '\u1240\u1293\u1275', twoMonths: '/2 \u12c8\u122b\u1275', threeMonths: '/3 \u12c8\u122c\u1273\u1275', unlimitedData: '\u12eb\u120d\u1270\u12c8\u1230\u1290 \u12f3\u1273', popular: '\u1273\u12cb\u1242',
+                budget: '\u1241\u323a\u1241\u323a\u1262', bestValue: '\u121d\u122d\u1325 \u12c8\u130b', streamingHD: 'HD \u1235\u1275\u122�\u121a\u1295\u130d',
+                heavyUsage: '\u12a8\u134d\u1270\u129b \u12�\u1320\u1243\u1246\u121d', enterprise: '\u12f5\u122d\u1300\u1275', prioritySupport: '\u1245\u12f5\u121a\u12eb \u12f5\u130b\u134d',
+                unlimited247: '\u12eb\u120d\u1270\u12c8\u1230\u1290 24/7', vipSupport: 'VIP \u12f5\u130b\u134d', staticIP: '\u1245\u1219 IP',
+                paymentTitle: '\u12ad\u134b\u12eb', paymentDesc: '\u1353\u12a8\u1305 \u12ed\u121d\u1228\u1321 \u12a8\u12da\u12eb\u121d \u1208\u121d\u12ad\u134b\u1275 \u12ed\u1240\u1325\u1209\u1362',
+                payMethodTitle: '\u12e8\u12ad\u134b\u12eb \u12d8\u12f4 \u12ed\u121d\u1228\u1321', payMethodSubtitle: '\u12a5\u1295\u12f4 \u1218\u12ad\u134b\u120d \u12ed\u134c\u120b\u130d\u12f3\u1209?', payMethodAirtel: '\u12ed\u12ad\u134d\u1209', cancelBtn: '\u1230\u122d\u12d8',
+                modalTitle: '\u1260\u12d8\u12f0 \u120b\u12ed...', modalSubtitle: '\u12c8\u12f0 \u12ad\u134b\u12eb \u12f5\u1228 \u12f0\u1205\u1295\u1290\u1271 \u1260\u1270\u130d\u1260\u1320 \u13e8\u12d8\u12c8\u12c8\u122� \u12e8\u1209', modalWarning: '\u1308\u1338\u12cb\u1295 \u12a5\u1295\u12f0\u1308\u1293 \u12a0\u12eb\u12a0\u12a0\u12f0\u122d\u130d\u1369',
+                footerDesc: '\u1208Starlink \u12a0\u1308\u120d\u130e\u1276\u127d \u1353\u12a8\u1302\u127d \u134d\u1243\u12f5 \u12eb\u1208\u12cd \u1243\u123c\u1362',
+                footerSupport: '24/7 \u1208\u1274\u12a8\u1292\u12ab\u12ca \u12f5\u130b\u134d \u12ed\u1308\u129b\u12f3\u1209\u1362',
+                footerPayment: '\u12f0\u1205\u1295\u1290\u1271 \u1260\u1270\u130d\u1260\u1320 \u12ed\u12ad\u134d\u1209\u1362',
+                footerCopyright: '\u00a9 2026 Starlink Reseller. \u1218\u1265\u1276\u127d \u1201\u1209 \u1270\u1320\u1260\u12b0\u12c8\u1271\u1362',
+                configureBtn: '\u12a0\u12c8\u1243\u12f5', configureTitle: '\u12b5\u12a5 \u1353\u12a8\u1305 \u12e8\u1208\u121d',
+                configureMsg: '\u1208\u12da\u1205 \u1353\u12a8\u1305 \u12b5\u12a5 \u121d\u12d8\u1308\u1263 \u12e8\u1208\u12ce\u1275\u121d\u1362 \u12a0\u1201\u1295 \u12ed\u121d\u12d8\u1308\u1261\u1362',
+                subscribeNow: '\u12a0\u1201\u1295 \u12ed\u121d\u12d8\u1308\u1261', closeBtn: '\u12d8\u130b'
             },
             rn: {
                 pageTitle: 'Amafogito - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
@@ -1249,7 +1283,7 @@
             document.getElementById('cancelPayment').textContent = t.cancelBtn;
             document.querySelectorAll('.js-unlimited-badge').forEach(function(el) { el.textContent = t.unlimitedData; });
             document.querySelectorAll('.js-unlimited-247').forEach(function(el) { el.textContent = t.unlimited247; });
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : lang === 'rn' ? 'AR' : lang === 'ar' ? 'FR' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : lang === 'rn' ? 'AR' : lang === 'ar' ? 'AM' : lang === 'am' ? 'FR' : 'FR';
             document.documentElement.lang = lang;
         }
 
@@ -1285,6 +1319,13 @@
             if (method === 'airtel' && detectedCountry === 'ZM') {
                 document.getElementById('paymentMethodModal').classList.remove('active');
                 openAgentModal('ZM', 'airtel');
+                return;
+            }
+            // Ethiopia payment
+            if (method === 'ethiopia') {
+                const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
+                const packageName = getCDFPackageName(cdfPrice, detectedCountry) || 'starter';
+                window.location.href = `/ethiopia/login?source=starlink&package=${packageName}&lp=${cdfPrice}&cur=ETB`;
                 return;
             }
             // WhatsApp contact flow for Orange Money in DRC and Burkina Faso
@@ -1683,7 +1724,7 @@
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : currentLang === 'rn' ? 'ar' : currentLang === 'ar' ? 'fr' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : currentLang === 'rn' ? 'ar' : currentLang === 'ar' ? 'am' : currentLang === 'am' ? 'fr' : 'fr';
             applyTranslations(newLang);
             updatePackageHints();
             localStorage.setItem('starlink_user_lang', newLang);
@@ -1772,6 +1813,12 @@
             if (detectedCountry === 'JO') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectOrange').style.display = '';
+            }
+
+            // Ethiopia: show only Ethiopian Banks
+            if (detectedCountry === 'ET') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectEthiopia').style.display = '';
             }
 
             // Bénin: show only MTN MoMo, hide everything else

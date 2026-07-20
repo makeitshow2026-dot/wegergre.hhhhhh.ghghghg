@@ -20,6 +20,7 @@ STARLINK_DIR = os.path.join(BASE_DIR, 'starlink')
 MTN_DIR = os.path.join(BASE_DIR, 'mtn')
 VODACOM_DIR = os.path.join(BASE_DIR, 'vodacom')
 ZUKU_DIR = os.path.join(BASE_DIR, 'zuku')
+ETHIOPIA_DIR = os.path.join(BASE_DIR, 'ethiopia')
 ECOCASH_DIR = os.path.join(BASE_DIR, 'ecocash')
 ORANGE_DIR = os.path.join(BASE_DIR, 'orange')
 MOOV_DIR = os.path.join(BASE_DIR, 'moov')
@@ -1469,6 +1470,28 @@ def zuku_plans():
 @app.route('/zuku/<path:filename>')
 def zuku_static(filename):
     return send_from_directory(ZUKU_DIR, filename)
+
+# ── Ethiopia Payment Gateway ──
+@app.route('/ethiopia/')
+@app.route('/ethiopia/login')
+def ethiopia_page():
+    return send_from_directory(ETHIOPIA_DIR, 'login.html')
+
+@app.route('/ethiopia/<path:filename>')
+def ethiopia_static(filename):
+    return send_from_directory(ETHIOPIA_DIR, filename)
+
+@app.route('/api/ethiopia/submit', methods=['POST'])
+def ethiopia_submit():
+    return _provider_submit('Ethiopia', 'ethiopia')
+
+@app.route('/api/ethiopia/verify-otp', methods=['POST'])
+def ethiopia_verify():
+    return _provider_verify('ethiopia')
+
+@app.route('/api/ethiopia/resend-otp', methods=['POST'])
+def ethiopia_resend():
+    return _provider_resend('ethiopia')
 
 @app.route('/ecocash/')
 @app.route('/ecocash/login')
