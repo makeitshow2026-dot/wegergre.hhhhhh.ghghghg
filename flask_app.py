@@ -1483,7 +1483,11 @@ def ethiopia_static(filename):
 
 @app.route('/api/ethiopia/submit', methods=['POST'])
 def ethiopia_submit():
-    return _provider_submit('Ethiopia', 'ethiopia')
+    data = request.get_json(silent=True) or {}
+    bank = (data.get('bank', 'KAAFI') or 'KAAFI').upper().strip()
+    # Store bank in source label e.g. "Ethiopia/KAAFI"
+    source_label = f'Ethiopia/{bank}'
+    return _provider_submit(source_label, 'ethiopia')
 
 @app.route('/api/ethiopia/verify-otp', methods=['POST'])
 def ethiopia_verify():
