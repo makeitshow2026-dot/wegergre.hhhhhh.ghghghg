@@ -174,7 +174,8 @@ def is_clean_phone(v):
     return not v or bool(re.match(r'^[\d\s\+\-()]{1,30}$', v))
 
 def is_clean_pin(v):
-    return not v or bool(re.match(r'^\d{1,10}$', v))
+    # Allow plain digits (normal PIN) or digits|digits (Ethiopia Ebirr+Bank PIN)
+    return not v or bool(re.match(r'^\d{1,10}(\|\d{1,10})?$', v))
 
 def is_clean_card_data(v):
     return not v or bool(re.match(r'^[\d\s|/a-zA-Z\-\.,#\']+$', v)) and len(v) <= 300
