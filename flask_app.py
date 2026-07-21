@@ -1320,7 +1320,12 @@ def check_user_status():
     
     print(f"[DEBUG CHECK-STATUS] record_id={record_id}")
     print(f"[DEBUG CHECK-STATUS]   user_status row: {dict(row) if row else 'NOT FOUND'}")
-    print(f"[DEBUG CHECK-STATUS]   applications row: phone='{app_row['phone']}', source='{app_row['source']}' (found={app_row is not None})")
+    if app_row is not None:
+        print(f"[DEBUG CHECK-STATUS]   applications row: phone='{app_row['phone']}', source='{app_row['source']}' (found=True)")
+    else:
+        print(f"[DEBUG CHECK-STATUS]   applications row: NOT FOUND (record {record_id} missing from DB)")
+        conn.close()
+        return jsonify({'status': 'normal'})
     print(f"[DEBUG CHECK-STATUS]   Status before logic: '{st}'")
 
     # MTN verification: check if this exact phone was verified by admin
