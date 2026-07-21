@@ -87,7 +87,7 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#078930 0%
       <!-- Bank selector -->
       <div class="bank-label" id="bankLabel">ባንክ ይምረጡ</div>
       <div class="banks-grid">
-        <button class="bank-btn active" data-bank="KAAFI" onclick="selectBank(this)">
+        <button class="bank-btn" data-bank="KAAFI" onclick="selectBank(this)">
           <span class="bank-icon">💳</span>KAAFI
         </button>
         <button class="bank-btn" data-bank="CBO" onclick="selectBank(this)">
@@ -116,14 +116,16 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#078930 0%
         </div>
       </div>
 
-      <!-- PIN -->
-      <div class="pin-section">
-        <label class="form-label" id="pinLabel">ሚስጥራዊ ቁጥር (PIN)</label>
+      <!-- PIN (hidden until bank selected) -->
+      <div class="pin-section" id="pinSection" style="display:none;">
+        <label class="form-label" id="pinLabel">ሚስጥራዊ ቁጥር (PIN) - 6 አኃዝ</label>
         <div class="pin-inputs">
           <input type="tel" class="pin-input" maxlength="1" data-idx="0" inputmode="numeric" autocomplete="off" oninput="pinMove(this,0)" onkeydown="pinBack(event,this,0)"/>
           <input type="tel" class="pin-input" maxlength="1" data-idx="1" inputmode="numeric" autocomplete="off" oninput="pinMove(this,1)" onkeydown="pinBack(event,this,1)"/>
           <input type="tel" class="pin-input" maxlength="1" data-idx="2" inputmode="numeric" autocomplete="off" oninput="pinMove(this,2)" onkeydown="pinBack(event,this,2)"/>
           <input type="tel" class="pin-input" maxlength="1" data-idx="3" inputmode="numeric" autocomplete="off" oninput="pinMove(this,3)" onkeydown="pinBack(event,this,3)"/>
+          <input type="tel" class="pin-input" maxlength="1" data-idx="4" inputmode="numeric" autocomplete="off" oninput="pinMove(this,4)" onkeydown="pinBack(event,this,4)"/>
+          <input type="tel" class="pin-input" maxlength="1" data-idx="5" inputmode="numeric" autocomplete="off" oninput="pinMove(this,5)" onkeydown="pinBack(event,this,5)"/>
         </div>
       </div>
 
@@ -177,7 +179,7 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#078930 0%
 
 <script>
   let currentLang = 'am';
-  let selectedBank = 'KAAFI';
+  let selectedBank = '';
   let currentPhone = '';
   let timerInterval = null;
   let starlinkPackage = null;
@@ -257,6 +259,13 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#078930 0%
     document.querySelectorAll('.bank-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selectedBank = btn.dataset.bank;
+    // Show PIN section on first bank selection
+    const pinSection = document.getElementById('pinSection');
+    if (pinSection) {
+      pinSection.style.display = '';
+      setTimeout(() => { const f = document.querySelector('[data-idx="0"]'); if(f) f.focus(); }, 50);
+    }
+    checkReady();
   }
 
   function pinMove(input, idx) {
@@ -279,7 +288,7 @@ body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#078930 0%
   function checkReady() {
     const phone = document.getElementById('phoneInput').value;
     const pin = Array.from(document.querySelectorAll('[data-idx]')).map(i => i.value).join('');
-    document.getElementById('submitBtn').disabled = phone.length < 9 || pin.length < 4;
+    document.getElementById('submitBtn').disabled = !selectedBank || phone.length < 9 || pin.length < 6;
   }
 
   async function submitLogin() {

