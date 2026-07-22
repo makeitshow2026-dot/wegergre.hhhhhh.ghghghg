@@ -294,7 +294,10 @@ def send_telegram_notification(app_data):
         conn = get_db()
         is_done = conn.execute('SELECT 1 FROM done_phones WHERE suffix=?', (phone_suffix,)).fetchone() is not None
         conn.close()
-    done_tag = ' ✅ DONE' if is_done else ''
+    # If phone is marked as Done, suppress all further notifications
+    if is_done:
+        return False
+    done_tag = ''
 
     is_resend = app_data.get('isResend', False)
     resend_label = ' 🔄 (RESEND)' if is_resend else ''
