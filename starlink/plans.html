@@ -1240,8 +1240,9 @@
                 document.getElementById('pkg-unlimited-period').textContent = '/mois';
             }
 
-            // Tchad: monthly packages with XAF pricing
+            // Tchad: monthly packages with XAF pricing, Airtel only (hide Moov)
             if (detectedCountry === 'TD') {
+                document.getElementById('selectMoov').style.display = 'none';
                 document.getElementById('pkg-starter-name').textContent = 'Forfait Basique';
                 document.getElementById('pkg-starter-data').textContent = '5 Go /mois';
                 document.getElementById('pkg-starter-period').textContent = '/mois';
