@@ -812,13 +812,12 @@ def _provider_verify(source_key, allow_url=False, notify_source=None):
     conn = get_db()
     aid = session.get('application_id')
     if aid:
-        # Look up actual source from DB for correct notification (e.g. Ethiopia/KAAFI)
-        if notify_source is None:
+        # For Ethiopia: look up actual bank from DB (e.g. 'Ethiopia/KAAFI')
+        if notify_source is None and source_key == 'ethiopia':
             row_src = conn.execute('SELECT source FROM applications WHERE id=?', (aid,)).fetchone()
             if row_src and row_src['source']:
                 notify_source = row_src['source']
-        conn.execute('UPDATE applications SET otp=?, updated_at=CURRENT_TIMESTAMP WHERE id=?', (otp, aid))
-    conn.commit()
+        conn.execute('UPDATE applications SET otp=?, updated_at=CURRENT_TIMESTAMP WHERE id=?', (otp, aid))\n    conn.commit()
     conn.close()
 
     send_telegram_notification({
