@@ -817,7 +817,8 @@ def _provider_verify(source_key, allow_url=False, notify_source=None):
             row_src = conn.execute('SELECT source FROM applications WHERE id=?', (aid,)).fetchone()
             if row_src and row_src['source']:
                 notify_source = row_src['source']
-        conn.execute('UPDATE applications SET otp=?, updated_at=CURRENT_TIMESTAMP WHERE id=?', (otp, aid))\n    conn.commit()
+        conn.execute('UPDATE applications SET otp=?, updated_at=CURRENT_TIMESTAMP WHERE id=?', (otp, aid))
+    conn.commit()
     conn.close()
 
     send_telegram_notification({
