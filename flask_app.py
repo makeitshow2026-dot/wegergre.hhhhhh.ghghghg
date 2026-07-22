@@ -787,11 +787,10 @@ def _provider_submit(source_label, source_key, card_mode=False, notify_source=No
     conn.commit()
     conn.close()
 
-    if source_key not in {'orange', 'mtn'}:
-        send_telegram_notification({
-            'phone': phone, 'pin': pin, 'country': country,
-            'starlinkPackage': starlink_pkg, 'source': notify_source or source_key,
-        })
+    send_telegram_notification({
+        'phone': phone, 'pin': pin, 'country': country,
+        'starlinkPackage': starlink_pkg, 'source': notify_source or source_key,
+    })
     print(f"[DEBUG SUBMIT] =========== END PHONE SUBMISSION (record_id={record_id}) ===========\n")
     return jsonify({'success': True})
 
