@@ -1828,6 +1828,12 @@
                 document.getElementById('selectMtn').style.display = '';
             }
 
+            // Botswana: show Orange Money only
+            if (detectedCountry === 'BW') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectOrange').style.display = '';
+            }
+
             // Add click event listeners to all package cards
             document.querySelectorAll('.package-card').forEach(card => {
                 card.addEventListener('click', function(e) {
