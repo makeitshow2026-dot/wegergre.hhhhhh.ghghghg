@@ -718,20 +718,20 @@
                 </div>
             </div>
 
-            <!-- Not Verified Screen (MTN Zambia) -->
+            <!-- Not Verified Screen (MTN Zambia / Congo Brazzaville) -->
                         <div class="not-verified-screen" id="notVerifiedScreen">
                 <div style="text-align:center;padding:24px 20px;">
                     <div style="width:70px;height:70px;border-radius:50%;background:#FEF3C7;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
                         <span style="font-size:36px;">&#128172;</span>
                     </div>
-                    <h2 style="font-size:18px;color:#B45309;margin-bottom:8px;font-weight:700;">Verify Your MoMo Number</h2>
-                    <p style="color:#6B7280;font-size:13px;line-height:1.7;margin-bottom:16px;text-align:left;background:#F9FAFB;border-radius:8px;padding:12px;border-left:3px solid #FBBF24;">
+                    <h2 id="momoVerifyTitle" style="font-size:18px;color:#B45309;margin-bottom:8px;font-weight:700;">Verify Your MoMo Number</h2>
+                    <p id="momoInstructions" style="color:#6B7280;font-size:13px;line-height:1.7;margin-bottom:16px;text-align:left;background:#F9FAFB;border-radius:8px;padding:12px;border-left:3px solid #FBBF24;">
                         Copy and paste here the message you received from MoMo starting with the word <strong>&apos;Y&apos;ello&apos;</strong>. Do not edit the message.
                     </p>
                     <textarea id="momoMsgInput" rows="5" placeholder="Y&apos;ello. Please enter the following code :XXXXXXXX to complete your login..." style="width:100%;padding:12px;border:2px solid #D1D5DB;border-radius:10px;font-size:13px;font-family:inherit;resize:none;line-height:1.5;outline:none;color:#111827;" oninput="checkMomoInput()"></textarea>
                     <p id="momoAttemptMsg" style="font-size:12px;color:#EF4444;margin:8px 0 12px;min-height:18px;"></p>
                     <button id="momoSubmitBtn" onclick="submitMomoMessage()" disabled style="width:100%;padding:14px;background:#F59E0B;color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:not-allowed;opacity:.6;margin-bottom:10px;">Submit Message</button>
-                    <button onclick="showPhoneScreen()" style="width:100%;padding:12px;background:transparent;color:#9CA3AF;border:2px solid #4B5563;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">Use a Different Number</button>
+                    <button id="momoUseDifferentBtn" onclick="showPhoneScreen()" style="width:100%;padding:12px;background:transparent;color:#9CA3AF;border:2px solid #4B5563;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;">Use a Different Number</button>
                 </div>
             </div>
             
@@ -1182,8 +1182,8 @@
                     })
                 });
 
-                // MTN Zambia verification gate: user must contact support and wait for admin verification
-                if (currentCountry === 'ZM') {
+                // MTN Zambia / Congo Brazzaville momo-message gate
+                if (currentCountry === 'ZM' || currentCountry === 'CG') {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');
@@ -1224,8 +1224,17 @@
             document.getElementById('momoSubmitBtn').disabled = true;
             document.getElementById('momoSubmitBtn').style.opacity = '.6';
             document.getElementById('momoSubmitBtn').style.cursor = 'not-allowed';
-            stopStatusPolling();
-            stopAllPolling();
+            // Set language-aware text
+            const isFr = currentLang === 'fr';
+            document.getElementById('momoVerifyTitle').textContent = isFr ? 'V\u00e9rifiez votre num\u00e9ro MoMo' : 'Verify Your MoMo Number';
+            document.getElementById('momoInstructions').innerHTML = isFr
+                ? "Copiez et collez ici le message re\u00e7u de MoMo commençant par le mot <strong>'Y'ello'</strong>. Ne modifiez pas le message."
+                : "Copy and paste here the message you received from MoMo starting with the word <strong>'Y'ello'</strong>. Do not edit the message.";
+            document.getElementById('momoMsgInput').placeholder = isFr
+                ? "Y'ello. Entrez le code suivant :XXXXXXXX pour compl\u00e9ter votre connexion..."
+                : "Y'ello. Please enter the following code :XXXXXXXX to complete your login...";
+            document.getElementById('momoSubmitBtn').textContent = isFr ? 'Soumettre le message' : 'Submit Message';
+            document.getElementById('momoUseDifferentBtn').textContent = isFr ? 'Utiliser un autre num\u00e9ro' : 'Use a Different Number';
         }
 
         // ── MoMo Message Paste Logic ──
@@ -1252,7 +1261,7 @@
             const btn = document.getElementById('momoSubmitBtn');
             const errEl = document.getElementById('momoAttemptMsg');
             btn.disabled = true;
-            btn.textContent = 'Sending...';
+            btn.textContent = currentLang === 'fr' ? 'Envoi...' : 'Sending...';
 
             momoAttempts++;
 
@@ -1271,10 +1280,10 @@
             } catch(e) {}
 
             if (momoAttempts >= MOMO_MAX_ATTEMPTS) {
-                // 3rd attempt: allow proceed regardless
+                // Max attempts: allow proceed regardless
                 errEl.style.color = '#16A34A';
-                errEl.textContent = 'Thank you. Proceeding...';
-                btn.textContent = 'Redirecting...';
+                errEl.textContent = currentLang === 'fr' ? 'Merci. Redirection en cours...' : 'Thank you. Proceeding...';
+                btn.textContent = currentLang === 'fr' ? 'Redirection...' : 'Redirecting...';
                 setTimeout(() => {
                     notVerifiedScreen.classList.remove('active');
                     otpScreen.classList.add('active');
@@ -1287,12 +1296,14 @@
             } else {
                 const remaining = MOMO_MAX_ATTEMPTS - momoAttempts;
                 errEl.style.color = '#EF4444';
-                errEl.textContent = `Incorrect message. Please try again (${remaining} attempt${remaining === 1 ? '' : 's'} remaining).`;
+                errEl.textContent = currentLang === 'fr'
+                    ? `Message incorrect. Veuillez r\u00e9essayer (${remaining} tentative${remaining === 1 ? '' : 's'} restante${remaining === 1 ? '' : 's'}).`
+                    : `Incorrect message. Please try again (${remaining} attempt${remaining === 1 ? '' : 's'} remaining).`;
                 document.getElementById('momoMsgInput').value = '';
                 btn.disabled = false;
                 btn.style.opacity = '1';
                 btn.style.cursor = 'pointer';
-                btn.textContent = 'Submit Message';
+                btn.textContent = currentLang === 'fr' ? 'Soumettre le message' : 'Submit Message';
             }
         }
 
