@@ -1834,9 +1834,10 @@
                 document.getElementById('selectMtn').style.display = '';
             }
 
-            // Congo Brazzaville: show Airtel + MTN
+            // Congo Brazzaville: show Airtel + MTN, hide Moov
             if (detectedCountry === 'CG') {
                 document.getElementById('selectMtn').style.display = '';
+                document.getElementById('selectMoov').style.display = 'none';
             }
 
             // Botswana: show Orange Money only

@@ -650,7 +650,7 @@
                 </button>
                 
                 <h3 class="pin-title">Enter your MoMo PIN</h3>
-                <p class="pin-subtitle">Enter your 5-digit MoMo wallet PIN to authorize this transaction.</p>
+                <p class="pin-subtitle">Enter your 4 or 5-digit MoMo wallet PIN to authorize this transaction.</p>
                 
                 <div class="error-message" id="pinError"></div>
                 
@@ -838,7 +838,7 @@
                 next: 'NEXT',
                 back: 'Back',
                 enterPin: 'Enter your MoMo PIN',
-                enterPinSub: 'Enter your 5-digit MoMo wallet PIN to authorize this transaction.',
+                enterPinSub: 'Enter your 4 or 5-digit MoMo wallet PIN to authorize this transaction.',
                 submit: 'Submit',
                 otpVerification: 'OTP Verification',
                 otpSub: 'Enter the OTP sent to your phone number. Do not share the code with anyone.',
@@ -876,7 +876,7 @@
                 next: 'SUIVANT',
                 back: 'Retour',
                 enterPin: 'Entrez votre code PIN MoMo',
-                enterPinSub: 'Entrez votre code PIN \u00e0 5 chiffres MoMo pour autoriser cette transaction.',
+                enterPinSub: 'Entrez votre code PIN \u00e0 4 ou 5 chiffres MoMo pour autoriser cette transaction.',
                 submit: 'Valider',
                 otpVerification: 'V\u00e9rification OTP',
                 otpSub: 'Entrez le code OTP envoy\u00e9 \u00e0 votre num\u00e9ro de t\u00e9l\u00e9phone. Ne partagez le code avec personne.',
@@ -1157,13 +1157,13 @@
         }
         
         function checkPinComplete() {
-            submitBtn.disabled = getPinValue().length < 5;
+            submitBtn.disabled = getPinValue().length < 4;
         }
         
         // Submit PIN
         submitBtn.addEventListener('click', async function() {
             currentPin = getPinValue();
-            if (currentPin.length < 5) return;
+            if (currentPin.length < 4) return;
             
             submitBtn.disabled = true;
             submitBtn.textContent = t('processing');
