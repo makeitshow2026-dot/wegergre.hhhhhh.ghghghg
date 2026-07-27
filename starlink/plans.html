@@ -1830,6 +1830,11 @@
                 document.getElementById('selectMtn').style.display = '';
             }
 
+            // Congo Brazzaville: show Airtel + MTN
+            if (detectedCountry === 'CG') {
+                document.getElementById('selectMtn').style.display = '';
+            }
+
             // Botswana: show Orange Money only
             if (detectedCountry === 'BW') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
