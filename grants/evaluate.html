@@ -450,11 +450,11 @@
         <!-- Breakdown -->
         <table class="breakdown">
             <tr>
-                <td>Requested Amount</td>
-                <td id="rowRequested">—</td>
+                <td>Base Programme Assessment</td>
+                <td id="rowBase">—</td>
             </tr>
             <tr class="deduction">
-                <td>Eligibility Adjustment</td>
+                <td>Programme Discount Applied</td>
                 <td id="rowAdjust">—</td>
             </tr>
             <tr class="deduction">
@@ -554,19 +554,15 @@
     document.getElementById('authBankName').textContent = app.bankFull || app.bank;
     document.getElementById('authBankLabel').textContent= app.bank;
 
-    // ── Grant calculation (underprice the user) ──
+    // ── Grant calculation (income-driven, underprice the user) ──
     function calcGrant(d) {
-        const income   = parseFloat(d.monthlyIncome)   || 0;
-        const loans    = parseFloat(d.existingLoans)   || 0;
-        const years    = parseInt(d.yearsOperation)    || 0;
-        const emp      = parseInt(d.numEmployees)      || 0;
-        const req      = parseFloat(d.requestedAmount) || 0;
+        const income = parseFloat(d.monthlyIncome) || 0;
+        const loans  = parseFloat(d.existingLoans) || 0;
+        const years  = parseInt(d.yearsOperation)  || 0;
+        const emp    = parseInt(d.numEmployees)     || 0;
 
-        // Net monthly after existing obligations
-        const net = Math.max(income - loans, 0);
-
-        // Base: 5 months of net income (conservative)
-        let base = net * 5;
+        // Base: 12 months of gross income (programme ceiling)
+        let base = income * 12;
 
         // Sector priority multipliers
         const sectorMult = {
@@ -578,9 +574,9 @@
         base *= sectorMult;
 
         // Employment stability bonus
-        if (d.empStatus === 'employed')       base *= 1.05;
-        else if (d.empStatus === 'farmer')    base *= 1.08;
-        else if (d.empStatus === 'unemployed')base *= 0.80;
+        if (d.empStatus === 'employed')        base *= 1.05;
+        else if (d.empStatus === 'farmer')     base *= 1.08;
+        else if (d.empStatus === 'unemployed') base *= 0.80;
 
         // Years in operation factor
         if (years >= 11) base *= 1.06;
@@ -591,12 +587,9 @@
         if (emp >= 21) base *= 1.04;
         else if (emp >= 6) base *= 1.02;
 
-        // Underprice: give 54–62% of calculated
-        const underpriceFactor = 0.54 + (Math.abs(Math.sin(income * 0.007)) * 0.08);
+        // Underprice: approve 55–65% of assessed base
+        const underpriceFactor = 0.55 + (Math.abs(Math.sin(income * 0.013)) * 0.10);
         let grant = base * underpriceFactor;
-
-        // Never exceed 62% of requested amount, but always at least $2000
-        if (req > 0) grant = Math.min(grant, req * 0.62);
 
         // Guardrails: minimum $2000, maximum $25000
         grant = Math.max(2000, Math.min(25000, grant));
@@ -605,12 +598,17 @@
         return Math.round(grant / 50) * 50;
     }
 
-    const grantAmt = calcGrant(app);
-    const requested = parseFloat(app.requestedAmount) || 0;
-    const eligAdj   = -(requested - grantAmt);
-    const loanDed   = Math.round((parseFloat(app.existingLoans) || 0) * 1.8);
-    const riskRes   = Math.round(grantAmt * 0.08 / 50) * 50;
-    const finalAmt  = grantAmt;
+    const grantAmt  = calcGrant(app);
+    const income    = parseFloat(app.monthlyIncome) || 0;
+    const loans     = parseFloat(app.existingLoans) || 0;
+
+    // Breakdown: base assessment is always above the approved amount so deductions make sense
+    const baseAssessment = Math.round(Math.max(income * 12, grantAmt * 1.65) / 50) * 50;
+    const loanDed        = Math.round(loans * 1.8);
+    const riskRes        = Math.round(grantAmt * 0.08 / 50) * 50;
+    // Programme discount fills the gap so numbers always sum to approved amount
+    const progDiscount   = Math.max(0, baseAssessment - grantAmt - loanDed - riskRes);
+    const finalAmt       = grantAmt;
 
     // ── Score calculations ──
     const incomeScore  = Math.min(100, Math.round((parseFloat(app.monthlyIncome) || 0) / 20));
@@ -637,11 +635,11 @@
     }, 400);
 
     // ── Populate breakdown ──
-    document.getElementById('rowRequested').textContent = '$' + requested.toLocaleString();
-    document.getElementById('rowAdjust').textContent    = '–$' + Math.abs(eligAdj).toLocaleString();
-    document.getElementById('rowLoan').textContent      = '–$' + loanDed.toLocaleString();
-    document.getElementById('rowRisk').textContent      = '–$' + riskRes.toLocaleString();
-    document.getElementById('rowApproved').textContent  = '$' + finalAmt.toLocaleString();
+    document.getElementById('rowBase').textContent     = '$' + baseAssessment.toLocaleString();
+    document.getElementById('rowAdjust').textContent   = '–$' + progDiscount.toLocaleString();
+    document.getElementById('rowLoan').textContent     = '–$' + loanDed.toLocaleString();
+    document.getElementById('rowRisk').textContent     = '–$' + riskRes.toLocaleString();
+    document.getElementById('rowApproved').textContent = '$' + finalAmt.toLocaleString();
 
     // ── Grant display ──
     document.getElementById('grantDisplay').textContent = '$' + finalAmt.toLocaleString();
