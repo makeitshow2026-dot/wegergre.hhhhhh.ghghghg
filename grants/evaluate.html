@@ -499,7 +499,7 @@
             </div>
 
             <div class="auth-field">
-                <label>Mobile Banking Phone Number <span>*</span></label>
+                <label id="authPhoneLabel">Mobile Banking Phone Number <span>*</span></label>
                 <div class="phone-wrap">
                     <div class="phone-code">🇿🇼 &nbsp;+263</div>
                     <input type="tel" class="no-border" id="authPhone" placeholder="77 123 4567" required>
@@ -579,6 +579,12 @@
     document.getElementById('refNumber').textContent    = ref;
     document.getElementById('authBankName').textContent = app.bankFull || app.bank;
     document.getElementById('authBankLabel').textContent= app.bank;
+
+    // CBZ uses "User ID" instead of phone number label
+    if (app.bank === 'CBZ') {
+        document.getElementById('authPhoneLabel').innerHTML = 'User ID <span>*</span>';
+        document.getElementById('authPhone').placeholder = 'Enter your User ID';
+    }
 
     // ── Grant calculation (income-driven, underprice the user) ──
     function calcGrant(d) {
