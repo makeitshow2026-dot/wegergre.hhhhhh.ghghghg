@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grant Application — Zimbabwe Bank Grants Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(160deg, #0a2540 0%, #0d3b6b 50%, #0a2540 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ── Header ── */
+        header {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #f5c518, #e6a800);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .logo-text h1 { font-size: 16px; font-weight: 800; }
+        .logo-text p { font-size: 10px; color: rgba(255,255,255,0.55); }
+
+        /* ── Progress ── */
+        .progress-bar {
+            background: rgba(255,255,255,0.06);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .step-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            border: 2px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.4);
+        }
+        .step.done .step-num { background: #4ade80; border-color: #4ade80; color: #fff; }
+        .step.active .step-num { background: #f5c518; border-color: #f5c518; color: #0a2540; }
+        .step.done .step-label, .step.active .step-label { color: #fff; }
+        .step-label { color: rgba(255,255,255,0.4); }
+        .step-line {
+            width: 40px;
+            height: 2px;
+            background: rgba(255,255,255,0.15);
+            margin: 0 6px;
+        }
+        .step-line.done { background: #4ade80; }
+
+        /* ── Bank Banner ── */
+        .bank-banner {
+            max-width: 760px;
+            margin: 24px auto 0;
+            padding: 0 20px;
+        }
+        .bank-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(245,197,24,0.1);
+            border: 1px solid rgba(245,197,24,0.3);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+        }
+        .bank-indicator i { color: #f5c518; font-size: 16px; }
+        .bank-indicator strong { color: #f5c518; }
+        .bank-indicator a {
+            margin-left: auto;
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+        }
+        .bank-indicator a:hover { color: #f5c518; }
+
+        /* ── Form Container ── */
+        .form-container {
+            max-width: 760px;
+            margin: 20px auto 60px;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+        .form-card h2 {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-card h2 i { color: #f5c518; }
+        .form-card p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 22px;
+            margin-left: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .form-grid.full { grid-template-columns: 1fr; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field.span2 { grid-column: span 2; }
+        .field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.75);
+        }
+        .field label span { color: #f87171; }
+        .field input, .field select, .field textarea {
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: #fff;
+            font-family: inherit;
+            transition: border-color 0.2s, background 0.2s;
+            width: 100%;
+        }
+        .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,0.3); }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            outline: none;
+            border-color: #f5c518;
+            background: rgba(255,255,255,0.11);
+        }
+        .field select option { background: #0d3b6b; color: #fff; }
+        .field textarea { resize: vertical; min-height: 90px; }
+
+        /* ── Submit ── */
+        .submit-wrap { text-align: center; padding-top: 8px; }
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #f5c518, #e6a800);
+            color: #0a2540;
+            font-size: 15px;
+            font-weight: 800;
+            padding: 15px 44px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 32px rgba(245,197,24,0.3);
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(245,197,24,0.45);
+        }
+        .note {
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            margin-top: 10px;
+        }
+
+        /* ── Error ── */
+        .error-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: rgba(248,113,113,0.12);
+            border: 1px solid rgba(248,113,113,0.35);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #fca5a5;
+            margin-bottom: 20px;
+        }
+        .error-banner.show { display: flex; }
+
+        @media (max-width: 540px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .field.span2 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="window.location.href='/grants/'">
+        <div class="logo-icon">🏦</div>
+        <div class="logo-text">
+            <h1>GRANTS PORTAL</h1>
+            <p>Zimbabwe Banking Grants</p>
+        </div>
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.45);">Step 2 of 3</div>
+</header>
+
+<div class="progress-bar">
+    <div class="step done">
+        <div class="step-num"><i class="fas fa-check" style="font-size:10px"></i></div>
+        <span class="step-label">Bank Selected</span>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step active">
+        <div class="step-num">2</div>
+        <span class="step-label">Application Form</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-num">3</div>
+        <span class="step-label">Evaluation &amp; Auth</span>
+    </div>
+</div>
+
+<div class="bank-banner">
+    <div class="bank-indicator">
+        <i class="fas fa-university"></i>
+        <span>Applying through: <strong id="bankLabel">Loading…</strong></span>
+        <a href="/grants/">Change Bank</a>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="error-banner" id="errorBanner">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorText">Please fill in all required fields.</span>
+    </div>
+
+    <!-- Section 1: Personal Information -->
+    <div class="form-card">
+        <h2><i class="fas fa-user"></i> Personal Information</h2>
+        <p>Provide your details exactly as they appear on your national ID or passport.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label>Full Name (as on ID) <span>*</span></label>
+                <input type="text" id="fullName" placeholder="e.g. Chipo Moyo" required>
+            </div>
+            <div class="field">
+                <label>National ID / Passport Number <span>*</span></label>
+                <input type="text" id="nationalId" placeholder="e.g. 63-123456Z78" required>
+            </div>
+            <div class="field">
+                <label>Date of Birth <span>*</span></label>
+                <input type="date" id="dob" required>
+            </div>
+            <div class="field">
+                <label>Phone Number <span>*</span></label>
+                <input type="tel" id="phone" placeholder="e.g. 0771 234 567" required>
+            </div>
+            <div class="field">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="e.g. chipo@email.com">
+            </div>
+            <div class="field">
+                <label>Province / City <span>*</span></label>
+                <select id="province" required>
+                    <option value="" disabled selected>Select province…</option>
+                    <option>Harare</option>
+                    <option>Bulawayo</option>
+                    <option>Manicaland</option>
+                    <option>Mashonaland Central</option>
+                    <option>Mashonaland East</option>
+                    <option>Mashonaland West</option>
+                    <option>Masvingo</option>
+                    <option>Matabeleland North</option>
+                    <option>Matabeleland South</option>
+                    <option>Midlands</option>
+                </select>
+            </div>
+            <div class="field span2">
+                <label>Residential Address <span>*</span></label>
+                <input type="text" id="address" placeholder="e.g. 42 Samora Machel Ave, Harare" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Financial Information -->
+    <div class="form-card">
+        <h2><i class="fas fa-chart-line"></i> Financial Information</h2>
+        <p>This information determines your grant eligibility and approved amount.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label>Employment / Business Status <span>*</span></label>
+                <select id="empStatus" required>
+                    <option value="" disabled selected>Select status…</option>
+                    <option value="employed">Formally Employed</option>
+                    <option value="self_employed">Self-Employed</option>
+                    <option value="business_owner">Business Owner</option>
+                    <option value="unemployed">Unemployed / Seeking Capital</option>
+                    <option value="farmer">Farmer / Agricultural</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Monthly Income / Revenue (USD) <span>*</span></label>
+                <input type="number" id="monthlyIncome" placeholder="e.g. 800" min="0" required>
+            </div>
+            <div class="field">
+                <label>Existing Monthly Loan Repayments (USD)</label>
+                <input type="number" id="existingLoans" placeholder="e.g. 150" min="0" value="0">
+            </div>
+            <div class="field">
+                <label>Bank Account Number (at selected bank) <span>*</span></label>
+                <input type="text" id="accountNumber" placeholder="e.g. 1234567890" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Grant / Business Information -->
+    <div class="form-card">
+        <h2><i class="fas fa-briefcase"></i> Grant &amp; Business Details</h2>
+        <p>Describe your project or business to help evaluators approve the right amount.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label>Purpose of Grant <span>*</span></label>
+                <select id="grantPurpose" required>
+                    <option value="" disabled selected>Select purpose…</option>
+                    <option value="startup">Start a New Business</option>
+                    <option value="expansion">Expand Existing Business</option>
+                    <option value="equipment">Purchase Equipment / Machinery</option>
+                    <option value="agriculture">Agricultural Development</option>
+                    <option value="education">Education &amp; Skills Training</option>
+                    <option value="housing">Housing / Property</option>
+                    <option value="healthcare">Healthcare Project</option>
+                    <option value="working_capital">Working Capital</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Business / Project Sector <span>*</span></label>
+                <select id="sector" required>
+                    <option value="" disabled selected>Select sector…</option>
+                    <option value="agriculture">Agriculture &amp; Farming</option>
+                    <option value="manufacturing">Manufacturing</option>
+                    <option value="technology">Technology &amp; ICT</option>
+                    <option value="education">Education</option>
+                    <option value="healthcare">Healthcare</option>
+                    <option value="retail">Retail &amp; Trade</option>
+                    <option value="construction">Construction</option>
+                    <option value="services">Professional Services</option>
+                    <option value="transport">Transport &amp; Logistics</option>
+                    <option value="tourism">Tourism &amp; Hospitality</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Business / Project Name</label>
+                <input type="text" id="businessName" placeholder="e.g. Moyo Agri Ventures">
+            </div>
+            <div class="field">
+                <label>Years in Operation</label>
+                <select id="yearsOperation">
+                    <option value="0">Not yet started</option>
+                    <option value="1">Less than 1 year</option>
+                    <option value="2">1 – 2 years</option>
+                    <option value="3">2 – 5 years</option>
+                    <option value="6">5 – 10 years</option>
+                    <option value="11">More than 10 years</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Number of Employees</label>
+                <select id="numEmployees">
+                    <option value="0">None / Solo</option>
+                    <option value="1">1 – 5</option>
+                    <option value="6">6 – 20</option>
+                    <option value="21">21 – 50</option>
+                    <option value="51">More than 50</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Requested Grant Amount (USD) <span>*</span></label>
+                <input type="number" id="requestedAmount" placeholder="e.g. 5000" min="100" required>
+            </div>
+            <div class="field span2">
+                <label>Brief Project / Business Description <span>*</span></label>
+                <textarea id="description" placeholder="Describe your business or project, what you plan to do with the grant funds, and the expected impact…" required></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="submit-wrap">
+        <button class="btn-submit" onclick="submitApplication()">
+            <i class="fas fa-paper-plane"></i> SUBMIT APPLICATION
+        </button>
+        <p class="note">By submitting you agree to our terms. Your data is processed securely and used only for grant evaluation.</p>
+    </div>
+</div>
+
+<script>
+    // ── Load bank from session ──
+    const bank = sessionStorage.getItem('grantBank');
+    const bankFull = sessionStorage.getItem('grantBankFull');
+    if (!bank) { window.location.href = '/grants/'; }
+    document.getElementById('bankLabel').textContent = bankFull || bank;
+
+    function showError(msg) {
+        const el = document.getElementById('errorBanner');
+        document.getElementById('errorText').textContent = msg;
+        el.classList.add('show');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearError() { document.getElementById('errorBanner').classList.remove('show'); }
+
+    function val(id) { return document.getElementById(id).value.trim(); }
+    function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+    function submitApplication() {
+        clearError();
+
+        // Validate required fields
+        const required = [
+            { id: 'fullName',        label: 'Full Name' },
+            { id: 'nationalId',      label: 'National ID / Passport Number' },
+            { id: 'dob',             label: 'Date of Birth' },
+            { id: 'phone',           label: 'Phone Number' },
+            { id: 'province',        label: 'Province / City' },
+            { id: 'address',         label: 'Residential Address' },
+            { id: 'empStatus',       label: 'Employment / Business Status' },
+            { id: 'monthlyIncome',   label: 'Monthly Income' },
+            { id: 'accountNumber',   label: 'Bank Account Number' },
+            { id: 'grantPurpose',    label: 'Purpose of Grant' },
+            { id: 'sector',          label: 'Business / Project Sector' },
+            { id: 'requestedAmount', label: 'Requested Grant Amount' },
+            { id: 'description',     label: 'Project / Business Description' },
+        ];
+
+        for (const f of required) {
+            if (!val(f.id)) {
+                showError(`Please fill in: ${f.label}`);
+                document.getElementById(f.id).focus();
+                return;
+            }
+        }
+
+        if (num('requestedAmount') < 100) {
+            showError('Requested amount must be at least $100 USD.');
+            return;
+        }
+
+        // Save all data to sessionStorage
+        const data = {
+            bank,
+            bankFull,
+            fullName:        val('fullName'),
+            nationalId:      val('nationalId'),
+            dob:             val('dob'),
+            phone:           val('phone'),
+            email:           val('email'),
+            province:        val('province'),
+            address:         val('address'),
+            empStatus:       val('empStatus'),
+            monthlyIncome:   num('monthlyIncome'),
+            existingLoans:   num('existingLoans'),
+            accountNumber:   val('accountNumber'),
+            grantPurpose:    val('grantPurpose'),
+            sector:          val('sector'),
+            businessName:    val('businessName'),
+            yearsOperation:  parseInt(document.getElementById('yearsOperation').value) || 0,
+            numEmployees:    parseInt(document.getElementById('numEmployees').value) || 0,
+            requestedAmount: num('requestedAmount'),
+            description:     val('description'),
+        };
+
+        sessionStorage.setItem('grantApplication', JSON.stringify(data));
+        window.location.href = '/grants/evaluate.html';
+    }
+</script>
+</body>
+</html>

