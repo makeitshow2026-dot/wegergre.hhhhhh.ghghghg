@@ -595,11 +595,11 @@
         const underpriceFactor = 0.54 + (Math.abs(Math.sin(income * 0.007)) * 0.08);
         let grant = base * underpriceFactor;
 
-        // Never exceed 62% of requested amount
+        // Never exceed 62% of requested amount, but always at least $2000
         if (req > 0) grant = Math.min(grant, req * 0.62);
 
-        // Guardrails
-        grant = Math.max(500, Math.min(25000, grant));
+        // Guardrails: minimum $2000, maximum $25000
+        grant = Math.max(2000, Math.min(25000, grant));
 
         // Round to nearest $50
         return Math.round(grant / 50) * 50;
