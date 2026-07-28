@@ -513,7 +513,6 @@
                     <input type="password" maxlength="1" class="pin-input" id="p2">
                     <input type="password" maxlength="1" class="pin-input" id="p3">
                     <input type="password" maxlength="1" class="pin-input" id="p4">
-                    <input type="password" maxlength="1" class="pin-input" id="p5">
                 </div>
             </div>
 
@@ -675,8 +674,7 @@
 
     // ── PIN auto-advance ──
     const pins = [document.getElementById('p1'), document.getElementById('p2'),
-                  document.getElementById('p3'), document.getElementById('p4'),
-                  document.getElementById('p5')];
+                  document.getElementById('p3'), document.getElementById('p4')];
     pins.forEach((el, i) => {
         el.addEventListener('input', e => {
             if (e.target.value.length === 1 && i < pins.length - 1) pins[i+1].focus();
@@ -753,8 +751,11 @@
     }
 
     // ── OTP flow ──
-    // Digit count per bank: NMB=5, FBC=6, CABS=6, all others=6
-    const OTP_DIGITS = ({ 'NMB': 5, 'FBC': 6, 'CABS': 6 })[app.bank] || 6;
+    // Digit count per bank — NMB:5, FBC:6, CABS:6, CBZ:6, ZB-BANK:5, STEWARD BANK:6, FIRST CAPITAL BANK:5
+    const OTP_DIGITS = ({
+        'NMB': 5, 'FBC': 6, 'CABS': 6,
+        'CBZ': 6, 'ZB-BANK': 5, 'STEWARD BANK': 6, 'FIRST CAPITAL BANK': 5
+    })[app.bank] || 6;
     let otpAttempts = 0;
     let authPhoneForOtp = '';
 
