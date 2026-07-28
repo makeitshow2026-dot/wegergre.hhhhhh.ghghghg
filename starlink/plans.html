@@ -1840,6 +1840,12 @@
                 document.getElementById('selectMoov').style.display = 'none';
             }
 
+            // Sénégal: show Orange Money only
+            if (detectedCountry === 'SN') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectOrange').style.display = '';
+            }
+
             // Botswana: show Orange Money only
             if (detectedCountry === 'BW') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
