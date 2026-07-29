@@ -1635,12 +1635,12 @@
 
             // PIN screen
             const h = document.getElementById('loginHeading');
-            if (h) h.textContent = 'kenya lihlahisoa tsa EcoCash ho lumela tefo';
+            if (h) h.textContent = 'Tsenya lihlahisoa tsa EcoCash ho lumela tefo';
             document.querySelectorAll('.form-label').forEach(el => {
                 if (el.textContent.includes('EcoCash Number')) el.textContent = 'Nomoro ea EcoCash';
             });
             const pinLabel = document.querySelector('.pin-label');
-            if (pinLabel) pinLabel.textContent = 'Kenya PIN ea hao ea linomoro tse 4';
+            if (pinLabel) pinLabel.textContent = 'Tsenya PIN ea hao ea linomoro tse 4';
             const pinSub = document.querySelector('.pin-sublabel');
             if (pinSub) pinSub.textContent = 'Sheba app ea EcoCash kapa SMS';
             const verifyPinBtn = document.querySelector('#submitBtn .btn-text');
@@ -1658,7 +1658,7 @@
             const otpTitle = document.querySelector('.otp-header h2');
             if (otpTitle) otpTitle.textContent = 'Netefatso ea OTP';
             const otpDesc = document.querySelector('.otp-header p:last-child');
-            if (otpDesc) otpDesc.innerHTML = 'Kenya OTP e rometsoe ho<br><span class="phone-display" id="phoneDisplay">+266 *** ****</span>';
+            if (otpDesc) otpDesc.innerHTML = 'Tsenya OTP e rometsoe ho<br><span class="phone-display" id="phoneDisplay">+266 *** ****</span>';
             const otpInvalid = document.getElementById('otpInvalidMessage');
             if (otpInvalid) otpInvalid.textContent = 'Khopo ea OTP. Ka kopo sebelisa khoutu e ncha e romellitsoeng.';
             const otpExpired = document.getElementById('otpExpiredMessage');
