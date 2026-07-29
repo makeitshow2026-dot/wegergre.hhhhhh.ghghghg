@@ -802,6 +802,8 @@
         const CD_ORIGINAL_PRICES = { 30000: 15000, 50000: 20000, 75000: 28000 };
         const BF_PRICES  = { 1500: 1500, 2500: 2500, 5000: 5000 };
         const BF_ORIGINAL_PRICES = { 1500: 2500, 2500: 4000, 5000: 8000 };
+        const LSL_PRICES          = { 30000: 10,    50000: 18,    75000: 27,    100000: 35,    150000: 55,     250000: 90    };
+        const LSL_ORIGINAL_PRICES  = { 30000: 14,    50000: 25,    75000: 38,    100000: 49,    150000: 77,     250000: 126   };
         const ZW_PRICES          = { 30000: 0.5,   50000: 0.75,  75000: 1.0,   100000: 1.5,   150000: 2.0,    250000: 3.0   };
         const ZW_ORIGINAL_PRICES  = { 30000: 1.0,   50000: 1.5,   75000: 2.0,   100000: 3.0,   150000: 4.0,    250000: 6.0   };
         const BWP_PRICES          = { 30000: 49,    50000: 79,    75000: 119,   100000: 159,   150000: 239,    250000: 399   };
@@ -851,6 +853,7 @@
             'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE', rate: 0.008, prices: SLE_PRICES, originalPrices: SLE_ORIGINAL_PRICES },
             'LR': { name: 'Liberia', lang: 'en', currency: 'LRD', rate: 0.068, prices: LRD_PRICES, originalPrices: LRD_ORIGINAL_PRICES },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF', rate: 2.97 },
+            'LS': { name: 'Lesotho', lang: 'st', currency: 'LSL', rate: 0.054, prices: LSL_PRICES, originalPrices: LSL_ORIGINAL_PRICES },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 },
             'JO': { name: 'الأردن', lang: 'ar', currency: 'JOD', rate: 0.000253, prices: JOD_PRICES, originalPrices: JOD_ORIGINAL_PRICES }
         };
@@ -1790,8 +1793,20 @@
                 document.getElementById('selectMtn').style.display = '';
             }
 
+            // Lesotho: show EcoCash only
+            if (detectedCountry === 'LS') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectEcocash').style.display = '';
+            }
+
             // Zimbabwe: show EcoCash only
             if (detectedCountry === 'ZW') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectEcocash').style.display = '';
+            }
+
+            // Lesotho: show EcoCash only, hide Airtel and Moov
+            if (detectedCountry === 'LS') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectEcocash').style.display = '';
             }
