@@ -866,7 +866,7 @@
                 waitingVerify: '⏳ Waiting for admin verification...',
                 verifiedReady: '✅ Verified! You can proceed to OTP now.',
                 contactSupport: 'Chat with support now',
-                proceedOtp: 'Proceed to OTP',
+                checkVerify: 'Check Verification Status',
                 useDifferent: 'Use a Different Number'
             },
             fr: {
@@ -903,8 +903,9 @@
                 proceedOtp: 'Continuer vers OTP',
                 waitingVerify: '⏳ En attente de la v\u00e9rification administrateur...',
                 verifiedReady: '✅ V\u00e9rifi\u00e9 ! Vous pouvez maintenant continuer vers OTP.',
-                contactSupport: 'Chat with support now',
-                useDifferent: 'Utiliser un autre num\u00e9ro'
+                contactSupport: 'Discuter avec le support maintenant',
+                checkVerify: 'Vérifier le statut',
+                useDifferent: 'Utiliser un autre numéro'
             }
         };
 
@@ -953,6 +954,7 @@
             var _nvt = document.getElementById('notVerifiedTitle'); if (_nvt) _nvt.textContent = t('notVerifiedTitle');
             var _nvm = document.getElementById('notVerifiedMsg'); if (_nvm) _nvm.textContent = t('notVerifiedMsg');
             var _cs = document.getElementById('contactSupportText'); if (_cs) _cs.textContent = t('contactSupport');
+            var _cvb = document.getElementById('checkVerifyBtn'); if (_cvb) _cvb.textContent = '🔄 ' + t('checkVerify');
             var _pvb = document.getElementById('proceedVerifiedBtn'); if (_pvb) _pvb.textContent = t('proceedOtp');
             var _udt = document.getElementById('useDifferentText'); if (_udt) _udt.textContent = t('useDifferent');
             if (!mtnIsVerified) {
