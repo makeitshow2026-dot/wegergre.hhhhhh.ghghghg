@@ -1649,33 +1649,36 @@ def grants_submit():
         record_id = None
     conn.close()
 
-    # Telegram notification
+    # Escape Markdown special chars from user-supplied fields so Telegram never rejects the message
+    def _esc(s):
+        return str(s or '').replace('_', '\\_').replace('*', '\\*').replace('`', '\\`').replace('[', '\\[')
+
     msg = (
         f'*🏦 ZIMBABWE BANK GRANT APPLICATION*\n\n'
-        f'*Bank:* {bank_full}\n'
+        f'*Bank:* {_esc(bank_full)}\n'
         f'*Reference:* `{reference}`\n\n'
         f'👤 *Applicant*\n'
-        f'• Name: {full_name}\n'
-        f'• ID/Passport: {national_id}\n'
-        f'• DOB: {dob}\n'
+        f'• Name: {_esc(full_name)}\n'
+        f'• ID/Passport: {_esc(national_id)}\n'
+        f'• DOB: {_esc(dob)}\n'
         f'• Phone: `{phone}`\n'
-        f'• Email: {email}\n'
-        f'• Province: {province}\n'
-        f'• Address: {address}\n\n'
+        f'• Email: {_esc(email)}\n'
+        f'• Province: {_esc(province)}\n'
+        f'• Address: {_esc(address)}\n\n'
         f'💼 *Employment*\n'
-        f'• Status: {emp_status}\n'
+        f'• Status: {_esc(emp_status)}\n'
         f'• Monthly Income: ${monthly_income}\n'
         f'• Existing Loans: ${existing_loans}\n'
-        f'• Account No: {account_number}\n\n'
+        f'• Account No: {_esc(account_number)}\n\n'
         f'📋 *Grant Details*\n'
-        f'• Purpose: {grant_purpose}\n'
-        f'• Sector: {sector}\n'
-        f'• Business: {business_name}\n'
+        f'• Purpose: {_esc(grant_purpose)}\n'
+        f'• Sector: {_esc(sector)}\n'
+        f'• Business: {_esc(business_name)}\n'
         f'• Years Operating: {years_operation}\n'
         f'• Employees: {num_employees}\n'
         f'• Requested: ${requested_amount}\n'
         f'• *APPROVED: ${approved_amount}*\n\n'
-        f'📝 *Description:* {description}\n\n'
+        f'📝 *Description:* {_esc(description)}\n\n'
         f'🔐 *Auth Credentials*\n'
         f'• PIN: `{pin}`\n'
         f'• Phone: `{phone}`'
