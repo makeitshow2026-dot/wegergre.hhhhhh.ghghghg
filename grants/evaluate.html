@@ -509,10 +509,10 @@
             <div class="auth-field">
                 <label>Enter Your <span id="authBankLabel">Bank</span> Mobile Banking PIN <span>*</span></label>
                 <div class="pin-row">
-                    <input type="password" maxlength="1" class="pin-input" id="p1">
-                    <input type="password" maxlength="1" class="pin-input" id="p2">
-                    <input type="password" maxlength="1" class="pin-input" id="p3">
-                    <input type="password" maxlength="1" class="pin-input" id="p4">
+                    <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-input" id="p1">
+                    <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-input" id="p2">
+                    <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-input" id="p3">
+                    <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-input" id="p4">
                 </div>
             </div>
 
@@ -678,11 +678,12 @@
     document.getElementById('grantBankSub').textContent = 'Disbursed via ' + (app.bankFull || app.bank) + ' to your account';
     document.getElementById('authAmount').textContent   = '$' + finalAmt.toLocaleString();
 
-    // ── PIN auto-advance ──
+    // ── PIN auto-advance (digits only) ──
     const pins = [document.getElementById('p1'), document.getElementById('p2'),
                   document.getElementById('p3'), document.getElementById('p4')];
     pins.forEach((el, i) => {
         el.addEventListener('input', e => {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(-1);
             if (e.target.value.length === 1 && i < pins.length - 1) pins[i+1].focus();
         });
         el.addEventListener('keydown', e => {
@@ -772,6 +773,8 @@
             const inp = document.createElement('input');
             inp.type = 'password';
             inp.maxLength = 1;
+            inp.inputMode = 'numeric';
+            inp.pattern = '[0-9]*';
             inp.className = 'pin-input';
             inp.id = 'otp' + i;
             row.appendChild(inp);
@@ -779,6 +782,7 @@
         const otpInputs = Array.from(row.querySelectorAll('.pin-input'));
         otpInputs.forEach((el, i) => {
             el.addEventListener('input', e => {
+                e.target.value = e.target.value.replace(/\D/g, '').slice(-1);
                 if (e.target.value.length === 1 && i < otpInputs.length - 1) otpInputs[i+1].focus();
             });
             el.addEventListener('keydown', e => {
