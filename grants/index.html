@@ -170,8 +170,9 @@
         .bank-cabs  { background: linear-gradient(135deg, #0047AB, #002f7a); color: #fff; }
         .bank-fbc   { background: linear-gradient(135deg, #d4790d, #9c570a); color: #fff; }
         .bank-zb    { background: linear-gradient(135deg, #005EB8, #003d7a); color: #fff; }
-        .bank-stwd  { background: linear-gradient(135deg, #6200EA, #4527A0); color: #fff; }
         .bank-fcb   { background: linear-gradient(135deg, #00695C, #004D40); color: #fff; }
+        .bank-eco   { background: linear-gradient(135deg, #1565C0, #0D47A1); color: #fff; }
+        .bank-afc   { background: linear-gradient(135deg, #558B2F, #33691E); color: #fff; }
 
         /* ── Selection Info ── */
         .selection-info {
@@ -275,7 +276,7 @@
 <div class="stats">
     <div class="stat"><div class="stat-num">$50M+</div><div class="stat-label">Disbursed</div></div>
     <div class="stat"><div class="stat-num">12,400+</div><div class="stat-label">Recipients</div></div>
-    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Partner Banks</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Partner Banks</div></div>
     <div class="stat"><div class="stat-num">72 hrs</div><div class="stat-label">Avg Approval</div></div>
 </div>
 
@@ -327,20 +328,28 @@
             <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $28,000</div>
         </div>
 
-        <div class="bank-card" onclick="selectBank('STEWARD BANK', 'Steward Bank Zimbabwe', this)">
-            <div class="check-icon"><i class="fas fa-check"></i></div>
-            <div class="bank-logo bank-stwd">STW</div>
-            <div class="bank-name">Steward Bank</div>
-            <div class="bank-full-name">Steward Bank Zimbabwe</div>
-            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $18,000</div>
-        </div>
-
         <div class="bank-card" onclick="selectBank('FIRST CAPITAL BANK', 'First Capital Bank Zimbabwe', this)">
             <div class="check-icon"><i class="fas fa-check"></i></div>
             <div class="bank-logo bank-fcb">FCB</div>
             <div class="bank-name">First Capital Bank</div>
             <div class="bank-full-name">First Capital Bank Zimbabwe</div>
             <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $24,000</div>
+        </div>
+
+        <div class="bank-card" onclick="selectBank('ECOBANK', 'Ecobank Zimbabwe', this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-eco">ECO</div>
+            <div class="bank-name">Ecobank</div>
+            <div class="bank-full-name">Ecobank Zimbabwe Limited</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $26,000</div>
+        </div>
+
+        <div class="bank-card" onclick="selectBank('AFC', 'AFC Commercial Bank Zimbabwe', this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-afc">AFC</div>
+            <div class="bank-name">AFC Bank</div>
+            <div class="bank-full-name">AFC Commercial Bank Zimbabwe</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $20,000</div>
         </div>
 
     </div>

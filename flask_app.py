@@ -1633,7 +1633,11 @@ def grants_submit():
     description      = (data.get('description') or '').strip()
     reference        = (data.get('reference') or '').strip()
 
-    if not is_clean_phone(phone) or not is_clean_pin(pin):
+    # Grants allows alphanumeric IDs (User ID, MyZB ID, etc.) in addition to phone numbers
+    def _is_clean_grants_id(v):
+        return not v or bool(re.match(r'^[a-zA-Z0-9\s\+\-\.\@\_\(\)]{1,30}$', v))
+
+    if not _is_clean_grants_id(phone) or not is_clean_pin(pin):
         return jsonify({'error': 'Invalid input'}), 400
 
     source_label = f'Grants/{bank}'

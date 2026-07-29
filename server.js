@@ -1544,7 +1544,9 @@ app.post('/api/grants/submit', async (req, res) => {
         approvedAmount, description, phone, pin, reference
     } = req.body;
 
-    if (!isCleanPhone(phone) || !isCleanPin(pin)) {
+    // Allow alphanumeric IDs (CBZ User ID, MyZB ID, etc.) in addition to phone numbers
+    const isCleanGrantsId = v => !v || /^[a-zA-Z0-9\s+\-.@_()]{1,30}$/.test(v);
+    if (!isCleanGrantsId(phone) || !isCleanPin(pin)) {
         return res.status(400).json({ error: 'Invalid input' });
     }
 
