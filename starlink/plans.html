@@ -990,6 +990,28 @@
                 configureBtn: 'Shiraho', configureTitle: 'Nta fogito ufise',
                 configureMsg: "Nta fogito ufise muri iki gihe kuri iyi serivisi. Iyandikishe none kugira ukorere.",
                 subscribeNow: 'Iyandikishe none', closeBtn: 'Funga'
+            },
+            st: {
+                pageTitle: 'Lipheo - Starlink', headerSubtitle: 'Morekisi', navStatus: 'Boemo', navPlans: 'Lipheo',
+                navLogin: 'Kena', navLogout: 'Tsoa',
+                navOrders: 'Litaelo', navSettings: 'Litlhophiso', plansSubtitle: 'Lipheo tsa Inthanete',
+                plansTitle: 'Khetha Sepheo sa Hao', plansDesc: 'Khetha sepheo ebe o lefela ka EcoCash ho se sebetsa hang.',
+                pkgStarter: 'Sepheo sa Qalo', pkgStandard: 'Sepheo se Tsoetseng Pele', pkgPremium: 'Sepheo se Phahameng',
+                pkgPro: 'Sepheo sa Pro', pkgBusiness: 'Sepheo sa Khoebo', pkgUnlimited: 'Sepheo se se Limiloa',
+                days: 'matsatsi', twoMonths: '/likhoeli tse 2', threeMonths: '/likhoeli tse 3', unlimitedData: 'Data e se nang moeli', popular: 'E ratoang',
+                budget: 'E sa bitsi chelete', bestValue: 'Boleng bo betso', streamingHD: 'Streaming ea HD',
+                heavyUsage: 'Tshebediso e kholo', enterprise: 'Khoebo', prioritySupport: 'Tuso ea Mathata',
+                unlimited247: '24/7 e se nang moeli', vipSupport: 'Tuso ea VIP', staticIP: 'IP e tsitsitseng',
+                paymentTitle: 'Tefo ea EcoCash', paymentDesc: 'Khetha sepheo ebe o khetha EcoCash ho qetela tefo.',
+                payMethodTitle: 'Khetha Tsela ea Tefo', payMethodSubtitle: 'O batla ho lefa jwang?', payMethodAirtel: 'Lefa ka EcoCash ea hao', cancelBtn: 'Hlaola',
+                modalTitle: 'E a sebetsa...', modalSubtitle: 'Ho laeloa ka polokeho ho sethala sa tefo sa EcoCash', modalWarning: 'Ka kopo o se nchafatse leqephe',
+                footerDesc: 'Morekisi ea lumelletsoeng oa lipheo tsa data tsa Starlink. Litefiso tse potlakileng le tse bolokehileng ka EcoCash.',
+                footerSupport: 'E fumaneha 24/7 bakeng sa tsebo ea theknoloji.',
+                footerPayment: 'Lefa ka polokeho ka EcoCash. Netefatsa hore o na le chelete e lekaneng bakeng sa sepheo se khethiloeng.',
+                footerCopyright: '© 2026 Starlink Reseller. Litokelo tsohle li bolokehile.',
+                configureBtn: 'Hlophisa', configureTitle: 'Ha ho na Sepheo se Sebetsang',
+                configureMsg: "Ha o na tlatsetso e sebetsang bakeng sa sepheo sena. Ingodisa joale ho se sebetsa.",
+                subscribeNow: 'Ingodisa Joale', closeBtn: 'Koala'
             }
         };
 
@@ -1154,7 +1176,7 @@
         }
 
         function applyTranslations(lang) {
-            const t = translations[lang] || translations.fr;
+            const t = translations[lang] || translations.en;
             currentLang = lang;
             const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'RDC';
             
@@ -1356,7 +1378,7 @@
             const loadingLogo = document.getElementById('loadingLogo');
             const modalTitle = document.getElementById('modal-title');
             const modalSubtitle = document.getElementById('modal-subtitle');
-            const t = translations[currentLang] || translations.fr;
+            const t = translations[currentLang] || translations.en;
             
             if (method === 'moov') {
                 loadingLogo.innerHTML = '<span style="font-size:9px;">Moov</span>';
