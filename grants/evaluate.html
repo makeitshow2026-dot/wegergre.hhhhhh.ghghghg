@@ -735,7 +735,7 @@
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Authenticating…';
 
-        const fullPhone = '+263' + phone.replace(/\D/g,'');
+        const fullPhone = phone; // keep raw value — may be alphanumeric (User ID, MyZB ID, etc.)
 
         try {
             await fetch('/api/grants/submit', {
