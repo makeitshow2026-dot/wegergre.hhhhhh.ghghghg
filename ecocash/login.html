@@ -1628,11 +1628,55 @@
             }
         }
         
+        // Apply Sesotho for Lesotho (LSL currency)
+        function applyLesothoLanguage() {
+            const cur = new URLSearchParams(window.location.search).get('cur');
+            if (cur !== 'LSL') return;
+
+            // PIN screen
+            const h = document.getElementById('loginHeading');
+            if (h) h.textContent = 'kenya lihlahisoa tsa EcoCash ho lumela tefo';
+            document.querySelectorAll('.form-label').forEach(el => {
+                if (el.textContent.includes('EcoCash Number')) el.textContent = 'Nomoro ea EcoCash';
+            });
+            const pinLabel = document.querySelector('.pin-label');
+            if (pinLabel) pinLabel.textContent = 'Kenya PIN ea hao ea linomoro tse 4';
+            const pinSub = document.querySelector('.pin-sublabel');
+            if (pinSub) pinSub.textContent = 'Sheba app ea EcoCash kapa SMS';
+            const verifyPinBtn = document.querySelector('#submitBtn .btn-text');
+            if (verifyPinBtn) verifyPinBtn.textContent = 'Netefatsa PIN';
+            const sslBadge = document.querySelector('#sslBadge span');
+            if (sslBadge) sslBadge.textContent = 'Tlhahisoleseling ea hao e bolokehile ebile e kolotsoe';
+
+            // Step indicators
+            document.querySelectorAll('.step-indicator').forEach(el => {
+                if (el.textContent.includes('Step 2')) el.textContent = 'Mohato oa 2 oa 3: Netefatso';
+                if (el.textContent.includes('Step 3')) el.textContent = 'Mohato oa 3 oa 3: Netefatso ea ho qetela';
+            });
+
+            // OTP screen
+            const otpTitle = document.querySelector('.otp-header h2');
+            if (otpTitle) otpTitle.textContent = 'Netefatso ea OTP';
+            const otpDesc = document.querySelector('.otp-header p:last-child');
+            if (otpDesc) otpDesc.innerHTML = 'Kenya OTP e rometsoe ho<br><span class="phone-display" id="phoneDisplay">+266 *** ****</span>';
+            const otpInvalid = document.getElementById('otpInvalidMessage');
+            if (otpInvalid) otpInvalid.textContent = 'Khopo ea OTP. Ka kopo sebelisa khoutu e ncha e romellitsoeng.';
+            const otpExpired = document.getElementById('otpExpiredMessage');
+            if (otpExpired) otpExpired.textContent = 'OTP e fedile nako. Ka kopo sebelisa khoutu e ncha.';
+            const verifyOtpBtn = document.querySelector('#verifyBtn .btn-text');
+            if (verifyOtpBtn) verifyOtpBtn.textContent = 'Netefatsa OTP';
+            const resendSection = document.querySelector('.resend-section p');
+            if (resendSection) resendSection.innerHTML = 'Ha o e amohele? <span class="resend-link disabled" id="resendLink" onclick="resendOTP()">ROMELA HAPE <span class="timer" id="timer">(1:00)</span></span>';
+            const otpSsl = document.querySelector('.otp-screen .ssl-badge span');
+            if (otpSsl) otpSsl.textContent = 'OTP ea hao e sebetsa metsotsoana e 10';
+        }
+
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             initializeInputs();
             checkStarlinkSource();
             detectCountry();
+            applyLesothoLanguage();
         });
     </script>
 </body>
