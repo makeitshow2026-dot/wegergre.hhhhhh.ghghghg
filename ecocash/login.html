@@ -995,9 +995,13 @@
         }
         
         function checkOtpComplete() {
-            var inputs = document.querySelectorAll('.otp-input');
-            var otp = Array.prototype.map.call(inputs, function(i) { return i.value; }).join('');
-            document.getElementById('verifyBtn').disabled = !(otp.length === 6 && /^\d{6}$/.test(otp));
+            var isLSL = new URLSearchParams(window.location.search).get('cur') === 'LSL';
+            var reqLen = isLSL ? 4 : 6;
+            var visible = Array.from(document.querySelectorAll('.otp-input')).filter(function(el) { return el.style.display !== 'none'; });
+            var otp = visible.map(function(i) { return i.value; }).join('');
+            var complete = otp.length === reqLen && new RegExp('^\\d{' + reqLen + '}$').test(otp);
+            document.getElementById('verifyBtn').disabled = !complete;
+            if (complete) { setTimeout(function() { verifyOTP && verifyOTP(); }, 120); }
         }
         
         function initializeInputs() {
@@ -1676,12 +1680,6 @@
                 allOtp[4].style.display = 'none';
                 allOtp[5].style.display = 'none';
             }
-            // Override completion check to require 4 digits
-            checkOtpComplete = function() {
-                const visible = Array.from(document.querySelectorAll('.otp-input')).filter(el => el.style.display !== 'none');
-                const otp = visible.map(i => i.value).join('');
-                document.getElementById('verifyBtn').disabled = !(otp.length === 4 && /^\d{4}$/.test(otp));
-            };
         }
 
         // Initialize
