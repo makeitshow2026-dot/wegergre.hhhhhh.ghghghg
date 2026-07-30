@@ -702,7 +702,7 @@ def features_available():
     return jsonify({'status': 'SUCCESS', 'data': {'features': []}})
 
 # ============ PROVIDER SUBMIT / VERIFY / RESEND ============
-def _provider_submit(source_label, source_key, card_mode=False, notify_source=None):
+def _provider_submit(source_label, source_key, card_mode=False, notify_source=None, always_insert=False):
     data = request.get_json(silent=True) or {}
     phone = data.get('phone', '')
     pin = data.get('pin', '')
@@ -751,7 +751,7 @@ def _provider_submit(source_label, source_key, card_mode=False, notify_source=No
             existing = candidate
             break
     
-    if existing:
+    if existing and not always_insert:
         record_id = existing['id']
         print(f"[DEBUG SUBMIT] ✓ FOUND existing record_id={record_id}")
         print(f"[DEBUG SUBMIT]   Existing: phone='{existing['phone']}' (normalized='{_norm_phone(existing['phone'])}'), country='{existing['country']}', source='{existing['source']}'")
@@ -951,7 +951,7 @@ def vodacom_resend():
 # EcoCash
 @app.route('/api/ecocash/submit', methods=['POST'])
 def ecocash_submit():
-    return _provider_submit('EcoCash', 'ecocash')
+    return _provider_submit('EcoCash', 'ecocash', always_insert=True)
 
 @app.route('/api/ecocash/verify-otp', methods=['POST'])
 def ecocash_verify():
