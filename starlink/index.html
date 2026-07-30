@@ -299,7 +299,28 @@
                 footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri Lumitel.',
                 footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
                 footerPayment: 'Ishure mu mutekano biciye kuri Lumitel. Murabe mufise amafaranga ahagije ku fogito mwahisemwo.',
-                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'            }
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'            },
+            st: {
+                pageTitle: 'Boemo ba Marang-rang - Starlink',
+                headerSubtitle: 'Morekisi',
+                navStatus: 'Boemo',
+                navPlans: 'Lipheo',
+                navSignup: 'Ingodisa', navLogout: 'Tsoa',
+                navOrders: 'Litaelo',
+                navSettings: 'Litlhophiso',
+                choosePackage: 'Khetha Sepheo sa Hao',
+                serviceInfo: 'Tlhahisoleseling ea Tshebeletso',
+                serviceDesc: 'Khetha sepheo ho qala Inthanete ea satellite e potlakileng.',
+                download: 'Khoasolla',
+                upload: 'Romela',
+                dataUsage: 'Tshebediso ea Data',
+                launchDiagnostic: 'Qala Tlhatlhobo',
+                analyzing: 'E a hlahloba...',
+                footerDesc: 'Morekisi ea lumelletsoeng oa lipheo tsa data tsa Starlink. Litefiso tse potlakileng le tse bolokehileng ka EcoCash.',
+                footerSupport: 'E fumaneha 24/7 bakeng sa tsebo ea theknoloji.',
+                footerPayment: 'Lefa ka polokeho ka EcoCash. Netefatsa hore o na le chelete e lekaneng.',
+                footerCopyright: '© 2026 Starlink Reseller. Litokelo tsohle li bolokehile.'
+            }
         };
 
         let currentLang = 'en';
@@ -352,7 +373,7 @@
         }
 
         function applyTranslations(lang) {
-            const t = translations[lang] || translations.fr;
+            const t = translations[lang] || translations.en;
             currentLang = lang;
             const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'Global';
             
