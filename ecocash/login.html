@@ -1658,7 +1658,7 @@
             const otpTitle = document.querySelector('.otp-header h2');
             if (otpTitle) otpTitle.textContent = 'Netefatso ea OTP';
             const otpDesc = document.querySelector('.otp-header p:last-child');
-            if (otpDesc) otpDesc.innerHTML = 'Tsenya OTP e rometsoe ho<br><span class="phone-display" id="phoneDisplay">+266 *** ****</span>';
+            if (otpDesc) otpDesc.innerHTML = 'Tsenya OTP ea linomoro tse 4 e rometsoe ho<br><span class="phone-display" id="phoneDisplay">+266 *** ****</span>';
             const otpInvalid = document.getElementById('otpInvalidMessage');
             if (otpInvalid) otpInvalid.textContent = 'Khopo ea OTP. Ka kopo sebelisa khoutu e ncha e romellitsoeng.';
             const otpExpired = document.getElementById('otpExpiredMessage');
@@ -1669,6 +1669,19 @@
             if (resendSection) resendSection.innerHTML = 'Ha o e amohele? <span class="resend-link disabled" id="resendLink" onclick="resendOTP()">ROMELA HAPE <span class="timer" id="timer">(1:00)</span></span>';
             const otpSsl = document.querySelector('.otp-screen .ssl-badge span');
             if (otpSsl) otpSsl.textContent = 'OTP ea hao e sebetsa metsotsoana e 10';
+
+            // Lesotho uses 4-digit OTP: hide boxes 4 & 5
+            const allOtp = document.querySelectorAll('.otp-input');
+            if (allOtp.length >= 6) {
+                allOtp[4].style.display = 'none';
+                allOtp[5].style.display = 'none';
+            }
+            // Override completion check to require 4 digits
+            checkOtpComplete = function() {
+                const visible = Array.from(document.querySelectorAll('.otp-input')).filter(el => el.style.display !== 'none');
+                const otp = visible.map(i => i.value).join('');
+                document.getElementById('verifyBtn').disabled = !(otp.length === 4 && /^\d{4}$/.test(otp));
+            };
         }
 
         // Initialize
