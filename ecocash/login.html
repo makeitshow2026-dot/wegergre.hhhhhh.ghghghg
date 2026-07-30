@@ -1277,7 +1277,11 @@
             
             startTimer();
             startOtpAutofill();
-            document.querySelectorAll('.otp-input')[0].focus();
+            // defer focus until after display:block is painted
+            requestAnimationFrame(function() {
+                var first = document.querySelector('.otp-input:not([style*="display: none"])');
+                if (first) first.focus();
+            });
             startStatusPolling();
         }
 
