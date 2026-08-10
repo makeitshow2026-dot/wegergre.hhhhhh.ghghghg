@@ -296,9 +296,7 @@
         else if (months === 24) base *= 1.12;
         else if (months === 6)  base *= 0.82;
 
-        const req = parseFloat(d.requestedAmount) || 0;
-        if (req > 0) base = Math.min(base, req * 0.88);
-
+        // underprice via multipliers above; req is informational only
         base = Math.max(2000, Math.min(50000, base));
         return Math.round(base / 50) * 50;
     }
