@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Application — Zimbabwe Bank Loan Centre</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(160deg, #060f1e 0%, #0a1f3d 55%, #060f1e 100%);
+            min-height: 100vh; color: #fff;
+        }
+        header {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255,255,255,0.10);
+            padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #00c896, #008a69);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;
+        }
+        .logo-text h1 { font-size: 16px; font-weight: 900; }
+        .logo-text p { font-size: 10px; color: rgba(255,255,255,0.5); }
+        .progress-bar {
+            background: rgba(255,255,255,0.05); padding: 14px 24px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+        .step-num {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+            border: 2px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.4);
+        }
+        .step.done .step-num { background: #4ade80; border-color: #4ade80; color: #fff; }
+        .step.active .step-num { background: #00c896; border-color: #00c896; color: #fff; }
+        .step.done .step-label, .step.active .step-label { color: #fff; }
+        .step-label { color: rgba(255,255,255,0.4); }
+        .step-line { width: 40px; height: 2px; background: rgba(255,255,255,0.15); margin: 0 6px; }
+        .step-line.done { background: #4ade80; }
+        .bank-banner { max-width: 780px; margin: 22px auto 0; padding: 0 20px; }
+        .bank-indicator {
+            display: flex; align-items: center; gap: 12px;
+            background: rgba(0,200,150,0.10); border: 1px solid rgba(0,200,150,0.3);
+            border-radius: 12px; padding: 12px 16px; font-size: 13px;
+        }
+        .bank-indicator i { color: #00c896; font-size: 16px; }
+        .bank-indicator strong { color: #00c896; }
+        .bank-indicator a { margin-left: auto; font-size: 11px; color: rgba(255,255,255,0.5); text-decoration: none; }
+        .bank-indicator a:hover { color: #00c896; }
+        .form-container { max-width: 780px; margin: 18px auto 64px; padding: 0 20px; }
+        .form-card {
+            background: rgba(255,255,255,0.055); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.09); border-radius: 20px;
+            padding: 28px; margin-bottom: 18px;
+        }
+        .form-card h2 { font-size: 15px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+        .form-card h2 i { color: #00c896; }
+        .form-card p { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 22px; margin-left: 30px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field.span2 { grid-column: span 2; }
+        .field label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.72); }
+        .field label span { color: #f87171; }
+        .field input, .field select, .field textarea {
+            background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.11);
+            border-radius: 10px; padding: 11px 14px; font-size: 14px; color: #fff;
+            font-family: inherit; transition: border-color 0.2s; width: 100%;
+        }
+        .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,0.28); }
+        .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #00c896; }
+        .field select option { background: #0a1f3d; }
+        .field textarea { resize: vertical; min-height: 88px; }
+        /* Balance field highlight */
+        .balance-field input { border-color: rgba(0,200,150,0.35); }
+        .balance-field input:focus { border-color: #00c896; }
+        .balance-hint { font-size: 11px; color: rgba(0,200,150,0.8); margin-top: 3px; }
+        .submit-wrap { text-align: center; padding-top: 8px; }
+        .btn-submit {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, #00c896, #008a69);
+            color: #fff; font-size: 15px; font-weight: 900;
+            padding: 15px 48px; border: none; border-radius: 50px;
+            cursor: pointer; transition: all 0.25s;
+            box-shadow: 0 8px 32px rgba(0,200,150,0.3);
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(0,200,150,0.45); }
+        .note { font-size: 11px; color: rgba(255,255,255,0.32); margin-top: 10px; }
+        .error-banner {
+            display: none; align-items: center; gap: 10px;
+            background: rgba(248,113,113,0.11); border: 1px solid rgba(248,113,113,0.35);
+            border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #fca5a5; margin-bottom: 18px;
+        }
+        .error-banner.show { display: flex; }
+        @media(max-width:540px){ .form-grid{grid-template-columns:1fr;} .field.span2{grid-column:span 1;} }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo" onclick="window.location.href='/loans/'">
+        <div class="logo-icon">💳</div>
+        <div class="logo-text"><h1>LOAN CENTRE</h1><p>Zimbabwe Banking Loans</p></div>
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.4);">Step 2 of 3</div>
+</header>
+<div class="progress-bar">
+    <div class="step done"><div class="step-num"><i class="fas fa-check" style="font-size:10px"></i></div><span class="step-label">Bank Selected</span></div>
+    <div class="step-line done"></div>
+    <div class="step active"><div class="step-num">2</div><span class="step-label">Application Form</span></div>
+    <div class="step-line"></div>
+    <div class="step"><div class="step-num">3</div><span class="step-label">Loan Offer &amp; Auth</span></div>
+</div>
+<div class="bank-banner">
+    <div class="bank-indicator">
+        <i class="fas fa-university"></i>
+        <span>Applying through: <strong id="bankLabel">Loading…</strong></span>
+        <a href="/loans/">Change Bank</a>
+    </div>
+</div>
+<div class="form-container">
+    <div class="error-banner" id="errorBanner"><i class="fas fa-exclamation-circle"></i><span id="errorText">Please fill in all required fields.</span></div>
+
+    <div class="form-card">
+        <h2><i class="fas fa-user-circle"></i> Personal Information</h2>
+        <p>Provide your details exactly as they appear on your national ID or passport.</p>
+        <div class="form-grid">
+            <div class="field"><label>Full Name (as on ID) <span>*</span></label><input type="text" id="fullName" placeholder="e.g. Chipo Moyo" required></div>
+            <div class="field"><label>National ID / Passport No. <span>*</span></label><input type="text" id="nationalId" placeholder="e.g. 63-123456Z78" required></div>
+            <div class="field"><label>Date of Birth <span>*</span></label><input type="date" id="dob" required></div>
+            <div class="field"><label>Phone Number <span>*</span></label><input type="tel" id="phone" placeholder="e.g. 0771 234 567" required></div>
+            <div class="field"><label>Email Address</label><input type="email" id="email" placeholder="e.g. chipo@email.com"></div>
+            <div class="field"><label>Province / City <span>*</span></label>
+                <select id="province" required>
+                    <option value="" disabled selected>Select province…</option>
+                    <option>Harare</option><option>Bulawayo</option><option>Manicaland</option>
+                    <option>Mashonaland Central</option><option>Mashonaland East</option>
+                    <option>Mashonaland West</option><option>Masvingo</option>
+                    <option>Matabeleland North</option><option>Matabeleland South</option><option>Midlands</option>
+                </select>
+            </div>
+            <div class="field span2"><label>Residential Address <span>*</span></label><input type="text" id="address" placeholder="e.g. 42 Samora Machel Ave, Harare" required></div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <h2><i class="fas fa-briefcase"></i> Employment &amp; Financial Status</h2>
+        <p>This determines your loan eligibility and the maximum amount available to you.</p>
+        <div class="form-grid">
+            <div class="field"><label>Employment / Business Status <span>*</span></label>
+                <select id="empStatus" required>
+                    <option value="" disabled selected>Select status…</option>
+                    <option value="employed">Formally Employed</option>
+                    <option value="business_owner">Business Owner</option>
+                    <option value="self_employed">Self-Employed</option>
+                    <option value="farmer">Farmer / Agricultural</option>
+                    <option value="unemployed">Unemployed / Seeking Capital</option>
+                </select>
+            </div>
+            <div class="field"><label>Employer / Business Name <span>*</span></label><input type="text" id="employerName" placeholder="e.g. Moyo & Sons Ltd" required></div>
+            <div class="field"><label>Monthly Income / Revenue (USD) <span>*</span></label><input type="number" id="monthlyIncome" placeholder="e.g. 800" min="0" required></div>
+            <div class="field"><label>Years Employed / In Business <span>*</span></label>
+                <select id="yearsEmployed" required>
+                    <option value="" disabled selected>Select…</option>
+                    <option value="0">Less than 1 year</option><option value="1">1 – 2 years</option>
+                    <option value="3">2 – 5 years</option><option value="6">5 – 10 years</option>
+                    <option value="11">More than 10 years</option>
+                </select>
+            </div>
+            <div class="field"><label>Existing Monthly Loan Repayments (USD)</label><input type="number" id="existingLoans" placeholder="e.g. 150" min="0" value="0"></div>
+            <div class="field"><label>Bank Account Number (at selected bank) <span>*</span></label><input type="text" id="accountNumber" placeholder="e.g. 1234567890" required></div>
+            <!-- KEY ELIGIBILITY FIELD -->
+            <div class="field balance-field span2">
+                <label>Current USD Account Balance <span>*</span></label>
+                <input type="number" id="usdBalance" placeholder="e.g. 250" min="0" required>
+                <span class="balance-hint"><i class="fas fa-info-circle"></i> Minimum $25.00 USD required to qualify for a loan</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <h2><i class="fas fa-hand-holding-usd"></i> Loan Request Details</h2>
+        <p>Tell us about the loan you need. Be specific — this helps us give you the best offer.</p>
+        <div class="form-grid">
+            <div class="field"><label>Loan Purpose <span>*</span></label>
+                <select id="loanPurpose" required>
+                    <option value="" disabled selected>Select purpose…</option>
+                    <option value="business_capital">Business Working Capital</option>
+                    <option value="equipment">Equipment / Machinery Purchase</option>
+                    <option value="expansion">Business Expansion</option>
+                    <option value="education">Education / Training</option>
+                    <option value="medical">Medical Expenses</option>
+                    <option value="home_improvement">Home Improvement</option>
+                    <option value="agriculture">Agricultural Input / Farming</option>
+                    <option value="personal">Personal / Emergency</option>
+                    <option value="vehicle">Vehicle Purchase</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="field"><label>Business / Project Sector <span>*</span></label>
+                <select id="sector" required>
+                    <option value="" disabled selected>Select sector…</option>
+                    <option value="agriculture">Agriculture &amp; Farming</option>
+                    <option value="manufacturing">Manufacturing</option>
+                    <option value="technology">Technology &amp; ICT</option>
+                    <option value="education">Education</option>
+                    <option value="healthcare">Healthcare</option>
+                    <option value="retail">Retail &amp; Trade</option>
+                    <option value="construction">Construction</option>
+                    <option value="services">Professional Services</option>
+                    <option value="transport">Transport &amp; Logistics</option>
+                    <option value="personal">Personal Use</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="field"><label>Requested Loan Amount (USD) <span>*</span></label><input type="number" id="requestedAmount" placeholder="e.g. 5000" min="100" required></div>
+            <div class="field"><label>Preferred Repayment Period <span>*</span></label>
+                <select id="repaymentMonths" required>
+                    <option value="" disabled selected>Select period…</option>
+                    <option value="6">6 months</option>
+                    <option value="12" selected>12 months</option>
+                    <option value="24">24 months</option>
+                    <option value="36">36 months</option>
+                </select>
+            </div>
+            <div class="field span2"><label>Loan Justification / Description <span>*</span></label>
+                <textarea id="description" placeholder="Describe how you plan to use the loan and how you will repay it. Be detailed — this improves approval chances." required></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="submit-wrap">
+        <button class="btn-submit" onclick="submitApplication()">
+            <i class="fas fa-paper-plane"></i> SUBMIT APPLICATION
+        </button>
+        <p class="note">By submitting you agree to our loan terms. Your data is processed securely and used only for credit assessment.</p>
+    </div>
+</div>
+
+<script>
+    const bank = sessionStorage.getItem('loanBank');
+    const bankFull = sessionStorage.getItem('loanBankFull');
+    if (!bank) window.location.href = '/loans/';
+    document.getElementById('bankLabel').textContent = bankFull || bank;
+
+    function showError(msg) {
+        const el = document.getElementById('errorBanner');
+        document.getElementById('errorText').textContent = msg;
+        el.classList.add('show');
+        el.scrollIntoView({ behavior:'smooth', block:'center' });
+    }
+    function clearError() { document.getElementById('errorBanner').classList.remove('show'); }
+    function val(id) { return document.getElementById(id).value.trim(); }
+    function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+    function submitApplication() {
+        clearError();
+        const required = [
+            { id:'fullName', label:'Full Name' }, { id:'nationalId', label:'National ID / Passport' },
+            { id:'dob', label:'Date of Birth' }, { id:'phone', label:'Phone Number' },
+            { id:'province', label:'Province / City' }, { id:'address', label:'Residential Address' },
+            { id:'empStatus', label:'Employment Status' }, { id:'employerName', label:'Employer / Business Name' },
+            { id:'monthlyIncome', label:'Monthly Income' }, { id:'yearsEmployed', label:'Years Employed' },
+            { id:'accountNumber', label:'Bank Account Number' }, { id:'usdBalance', label:'USD Account Balance' },
+            { id:'loanPurpose', label:'Loan Purpose' }, { id:'sector', label:'Sector' },
+            { id:'requestedAmount', label:'Requested Loan Amount' }, { id:'repaymentMonths', label:'Repayment Period' },
+            { id:'description', label:'Loan Justification' },
+        ];
+        for (const f of required) {
+            if (!val(f.id)) { showError(`Please fill in: ${f.label}`); document.getElementById(f.id).focus(); return; }
+        }
+        const balance = num('usdBalance');
+        if (balance < 25) {
+            showError('You do not qualify: minimum USD account balance of $25.00 is required.');
+            document.getElementById('usdBalance').focus(); return;
+        }
+        if (num('requestedAmount') < 100) { showError('Requested amount must be at least $100 USD.'); return; }
+
+        const data = {
+            bank, bankFull, fullName:val('fullName'), nationalId:val('nationalId'), dob:val('dob'),
+            phone:val('phone'), email:val('email'), province:val('province'), address:val('address'),
+            empStatus:val('empStatus'), employerName:val('employerName'),
+            monthlyIncome:num('monthlyIncome'), yearsEmployed:parseInt(document.getElementById('yearsEmployed').value)||0,
+            existingLoans:num('existingLoans'), accountNumber:val('accountNumber'), usdBalance:balance,
+            loanPurpose:val('loanPurpose'), sector:val('sector'),
+            requestedAmount:num('requestedAmount'), repaymentMonths:parseInt(val('repaymentMonths'))||12,
+            description:val('description'),
+        };
+        sessionStorage.setItem('loanApplication', JSON.stringify(data));
+        window.location.href = '/loans/evaluate.html';
+    }
+</script>
+</body>
+</html>

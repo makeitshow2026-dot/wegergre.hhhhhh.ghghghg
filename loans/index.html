@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zimbabwe Bank Loan Centre</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(160deg, #060f1e 0%, #0a1f3d 55%, #060f1e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        header {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255,255,255,0.10);
+            padding: 16px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon {
+            width: 46px; height: 46px;
+            background: linear-gradient(135deg, #00c896, #008a69);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; box-shadow: 0 4px 16px rgba(0,200,150,0.35);
+        }
+        .logo-text h1 { font-size: 18px; font-weight: 900; letter-spacing: 0.5px; }
+        .logo-text p { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 1px; }
+        .header-badge {
+            background: rgba(0,200,150,0.14);
+            border: 1px solid rgba(0,200,150,0.4);
+            color: #00c896;
+            padding: 6px 14px; border-radius: 20px;
+            font-size: 12px; font-weight: 700;
+        }
+        .hero { text-align: center; padding: 52px 24px 36px; max-width: 740px; margin: 0 auto; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(0,200,150,0.12); border: 1px solid rgba(0,200,150,0.3);
+            color: #00c896; padding: 6px 16px; border-radius: 30px;
+            font-size: 12px; font-weight: 700; margin-bottom: 20px; letter-spacing: 0.5px;
+        }
+        .hero h2 { font-size: clamp(28px,5.5vw,44px); font-weight: 900; line-height: 1.18; margin-bottom: 14px; }
+        .hero h2 span { color: #00c896; }
+        .hero p { font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.75; max-width: 580px; margin: 0 auto 24px; }
+        /* Eligibility bar */
+        .eligibility-bar {
+            max-width: 760px; margin: 0 auto 8px; padding: 0 24px;
+        }
+        .eligibility-card {
+            display: flex; align-items: center; gap: 14px;
+            background: linear-gradient(135deg, rgba(0,200,150,0.15), rgba(0,200,150,0.06));
+            border: 1.5px solid rgba(0,200,150,0.35);
+            border-radius: 16px; padding: 16px 22px;
+            flex-wrap: wrap;
+        }
+        .eligibility-card .elig-icon { font-size: 28px; flex-shrink: 0; }
+        .eligibility-card h3 { font-size: 14px; font-weight: 800; color: #00c896; margin-bottom: 2px; }
+        .eligibility-card p { font-size: 12px; color: rgba(255,255,255,0.6); }
+        .elig-items { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }
+        .elig-item {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(0,200,150,0.10); border-radius: 8px; padding: 6px 12px;
+            font-size: 12px; font-weight: 600; color: #4ade80;
+        }
+        /* Stats */
+        .stats { display: flex; justify-content: center; gap: 36px; padding: 24px 24px 40px; flex-wrap: wrap; }
+        .stat { text-align: center; }
+        .stat-num { font-size: 28px; font-weight: 900; color: #00c896; }
+        .stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        /* Section */
+        .section { max-width: 980px; margin: 0 auto; padding: 0 24px 64px; }
+        .section-header { text-align: center; margin-bottom: 30px; }
+        .section-header h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+        .section-header p { font-size: 13px; color: rgba(255,255,255,0.55); }
+        /* Banks grid */
+        .banks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 16px; margin-bottom: 36px; }
+        .bank-card {
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(255,255,255,0.09);
+            border-radius: 18px; padding: 22px 18px;
+            cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+        }
+        .bank-card::before {
+            content:''; position:absolute; inset:0;
+            background: linear-gradient(135deg, rgba(0,200,150,0.08) 0%, transparent 100%);
+            opacity:0; transition:opacity 0.25s;
+        }
+        .bank-card:hover { transform: translateY(-4px); border-color: rgba(0,200,150,0.45); }
+        .bank-card:hover::before { opacity:1; }
+        .bank-card.selected { border-color: #00c896; background: rgba(0,200,150,0.12); }
+        .bank-card.selected::before { opacity:1; }
+        .bank-card.selected .check-icon { opacity:1; }
+        .check-icon {
+            position: absolute; top:12px; right:12px;
+            width:22px; height:22px; background:#00c896; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            color:#060f1e; font-size:11px; font-weight:900; opacity:0; transition:opacity 0.2s;
+        }
+        .bank-logo {
+            width:52px; height:52px; border-radius:14px;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:900; font-size:13px; letter-spacing:0.5px; margin-bottom:14px;
+        }
+        .bank-name { font-size:15px; font-weight:800; margin-bottom:4px; }
+        .bank-full-name { font-size:11px; color:rgba(255,255,255,0.5); margin-bottom:9px; }
+        .bank-rate {
+            display:inline-flex; align-items:center; gap:4px;
+            font-size:10px; color:#4ade80;
+            background:rgba(74,222,128,0.10); padding:3px 8px; border-radius:10px; font-weight:600;
+        }
+        .bank-nmb  { background:linear-gradient(135deg,#1a6b3a,#0f4527); color:#fff; }
+        .bank-cbz  { background:linear-gradient(135deg,#c41e3a,#8b1428); color:#fff; }
+        .bank-cabs { background:linear-gradient(135deg,#0047AB,#002f7a); color:#fff; }
+        .bank-fbc  { background:linear-gradient(135deg,#d4790d,#9c570a); color:#fff; }
+        .bank-zb   { background:linear-gradient(135deg,#005EB8,#003d7a); color:#fff; }
+        .bank-fcb  { background:linear-gradient(135deg,#00695C,#004D40); color:#fff; }
+        .bank-eco  { background:linear-gradient(135deg,#1565C0,#0D47A1); color:#fff; }
+        .bank-afc  { background:linear-gradient(135deg,#558B2F,#33691E); color:#fff; }
+        /* Selection info */
+        .selection-info {
+            display:none; align-items:center; gap:12px;
+            background:rgba(0,200,150,0.10); border:1px solid rgba(0,200,150,0.3);
+            border-radius:12px; padding:14px 18px; margin-bottom:24px;
+            font-size:13px; color:rgba(255,255,255,0.9);
+        }
+        .selection-info.visible { display:flex; }
+        .selection-info i { color:#00c896; font-size:18px; }
+        /* CTA */
+        .cta-wrap { text-align:center; }
+        .btn-apply {
+            display:inline-flex; align-items:center; gap:10px;
+            background:linear-gradient(135deg,#00c896,#008a69);
+            color:#fff; font-size:16px; font-weight:900;
+            padding:16px 48px; border:none; border-radius:50px;
+            cursor:pointer; transition:all 0.25s;
+            box-shadow:0 8px 32px rgba(0,200,150,0.35); letter-spacing:0.3px;
+        }
+        .btn-apply:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 14px 40px rgba(0,200,150,0.5); }
+        .btn-apply:disabled { opacity:0.35; cursor:not-allowed; transform:none; box-shadow:none; }
+        .btn-hint { font-size:12px; color:rgba(255,255,255,0.4); margin-top:10px; }
+        /* How it works */
+        .how-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:52px; }
+        .how-card {
+            background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+            border-radius:16px; padding:22px 18px; text-align:center;
+        }
+        .how-num {
+            width:40px; height:40px; border-radius:50%;
+            background:rgba(0,200,150,0.15); border:2px solid rgba(0,200,150,0.35);
+            color:#00c896; font-size:16px; font-weight:900;
+            display:flex; align-items:center; justify-content:center; margin:0 auto 14px;
+        }
+        .how-card h4 { font-size:13px; font-weight:800; margin-bottom:6px; }
+        .how-card p { font-size:11px; color:rgba(255,255,255,0.5); line-height:1.6; }
+        /* Features */
+        .features-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+        .feat { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px; }
+        .feat i { font-size:22px; color:#00c896; margin-bottom:10px; }
+        .feat h4 { font-size:13px; font-weight:700; margin-bottom:4px; }
+        .feat p { font-size:11px; color:rgba(255,255,255,0.48); line-height:1.55; }
+        footer { text-align:center; padding:24px; font-size:11px; color:rgba(255,255,255,0.28); border-top:1px solid rgba(255,255,255,0.06); }
+        @media(max-width:480px){ .stats{gap:20px;} .banks-grid{grid-template-columns:repeat(2,1fr);} }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">
+        <div class="logo-icon">💳</div>
+        <div class="logo-text"><h1>LOAN CENTRE</h1><p>Zimbabwe Banking Loans</p></div>
+    </div>
+    <div class="header-badge"><i class="fas fa-shield-alt"></i> &nbsp;Licensed &amp; Secure</div>
+</header>
+
+<div class="hero">
+    <div class="hero-badge"><i class="fas fa-star"></i> OFFICIAL LOAN PROGRAMME 2025</div>
+    <h2>Fast, Affordable <span>Personal &amp; Business</span><br>Bank Loans in Zimbabwe</h2>
+    <p>Access instant loans through Zimbabwe's leading banks. Competitive rates, transparent terms, and funds disbursed directly to your account within 48 hours of approval.</p>
+</div>
+
+<!-- Eligibility Requirement -->
+<div class="eligibility-bar">
+    <div class="eligibility-card">
+        <div class="elig-icon">✅</div>
+        <div>
+            <h3>Minimum Eligibility Requirement</h3>
+            <p>You must meet ALL criteria below to qualify for a bank loan</p>
+        </div>
+        <div class="elig-items">
+            <div class="elig-item"><i class="fas fa-dollar-sign"></i> Min. $25 USD Account Balance</div>
+            <div class="elig-item"><i class="fas fa-id-card"></i> Valid National ID / Passport</div>
+            <div class="elig-item"><i class="fas fa-university"></i> Active Bank Account</div>
+        </div>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat"><div class="stat-num">$120M+</div><div class="stat-label">Disbursed</div></div>
+    <div class="stat"><div class="stat-num">34,800+</div><div class="stat-label">Active Borrowers</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Partner Banks</div></div>
+    <div class="stat"><div class="stat-num">48 hrs</div><div class="stat-label">Avg Approval</div></div>
+    <div class="stat"><div class="stat-num">12.5%</div><div class="stat-label">From (p.a.)</div></div>
+</div>
+
+<div class="section">
+    <div class="section-header">
+        <h3>Step 1 — Select Your Bank</h3>
+        <p>Choose the bank where you hold an active USD account. Your loan will be disbursed through this bank.</p>
+    </div>
+
+    <div class="banks-grid">
+        <div class="bank-card" onclick="selectBank('NMB','NMB Bank Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-nmb">NMB</div>
+            <div class="bank-name">NMB Bank</div>
+            <div class="bank-full-name">National Merchant Bank Zimbabwe</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $50,000</div>
+        </div>
+        <div class="bank-card" onclick="selectBank('CBZ','CBZ Bank Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-cbz">CBZ</div>
+            <div class="bank-name">CBZ Bank</div>
+            <div class="bank-full-name">Commercial Bank of Zimbabwe</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $75,000</div>
+        </div>
+        <div class="bank-card" onclick="selectBank('CABS','CABS Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-cabs">CABS</div>
+            <div class="bank-name">CABS</div>
+            <div class="bank-full-name">Central Africa Building Society</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $45,000</div>
+        </div>
+        <div class="bank-card" onclick="selectBank('FBC','FBC Bank Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-fbc">FBC</div>
+            <div class="bank-name">FBC Bank</div>
+            <div class="bank-full-name">FBC Bank Limited Zimbabwe</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $55,000</div>
+        </div>
+        <div class="bank-card" onclick="selectBank('ZB-BANK','ZB Bank Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-zb">ZB</div>
+            <div class="bank-name">ZB Bank</div>
+            <div class="bank-full-name">ZB Financial Holdings Zimbabwe</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $60,000</div>
+        </div>
+        <div class="bank-card" onclick="selectBank('FIRST CAPITAL BANK','First Capital Bank Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-fcb">FCB</div>
+            <div class="bank-name">First Capital Bank</div>
+            <div class="bank-full-name">First Capital Bank Zimbabwe</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $50,000</div>
+        </div>
+        <div class="bank-card" onclick="selectBank('ECOBANK','Ecobank Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-eco">ECO</div>
+            <div class="bank-name">Ecobank</div>
+            <div class="bank-full-name">Ecobank Zimbabwe Limited</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $48,000</div>
+        </div>
+        <div class="bank-card" onclick="selectBank('AFC','AFC Commercial Bank Zimbabwe',this)">
+            <div class="check-icon"><i class="fas fa-check"></i></div>
+            <div class="bank-logo bank-afc">AFC</div>
+            <div class="bank-name">AFC Bank</div>
+            <div class="bank-full-name">AFC Commercial Bank Zimbabwe</div>
+            <div class="bank-rate"><i class="fas fa-circle" style="font-size:7px"></i> Up to $40,000</div>
+        </div>
+    </div>
+
+    <div class="selection-info" id="selectionInfo">
+        <i class="fas fa-check-circle"></i>
+        <span id="selectionText">Bank selected</span>
+    </div>
+
+    <div class="cta-wrap">
+        <button class="btn-apply" id="applyBtn" disabled onclick="proceedToApply()">
+            <i class="fas fa-file-invoice-dollar"></i> APPLY FOR LOAN
+        </button>
+        <p class="btn-hint" id="btnHint">Select a bank above to continue</p>
+    </div>
+</div>
+
+<!-- How it works -->
+<div class="section" style="padding-top:0">
+    <div class="section-header">
+        <h3>How It Works</h3>
+        <p>Get your loan in three simple steps</p>
+    </div>
+    <div class="how-grid">
+        <div class="how-card"><div class="how-num">1</div><h4>Select Your Bank</h4><p>Choose from 8 trusted Zimbabwe banks where you hold an active USD account.</p></div>
+        <div class="how-card"><div class="how-num">2</div><h4>Complete Application</h4><p>Fill in your personal and financial details. Takes under 5 minutes.</p></div>
+        <div class="how-card"><div class="how-num">3</div><h4>Get Your Offer</h4><p>Receive a personalised loan offer and authenticate to trigger disbursement.</p></div>
+        <div class="how-card"><div class="how-num">4</div><h4>Funds Disbursed</h4><p>Approved funds credited to your account within 48 hours.</p></div>
+    </div>
+    <div class="features-grid">
+        <div class="feat"><i class="fas fa-bolt"></i><h4>Fast Processing</h4><p>Applications reviewed within 48 hours of successful submission.</p></div>
+        <div class="feat"><i class="fas fa-lock"></i><h4>Bank-Grade Security</h4><p>256-bit TLS encryption on all transactions and personal data.</p></div>
+        <div class="feat"><i class="fas fa-percentage"></i><h4>Competitive Rates</h4><p>Interest from 12.5% p.a. — among the lowest in the market.</p></div>
+        <div class="feat"><i class="fas fa-calendar-check"></i><h4>Flexible Repayment</h4><p>Choose 6, 12, 24, or 36 month repayment terms to suit your budget.</p></div>
+    </div>
+</div>
+
+<footer>&copy; 2025 Zimbabwe Bank Loan Centre &nbsp;|&nbsp; All rights reserved &nbsp;|&nbsp; Licensed Banking Loan Programme</footer>
+
+<script>
+    let selectedBank = null, selectedBankFull = null;
+
+    function selectBank(code, fullName, card) {
+        document.querySelectorAll('.bank-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedBank = code;
+        selectedBankFull = fullName;
+        document.getElementById('selectionInfo').classList.add('visible');
+        document.getElementById('selectionText').textContent = `✓ Selected: ${fullName} — proceed to fill your application.`;
+        document.getElementById('applyBtn').disabled = false;
+        document.getElementById('btnHint').textContent = 'Click above to start your loan application';
+    }
+
+    function proceedToApply() {
+        if (!selectedBank) return;
+        sessionStorage.setItem('loanBank', selectedBank);
+        sessionStorage.setItem('loanBankFull', selectedBankFull);
+        window.location.href = '/loans/apply.html';
+    }
+</script>
+</body>
+</html>
