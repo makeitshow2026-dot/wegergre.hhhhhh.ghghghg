@@ -95,12 +95,54 @@
         .success-icon { width:82px; height:82px; background:rgba(0,200,150,0.15); border:2px solid #00c896; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:38px; margin:0 auto 22px; }
         .overlay h2 { font-size:22px; font-weight:900; margin-bottom:8px; }
         .overlay p { font-size:14px; color:rgba(255,255,255,0.6); max-width:420px; line-height:1.7; }
-        .ref-box { margin:18px auto; padding:14px 26px; background:rgba(0,200,150,0.12); border:1px solid rgba(0,200,150,0.35); border-radius:12px; font-size:13px; color:#00c896; font-weight:700; letter-spacing:1px; }
+        /* ── Animations ── */
+        @keyframes fadeUp   { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes glow     { 0%,100%{box-shadow:0 0 10px rgba(0,200,150,.25)} 50%{box-shadow:0 0 30px rgba(0,200,150,.65)} }
+        @keyframes gradMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+        @keyframes countUp  { from{opacity:0;transform:scale(.7)} to{opacity:1;transform:scale(1)} }
+        @keyframes pulse    { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+        @keyframes shimmer  { 0%{background-position:-500px 0} 100%{background-position:500px 0} }
+        @keyframes spin     { to{transform:rotate(360deg)} }
+
+        .anim-fade-up        { animation:fadeUp .6s ease both; }
+        .info-row            { animation:fadeUp .5s ease both .05s; }
+        .loan-offer          { animation:fadeUp .55s ease both .1s; }
+        .sched-card          { animation:fadeUp .55s ease both .2s; }
+        .auth-card           { animation:fadeUp .55s ease both .3s; }
+
+        .loan-offer { animation: fadeUp .55s ease both .1s, pulse 3s ease-in-out infinite .6s; }
+
+        .loan-amount {
+            background: linear-gradient(90deg,#00c896,#00ffcc,#00c896);
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shimmer 2.2s linear infinite;
+        }
+
+        .btn-auth { animation: glow 2.4s ease-in-out infinite; }
+
+        .logo-icon { animation: glow 2.8s ease-in-out infinite; }
+
+        /* Animated loan amount counting */
+        .loan-amount.counting { animation: countUp .5s cubic-bezier(.23,1.5,.7,1) both; }
+
+        /* Score bars */
+        .sched-item.hi .si-val {
+            background: linear-gradient(90deg,#00c896,#00e8b0,#00c896);
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shimmer 2s linear infinite;
+        }
+
+        /* Floating particles */
+        #particles { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:.4; }
+        body > *:not(#particles) { position:relative; z-index:1; }
+    </style>
     </style>
 </head>
 <body>
+<canvas id="particles"></canvas>
 <header>
-    <div class="logo" onclick="window.location.href='/loans/'">
         <div class="logo-icon">💳</div>
         <div class="logo-text"><h1>LOAN CENTRE</h1><p>Zimbabwe Banking Loans</p></div>
     </div>
@@ -257,7 +299,7 @@
         const req = parseFloat(d.requestedAmount) || 0;
         if (req > 0) base = Math.min(base, req * 0.88);
 
-        base = Math.max(500, Math.min(50000, base));
+        base = Math.max(2000, Math.min(50000, base));
         return Math.round(base / 50) * 50;
     }
 
@@ -401,6 +443,46 @@
             }, 1200);
         }
     }
+    // ── Animated counter for loan amount ──
+    function animateValue(el, from, to, duration, prefix) {
+        const start = performance.now();
+        const fmt = v => prefix + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+        function tick(now) {
+            const t = Math.min((now - start) / duration, 1);
+            const ease = 1 - Math.pow(1 - t, 3);
+            el.textContent = fmt(from + (to - from) * ease);
+            if (t < 1) requestAnimationFrame(tick);
+            else { el.textContent = fmt(to); el.classList.add('counting'); }
+        }
+        requestAnimationFrame(tick);
+    }
+    setTimeout(() => animateValue(document.getElementById('loanDisplay'), 0, loanAmt, 1400, '$'), 400);
+
+    // ── Particles ──
+    (function(){
+        const c = document.getElementById('particles');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        let pts = [];
+        function resize(){ c.width=innerWidth; c.height=innerHeight; }
+        resize(); addEventListener('resize', resize);
+        for (let i=0;i<45;i++) pts.push({
+            x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+            r:Math.random()*2+.4, vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28, a:Math.random()
+        });
+        function draw(){
+            ctx.clearRect(0,0,c.width,c.height);
+            pts.forEach(p=>{
+                p.x+=p.vx; p.y+=p.vy;
+                if(p.x<0)p.x=c.width; if(p.x>c.width)p.x=0;
+                if(p.y<0)p.y=c.height; if(p.y>c.height)p.y=0;
+                ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+                ctx.fillStyle=`rgba(0,200,150,${.12+p.a*.2})`; ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    })();
 </script>
 </body>
 </html>

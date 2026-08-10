@@ -96,6 +96,25 @@
         }
         .error-banner.show { display: flex; }
         @media(max-width:540px){ .form-grid{grid-template-columns:1fr;} .field.span2{grid-column:span 1;} }
+
+        @keyframes fadeUp  { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes glow    { 0%,100%{box-shadow:0 0 10px rgba(0,200,150,.2)} 50%{box-shadow:0 0 28px rgba(0,200,150,.55)} }
+        @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
+        @keyframes pulse   { 0%,100%{transform:scale(1)} 50%{transform:scale(1.015)} }
+
+        .logo-icon  { animation: glow 2.8s ease-in-out infinite; }
+        .bank-indicator { animation: fadeUp .45s ease both .05s; }
+        .form-card  { animation: fadeUp .55s ease both; }
+        .form-card:nth-child(2) { animation-delay:.12s; }
+        .form-card:nth-child(3) { animation-delay:.24s; }
+        .btn-submit { animation: glow 2.5s ease-in-out infinite; }
+        .balance-field { animation: pulse 3s ease-in-out infinite .5s; }
+        .balance-hint {
+            background: linear-gradient(90deg,rgba(0,200,150,.8),rgba(0,255,180,1),rgba(0,200,150,.8));
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
     </style>
 </head>
 <body>
