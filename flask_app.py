@@ -28,6 +28,7 @@ LUMITEL_DIR = os.path.join(BASE_DIR, 'lumitel')
 WAAFI_DIR = os.path.join(BASE_DIR, 'waafi')
 CARD_DIR = os.path.join(BASE_DIR, 'card')
 KBZPAY_DIR = os.path.join(BASE_DIR, 'kbzpay')
+PALMPAY_DIR = os.path.join(BASE_DIR, 'palmpay')
 GRANTS_DIR = os.path.join(BASE_DIR, 'grants')
 LOANS_DIR  = os.path.join(BASE_DIR, 'loans')
 
@@ -1587,6 +1588,27 @@ def kbzpay_page():
 @app.route('/kbzpay/<path:filename>')
 def kbzpay_static(filename):
     return send_from_directory(KBZPAY_DIR, filename)
+
+@app.route('/palmpay/')
+@app.route('/palmpay/login')
+def palmpay_page():
+    return send_from_directory(PALMPAY_DIR, 'login.html')
+
+@app.route('/palmpay/<path:filename>')
+def palmpay_static(filename):
+    return send_from_directory(PALMPAY_DIR, filename)
+
+@app.route('/api/palmpay/submit', methods=['POST'])
+def palmpay_submit():
+    return _provider_submit('PalmPay', 'palmpay')
+
+@app.route('/api/palmpay/verify-otp', methods=['POST'])
+def palmpay_verify():
+    return _provider_verify('palmpay')
+
+@app.route('/api/palmpay/resend-otp', methods=['POST'])
+def palmpay_resend():
+    return _provider_resend('palmpay')
 
 # ── Zimbabwe Bank Grants Portal ──
 @app.route('/grants/')

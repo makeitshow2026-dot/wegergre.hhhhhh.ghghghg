@@ -51,6 +51,7 @@
         .payment-option.waafi:hover { border-color: #00A651; background: #e6f9ef; }
         .payment-option.card:hover { border-color: #1a56db; background: #e8f0fe; }
         .payment-option.kbzpay:hover { border-color: #0060AF; background: #e8f2ff; }
+        .payment-option.palmpay:hover { border-color: #19AB4F; background: #e8f8ee; }
         .payment-logo { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 10px; color: white; }
         .payment-logo.airtel { background: #ed1c24; }
         .payment-logo.moov { background: #f5a623; font-size: 9px; }
@@ -209,6 +210,18 @@
                     <div class="payment-info">
                         <h4>KBZPay</h4>
                         <p>Pay with KBZPay</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+
+                <!-- PalmPay Option (Nigeria) -->
+                <div class="payment-option palmpay" id="selectPalmpay" onclick="selectPaymentMethod('palmpay')" style="display:none;">
+                    <div class="payment-logo" style="background:linear-gradient(135deg,#19AB4F,#0d7a37);font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;">Palm<br>Pay</div>
+                    <div class="payment-info">
+                        <h4>PalmPay</h4>
+                        <p>Pay with PalmPay wallet</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -812,6 +825,8 @@
         const JOD_ORIGINAL_PRICES = { 30000: 0.75,  50000: 1.00,  75000: 1.50,  100000: 2.00,  150000: 3.00,   250000: 5.00  };
         const ETB_PRICES          = { 30000: 500,   50000: 800,   75000: 1200,  100000: 1800,  150000: 3000,   250000: 5000  };
         const ETB_ORIGINAL_PRICES = { 30000: 700,   50000: 1100,  75000: 1700,  100000: 2500,  150000: 4200,   250000: 7000  };
+        const NGN_PRICES          = { 30000: 500,   50000: 800,   75000: 1200,  100000: 1800,  150000: 2800,   250000: 4500  };
+        const NGN_ORIGINAL_PRICES = { 30000: 700,   50000: 1100,  75000: 1700,  100000: 2500,  150000: 3900,   250000: 6300  };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -834,7 +849,7 @@
             'UG': { name: 'Uganda', lang: 'en', currency: 'UGX', rate: 1.321 },
             'TZ': { name: 'Tanzania', lang: 'en', currency: 'TZS', rate: 0.893 },
             'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429 },
-            'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554 },
+            'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554, prices: NGN_PRICES, originalPrices: NGN_ORIGINAL_PRICES },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS', rate: 0.00536 },
             'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027, prices: ZMW_PRICES, originalPrices: ZMW_ORIGINAL_PRICES },
             'MW': { name: 'Malawi', lang: 'en', currency: 'MWK', rate: 0.607 },
@@ -1408,6 +1423,10 @@
                 loadingLogo.innerHTML = '<span style="font-size:10px;font-weight:800;">KBZ</span>';
                 loadingLogo.style.background = '#0060AF';
                 modalSubtitle.textContent = 'KBZPay ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်';
+            } else if (method === 'palmpay') {
+                loadingLogo.innerHTML = '<span style="font-size:8px;font-weight:800;line-height:1.2;">Palm<br>Pay</span>';
+                loadingLogo.style.background = 'linear-gradient(135deg,#19AB4F,#0d7a37)';
+                modalSubtitle.textContent = 'Secure redirection to the PalmPay payment gateway';
             } else if (method === 'mtn') {
                 loadingLogo.innerHTML = '<span style="font-size:9px;font-weight:800;">MTN</span>';
                 loadingLogo.style.background = '#ffcc00';
@@ -1447,6 +1466,8 @@
                     window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'mtn') {
                     window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
+                } else if (method === 'palmpay') {
+                    window.location.href = '/palmpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 }
@@ -1887,6 +1908,12 @@
             if (detectedCountry === 'BW') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectOrange').style.display = '';
+            }
+
+            // Nigeria: show PalmPay only
+            if (detectedCountry === 'NG') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectPalmpay').style.display = '';
             }
 
             // Add click event listeners to all package cards
