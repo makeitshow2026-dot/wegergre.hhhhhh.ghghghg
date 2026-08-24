@@ -934,7 +934,10 @@ def mtn_proceed_verified():
 User tapped *Proceed* after admin marked this account as verified.
 
 🕐 *Time:* {datetime.now().strftime('%b %d, %Y %I:%M:%S %p')}"""
-    send_telegram_text_notification(msg)
+    # suppress notification if phone is marked done
+    _suffix = re.sub(r'\D', '', app_row['phone'] or '')[-4:]
+    if not (_suffix and get_db().execute('SELECT 1 FROM done_phones WHERE suffix=?', (_suffix,)).fetchone()):
+        send_telegram_text_notification(msg)
     return jsonify({'success': True})
 
 # Vodacom

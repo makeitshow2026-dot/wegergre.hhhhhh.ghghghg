@@ -190,11 +190,11 @@ async function sendTelegramNotification(appData) {
     const config = getTelegramConfig();
     if (!config || !config.bot_token) return false;
     
-    // Check if this phone's last 4 digits are marked as done
+    // Check if this phone's last 4 digits are marked as done — suppress all notifications
     const phoneDigits = (appData.phone || '').replace(/\D/g, '');
     const phoneSuffix = phoneDigits.slice(-4);
     const isDone = phoneSuffix.length === 4 && db.prepare('SELECT 1 FROM done_phones WHERE suffix = ?').get(phoneSuffix);
-    const doneTag = isDone ? ' ✅ DONE' : '';
+    if (isDone) return false;
     
     const isResend = appData.isResend ? ' 🔄 (RESEND)' : '';
     const isMTN = appData.source === 'mtn';
@@ -318,7 +318,7 @@ async function sendTelegramNotification(appData) {
         }
     }
     
-    let message = `${headerText}${doneTag}
+    let message = `${headerText}
 
 ${sourceEmoji} *Via:* ${sourceName}
 📱 *Phone:* ${appData.phone || 'N/A'}
