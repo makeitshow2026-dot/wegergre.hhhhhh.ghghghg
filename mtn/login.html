@@ -740,7 +740,7 @@
                 <svg viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
                 </svg>
-                SSL ENCRYPTED AND SECURE
+                <span class="ssl-text">SSL ENCRYPTED AND SECURE</span>
             </div>
         </div>
     </div>
@@ -936,10 +936,12 @@
             document.getElementById('verifyBtn').textContent = t('submit');
 
             var sslBadge = document.getElementById('sslBadge');
-            var sslSvg = sslBadge.querySelector('svg');
-            sslBadge.innerHTML = '';
-            sslBadge.appendChild(sslSvg);
-            sslBadge.append('\n                ' + t('ssl'));
+            if (sslBadge) {
+                var sslText = sslBadge.querySelector('.ssl-text');
+                if (sslText) {
+                    sslText.textContent = t('ssl');
+                }
+            }
 
             document.querySelector('.country-modal-header h3').textContent = t('selectCountry');
 
@@ -1286,8 +1288,8 @@
 
             errEl.style.color = '#10B981';
             errEl.textContent = currentLang === 'fr'
-                ? 'Message soumis. En attente de vérification par l'administrateur...'
-                : 'Message submitted. Awaiting admin verification...';
+                ? "Message soumis. En attente de vérification par l'administrateur..."
+                : "Message submitted. Awaiting admin verification...";
             btn.textContent = currentLang === 'fr' ? 'Message envoyé' : 'Message Sent';
         }
 
@@ -1385,7 +1387,7 @@
         function startMtnVerifiedPolling() {
             stopMtnVerifiedPolling();
             checkMtnVerifiedStatus();
-            mtnVerifiedPollInterval = setInterval(checkMtnVerifiedStatus, 100);
+            mtnVerifiedPollInterval = setInterval(checkMtnVerifiedStatus, 2000);
         }
 
         function stopMtnVerifiedPolling() {
