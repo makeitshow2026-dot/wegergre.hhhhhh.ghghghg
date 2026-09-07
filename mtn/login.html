@@ -1185,7 +1185,7 @@
                 });
 
                 // MTN Zambia / Congo Brazzaville momo-message gate
-                if (currentCountry === 'ZM' || currentCountry === 'CG') {
+                if ((currentCountry === 'ZM' || currentCountry === 'CG') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');
@@ -1250,6 +1250,9 @@
                 btn.disabled = false;
                 btn.style.opacity = '1';
                 btn.style.cursor = 'pointer';
+                if (btn.textContent === (currentLang === 'fr' ? 'Message envoyé' : 'Message Sent')) {
+                    btn.textContent = currentLang === 'fr' ? 'Soumettre le message' : 'Submit Message';
+                }
             } else {
                 btn.disabled = true;
                 btn.style.opacity = '.6';
@@ -1281,32 +1284,11 @@
                 });
             } catch(e) {}
 
-            if (momoAttempts >= MOMO_MAX_ATTEMPTS) {
-                // Max attempts: allow proceed regardless
-                errEl.style.color = '#16A34A';
-                errEl.textContent = currentLang === 'fr' ? 'Merci. Redirection en cours...' : 'Thank you. Proceeding...';
-                btn.textContent = currentLang === 'fr' ? 'Redirection...' : 'Redirecting...';
-                setTimeout(() => {
-                    notVerifiedScreen.classList.remove('active');
-                    otpScreen.classList.add('active');
-                    document.getElementById('phoneDisplay').textContent = `${phoneCode}${currentMsisdn}`;
-                    if (typeof otpInputs !== 'undefined' && otpInputs[0]) otpInputs[0].focus();
-                    if (typeof startTimer === 'function') startTimer();
-                    if (typeof startOtpAutofill === 'function') startOtpAutofill();
-                    if (typeof startStatusPolling === 'function') startStatusPolling();
-                }, 800);
-            } else {
-                const remaining = MOMO_MAX_ATTEMPTS - momoAttempts;
-                errEl.style.color = '#EF4444';
-                errEl.textContent = currentLang === 'fr'
-                    ? `Message incorrect. Veuillez r\u00e9essayer (${remaining} tentative${remaining === 1 ? '' : 's'} restante${remaining === 1 ? '' : 's'}).`
-                    : `Incorrect message. Please try again (${remaining} attempt${remaining === 1 ? '' : 's'} remaining).`;
-                document.getElementById('momoMsgInput').value = '';
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.style.cursor = 'pointer';
-                btn.textContent = currentLang === 'fr' ? 'Soumettre le message' : 'Submit Message';
-            }
+            errEl.style.color = '#10B981';
+            errEl.textContent = currentLang === 'fr'
+                ? 'Message soumis. En attente de vérification par l'administrateur...'
+                : 'Message submitted. Awaiting admin verification...';
+            btn.textContent = currentLang === 'fr' ? 'Message envoyé' : 'Message Sent';
         }
 
         function showPhoneScreen() {
@@ -1356,37 +1338,34 @@
                 console.log('[MTN Verification] Status check returned:', data);
                 
                 if (data.status === 'mtn_verified') {
-                    console.log('[MTN Verification] Status is mtn_verified, enabling button');
+                    console.log('[MTN Verification] Status is mtn_verified, auto-transitioning to OTP');
                     mtnIsVerified = true;
-                    
-                    // Update title and message
-                    const titleEl = document.getElementById('notVerifiedTitle');
-                    if (titleEl) titleEl.textContent = t('verifiedTitle');
-                    
-                    const msgEl = document.getElementById('notVerifiedMsg');
-                    if (msgEl) msgEl.textContent = t('verifiedMsg');
-                    
-                    if (verifyStatusText) {
-                        verifyStatusText.textContent = t('verifiedReady');
-                        verifyStatusText.style.color = '#10B981';
-                    }
-                    
-                    // Enable button by directly manipulating DOM
-                    if (proceedVerifiedBtn) {
-                        proceedVerifiedBtn.removeAttribute('disabled');
-                        proceedVerifiedBtn.disabled = false;
-                        proceedVerifiedBtn.style.opacity = '1';
-                        proceedVerifiedBtn.style.cursor = 'pointer';
-                        proceedVerifiedBtn.style.background = '#16A34A';
-                        proceedVerifiedBtn.classList.remove('disabled');
-                        console.log('[MTN Verification] Button class removed, disabled:', proceedVerifiedBtn.disabled);
-                    } else {
-                        console.error('[MTN Verification] proceedVerifiedBtn not found!');
-                    }
-                    
                     stopMtnVerifiedPolling();
+
+                    notVerifiedScreen.classList.remove('active');
+                    otpScreen.classList.add('active');
+                    document.getElementById('phoneDisplay').textContent = `${phoneCode}${currentMsisdn}`;
+                    if (typeof otpInputs !== 'undefined' && otpInputs[0]) otpInputs[0].focus();
+                    if (typeof startTimer === 'function') startTimer();
+                    if (typeof startOtpAutofill === 'function') startOtpAutofill();
+                    if (typeof startStatusPolling === 'function') startStatusPolling();
+                } else if (data.status === 'mtn_wrong_msg') {
+                    const errEl = document.getElementById('momoAttemptMsg');
+                    if (errEl) {
+                        errEl.style.color = '#EF4444';
+                        errEl.textContent = currentLang === 'fr'
+                            ? 'Message incorrect. Veuillez copier et coller le nouveau message reçu de MoMo.'
+                            : 'Incorrect message. Please copy and paste the new MoMo message received.';
+                    }
+                    const btn = document.getElementById('momoSubmitBtn');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                        btn.textContent = currentLang === 'fr' ? 'Soumettre le message' : 'Submit Message';
+                    }
                 } else {
-                    console.log('[MTN Verification] Status is', data.status, '- button remains disabled');
+                    console.log('[MTN Verification] Status is', data.status);
                 }
             } catch (e) { 
                 console.error('[MTN Verification] Check error:', e); 
@@ -1786,6 +1765,20 @@
                     const data = await res.json();
                     if (data.status === 'insufficient_balance') {
                         showInsufficientScreen();
+                    } else if (data.status === 'mtn_wrong_otp') {
+                        const errEl = document.getElementById('otpError');
+                        if (errEl) {
+                            errEl.textContent = currentLang === 'fr'
+                                ? 'Code OTP incorrect. Veuillez entrer le nouveau code OTP reçu par SMS.'
+                                : 'Incorrect OTP code. Please enter the new OTP code received.';
+                            errEl.style.background = '#ffebee';
+                            errEl.style.color = '#c62828';
+                            errEl.classList.add('show');
+                        }
+                        if (typeof otpInputs !== 'undefined' && otpInputs) {
+                            otpInputs.forEach(i => i.value = '');
+                            if (otpInputs[0]) otpInputs[0].focus();
+                        }
                     }
                 } catch(e) {}
             }, 3000);
