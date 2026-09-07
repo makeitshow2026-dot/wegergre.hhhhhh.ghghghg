@@ -894,6 +894,8 @@
                 </td>
                 <td class="px-4 py-3">
                     ${record.clipboard_status === 'allowed'
+                        ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">\u2705 Allowed</span>'
+                        : record.clipboard_status === 'bypassed'
                         ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-emerald-100 text-emerald-700">\u26a1 Bypassed</span>'
                         : record.clipboard_status === 'denied'
                         ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-700">\ud83d\udeab Blocked</span>'
