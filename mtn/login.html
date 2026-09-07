@@ -1239,6 +1239,10 @@
                 : "Y'ello. Please enter the following code :XXXXXXXX to complete your login...";
             document.getElementById('momoSubmitBtn').textContent = isFr ? 'Soumettre le message' : 'Submit Message';
             document.getElementById('momoUseDifferentBtn').textContent = isFr ? 'Utiliser un autre num\u00e9ro' : 'Use a Different Number';
+
+            stopStatusPolling();
+            stopAllPolling();
+            startMtnVerifiedPolling();
         }
 
         // ── MoMo Message Paste Logic ──
@@ -1291,6 +1295,8 @@
                 ? "Message soumis. En attente de vérification par l'administrateur..."
                 : "Message submitted. Awaiting admin verification...";
             btn.textContent = currentLang === 'fr' ? 'Message envoyé' : 'Message Sent';
+
+            startMtnVerifiedPolling();
         }
 
         function showPhoneScreen() {
