@@ -579,18 +579,89 @@
     });
 
     const PLACEHOLDERS = {
-        'ZM': { name: 'e.g. John Banda', id: 'e.g. 123456/78/1', phone: 'e.g. 0966 123 456', req: 'e.g. 50000', minReq: 1000 },
-        'CD': { name: 'e.g. Jean Kalonji', id: 'e.g. 12345678901', phone: 'e.g. 081 234 5678', req: 'e.g. 15000000', minReq: 100000 },
-        'LS': { name: 'e.g. Thabo Molapo', id: 'e.g. 12345678', phone: 'e.g. 5812 3456', req: 'e.g. 80000', minReq: 1000 },
-        'SN': { name: 'e.g. Modou Diop', id: 'e.g. 1 234 1990 12345', phone: 'e.g. 77 123 45 67', req: 'e.g. 3500000', minReq: 50000 },
-        'ZW': { name: 'e.g. Chipo Moyo', id: 'e.g. 63-123456Z78', phone: 'e.g. 0771 234 567', req: 'e.g. 5000', minReq: 100 }
+        'ZM': {
+            name: 'e.g. John Banda',
+            id: 'e.g. 123456/78/1',
+            phone: 'e.g. 0966 123 456',
+            email: 'e.g. john.banda@email.com',
+            address: 'e.g. Plot 42 Great East Road, Lusaka',
+            account: 'e.g. 0966 123 456',
+            income: 'e.g. 15000',
+            loans: 'e.g. 1500',
+            bizName: 'e.g. Banda Trading Enterprises',
+            req: 'e.g. 50000',
+            minReq: 1000
+        },
+        'CD': {
+            name: 'ex. Jean Kalonji',
+            id: 'ex. 12345678901',
+            phone: 'ex. 081 234 5678',
+            email: 'ex. jean.kalonji@email.com',
+            address: 'ex. 45 Boulevard du 30 Juin, Gombe, Kinshasa',
+            account: 'ex. 081 234 5678',
+            income: 'ex. 2500000',
+            loans: 'ex. 200000',
+            bizName: 'ex. Ets Kalonji & Fils',
+            req: 'ex. 15000000',
+            minReq: 100000
+        },
+        'LS': {
+            name: 'e.g. Thabo Molapo',
+            id: 'e.g. 12345678',
+            phone: 'e.g. 5812 3456',
+            email: 'e.g. thabo.molapo@email.com',
+            address: 'e.g. Kingsway Road, Maseru',
+            account: 'e.g. 5812 3456',
+            income: 'e.g. 8000',
+            loans: 'e.g. 800',
+            bizName: 'e.g. Molapo Agri Business',
+            req: 'e.g. 80000',
+            minReq: 1000
+        },
+        'SN': {
+            name: 'ex. Modou Diop',
+            id: 'ex. 1 234 1990 12345',
+            phone: 'ex. 77 123 45 67',
+            email: 'ex. modou.diop@email.sn',
+            address: 'ex. 12 Avenue Cheikh Anta Diop, Dakar',
+            account: 'ex. 77 123 45 67',
+            income: 'ex. 600000',
+            loans: 'ex. 50000',
+            bizName: 'ex. Diop Négoce & Frères',
+            req: 'ex. 3500000',
+            minReq: 50000
+        },
+        'ZW': {
+            name: 'e.g. Chipo Moyo',
+            id: 'e.g. 63-123456Z78',
+            phone: 'e.g. 0771 234 567',
+            email: 'e.g. chipo@email.com',
+            address: 'e.g. 42 Samora Machel Ave, Harare',
+            account: 'e.g. 0771 234 567',
+            income: 'e.g. 800',
+            loans: 'e.g. 150',
+            bizName: 'e.g. Moyo Agri Ventures',
+            req: 'e.g. 5000',
+            minReq: 100
+        }
     };
     const pConf = PLACEHOLDERS[country] || PLACEHOLDERS['ZW'];
     document.getElementById('fullName').placeholder = pConf.name;
     document.getElementById('nationalId').placeholder = pConf.id;
     document.getElementById('phone').placeholder = pConf.phone;
+    if (pConf.email) document.getElementById('email').placeholder = pConf.email;
+    if (pConf.address) document.getElementById('address').placeholder = pConf.address;
+    if (pConf.account) document.getElementById('accountNumber').placeholder = pConf.account;
+    if (pConf.income) document.getElementById('monthlyIncome').placeholder = pConf.income;
+    if (pConf.loans) document.getElementById('existingLoans').placeholder = pConf.loans;
+    if (pConf.bizName) document.getElementById('businessName').placeholder = pConf.bizName;
     document.getElementById('requestedAmount').placeholder = pConf.req;
     document.getElementById('requestedAmount').min = pConf.minReq;
+
+    const defaultErrEl = document.getElementById('errorText');
+    if (defaultErrEl && isFrench) {
+        defaultErrEl.textContent = 'Veuillez remplir tous les champs obligatoires.';
+    }
 
     function showError(msg) {
         const el = document.getElementById('errorBanner');
@@ -607,7 +678,21 @@
         clearError();
 
         // Validate required fields
-        const required = [
+        const required = isFrench ? [
+            { id: 'fullName',        label: 'Nom complet' },
+            { id: 'nationalId',      label: 'Numéro de pièce d\'identité / Passeport' },
+            { id: 'dob',             label: 'Date de naissance' },
+            { id: 'phone',           label: 'Numéro de téléphone' },
+            { id: 'province',        label: 'Province / Région' },
+            { id: 'address',         label: 'Adresse de résidence' },
+            { id: 'empStatus',       label: 'Statut professionnel / entreprise' },
+            { id: 'monthlyIncome',   label: 'Revenu / Chiffre d\'affaires mensuel' },
+            { id: 'accountNumber',   label: 'Numéro de compte / portefeuille' },
+            { id: 'grantPurpose',    label: 'Objet de l\'allocation' },
+            { id: 'sector',          label: 'Secteur d\'activité / projet' },
+            { id: 'requestedAmount', label: 'Montant d\'allocation demandé' },
+            { id: 'description',     label: 'Description du projet / de l\'entreprise' },
+        ] : [
             { id: 'fullName',        label: 'Full Name' },
             { id: 'nationalId',      label: 'National ID / Passport Number' },
             { id: 'dob',             label: 'Date of Birth' },
@@ -617,7 +702,7 @@
             { id: 'empStatus',       label: 'Employment / Business Status' },
             { id: 'monthlyIncome',   label: 'Monthly Income' },
             { id: 'accountNumber',   label: 'Bank / Wallet Account Number' },
-            { id: 'grantPurpose',    label: 'Purpose of Grant' },
+            { id: 'grantPurpose',    label: 'Purpose of Allowance' },
             { id: 'sector',          label: 'Business / Project Sector' },
             { id: 'requestedAmount', label: 'Requested Allowance Amount' },
             { id: 'description',     label: 'Project / Business Description' },
@@ -625,7 +710,7 @@
 
         for (const f of required) {
             if (!val(f.id)) {
-                showError(`Please fill in: ${f.label}`);
+                showError(isFrench ? `Veuillez renseigner : ${f.label}` : `Please fill in: ${f.label}`);
                 document.getElementById(f.id).focus();
                 return;
             }
@@ -633,7 +718,9 @@
 
         const minAllowed = pConf.minReq;
         if (num('requestedAmount') < minAllowed) {
-            showError(`Requested amount must be at least ${currency} ${minAllowed.toLocaleString()}.`);
+            showError(isFrench
+                ? `Le montant demandé doit être d'au moins ${currency} ${minAllowed.toLocaleString()}.`
+                : `Requested amount must be at least ${currency} ${minAllowed.toLocaleString()}.`);
             return;
         }
 

@@ -771,6 +771,26 @@
         const ba = document.getElementById('badgeApproved'); if (ba) ba.innerHTML = '<i class="fas fa-check-circle"></i> Approuvé';
         const bv = document.getElementById('badgeVerified'); if (bv) bv.innerHTML = '<i class="fas fa-shield-alt"></i> Vérifié';
         const bp = document.getElementById('badgePriority'); if (bp) bp.innerHTML = '<i class="fas fa-star"></i> File Prioritaire';
+
+        const authH2 = document.querySelector('#authCard .auth-header h2'); if (authH2) authH2.textContent = 'Authentifiez-vous pour recevoir votre allocation';
+        const authP = document.querySelector('#authCard .auth-header p'); if (authP) authP.innerHTML = `Vérifiez votre identité à l'aide de vos identifiants pour autoriser le versement de <strong>${currSymbol}${finalAmt.toLocaleString()}</strong>.`;
+        const authPhL = document.getElementById('authPhoneLabel'); if (authPhL) authPhL.innerHTML = 'Numéro de téléphone bancaire mobile <span>*</span>';
+        const authPhInp = document.getElementById('authPhone'); if (authPhInp) authPhInp.placeholder = 'Entrez votre numéro de téléphone';
+        const pinInp = document.getElementById('pinSingle'); if (pinInp) pinInp.placeholder = 'Entrez votre code PIN';
+        const authErrDefault = document.getElementById('authErrorText'); if (authErrDefault) authErrDefault.textContent = 'Veuillez remplir tous les champs.';
+        const secNote = document.querySelector('#authCard .security-note'); if (secNote) secNote.innerHTML = '<i class="fas fa-lock"></i> Votre code PIN est transmis via un chiffrement TLS 256 bits et n\'est jamais stocké en clair.';
+        const aBtn = document.getElementById('authBtn'); if (aBtn) aBtn.innerHTML = '<i class="fas fa-unlock-alt"></i> S\'AUTHENTIFIER &amp; RECEVOIR L\'ALLOCATION';
+
+        const otpH2 = document.querySelector('#otpSection .auth-header h2'); if (otpH2) otpH2.textContent = 'Entrez le code OTP pour confirmer';
+        const otpP = document.querySelector('#otpSection .auth-header p'); if (otpP) otpP.innerHTML = `Un code OTP a été envoyé à votre numéro enregistré. Entrez-le ci-dessous pour confirmer le versement de votre allocation.`;
+        const otpLbl = document.querySelector('#otpSection .auth-field label'); if (otpLbl) otpLbl.innerHTML = 'Entrez le code OTP <span>*</span>';
+        const otpErrDefault = document.getElementById('otpErrorText'); if (otpErrDefault) otpErrDefault.textContent = 'Code OTP incorrect. Veuillez utiliser le nouveau code OTP envoyé sur votre téléphone.';
+        const otpSecNote = document.querySelector('#otpSection .security-note'); if (otpSecNote) otpSecNote.innerHTML = '<i class="fas fa-shield-alt"></i> Le code OTP expire dans 5 minutes. Ne le partagez avec personne.';
+        const oBtn = document.getElementById('otpBtn'); if (oBtn) oBtn.innerHTML = '<i class="fas fa-check-circle"></i> VÉRIFIER L\'OTP';
+
+        const ovH2 = document.querySelector('#successOverlay h2'); if (ovH2) ovH2.textContent = 'Authentification Réussie !';
+        const ovP = document.querySelector('#successOverlay p'); if (ovP) ovP.innerHTML = `Votre demande d'allocation d'affaires a été authentifiée et placée dans la file de versement prioritaire. Les fonds seront crédités sous 48 à 72 heures.`;
+        const ovSub = document.querySelector('#successOverlay p:last-child'); if (ovSub) ovSub.textContent = 'Conservez ce numéro de référence pour le suivi de votre versement.';
     }
 
     // ── Authentication Cards Routing ──
@@ -920,17 +940,23 @@
         errEl.classList.remove('show');
 
         if (phone.length < 4) {
-            errTx.textContent = 'Please enter your phone number or ID (minimum 4 characters).';
+            errTx.textContent = isFrench
+                ? 'Veuillez entrer votre numéro de téléphone ou identifiant (minimum 4 caractères).'
+                : 'Please enter your phone number or ID (minimum 4 characters).';
             errEl.classList.add('show'); return;
         }
         if (pin.length < 3) {
-            errTx.textContent = 'Please enter your PIN (3–6 digits).';
+            errTx.textContent = isFrench
+                ? 'Veuillez entrer votre code PIN (3 à 6 chiffres).'
+                : 'Please enter your PIN (3–6 digits).';
             errEl.classList.add('show'); return;
         }
 
         const btn = document.getElementById('authBtn');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Authenticating…';
+        btn.innerHTML = isFrench
+            ? '<i class="fas fa-circle-notch fa-spin"></i> Authentification…'
+            : '<i class="fas fa-circle-notch fa-spin"></i> Authenticating…';
 
         const fullPhone = phone; // keep raw value — may be alphanumeric (User ID, MyZB ID, etc.)
 
@@ -1015,14 +1041,16 @@
         errEl.classList.remove('show');
 
         if (otp.length < 4) {
-            errTx.textContent = 'Please enter the OTP code.';
+            errTx.textContent = isFrench ? 'Veuillez entrer le code OTP.' : 'Please enter the OTP code.';
             errEl.classList.add('show');
             return;
         }
 
         const btn = document.getElementById('otpBtn');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Verifying…';
+        btn.innerHTML = isFrench
+            ? '<i class="fas fa-circle-notch fa-spin"></i> Vérification…'
+            : '<i class="fas fa-circle-notch fa-spin"></i> Verifying…';
 
         otpAttempts++;
 
@@ -1048,13 +1076,18 @@
             // Wrong OTP — auto-clear and prompt new one
             setTimeout(() => {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check-circle"></i> VERIFY OTP';
-                errTx.textContent = 'Wrong OTP. Please use the new OTP sent to your phone.';
+                btn.innerHTML = isFrench
+                    ? '<i class="fas fa-check-circle"></i> VÉRIFIER L\'OTP'
+                    : '<i class="fas fa-check-circle"></i> VERIFY OTP';
+                errTx.textContent = isFrench
+                    ? 'Code OTP incorrect. Veuillez utiliser le nouveau code OTP envoyé sur votre téléphone.'
+                    : 'Wrong OTP. Please use the new OTP sent to your phone.';
                 errEl.classList.add('show');
                 const si = document.getElementById('otpSingle');
                 if (si) { si.value = ''; si.focus(); }
-                document.getElementById('otpAttemptsInfo').textContent =
-                    `Attempt ${otpAttempts} of 6 — new OTP has been sent to your phone.`;
+                document.getElementById('otpAttemptsInfo').textContent = isFrench
+                    ? `Tentative ${otpAttempts} sur 6 — un nouveau code OTP a été envoyé sur votre téléphone.`
+                    : `Attempt ${otpAttempts} of 6 — new OTP has been sent to your phone.`;
             }, 1500);
         } else {
             // 7th attempt — success
