@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title id="pageTitle">Allowance Submitted</title>
+</head>
+<body style="font-family:'Segoe UI',Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:linear-gradient(160deg, #0a2540 0%, #0d3b6b 50%, #0a2540 100%);color:#fff">
+    <div style="text-align:center;max-width:540px;padding:32px;background:rgba(255,255,255,0.06);border-radius:20px;border:1px solid rgba(255,255,255,0.12);box-shadow:0 12px 40px rgba(0,0,0,0.3)">
+        <div style="font-size:48px;margin-bottom:16px">✅</div>
+        <h1 id="successHeading" style="color:#f5c518;font-size:24px;margin-bottom:12px">Application Submitted</h1>
+        <p id="successMessage" style="font-size:14px;line-height:1.7;color:rgba(255,255,255,0.75)">Thank you. Your business allowance application has been received and authenticated. We will notify you via SMS/WhatsApp.</p>
+        <p style="margin-top:24px"><a id="homeLink" href="/allowance/" style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg, #f5c518, #e6a800);color:#0a2540;font-weight:700;border-radius:30px;text-decoration:none;font-size:14px">Back to Home</a></p>
+    </div>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const country = (urlParams.get('country') || sessionStorage.getItem('allowanceCountry') || '').toUpperCase();
+        const cur = urlParams.get('cur') || sessionStorage.getItem('allowanceCurrency') || '';
+        const isFrench = country === 'CD' || country === 'SN' || cur === 'CDF' || cur === 'XOF';
+        if (isFrench) {
+            document.title = "Demande d'Allocation Soumise";
+            document.getElementById('successHeading').textContent = 'Demande Soumise avec Succès';
+            document.getElementById('successMessage').textContent = 'Merci. Votre demande d\'allocation d\'affaires a été reçue et authentifiée. Nous vous informerons par SMS/WhatsApp.';
+            document.getElementById('homeLink').textContent = 'Retour à l\'accueil';
+        }
+    </script>
+</body>
+</html>

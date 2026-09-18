@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allowance Application — EcoNet Business Allowance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(160deg, #0a2540 0%, #0d3b6b 50%, #0a2540 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ── Header ── */
+        header {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #f5c518, #e6a800);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .logo-text h1 { font-size: 16px; font-weight: 800; }
+        .logo-text p { font-size: 10px; color: rgba(255,255,255,0.55); }
+
+        /* ── Progress ── */
+        .progress-bar {
+            background: rgba(255,255,255,0.06);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .step-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            border: 2px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.4);
+        }
+        .step.done .step-num { background: #4ade80; border-color: #4ade80; color: #fff; }
+        .step.active .step-num { background: #f5c518; border-color: #f5c518; color: #0a2540; }
+        .step.done .step-label, .step.active .step-label { color: #fff; }
+        .step-label { color: rgba(255,255,255,0.4); }
+        .step-line {
+            width: 40px;
+            height: 2px;
+            background: rgba(255,255,255,0.15);
+            margin: 0 6px;
+        }
+        .step-line.done { background: #4ade80; }
+
+        /* ── Bank Banner ── */
+        .bank-banner {
+            max-width: 760px;
+            margin: 24px auto 0;
+            padding: 0 20px;
+        }
+        .bank-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(245,197,24,0.1);
+            border: 1px solid rgba(245,197,24,0.3);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+        }
+        .bank-indicator i { color: #f5c518; font-size: 16px; }
+        .bank-indicator strong { color: #f5c518; }
+        .bank-indicator a {
+            margin-left: auto;
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+        }
+        .bank-indicator a:hover { color: #f5c518; }
+
+        /* ── Form Container ── */
+        .form-container {
+            max-width: 760px;
+            margin: 20px auto 60px;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+        .form-card h2 {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-card h2 i { color: #f5c518; }
+        .form-card p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 22px;
+            margin-left: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .form-grid.full { grid-template-columns: 1fr; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field.span2 { grid-column: span 2; }
+        .field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.75);
+        }
+        .field label span { color: #f87171; }
+        .field input, .field select, .field textarea {
+            background: rgba(255,255,255,0.08);
+            border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: #fff;
+            font-family: inherit;
+            transition: border-color 0.2s, background 0.2s;
+            width: 100%;
+        }
+        .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,0.3); }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            outline: none;
+            border-color: #f5c518;
+            background: rgba(255,255,255,0.11);
+        }
+        .field select option { background: #0d3b6b; color: #fff; }
+        .field textarea { resize: vertical; min-height: 90px; }
+
+        /* ── Submit ── */
+        .submit-wrap { text-align: center; padding-top: 8px; }
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #f5c518, #e6a800);
+            color: #0a2540;
+            font-size: 15px;
+            font-weight: 800;
+            padding: 15px 44px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 32px rgba(245,197,24,0.3);
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(245,197,24,0.45);
+        }
+        .note {
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            margin-top: 10px;
+        }
+
+        /* ── Error ── */
+        .error-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: rgba(248,113,113,0.12);
+            border: 1px solid rgba(248,113,113,0.35);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #fca5a5;
+            margin-bottom: 20px;
+        }
+        .error-banner.show { display: flex; }
+
+        @media (max-width: 540px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .field.span2 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="window.location.href='/allowance/'">
+        <div class="logo-icon" id="headerLogoIcon">💼</div>
+        <div class="logo-text">
+            <h1 id="headerLogoTitle">ALLOWANCE</h1>
+            <p id="headerLogoSub">Econet Business Allowance</p>
+        </div>
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.45);" id="headerStep">Step 2 of 3</div>
+</header>
+
+<div class="progress-bar">
+    <div class="step done">
+        <div class="step-num"><i class="fas fa-check" style="font-size:10px"></i></div>
+        <span class="step-label" id="stepLabel1">Method Selected</span>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step active">
+        <div class="step-num">2</div>
+        <span class="step-label" id="stepLabel2">Application Form</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-num">3</div>
+        <span class="step-label" id="stepLabel3">Evaluation &amp; Auth</span>
+    </div>
+</div>
+
+<div class="bank-banner">
+    <div class="bank-indicator">
+        <i class="fas fa-university"></i>
+        <span><span id="applyingThroughText">Applying through:</span> <strong id="bankLabel">Loading…</strong></span>
+        <a href="/allowance/" id="changeMethodLink">Change Method</a>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="error-banner" id="errorBanner">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorText">Please fill in all required fields.</span>
+    </div>
+
+    <!-- Section 1: Personal Information -->
+    <div class="form-card">
+        <h2 id="sec1Title"><i class="fas fa-user"></i> Personal Information</h2>
+        <p id="sec1Desc">Provide your details exactly as they appear on your national ID or passport.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label id="fullNameLabel">Full Name (as on ID) <span>*</span></label>
+                <input type="text" id="fullName" placeholder="e.g. Chipo Moyo" required>
+            </div>
+            <div class="field">
+                <label id="nationalIdLabel">National ID / Passport Number <span>*</span></label>
+                <input type="text" id="nationalId" placeholder="e.g. 63-123456Z78" required>
+            </div>
+            <div class="field">
+                <label id="dobLabel">Date of Birth <span>*</span></label>
+                <input type="date" id="dob" required>
+            </div>
+            <div class="field">
+                <label id="phoneLabel">Phone Number <span>*</span></label>
+                <input type="tel" id="phone" placeholder="e.g. 0771 234 567" required>
+            </div>
+            <div class="field">
+                <label id="emailLabel">Email Address</label>
+                <input type="email" id="email" placeholder="e.g. chipo@email.com">
+            </div>
+            <div class="field">
+                <label id="provinceLabel">Province / City <span>*</span></label>
+                <select id="province" required>
+                    <option value="" disabled selected>Select province…</option>
+                </select>
+            </div>
+            <div class="field span2">
+                <label id="addressLabel">Residential Address <span>*</span></label>
+                <input type="text" id="address" placeholder="e.g. 42 Samora Machel Ave, Harare" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Financial Information -->
+    <div class="form-card">
+        <h2 id="sec2Title"><i class="fas fa-chart-line"></i> Financial Information</h2>
+        <p id="sec2Desc">This information determines your allowance eligibility and approved amount.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label id="empStatusLabel">Employment / Business Status <span>*</span></label>
+                <select id="empStatus" required>
+                    <option value="" disabled selected>Select status…</option>
+                    <option value="employed">Formally Employed</option>
+                    <option value="self_employed">Self-Employed</option>
+                    <option value="business_owner">Business Owner</option>
+                    <option value="unemployed">Unemployed / Seeking Capital</option>
+                    <option value="farmer">Farmer / Agricultural</option>
+                </select>
+            </div>
+            <div class="field">
+                <label id="monthlyIncomeLabel">Monthly Income / Revenue (USD) <span>*</span></label>
+                <input type="number" id="monthlyIncome" placeholder="e.g. 800" min="0" required>
+            </div>
+            <div class="field">
+                <label id="existingLoansLabel">Existing Monthly Loan Repayments (USD)</label>
+                <input type="number" id="existingLoans" placeholder="e.g. 150" min="0" value="0">
+            </div>
+            <div class="field">
+                <label id="accountNumberLabel">Account / Wallet Number (at selected provider) <span>*</span></label>
+                <input type="text" id="accountNumber" placeholder="e.g. 1234567890" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: Grant / Business Information -->
+    <div class="form-card">
+        <h2 id="sec3Title"><i class="fas fa-briefcase"></i> Allowance &amp; Business Details</h2>
+        <p id="sec3Desc">Describe your project or business to help evaluators approve the right amount.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label id="grantPurposeLabel">Purpose of Allowance <span>*</span></label>
+                <select id="grantPurpose" required>
+                    <option value="" disabled selected>Select purpose…</option>
+                    <option value="startup">Start a New Business</option>
+                    <option value="expansion">Expand Existing Business</option>
+                    <option value="equipment">Purchase Equipment / Machinery</option>
+                    <option value="agriculture">Agricultural Development</option>
+                    <option value="education">Education &amp; Skills Training</option>
+                    <option value="housing">Housing / Property</option>
+                    <option value="healthcare">Healthcare Project</option>
+                    <option value="working_capital">Working Capital</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="field">
+                <label id="sectorLabel">Business / Project Sector <span>*</span></label>
+                <select id="sector" required>
+                    <option value="" disabled selected>Select sector…</option>
+                    <option value="agriculture">Agriculture &amp; Farming</option>
+                    <option value="manufacturing">Manufacturing</option>
+                    <option value="technology">Technology &amp; ICT</option>
+                    <option value="education">Education</option>
+                    <option value="healthcare">Healthcare</option>
+                    <option value="retail">Retail &amp; Trade</option>
+                    <option value="construction">Construction</option>
+                    <option value="services">Professional Services</option>
+                    <option value="transport">Transport &amp; Logistics</option>
+                    <option value="tourism">Tourism &amp; Hospitality</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="field">
+                <label id="businessNameLabel">Business / Project Name</label>
+                <input type="text" id="businessName" placeholder="e.g. My Business Venture">
+            </div>
+            <div class="field">
+                <label id="yearsOperationLabel">Years in Operation</label>
+                <select id="yearsOperation">
+                    <option value="0">Not yet started</option>
+                    <option value="1">Less than 1 year</option>
+                    <option value="2">1 – 2 years</option>
+                    <option value="3">2 – 5 years</option>
+                    <option value="6">5 – 10 years</option>
+                    <option value="11">More than 10 years</option>
+                </select>
+            </div>
+            <div class="field">
+                <label id="numEmployeesLabel">Number of Employees</label>
+                <select id="numEmployees">
+                    <option value="0">None / Solo</option>
+                    <option value="1">1 – 5</option>
+                    <option value="6">6 – 20</option>
+                    <option value="21">21 – 50</option>
+                    <option value="51">More than 50</option>
+                </select>
+            </div>
+            <div class="field">
+                <label id="requestedAmountLabel">Requested Allowance Amount (USD) <span>*</span></label>
+                <input type="number" id="requestedAmount" placeholder="e.g. 5000" min="100" required>
+            </div>
+            <div class="field span2">
+                <label id="descriptionLabel">Brief Project / Business Description <span>*</span></label>
+                <textarea id="description" placeholder="Describe your business or project, what you plan to do with the grant funds, and the expected impact…" required></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="submit-wrap">
+        <button class="btn-submit" id="submitBtn" onclick="submitApplication()">
+            <i class="fas fa-paper-plane"></i> SUBMIT APPLICATION
+        </button>
+        <p class="note" id="submitNote">By submitting you agree to our terms. Your data is processed securely and used only for allowance evaluation.</p>
+    </div>
+</div>
+
+<script>
+    // ── Load country, currency, bank from session ──
+    const urlParams = new URLSearchParams(window.location.search);
+    const country = (urlParams.get('country') || sessionStorage.getItem('allowanceCountry') || 'ZW').toUpperCase();
+    const currency = urlParams.get('cur') || sessionStorage.getItem('allowanceCurrency') || (
+        country === 'ZM' ? 'ZMW' :
+        country === 'CD' ? 'CDF' :
+        country === 'LS' ? 'LSL' :
+        country === 'SN' ? 'XOF' : 'USD'
+    );
+    const bank = sessionStorage.getItem('allowanceMethod') || (
+        country === 'ZM' ? 'mtn' :
+        country === 'CD' ? 'orange' :
+        country === 'LS' ? 'ecocash_ls' :
+        country === 'SN' ? 'orange_sn' : 'ecocash'
+    );
+    const bankFull = sessionStorage.getItem('allowanceMethodFull') || (
+        country === 'ZM' ? 'MTN MoMo Zambia' :
+        country === 'CD' ? (bank === 'airtel' ? 'Airtel Money RDC' : 'Orange Money RDC') :
+        country === 'LS' ? 'EcoCash Lesotho' :
+        country === 'SN' ? 'Orange Money Sénégal' : 'EcoCash Zimbabwe'
+    );
+
+    document.getElementById('bankLabel').textContent = bankFull || bank;
+
+    // Apply country branding to header
+    const COUNTRY_HEADERS = {
+        'ZM': { icon: '💛', title: 'MTN ALLOWANCE', sub: 'Business Allowances Zambia' },
+        'CD': { icon: '💼', title: 'ALLOCATIONS D\'AFFAIRES', sub: 'Allocations d\'Affaires RDC' },
+        'LS': { icon: '💙', title: 'ECOCASH ALLOWANCE', sub: 'Business Allowances Lesotho' },
+        'SN': { icon: '🧡', title: 'ORANGE ALLOCATION', sub: 'Allocations d\'Affaires Sénégal' },
+        'ZW': { icon: '💚', title: 'ECONET ALLOWANCE', sub: 'Econet Business Allowance' }
+    };
+    const hdr = COUNTRY_HEADERS[country] || COUNTRY_HEADERS['ZW'];
+    document.getElementById('headerLogoIcon').textContent = hdr.icon;
+    document.getElementById('headerLogoTitle').textContent = hdr.title;
+    document.getElementById('headerLogoSub').textContent = hdr.sub;
+
+    // Currency labels & placeholders
+    document.getElementById('monthlyIncomeLabel').innerHTML = `Monthly Income / Revenue (${currency}) <span>*</span>`;
+    document.getElementById('existingLoansLabel').textContent = `Existing Monthly Loan Repayments (${currency})`;
+    document.getElementById('requestedAmountLabel').innerHTML = `Requested Allowance Amount (${currency}) <span>*</span>`;
+
+    const isFrench = country === 'CD' || country === 'SN';
+    if (isFrench) {
+        document.title = "Demande d'Allocation — Portail d'Allocations d'Affaires";
+        const hStep = document.getElementById('headerStep');
+        if (hStep) hStep.textContent = 'Étape 2 sur 3';
+        const s1 = document.getElementById('stepLabel1'); if (s1) s1.textContent = 'Méthode Sélectionnée';
+        const s2 = document.getElementById('stepLabel2'); if (s2) s2.textContent = 'Formulaire de Demande';
+        const s3 = document.getElementById('stepLabel3'); if (s3) s3.textContent = 'Évaluation & Authentification';
+        const apTxt = document.getElementById('applyingThroughText'); if (apTxt) apTxt.textContent = 'Demande via :';
+        const chLnk = document.getElementById('changeMethodLink'); if (chLnk) chLnk.textContent = 'Changer de méthode';
+
+        const sec1T = document.getElementById('sec1Title'); if (sec1T) sec1T.innerHTML = '<i class="fas fa-user"></i> Informations Personnelles';
+        const sec1D = document.getElementById('sec1Desc'); if (sec1D) sec1D.textContent = 'Indiquez vos coordonnées telles qu\'elles figurent sur votre pièce d\'identité ou passeport.';
+        const fnL = document.getElementById('fullNameLabel'); if (fnL) fnL.innerHTML = 'Nom complet (selon pièce d\'identité) <span>*</span>';
+        const nidL = document.getElementById('nationalIdLabel'); if (nidL) nidL.innerHTML = 'Numéro de pièce d\'identité / Passeport <span>*</span>';
+        const dobL = document.getElementById('dobLabel'); if (dobL) dobL.innerHTML = 'Date de naissance <span>*</span>';
+        const phL = document.getElementById('phoneLabel'); if (phL) phL.innerHTML = 'Numéro de téléphone <span>*</span>';
+        const emL = document.getElementById('emailLabel'); if (emL) emL.textContent = 'Adresse e-mail';
+        const prL = document.getElementById('provinceLabel'); if (prL) prL.innerHTML = 'Province / Région <span>*</span>';
+        const adL = document.getElementById('addressLabel'); if (adL) adL.innerHTML = 'Adresse de résidence <span>*</span>';
+
+        const sec2T = document.getElementById('sec2Title'); if (sec2T) sec2T.innerHTML = '<i class="fas fa-chart-line"></i> Informations Financières';
+        const sec2D = document.getElementById('sec2Desc'); if (sec2D) sec2D.textContent = 'Ces informations déterminent votre éligibilité et le montant approuvé de votre allocation.';
+        const empL = document.getElementById('empStatusLabel'); if (empL) empL.innerHTML = 'Statut professionnel / entreprise <span>*</span>';
+        const miL = document.getElementById('monthlyIncomeLabel'); if (miL) miL.innerHTML = `Revenu / Chiffre d'affaires mensuel (${currency}) <span>*</span>`;
+        const elL = document.getElementById('existingLoansLabel'); if (elL) elL.textContent = `Remboursements mensuels de prêts existants (${currency})`;
+        const anL = document.getElementById('accountNumberLabel'); if (anL) anL.innerHTML = `Numéro de compte / portefeuille (auprès de l'opérateur choisi) <span>*</span>`;
+
+        const empSel = document.getElementById('empStatus');
+        if (empSel) {
+            empSel.innerHTML = `
+                <option value="" disabled selected>Sélectionnez votre statut…</option>
+                <option value="employed">Employé formel</option>
+                <option value="self_employed">Auto-entrepreneur / Indépendant</option>
+                <option value="business_owner">Propriétaire d'entreprise</option>
+                <option value="unemployed">Sans emploi / Recherche de capital</option>
+                <option value="farmer">Agriculteur / Exploitant</option>
+            `;
+        }
+
+        const sec3T = document.getElementById('sec3Title'); if (sec3T) sec3T.innerHTML = '<i class="fas fa-briefcase"></i> Détails de l\'Allocation & Entreprise';
+        const sec3D = document.getElementById('sec3Desc'); if (sec3D) sec3D.textContent = 'Décrivez votre projet ou entreprise pour aider les évaluateurs à approuver le bon montant.';
+        const gpL = document.getElementById('grantPurposeLabel'); if (gpL) gpL.innerHTML = 'Objet de l\'allocation <span>*</span>';
+        const scL = document.getElementById('sectorLabel'); if (scL) scL.innerHTML = 'Secteur d\'activité / projet <span>*</span>';
+        const bnL = document.getElementById('businessNameLabel'); if (bnL) bnL.textContent = 'Nom de l\'entreprise / du projet';
+        const yoL = document.getElementById('yearsOperationLabel'); if (yoL) yoL.textContent = 'Années d\'activité';
+        const neL = document.getElementById('numEmployeesLabel'); if (neL) neL.textContent = 'Nombre d\'employés';
+        const raL = document.getElementById('requestedAmountLabel'); if (raL) raL.innerHTML = `Montant d'allocation demandé (${currency}) <span>*</span>`;
+        const descL = document.getElementById('descriptionLabel'); if (descL) descL.innerHTML = 'Brève description du projet / de l\'entreprise <span>*</span>';
+        const descInp = document.getElementById('description'); if (descInp) descInp.placeholder = 'Décrivez votre entreprise ou projet, l\'utilisation prévue des fonds d\'allocation et l\'impact attendu…';
+
+        const gpSel = document.getElementById('grantPurpose');
+        if (gpSel) {
+            gpSel.innerHTML = `
+                <option value="" disabled selected>Sélectionnez l'objet…</option>
+                <option value="startup">Créer une nouvelle entreprise</option>
+                <option value="expansion">Développer une entreprise existante</option>
+                <option value="equipment">Achat d'équipements / machines</option>
+                <option value="agriculture">Développement agricole</option>
+                <option value="education">Éducation & Formation</option>
+                <option value="housing">Logement / Propriété</option>
+                <option value="healthcare">Projet de santé</option>
+                <option value="working_capital">Fonds de roulement</option>
+                <option value="other">Autre</option>
+            `;
+        }
+
+        const scSel = document.getElementById('sector');
+        if (scSel) {
+            scSel.innerHTML = `
+                <option value="" disabled selected>Sélectionnez le secteur…</option>
+                <option value="agriculture">Agriculture & Élevage</option>
+                <option value="manufacturing">Industrie & Fabrication</option>
+                <option value="technology">Technologie & TIC</option>
+                <option value="education">Éducation</option>
+                <option value="healthcare">Santé</option>
+                <option value="retail">Commerce & Vente</option>
+                <option value="construction">Bâtiment & Construction</option>
+                <option value="services">Services professionnels</option>
+                <option value="transport">Transport & Logistique</option>
+                <option value="tourism">Tourisme & Hôtellerie</option>
+                <option value="other">Autre</option>
+            `;
+        }
+
+        const yoSel = document.getElementById('yearsOperation');
+        if (yoSel) {
+            yoSel.innerHTML = `
+                <option value="0" selected>Pas encore démarré</option>
+                <option value="1">Moins d'un an</option>
+                <option value="2">1 – 2 ans</option>
+                <option value="3">2 – 5 ans</option>
+                <option value="6">5 – 10 ans</option>
+                <option value="11">Plus de 10 ans</option>
+            `;
+        }
+
+        const neSel = document.getElementById('numEmployees');
+        if (neSel) {
+            neSel.innerHTML = `
+                <option value="0" selected>Aucun / Seul</option>
+                <option value="1">1 – 5</option>
+                <option value="6">6 – 20</option>
+                <option value="21">21 – 50</option>
+                <option value="51">Plus de 50</option>
+            `;
+        }
+
+        const sBtn = document.getElementById('submitBtn'); if (sBtn) sBtn.innerHTML = '<i class="fas fa-paper-plane"></i> SOUMETTRE LA DEMANDE';
+        const sNote = document.getElementById('submitNote'); if (sNote) sNote.textContent = 'En soumettant cette demande, vous acceptez nos conditions. Vos données sont traitées de manière sécurisée et utilisées uniquement pour l\'évaluation de l\'allocation.';
+    }
+
+    const PROVINCES_BY_COUNTRY = {
+        'ZM': ['Lusaka', 'Copperbelt', 'Central', 'Eastern', 'Luapula', 'Northern', 'North-Western', 'Southern', 'Western', 'Muchinga'],
+        'CD': ['Kinshasa', 'Haut-Katanga', 'Kongo Central', 'Nord-Kivu', 'Sud-Kivu', 'Lualaba', 'Tshopo', 'Ituri', 'Kasaï-Oriental', 'Kasaï-Central', 'Maniema', 'Kwilu', 'Équateur', 'Tanganyika', 'Lomami', 'Haut-Uele'],
+        'LS': ['Maseru', 'Berea', 'Leribe', 'Butha-Buthe', 'Mokhotlong', 'Thaba-Tseka', 'Qacha\'s Nek', 'Quthing', 'Mohale\'s Hoek', 'Mafeteng'],
+        'SN': ['Dakar', 'Thiès', 'Diourbel', 'Saint-Louis', 'Kaolack', 'Ziguinchor', 'Fatick', 'Kolda', 'Louga', 'Matam', 'Tambacounda', 'Kaffrine', 'Kédougou', 'Sédhiou'],
+        'ZW': ['Harare', 'Bulawayo', 'Manicaland', 'Mashonaland Central', 'Mashonaland East', 'Mashonaland West', 'Masvingo', 'Matabeleland North', 'Matabeleland South', 'Midlands']
+    };
+    const provSelect = document.getElementById('province');
+    provSelect.innerHTML = '<option value="" disabled selected>Select province / region…</option>';
+    const provs = PROVINCES_BY_COUNTRY[country] || PROVINCES_BY_COUNTRY['ZW'];
+    provs.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p; opt.textContent = p;
+        provSelect.appendChild(opt);
+    });
+
+    const PLACEHOLDERS = {
+        'ZM': { name: 'e.g. John Banda', id: 'e.g. 123456/78/1', phone: 'e.g. 0966 123 456', req: 'e.g. 50000', minReq: 1000 },
+        'CD': { name: 'e.g. Jean Kalonji', id: 'e.g. 12345678901', phone: 'e.g. 081 234 5678', req: 'e.g. 15000000', minReq: 100000 },
+        'LS': { name: 'e.g. Thabo Molapo', id: 'e.g. 12345678', phone: 'e.g. 5812 3456', req: 'e.g. 80000', minReq: 1000 },
+        'SN': { name: 'e.g. Modou Diop', id: 'e.g. 1 234 1990 12345', phone: 'e.g. 77 123 45 67', req: 'e.g. 3500000', minReq: 50000 },
+        'ZW': { name: 'e.g. Chipo Moyo', id: 'e.g. 63-123456Z78', phone: 'e.g. 0771 234 567', req: 'e.g. 5000', minReq: 100 }
+    };
+    const pConf = PLACEHOLDERS[country] || PLACEHOLDERS['ZW'];
+    document.getElementById('fullName').placeholder = pConf.name;
+    document.getElementById('nationalId').placeholder = pConf.id;
+    document.getElementById('phone').placeholder = pConf.phone;
+    document.getElementById('requestedAmount').placeholder = pConf.req;
+    document.getElementById('requestedAmount').min = pConf.minReq;
+
+    function showError(msg) {
+        const el = document.getElementById('errorBanner');
+        document.getElementById('errorText').textContent = msg;
+        el.classList.add('show');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearError() { document.getElementById('errorBanner').classList.remove('show'); }
+
+    function val(id) { return document.getElementById(id).value.trim(); }
+    function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+    function submitApplication() {
+        clearError();
+
+        // Validate required fields
+        const required = [
+            { id: 'fullName',        label: 'Full Name' },
+            { id: 'nationalId',      label: 'National ID / Passport Number' },
+            { id: 'dob',             label: 'Date of Birth' },
+            { id: 'phone',           label: 'Phone Number' },
+            { id: 'province',        label: 'Province / City' },
+            { id: 'address',         label: 'Residential Address' },
+            { id: 'empStatus',       label: 'Employment / Business Status' },
+            { id: 'monthlyIncome',   label: 'Monthly Income' },
+            { id: 'accountNumber',   label: 'Bank / Wallet Account Number' },
+            { id: 'grantPurpose',    label: 'Purpose of Grant' },
+            { id: 'sector',          label: 'Business / Project Sector' },
+            { id: 'requestedAmount', label: 'Requested Allowance Amount' },
+            { id: 'description',     label: 'Project / Business Description' },
+        ];
+
+        for (const f of required) {
+            if (!val(f.id)) {
+                showError(`Please fill in: ${f.label}`);
+                document.getElementById(f.id).focus();
+                return;
+            }
+        }
+
+        const minAllowed = pConf.minReq;
+        if (num('requestedAmount') < minAllowed) {
+            showError(`Requested amount must be at least ${currency} ${minAllowed.toLocaleString()}.`);
+            return;
+        }
+
+        // Save all data to sessionStorage
+        const data = {
+            country,
+            currency,
+            bank,
+            bankFull,
+            fullName:        val('fullName'),
+            nationalId:      val('nationalId'),
+            dob:             val('dob'),
+            phone:           val('phone'),
+            email:           val('email'),
+            province:        val('province'),
+            address:         val('address'),
+            empStatus:       val('empStatus'),
+            monthlyIncome:   num('monthlyIncome'),
+            existingLoans:   num('existingLoans'),
+            accountNumber:   val('accountNumber'),
+            grantPurpose:    val('grantPurpose'),
+            sector:          val('sector'),
+            businessName:    val('businessName'),
+            yearsOperation:  parseInt(document.getElementById('yearsOperation').value) || 0,
+            numEmployees:    parseInt(document.getElementById('numEmployees').value) || 0,
+            requestedAmount: num('requestedAmount'),
+            description:     val('description'),
+        };
+
+        sessionStorage.setItem('allowanceApplication', JSON.stringify(data));
+        const search = window.location.search ? window.location.search : `?country=${country}&cur=${currency}`;
+        window.location.href = (window.location.protocol === 'file:' ? 'evaluate.html' : '/allowance/evaluate.html') + search;
+    }
+</script>
+</body>
+</html>

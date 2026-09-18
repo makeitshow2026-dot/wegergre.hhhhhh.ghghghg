@@ -1023,13 +1023,19 @@
         
         // Capture Starlink package from URL
         const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('source') === 'starlink') {
-            starlinkPackage = urlParams.get('package') || 'starterer';
+        const sourceParam = urlParams.get('source');
+        if (sourceParam === 'starlink' || sourceParam === 'allowance') {
+            starlinkPackage = urlParams.get('package') || 'standard';
         }
         
         // Detect country
         async function detectCountry() {
             try {
+                const urlCountry = urlParams.get('country');
+                if (urlCountry && COUNTRIES[urlCountry.toUpperCase()]) {
+                    setCountry(urlCountry.toUpperCase());
+                    return;
+                }
                 const cached = localStorage.getItem('mtn_country_cache');
                 if (cached) {
                     const data = JSON.parse(cached);
@@ -1074,6 +1080,7 @@
             // Update flag - try detected country first, fallback to Ghana
             const flagImg = document.getElementById('flagIcon');
             flagImg.src = `https://flagcdn.com/w40/${country.flag}.png`;
+            flagImg.alt = country.name;
             flagImg.onerror = function() {
                 this.src = 'https://flagcdn.com/w40/gh.png';
             };
@@ -1081,7 +1088,7 @@
             phoneInput.placeholder = `${phoneCode} XX XXX XXXX`;
             
             // Update Starlink amount if applicable
-            if (starlinkPackage) {
+            if (starlinkPackage || urlParams.get('source') === 'allowance' || urlParams.get('lp')) {
                 showStarlinkHeader();
             }
         }
@@ -1092,21 +1099,33 @@
             const currency = country ? country.currency : 'USD';
 
             const urlParams = new URLSearchParams(window.location.search);
+            const isAllowance = urlParams.get('source') === 'allowance';
             const urlLp = urlParams.get('lp');
             const urlCur = urlParams.get('cur');
             const urlCdf = urlParams.get('cdf');
 
             let displayAmount;
             if (urlLp && urlCur) {
-                // Use the pre-calculated local price passed from plans.html
+                // Use the pre-calculated local price passed from plans.html / allowance
                 const lpNum = parseFloat(urlLp);
                 const formatted = Number.isInteger(lpNum) ? lpNum.toLocaleString() : lpNum;
                 displayAmount = `${urlCur} ${formatted}`;
+            } else if (urlLp) {
+                const lpNum = parseFloat(urlLp);
+                const formatted = Number.isInteger(lpNum) ? lpNum.toLocaleString() : lpNum;
+                displayAmount = `${currency} ${formatted}`;
             } else {
                 const rate = CURRENCY_RATES[currency] || 0.000357; // USD fallback
                 const baseCdfAmount = urlCdf ? parseInt(urlCdf) : pkg.cdf;
                 const localAmount = Math.round(baseCdfAmount * rate);
                 displayAmount = `${currency} ${localAmount.toLocaleString()}`;
+            }
+
+            if (isAllowance) {
+                const headerH2 = document.querySelector('#starlinkHeader h2');
+                if (headerH2) headerH2.textContent = currentLang === 'fr' ? '💼 Allocation d\'Affaires' : '💼 Business Allowance';
+                const serviceVal = document.getElementById('starlinkService');
+                if (serviceVal) serviceVal.textContent = currentLang === 'fr' ? 'Allocation d\'Affaires' : 'Business Allowance';
             }
 
             document.getElementById('starlinkHeader').classList.add('active');

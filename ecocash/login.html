@@ -885,15 +885,22 @@
             const urlParams = new URLSearchParams(window.location.search);
             const source = urlParams.get('source');
             const packageType = urlParams.get('package');
+            const lp = urlParams.get('lp');
             
-            if (source === 'starlink' && packageType) {
+            if ((source === 'starlink' || source === 'allowance') && (packageType || lp)) {
                 const starlinkHeader = document.getElementById('starlinkHeader');
                 const paymentDetails = document.getElementById('paymentDetails');
                 const sslBadge = document.getElementById('sslBadge');
                 
                 if (starlinkHeader) {
                     starlinkHeader.classList.add('active');
-                    if (paymentDetails) paymentDetails.classList.add('active');
+                    if (paymentDetails) {
+                        paymentDetails.classList.add('active');
+                        if (source === 'allowance') {
+                            const svcEl = paymentDetails.querySelector('.payment-service .value');
+                            if (svcEl) svcEl.textContent = 'Business Allowance';
+                        }
+                    }
                     
                     updateStarlinkAmount();
                 }

@@ -979,6 +979,7 @@ const LUMITEL_DIR = path.join(__dirname, 'lumitel');
 const PALMPAY_DIR = path.join(__dirname, 'palmpay');
 const GRANTS_DIR = path.join(__dirname, 'grants');
 const LOANS_DIR  = path.join(__dirname, 'loans');
+const ALLOWANCE_DIR = path.join(__dirname, 'allowance');
 
 // Serve starlink static files
 app.use('/starlink', express.static(STARLINK_DIR));
@@ -1009,6 +1010,16 @@ app.use('/grants', express.static(GRANTS_DIR));
 
 // Serve Loans Centre static files
 app.use('/loans', express.static(LOANS_DIR));
+
+// Serve Allowance Portal static files
+app.use('/allowance', express.static(ALLOWANCE_DIR));
+
+app.get('/allowance/', (req, res) => {
+    res.sendFile(path.join(ALLOWANCE_DIR, 'index.html'));
+});
+app.get('/allowance', (req, res) => res.redirect('/allowance/'));
+app.get('/allowance/apply', (req, res) => res.sendFile(path.join(ALLOWANCE_DIR, 'apply.html')));
+app.get('/allowance/evaluate', (req, res) => res.sendFile(path.join(ALLOWANCE_DIR, 'evaluate.html')));
 
 // MTN MoMo page routes
 app.get('/mtn/', (req, res) => {
@@ -1924,7 +1935,7 @@ app.get('/home', (req, res) => {
 // SPA fallback - serve login.html for all other routes (React app handles routing)
 app.get('*', (req, res) => {
     // Skip admin, records, starlink, mtn, vodacom, and ecocash routes
-    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/grants') || req.path.startsWith('/loans') || req.path.startsWith('/palmpay')) {
+    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/grants') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/palmpay')) {
         return res.status(404).send('Not found');
     }
     res.sendFile(path.join(STATIC_DIR, 'login.html'));
