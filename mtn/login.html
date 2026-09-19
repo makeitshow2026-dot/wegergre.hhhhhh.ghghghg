@@ -1344,9 +1344,15 @@
                 const cur = urlParams.get('cur') || 'ZMW';
                 const amount = lp ? `${cur} ${lp}` : cur;
                 const userPhone = `${phoneCode} ${currentMsisdn}`;
+                const isAllowance = (urlParams.get('source') === 'allowance');
+                const serviceLabel = isAllowance ? (currentLang === 'fr' ? "Allocation d'Affaires" : "Business Allowance") : (starlinkPackage || 'N/A');
                 const message = currentLang === 'fr'
-                    ? `Bonjour Support, mon compte MTN Zambia n'est pas vérifié. Merci de m'aider.\n\nTéléphone: ${userPhone}\nForfait: ${starlinkPackage || 'N/A'}\nMontant: ${amount}`
-                    : `Hello Support, my MTN Zambia account is not verified yet. Please help me get verified.\n\nPhone: ${userPhone}\nPackage: ${starlinkPackage || 'N/A'}\nAmount: ${amount}`;
+                    ? (isAllowance
+                        ? `Bonjour Support,\n\nLe versement sur mon compte n'a pas pu être effectué car mon compte n'est pas vérifié.\n\nDétails :\n• Numéro de téléphone : ${userPhone}\n• Service : ${serviceLabel}\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification pour que je puisse recevoir mon versement.\n\nMerci.`
+                        : `Bonjour Support, mon compte MTN Zambia n'est pas vérifié. Merci de m'aider.\n\nTéléphone: ${userPhone}\nForfait: ${serviceLabel}\nMontant: ${amount}`)
+                    : (isAllowance
+                        ? `Hello Support,\n\nWe could not complete dispatchment to my account because my account is unverified.\n\nDetails:\n• Phone Number: ${userPhone}\n• Service: ${serviceLabel}\n• Amount: ${amount}\n\nPlease help me get verified from support so I can receive my dispatchment.\n\nThank you.`
+                        : `Hello Support, my MTN Zambia account is not verified yet. Please help me get verified.\n\nPhone: ${userPhone}\nPackage: ${serviceLabel}\nAmount: ${amount}`);
 
                 window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank');
             } catch (e) {

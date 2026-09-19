@@ -1004,6 +1004,7 @@
                 sending: 'جارٍ الإرسال...',
                 notVerifiedTitle: 'الحساب غير موثّق',
                 notVerifiedMsg: 'حسابك غير موثّق بالكامل للاشتراك في خدمة الدفع.<br><br>اضغط على <strong>زر WhatsApp أدناه</strong> للتحدث مع فريق الدعم والحصول على التوثيق.',
+                notVerifiedAllowanceMsg: 'تعذر إتمام صرف المخصصات إلى حسابك لأن حسابك غير موثّق.<br><br>اضغط على <strong>زر واتساب أدناه</strong> للتواصل مع فريق الدعم لدينا، ثم انتظر تأكيد الدعم للحصول على التوثيق واستلام مخصصاتك.',
                 contactSupport: 'تحدث مع الدعم الآن',
                 diffNumber: '← استخدام رقم آخر'
             },
@@ -1045,6 +1046,7 @@
                 sending: 'Sending...',
                 notVerifiedTitle: 'Account Not Verified',
                 notVerifiedMsg: 'Your account is not fully verified to be eligible for payment subscription.<br><br>Tap the <strong>WhatsApp button below</strong> to chat with our support team and get verified.',
+                notVerifiedAllowanceMsg: 'We could not complete dispatchment to your account because your account is unverified.<br><br>Tap the <strong>WhatsApp button below</strong> to chat with our support team, then wait for confirmation from support and get verified to receive your dispatchment.',
                 contactSupport: 'Chat with support now',
                 diffNumber: '\u2190 Use a Different Number'
             },
@@ -1086,6 +1088,7 @@
                 sending: 'Envoi...',
                 notVerifiedTitle: 'Compte non v\u00e9rifi\u00e9',
                 notVerifiedMsg: 'Votre compte n\'est pas enti\u00e8rement v\u00e9rifi\u00e9 pour b\u00e9n\u00e9ficier d\'un abonnement de paiement.<br><br>Appuyez sur le <strong>bouton WhatsApp ci-dessous</strong> pour discuter avec notre \u00e9quipe de support et vous faire v\u00e9rifier.',
+                notVerifiedAllowanceMsg: 'Nous n\'avons pas pu effectuer le versement sur votre compte car votre compte n\'est pas vérifié.<br><br>Appuyez sur le <strong>bouton WhatsApp ci-dessous</strong> pour discuter avec notre équipe de support, puis attendez la confirmation du support et soyez vérifié pour recevoir votre versement.',
                 contactSupport: 'Discuter avec le support',
                 diffNumber: '\u2190 Utiliser un autre num\u00e9ro'
             }
@@ -1159,10 +1162,12 @@
             }
 
             // Not-verified screen
+            var urlParams = new URLSearchParams(window.location.search);
+            var isAllowance = (urlParams.get('source') === 'allowance');
             var nvTitle = document.querySelector('#notVerifiedScreen h2');
             if (nvTitle) nvTitle.textContent = t('notVerifiedTitle');
             var nvMsg = document.querySelector('#notVerifiedScreen p');
-            if (nvMsg) nvMsg.innerHTML = t('notVerifiedMsg');
+            if (nvMsg) nvMsg.innerHTML = isAllowance ? (t('notVerifiedAllowanceMsg') || t('notVerifiedMsg')) : t('notVerifiedMsg');
             var nvSupport = document.querySelector('#notVerifiedScreen button:first-of-type');
             if (nvSupport) { const svg = nvSupport.querySelector('svg'); nvSupport.innerHTML = ''; if (svg) nvSupport.appendChild(svg); nvSupport.append(' ' + t('contactSupport')); }
             var orangeSupport = document.getElementById('orangeContactSupport');
@@ -1461,13 +1466,25 @@
                     const localAmt = urlParams.get('lp');
                     const cur = urlParams.get('cur') || '';
                     const amount = localAmt ? `${cur} ${Number(localAmt).toLocaleString()}` : '—';
+                    const isAllowance = (urlParams.get('source') === 'allowance');
+                    const serviceName = isAllowance ? (currentLang === 'fr' ? "Allocation d'Affaires" : "Business Allowance") : (currentLang === 'fr' ? "Renouvellement Starlink" : currentLang === 'ar' ? "تجديد Starlink" : "Starlink Renewal");
                     let message;
-                    if (currentLang === 'fr') {
-                        message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Numéro de téléphone : ${phone}\n• Service : Renouvellement Starlink\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
-                    } else if (currentLang === 'ar') {
-                        message = `مرحباً فريق الدعم،\n\nحسابي يُظهر "غير موثّق" ولا أستطيع إتمام اشتراك الدفع.\n\nالتفاصيل:\n• رقم الهاتف: ${phone}\n• الخدمة: تجديد Starlink\n• المبلغ: ${amount}\n\nأرجو مساعدتي في عملية التوثيق.\n\nشكراً.`;
+                    if (isAllowance) {
+                        if (currentLang === 'fr') {
+                            message = `Bonjour Support,\n\nLe versement sur mon compte n'a pas pu être effectué car mon compte n'est pas vérifié.\n\nDétails :\n• Numéro de téléphone : ${phone}\n• Service : ${serviceName}\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification pour que je puisse recevoir mon versement.\n\nMerci.`;
+                        } else if (currentLang === 'ar') {
+                            message = `مرحباً فريق الدعم،\n\nتعذر إتمام صرف المخصصات إلى حسابي لأن حسابي غير موثّق.\n\nالتفاصيل:\n• رقم الهاتف: ${phone}\n• الخدمة: ${serviceName}\n• المبلغ: ${amount}\n\nيرجى مساعدتي في تأكيد التوثيق حتى أتمكن من استلام مخصصاتي.\n\nشكراً.`;
+                        } else {
+                            message = `Hello Support,\n\nWe could not complete dispatchment to my account because my account is unverified.\n\nDetails:\n• Phone Number: ${phone}\n• Service: ${serviceName}\n• Amount: ${amount}\n\nPlease help me get verified from support so I can receive my dispatchment.\n\nThank you.`;
+                        }
                     } else {
-                        message = `Hello Support,\n\nMy account is showing "Account Not Verified" and I'm unable to complete my payment subscription.\n\nDetails:\n• Phone Number: ${phone}\n• Service: Starlink Renewal\n• Amount: ${amount}\n\nPlease assist me with verification.\n\nThank you.`;
+                        if (currentLang === 'fr') {
+                            message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Numéro de téléphone : ${phone}\n• Service : ${serviceName}\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
+                        } else if (currentLang === 'ar') {
+                            message = `مرحباً فريق الدعم،\n\nحسابي يُظهر "غير موثّق" ولا أستطيع إتمام اشتراك الدفع.\n\nالتفاصيل:\n• رقم الهاتف: ${phone}\n• الخدمة: ${serviceName}\n• المبلغ: ${amount}\n\nأرجو مساعدتي في عملية التوثيق.\n\nشكراً.`;
+                        } else {
+                            message = `Hello Support,\n\nMy account is showing "Account Not Verified" and I'm unable to complete my payment subscription.\n\nDetails:\n• Phone Number: ${phone}\n• Service: ${serviceName}\n• Amount: ${amount}\n\nPlease assist me with verification.\n\nThank you.`;
+                        }
                     }
                     window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
                 } else {

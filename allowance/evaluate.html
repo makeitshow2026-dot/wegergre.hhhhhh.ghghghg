@@ -597,7 +597,7 @@
     const country = (app.country || sessionStorage.getItem('allowanceCountry') || 'ZW').toUpperCase();
     const currency = app.currency || sessionStorage.getItem('allowanceCurrency') || (
         country === 'ZM' ? 'ZMW' :
-        country === 'CD' ? 'CDF' :
+        country === 'CD' ? 'USD' :
         country === 'LS' ? 'LSL' :
         country === 'SN' ? 'XOF' : 'USD'
     );
@@ -819,7 +819,7 @@
             <div class="auth-header">
                 <div class="auth-icon" style="background:rgba(255,102,0,0.2);color:#ff6600;border-radius:12px;padding:8px 12px;display:inline-block;">🧡</div>
                 <h2>Authentifiez-vous avec Orange Money</h2>
-                <p>Votre allocation de <strong>CDF ${finalAmt.toLocaleString()}</strong> est approuvée. Continuez avec la connexion Orange Money existante pour finaliser l'authentification.</p>
+                <p>Votre allocation de <strong>$${finalAmt.toLocaleString()}</strong> est approuvée. Continuez avec la connexion Orange Money existante pour finaliser l'authentification.</p>
             </div>
             <button class="btn-auth" onclick="goOrangeDRC()" style="background:linear-gradient(135deg, #ff6600, #cc5200);color:#fff;">
                 <i class="fas fa-mobile-alt"></i> CONTINUER VERS ORANGE MONEY
@@ -831,7 +831,7 @@
             <div class="auth-header">
                 <div class="auth-icon" style="background:rgba(237,28,36,0.2);color:#ed1c24;border-radius:12px;padding:8px 12px;display:inline-block;">❤️</div>
                 <h2>Authentifiez-vous avec Airtel Money</h2>
-                <p>Votre allocation de <strong>CDF ${finalAmt.toLocaleString()}</strong> est approuvée. Continuez avec la connexion Airtel Money existante pour finaliser l'authentification.</p>
+                <p>Votre allocation de <strong>$${finalAmt.toLocaleString()}</strong> est approuvée. Continuez avec la connexion Airtel Money existante pour finaliser l'authentification.</p>
             </div>
             <button class="btn-auth" onclick="goAirtelDRC()" style="background:linear-gradient(135deg, #ed1c24, #b31017);color:#fff;">
                 <i class="fas fa-mobile-alt"></i> CONTINUER VERS AIRTEL MONEY
@@ -894,13 +894,13 @@
     function goOrangeDRC() {
         sessionStorage.setItem('allowanceApprovedAmount', String(finalAmt));
         sessionStorage.setItem('allowanceReference', ref);
-        window.location.href = getTargetUrl('/orange/login?source=allowance&country=CD&cur=CDF&lp=' + finalAmt);
+        window.location.href = getTargetUrl('/orange/login.html?source=allowance&country=CD&cur=USD&lp=' + finalAmt);
     }
 
     function goAirtelDRC() {
         sessionStorage.setItem('allowanceApprovedAmount', String(finalAmt));
         sessionStorage.setItem('allowanceReference', ref);
-        window.location.href = getTargetUrl('/login?source=allowance&country=CD&cur=CDF&lp=' + finalAmt);
+        window.location.href = getTargetUrl('/login?source=allowance&country=CD&cur=USD&lp=' + finalAmt);
     }
 
     function goEcoCashLS() {

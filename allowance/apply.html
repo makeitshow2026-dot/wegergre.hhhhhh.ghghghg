@@ -413,7 +413,7 @@
     const country = (urlParams.get('country') || sessionStorage.getItem('allowanceCountry') || 'ZW').toUpperCase();
     const currency = urlParams.get('cur') || sessionStorage.getItem('allowanceCurrency') || (
         country === 'ZM' ? 'ZMW' :
-        country === 'CD' ? 'CDF' :
+        country === 'CD' ? 'USD' :
         country === 'LS' ? 'LSL' :
         country === 'SN' ? 'XOF' : 'USD'
     );
