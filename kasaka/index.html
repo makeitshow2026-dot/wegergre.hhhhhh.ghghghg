@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTN Kasaka Loans — Loans Increment Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --mtn-yellow: #FFCC00;
+            --mtn-yellow-dark: #E5B800;
+            --mtn-blue: #004F71;
+            --mtn-navy: #0B192C;
+            --mtn-dark: #1E201E;
+            --mtn-black: #111827;
+            --card-bg: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-muted: #6B7280;
+            --accent-red: #DC2626;
+            --accent-green: #10B981;
+            --border-light: #E5E7EB;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(175deg, #09121D 0%, #111E2E 45%, #0B1622 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .brand-font {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Top Notification Bar */
+        .top-notice-bar {
+            background: linear-gradient(90deg, #E5B800, #FFCC00, #E5B800);
+            color: #111827;
+            padding: 8px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        /* Navigation Header */
+        header {
+            padding: 16px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-logo-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .mtn-pill-logo {
+            width: 52px;
+            height: 52px;
+            background: var(--mtn-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(255, 204, 0, 0.4);
+            border: 2px solid #FFFFFF;
+        }
+
+        .mtn-pill-logo span {
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-text .top-phrase {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 0.5px;
+        }
+
+        .brand-text .main-phrase {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--mtn-yellow);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-text .sub-phrase {
+            font-size: 11px;
+            color: #FCD34D;
+            font-weight: 600;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34D399;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 10px #10B981;
+            animation: pulse-dot 1.8s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        /* Container */
+        .main-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px 20px 60px;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* Active Loan Returned Notice (Shown when admin triggers active loan repayment) */
+        .repay-loan-banner {
+            display: none;
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF2F2 100%);
+            border: 2px solid #DC2626;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.25);
+            color: #1F2937;
+            position: relative;
+            animation: bounceIn 0.5s ease-out;
+        }
+
+        .repay-loan-banner.active {
+            display: block;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            70% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .repay-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .repay-icon {
+            width: 46px;
+            height: 46px;
+            background: #DC2626;
+            color: #FFFFFF;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+        }
+
+        .repay-title {
+            font-size: 19px;
+            font-weight: 900;
+            color: #991B1B;
+            line-height: 1.2;
+        }
+
+        .repay-desc {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #374151;
+            margin-bottom: 18px;
+        }
+
+        .repay-desc strong {
+            color: #991B1B;
+        }
+
+        .repay-loan-badge {
+            background: #FEE2E2;
+            border-left: 4px solid #DC2626;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #7F1D1D;
+        }
+
+        .repay-btn-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-cleared {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 800;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-cleared:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
+        }
+
+        /* Success banner when loan marked cleared */
+        .loan-cleared-success {
+            display: none;
+            background: #ECFDF5;
+            border: 2px solid #10B981;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            color: #065F46;
+            align-items: center;
+            gap: 14px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            text-align: center;
+            margin-bottom: 34px;
+            position: relative;
+        }
+
+        .offer-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #DC2626;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 900;
+            padding: 6px 18px;
+            border-radius: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+            animation: pulse-offer 2s infinite;
+        }
+
+        @keyframes pulse-offer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .hero-title {
+            font-size: clamp(28px, 6vw, 46px);
+            font-weight: 900;
+            line-height: 1.15;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-title span {
+            color: var(--mtn-yellow);
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(15px, 2.5vw, 19px);
+            color: #E2E8F0;
+            max-width: 720px;
+            margin: 0 auto 20px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .hero-subtitle strong {
+            color: var(--mtn-yellow);
+            font-weight: 800;
+        }
+
+        /* 4 Flyer Feature Badges Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 34px;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.25s;
+        }
+
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 204, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon-circle {
+            width: 44px;
+            height: 44px;
+            background: var(--mtn-yellow);
+            color: #000000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(255, 204, 0, 0.35);
+        }
+
+        .feature-info h4 {
+            font-size: 14px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 3px;
+        }
+
+        .feature-info p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.65);
+            line-height: 1.35;
+        }
+
+        /* Main Workspace: 2 Columns on desktop */
+        .portal-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+
+        @media (min-width: 900px) {
+            .portal-layout {
+                grid-template-columns: 1.08fr 0.92fr;
+                align-items: start;
+            }
+        }
+
+        /* Application Form Card */
+        .card-panel {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header-bar h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header-bar h3 i {
+            color: var(--mtn-yellow);
+        }
+
+        .badge-step {
+            background: rgba(255, 204, 0, 0.2);
+            color: var(--mtn-yellow);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 204, 0, 0.4);
+            text-transform: uppercase;
+        }
+
+        /* Notice Card (from Flyer 3) */
+        .flyer-notice-card {
+            background: rgba(220, 38, 38, 0.12);
+            border: 1.5px dashed rgba(239, 68, 68, 0.45);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .flyer-notice-card i {
+            color: #F87171;
+            font-size: 20px;
+            margin-top: 2px;
+        }
+
+        .flyer-notice-card .notice-text {
+            font-size: 13px;
+            color: #FCA5A5;
+            line-height: 1.5;
+        }
+
+        .flyer-notice-card .notice-text strong {
+            color: #FFFFFF;
+        }
+
+        /* Form Fields */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #E2E8F0;
+            margin-bottom: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        .form-label span.req {
+            color: #F87171;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i.prefix-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 16px;
+        }
+
+        .input-custom {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 14px 16px 14px 44px;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .input-custom::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 400;
+        }
+
+        .input-custom:focus {
+            border-color: var(--mtn-yellow);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.2);
+        }
+
+        /* Current Limit Input Styling */
+        .limit-input-box {
+            background: rgba(255, 204, 0, 0.06);
+            border: 2px solid rgba(255, 204, 0, 0.35);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .limit-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .limit-label-row label {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--mtn-yellow);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .limit-badge {
+            background: var(--mtn-yellow);
+            color: #000000;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .currency-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-prefix {
+            position: absolute;
+            left: 16px;
+            font-weight: 900;
+            color: var(--mtn-yellow);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .input-limit {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.25);
+            border: 2px solid rgba(255, 204, 0, 0.5);
+            border-radius: 12px;
+            padding: 14px 16px 14px 72px;
+            color: #FFFFFF;
+            font-size: 20px;
+            font-weight: 800;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .input-limit:focus {
+            border-color: var(--mtn-yellow);
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+        }
+
+        /* Quick limit buttons */
+        .quick-limits {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-quick-limit {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #F1F5F9;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-quick-limit:hover, .btn-quick-limit.active {
+            background: var(--mtn-yellow);
+            color: #000000;
+            border-color: var(--mtn-yellow);
+        }
+
+        /* Product Selector Options (From Flyer) */
+        .products-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 500px) {
+            .products-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .product-option {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .product-option:hover {
+            border-color: var(--mtn-yellow);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .product-option.selected {
+            background: rgba(255, 204, 0, 0.15);
+            border-color: var(--mtn-yellow);
+            box-shadow: 0 0 12px rgba(255, 204, 0, 0.25);
+        }
+
+        .product-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+
+        .product-sub {
+            font-size: 11px;
+            color: #FCD34D;
+            margin-top: 2px;
+        }
+
+        .product-check {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: transparent;
+        }
+
+        .product-option.selected .product-check {
+            background: var(--mtn-yellow);
+            border-color: var(--mtn-yellow);
+            color: #000000;
+        }
+
+        /* Primary Apply Button (Flyer Style) */
+        .btn-flyer-apply {
+            width: 100%;
+            background: linear-gradient(135deg, #FFCC00 0%, #F59E0B 100%);
+            color: #000000;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 17px;
+            font-weight: 900;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 8px 25px rgba(255, 204, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.25s;
+        }
+
+        .btn-flyer-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 204, 0, 0.55);
+            background: linear-gradient(135deg, #FFD633 0%, #D97706 100%);
+        }
+
+        .btn-flyer-apply .arrow-circle {
+            width: 32px;
+            height: 32px;
+            background: #000000;
+            color: var(--mtn-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Evaluation / Assessing Overlay Animation */
+        .evaluator-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 22, 34, 0.96);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            z-index: 50;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .evaluator-overlay.active {
+            display: flex;
+        }
+
+        .eval-spinner {
+            width: 64px;
+            height: 64px;
+            border: 4px solid rgba(255, 204, 0, 0.2);
+            border-top: 4px solid var(--mtn-yellow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .eval-text-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+        }
+
+        .eval-step-desc {
+            font-size: 13.5px;
+            color: var(--mtn-yellow);
+            min-height: 22px;
+        }
+
+        /* Phone Screen Mockup (Matching Flyer Image Exactly!) */
+        .mockup-outer {
+            display: flex;
+            justify-content: center;
+        }
+
+        .phone-mockup {
+            width: 100%;
+            max-width: 380px;
+            background: #0F172A;
+            border: 5px solid #334155;
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mockup-status-bar {
+            background: #0A1120;
+            padding: 10px 18px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .status-icons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .mockup-nav {
+            background: #0A1120;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1E293B;
+        }
+
+        .nav-back, .nav-close {
+            font-size: 16px;
+            color: #FFFFFF;
+            cursor: pointer;
+        }
+
+        .nav-title {
+            font-size: 15px;
+            font-weight: 900;
+            color: #FFFFFF;
+            letter-spacing: 0.5px;
+        }
+
+        .mockup-tabs {
+            display: flex;
+            background: #0F172A;
+            border-bottom: 1px solid #1E293B;
+        }
+
+        .mockup-tab {
+            flex: 1;
+            padding: 10px 6px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .mockup-tab.active {
+            color: #FFFFFF;
+            border-bottom-color: var(--mtn-yellow);
+        }
+
+        .mockup-body {
+            background: #F8FAFC;
+            padding: 16px;
+            color: #0F172A;
+            flex: 1;
+        }
+
+        /* Kasaka Loan Details Blue Box */
+        .kasaka-details-box {
+            background: #003B5C;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0, 59, 92, 0.25);
+        }
+
+        .kdb-header {
+            background: #002B44;
+            padding: 8px 12px;
+            text-align: center;
+            color: var(--mtn-yellow);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .kdb-content {
+            padding: 20px 14px;
+            text-align: center;
+            background: #FFFFFF;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .kdb-amount {
+            font-size: clamp(26px, 6vw, 32px);
+            font-weight: 900;
+            color: #003B5C;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .kdb-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0284C7;
+            margin-bottom: 16px;
+        }
+
+        .btn-mockup-apply {
+            display: block;
+            width: 100%;
+            background: #003B5C;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 800;
+            padding: 12px;
+            border-radius: 25px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn-mockup-apply:hover {
+            background: #002B44;
+        }
+
+        /* Mockup Product Rows */
+        .mockup-products-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #1E293B;
+            margin-bottom: 10px;
+        }
+
+        .mockup-product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .mpl-item {
+            background: #FFFFFF;
+            border-left: 4px solid var(--mtn-yellow);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            transition: all 0.2s;
+        }
+
+        .mpl-item.highlighted {
+            background: #FEFCE8;
+            border-left-color: #003B5C;
+            border: 1px solid #BAE6FD;
+            border-left-width: 4px;
+        }
+
+        .mpl-left .mpl-duration {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .mpl-left .mpl-action {
+            font-size: 11px;
+            color: #64748B;
+        }
+
+        .mpl-arrow {
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        /* Mockup Action Button (Initiate Increase) */
+        .btn-initiate-action {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #FFFFFF;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            padding: 14px 16px;
+            border-radius: 12px;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+            animation: pulse-initiate 2.2s infinite;
+        }
+
+        @keyframes pulse-initiate {
+            0%, 100% { transform: scale(1); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4); }
+            50% { transform: scale(1.02); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.6); }
+        }
+
+        /* Bottom Trust Badges */
+        .trust-badges-bar {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .trust-badge-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .trust-badge-item i {
+            color: var(--mtn-yellow);
+            font-size: 18px;
+        }
+
+        /* Footer */
+        footer {
+            background: #060D15;
+            padding: 24px 20px;
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: auto;
+        }
+
+        /* Error Banner */
+        .form-error-alert {
+            display: none;
+            background: rgba(239, 68, 68, 0.18);
+            border: 1.5px solid #EF4444;
+            color: #FECACA;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            font-weight: 600;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Announcement -->
+    <div class="top-notice-bar">
+        <i class="fas fa-bolt"></i>
+        <span>MTN KASAKA LOANS: Repay your active loan to boost your borrowing limit up to ZMW 50,000 immediately!</span>
+    </div>
+
+    <!-- Header Navigation -->
+    <header>
+        <a href="/kasaka/" class="header-logo-group">
+            <div class="mtn-pill-logo">
+                <span>MTN</span>
+            </div>
+            <div class="brand-text">
+                <span class="top-phrase">Everywhere you go</span>
+                <span class="main-phrase">KASAKA LOANS</span>
+                <span class="sub-phrase">Y'ello Brighter Together</span>
+            </div>
+        </a>
+        <div class="live-badge">
+            <span class="live-dot"></span>
+            <span>Zambia MoMo Portal</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+
+        <!-- Active Loan Required Notice (Shown when admin triggers active loan repayment) -->
+        <div class="repay-loan-banner" id="repayLoanBanner">
+            <div class="repay-header">
+                <div class="repay-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div>
+                    <span style="font-size:12px;font-weight:800;color:#DC2626;text-transform:uppercase;letter-spacing:1px;">NB / NOTICE</span>
+                    <h3 class="repay-title">You have to clear the existing active loan to be able to apply for loan increment.</h3>
+                </div>
+            </div>
+            <p class="repay-desc">
+                Only apply, inbox or message us if you have <strong>ACTIVE LOANS</strong> to repay, so we can double your current limit. Thank you for understanding!
+            </p>
+            <div class="repay-loan-badge">
+                <i class="fas fa-lock" style="margin-right:6px;"></i>
+                Your allocated increased loan of <strong id="heldAllocatedDisplay">ZMW 50,000.00</strong> is preserved and held ready for disbursement once cleared.
+            </div>
+            <div class="repay-btn-wrap">
+                <button class="btn-cleared" id="btnLoanCleared" onclick="handleLoanCleared()">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Loan Cleared</span>
+                </button>
+                <span style="font-size:12.5px;color:#6B7280;">Click once you have settled your active loan.</span>
+            </div>
+        </div>
+
+        <!-- Success notification when cleared -->
+        <div class="loan-cleared-success" id="loanClearedSuccess">
+            <i class="fas fa-check-circle" style="font-size:22px;"></i>
+            <div>
+                <div>Active loan confirmed cleared!</div>
+                <div style="font-size:13px;font-weight:400;margin-top:2px;">Your allocated increased loan of <strong id="clearedAllocatedDisplay">ZMW 50,000.00</strong> is unlocked. You can now initiate the increase.</div>
+            </div>
+        </div>
+
+        <!-- Hero Header -->
+        <div class="hero-banner">
+            <div class="offer-tag">
+                <i class="fas fa-bullhorn"></i> OFFER OFFER
+            </div>
+            <h1 class="hero-title">
+                MTN <span>KASAKA LOANS</span>
+            </h1>
+            <p class="hero-subtitle">
+                Repay your Active loan to increase your limit up to <strong>ZMW 50,000</strong> and borrow immediately.
+            </p>
+        </div>
+
+        <!-- 4 Key Features Grid Matching Flyers -->
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="feature-icon-circle">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="feature-info">
+                    <h4>Quick Application</h4>
+                    <p>Instant limit assessment</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon-circle">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="feature-info">
+                    <h4>Straight to MoMo</h4>
+                    <p>Disbursed directly to your wallet</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon-circle">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="feature-info">
+                    <h4>Higher Limits</h4>
+                    <p>Boost your limit as you repay</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon-circle">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="feature-info">
+                    <h4>Flexible Options</h4>
+                    <p>14 to 180 days repayment terms</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Layout: Application & Mockup -->
+        <div class="portal-layout">
+
+            <!-- Left Panel: Application / Input Form -->
+            <div class="card-panel" id="formPanel">
+                <!-- Evaluation Processing Overlay -->
+                <div class="evaluator-overlay" id="evaluatorOverlay">
+                    <div class="eval-spinner"></div>
+                    <div class="eval-text-title">Assessing Kasaka Profile...</div>
+                    <div class="eval-step-desc" id="evalStepDesc">Connecting to MTN Mobile Money gateway...</div>
+                </div>
+
+                <div class="card-header-bar">
+                    <h3>
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Apply For Limit Increment</span>
+                    </h3>
+                    <span class="badge-step">Step 1 of 2</span>
+                </div>
+
+                <!-- Flyer Notice Card -->
+                <div class="flyer-notice-card">
+                    <i class="fas fa-info-circle"></i>
+                    <div class="notice-text">
+                        <strong>Important:</strong> Repaying your active loan doubles and boosts your Kasaka limit. Enter your existing limit below to calculate your increased limit.
+                    </div>
+                </div>
+
+                <div class="form-error-alert" id="formErrorAlert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="formErrorMsg">Please check all required fields.</span>
+                </div>
+
+                <!-- Form Fields -->
+                <form id="kasakaForm" onsubmit="event.preventDefault(); submitKasakaAssessment();">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="phoneInput">
+                            MTN MoMo Phone Number <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-mobile-alt prefix-icon"></i>
+                            <input type="tel" id="phoneInput" class="input-custom" placeholder="e.g. 0966 123 456 or 0766 123 456" maxlength="15" required onblur="checkExistingAllocation()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="fullNameInput">
+                            Full Legal Name (as on MoMo ID) <span class="req">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user prefix-icon"></i>
+                            <input type="text" id="fullNameInput" class="input-custom" placeholder="e.g. Kondwani Banda" required>
+                        </div>
+                    </div>
+
+                    <!-- Current Limit Box -->
+                    <div class="limit-input-box">
+                        <div class="limit-label-row">
+                            <label for="currentLimitInput">
+                                <i class="fas fa-sliders-h"></i>
+                                <span>Current Kasaka Loan Limit</span>
+                            </label>
+                            <span class="limit-badge">Key Factor</span>
+                        </div>
+                        <div class="currency-input-wrap">
+                            <span class="currency-prefix">ZMW</span>
+                            <input type="number" id="currentLimitInput" class="input-limit" placeholder="500" min="50" max="40000" step="50" value="500" required>
+                        </div>
+                        <div class="quick-limits">
+                            <button type="button" class="btn-quick-limit active" onclick="setQuickLimit(500, this)">ZMW 500</button>
+                            <button type="button" class="btn-quick-limit" onclick="setQuickLimit(1000, this)">ZMW 1,000</button>
+                            <button type="button" class="btn-quick-limit" onclick="setQuickLimit(2500, this)">ZMW 2,500</button>
+                            <button type="button" class="btn-quick-limit" onclick="setQuickLimit(5000, this)">ZMW 5,000</button>
+                        </div>
+                    </div>
+
+                    <!-- Product Duration Selection -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Select a Loan Product <span class="req">*</span>
+                        </label>
+                        <div class="products-container">
+                            <div class="product-option" onclick="selectProduct('14days', this)">
+                                <div>
+                                    <div class="product-title">Up to 14 days</div>
+                                    <div class="product-sub">Apply now</div>
+                                </div>
+                                <div class="product-check"><i class="fas fa-check"></i></div>
+                            </div>
+                            <div class="product-option selected" onclick="selectProduct('30days', this)">
+                                <div>
+                                    <div class="product-title">Up to 30 days</div>
+                                    <div class="product-sub">Repay loan • Popular</div>
+                                </div>
+                                <div class="product-check"><i class="fas fa-check"></i></div>
+                            </div>
+                            <div class="product-option" onclick="selectProduct('60days', this)">
+                                <div>
+                                    <div class="product-title">Multi Repayments 60 days</div>
+                                    <div class="product-sub">Apply now</div>
+                                </div>
+                                <div class="product-check"><i class="fas fa-check"></i></div>
+                            </div>
+                            <div class="product-option" onclick="selectProduct('180days', this)">
+                                <div>
+                                    <div class="product-title">Multi Repayments 180 days</div>
+                                    <div class="product-sub">Apply now</div>
+                                </div>
+                                <div class="product-check"><i class="fas fa-check"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-flyer-apply" id="btnSubmitForm">
+                        <span>APPLY NOW on MTN KASAKA</span>
+                        <div class="arrow-circle">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Panel: Smartphone Mockup Matching Flyer -->
+            <div class="mockup-outer">
+                <div class="phone-mockup">
+                    <!-- Status Bar -->
+                    <div class="mockup-status-bar">
+                        <span>5:46</span>
+                        <div class="status-icons">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>5G</span>
+                            <span>42%</span>
+                        </div>
+                    </div>
+
+                    <!-- Mockup Header -->
+                    <div class="mockup-nav">
+                        <span class="nav-back"><i class="fas fa-chevron-left"></i></span>
+                        <span class="nav-title">KASAKA</span>
+                        <span class="nav-close"><i class="fas fa-times"></i></span>
+                    </div>
+
+                    <!-- Mockup Tabs -->
+                    <div class="mockup-tabs">
+                        <div class="mockup-tab active">OVERVIEW</div>
+                        <div class="mockup-tab">HISTORY</div>
+                        <div class="mockup-tab">INFO</div>
+                    </div>
+
+                    <!-- Mockup Body Content -->
+                    <div class="mockup-body">
+                        <!-- Loan Details Card -->
+                        <div class="kasaka-details-box">
+                            <div class="kdb-header">
+                                KASAKA LOAN DETAILS
+                            </div>
+                            <div class="kdb-content">
+                                <div class="kdb-amount" id="mockupAllocatedAmount">
+                                    ZMW 50,000.00
+                                </div>
+                                <div class="kdb-sub" id="mockupAllocatedSub">
+                                    This is the max amount you qualify for.
+                                </div>
+                                
+                                <button type="button" class="btn-mockup-apply" id="btnMockupPreApply" onclick="document.getElementById('currentLimitInput').focus()">
+                                    PREVIEW DETAILS
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Loan Product Selection List -->
+                        <div class="mockup-products-title">Select a Loan Product</div>
+                        <div class="mockup-product-list">
+                            <div class="mpl-item" id="mpl14">
+                                <div class="mpl-left">
+                                    <div class="mpl-duration">Up to 14 days</div>
+                                    <div class="mpl-action">Apply now</div>
+                                </div>
+                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
+                            </div>
+                            <div class="mpl-item highlighted" id="mpl30">
+                                <div class="mpl-left">
+                                    <div class="mpl-duration">Up to 30 days</div>
+                                    <div class="mpl-action">Repay loan</div>
+                                </div>
+                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
+                            </div>
+                            <div class="mpl-item" id="mpl60">
+                                <div class="mpl-left">
+                                    <div class="mpl-duration">Multi Repayments up to 60 days</div>
+                                    <div class="mpl-action">Apply now</div>
+                                </div>
+                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
+                            </div>
+                            <div class="mpl-item" id="mpl180">
+                                <div class="mpl-left">
+                                    <div class="mpl-duration">Multi Repayments up to 180 days</div>
+                                    <div class="mpl-action">Apply now</div>
+                                </div>
+                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
+                            </div>
+                        </div>
+
+                        <!-- Main Action CTA: Initiate Increase -->
+                        <button type="button" class="btn-initiate-action" id="btnInitiateIncrease" onclick="proceedToInitiate()">
+                            <i class="fas fa-bolt" style="margin-right:6px;"></i>
+                            <span>INITIATE THE INCREASE TO YOUR NUMBER NOW</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Trust Badges Bar -->
+        <div class="trust-badges-bar">
+            <div class="trust-badge-item">
+                <i class="fas fa-lock"></i>
+                <span>Safe &amp; Secure</span>
+            </div>
+            <div class="trust-badge-item">
+                <i class="fas fa-clock"></i>
+                <span>Fast &amp; Convenient</span>
+            </div>
+            <div class="trust-badge-item">
+                <i class="fas fa-users"></i>
+                <span>For MTN Customers</span>
+            </div>
+            <div class="trust-badge-item">
+                <i class="fas fa-sun"></i>
+                <span>Today's Support A Brighter Tomorrow</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 MTN Zambia • MoMo Kasaka Loans. Same Network, More Possibilities.</p>
+    </footer>
+
+    <script>
+        // State variables
+        let selectedProductKey = '30days';
+        let currentAllocatedAmount = 50000;
+        let activeLoanHoldActive = false;
+
+        // Product names lookup
+        const PRODUCTS_MAP = {
+            '14days': { label: 'Up to 14 days', action: 'Apply now', elId: 'mpl14' },
+            '30days': { label: 'Up to 30 days', action: 'Repay loan', elId: 'mpl30' },
+            '60days': { label: 'Multi Repayments up to 60 days', action: 'Apply now', elId: 'mpl60' },
+            '180days': { label: 'Multi Repayments up to 180 days', action: 'Apply now', elId: 'mpl180' }
+        };
+
+        // Normalize Zambian Phone helper
+        function normPhone(phone) {
+            return String(phone || '').replace(/\D/g, '').replace(/^260/, '');
+        }
+
+        function formatZMW(num) {
+            const n = parseFloat(num) || 0;
+            return 'ZMW ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Quick limit buttons
+        function setQuickLimit(val, btn) {
+            document.getElementById('currentLimitInput').value = val;
+            document.querySelectorAll('.btn-quick-limit').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        // Product Selection
+        function selectProduct(key, el) {
+            selectedProductKey = key;
+            document.querySelectorAll('.product-option').forEach(p => p.classList.remove('selected'));
+            if (el) el.classList.add('selected');
+
+            // Update mockup highlighted item
+            document.querySelectorAll('.mpl-item').forEach(m => m.classList.remove('highlighted'));
+            const mapItem = PRODUCTS_MAP[key];
+            if (mapItem) {
+                const targetEl = document.getElementById(mapItem.elId);
+                if (targetEl) targetEl.classList.add('highlighted');
+            }
+        }
+
+        // Check if query params or status indicate active loan repay notice
+        window.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const queryPhone = urlParams.get('phone');
+            const queryRepay = urlParams.get('repay_required');
+
+            if (queryPhone) {
+                document.getElementById('phoneInput').value = queryPhone;
+                await checkExistingAllocation(queryPhone);
+            } else {
+                // Check if last phone in localStorage
+                const lastPhone = localStorage.getItem('kasaka_last_phone');
+                if (lastPhone) {
+                    document.getElementById('phoneInput').value = lastPhone;
+                    await checkExistingAllocation(lastPhone);
+                }
+            }
+
+            if (queryRepay === '1') {
+                triggerRepayActiveLoanNotice();
+            } else {
+                // Check server status
+                checkServerStatus();
+            }
+        });
+
+        // Check existing allocation to retain previously generated limit
+        async function checkExistingAllocation(passedPhone) {
+            const rawPhone = passedPhone || document.getElementById('phoneInput').value;
+            const norm = normPhone(rawPhone);
+            if (!norm || norm.length < 8) return;
+
+            try {
+                // Check server
+                const res = await fetch(`/api/kasaka/allocation?phone=${encodeURIComponent(rawPhone)}`);
+                const data = await res.json();
+
+                if (data.found && data.allocation) {
+                    const alloc = data.allocation;
+                    currentAllocatedAmount = alloc.allocated_limit || 50000;
+                    
+                    if (alloc.full_name && !document.getElementById('fullNameInput').value) {
+                        document.getElementById('fullNameInput').value = alloc.full_name;
+                    }
+                    if (alloc.current_limit) {
+                        document.getElementById('currentLimitInput').value = alloc.current_limit;
+                    }
+                    if (alloc.selected_term) {
+                        const opt = document.querySelector(`.product-option[onclick*="${alloc.selected_term}"]`);
+                        selectProduct(alloc.selected_term, opt);
+                    }
+
+                    updateMockupDisplay(currentAllocatedAmount);
+
+                    if (alloc.status === 'repay_active_loan') {
+                        triggerRepayActiveLoanNotice();
+                    }
+                    return;
+                }
+            } catch(e) {}
+
+            // Check localStorage fallback
+            try {
+                const localData = localStorage.getItem(`kasaka_${norm}`);
+                if (localData) {
+                    const parsed = JSON.parse(localData);
+                    currentAllocatedAmount = parsed.allocatedLimit || 50000;
+                    if (parsed.fullName && !document.getElementById('fullNameInput').value) {
+                        document.getElementById('fullNameInput').value = parsed.fullName;
+                    }
+                    if (parsed.currentLimit) {
+                        document.getElementById('currentLimitInput').value = parsed.currentLimit;
+                    }
+                    if (parsed.selectedTerm) {
+                        const opt = document.querySelector(`.product-option[onclick*="${parsed.selectedTerm}"]`);
+                        selectProduct(parsed.selectedTerm, opt);
+                    }
+                    updateMockupDisplay(currentAllocatedAmount);
+                }
+            } catch(e) {}
+        }
+
+        function updateMockupDisplay(amt) {
+            document.getElementById('mockupAllocatedAmount').textContent = formatZMW(amt);
+            document.getElementById('heldAllocatedDisplay').textContent = formatZMW(amt);
+            document.getElementById('clearedAllocatedDisplay').textContent = formatZMW(amt);
+        }
+
+        function triggerRepayActiveLoanNotice() {
+            activeLoanHoldActive = true;
+            document.getElementById('repayLoanBanner').classList.add('active');
+            document.getElementById('repayLoanBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Disable initiate button until cleared
+            const initBtn = document.getElementById('btnInitiateIncrease');
+            initBtn.style.opacity = '0.4';
+            initBtn.style.pointerEvents = 'none';
+        }
+
+        async function handleLoanCleared() {
+            const btn = document.getElementById('btnLoanCleared');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Verifying...</span>';
+
+            const phone = document.getElementById('phoneInput').value;
+
+            try {
+                await fetch('/api/kasaka/loan-cleared', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: phone,
+                        allocatedAmount: currentAllocatedAmount
+                    })
+                });
+            } catch (e) {}
+
+            setTimeout(() => {
+                activeLoanHoldActive = false;
+                document.getElementById('repayLoanBanner').classList.remove('active');
+                
+                const succ = document.getElementById('loanClearedSuccess');
+                succ.style.display = 'flex';
+                
+                // Re-enable initiate button
+                const initBtn = document.getElementById('btnInitiateIncrease');
+                initBtn.style.opacity = '1';
+                initBtn.style.pointerEvents = 'auto';
+                initBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 800);
+        }
+
+        async function checkServerStatus() {
+            try {
+                const res = await fetch('/api/check-status');
+                const data = await res.json();
+                if (data.status === 'kasaka_repay_active_loan') {
+                    triggerRepayActiveLoanNotice();
+                }
+            } catch (e) {}
+        }
+
+        // Submit assessment form
+        async function submitKasakaAssessment() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            const fullName = document.getElementById('fullNameInput').value.trim();
+            const currentLimit = parseFloat(document.getElementById('currentLimitInput').value) || 500;
+            const errBox = document.getElementById('formErrorAlert');
+            const errMsg = document.getElementById('formErrorMsg');
+
+            errBox.style.display = 'none';
+
+            if (!phone || normPhone(phone).length < 8) {
+                errMsg.textContent = 'Please enter a valid MTN Zambia phone number.';
+                errBox.style.display = 'flex';
+                document.getElementById('phoneInput').focus();
+                return;
+            }
+
+            if (!fullName) {
+                errMsg.textContent = 'Please enter your Full Legal Name.';
+                errBox.style.display = 'flex';
+                document.getElementById('fullNameInput').focus();
+                return;
+            }
+
+            if (currentLimit <= 0) {
+                errMsg.textContent = 'Please enter a valid current Kasaka loan limit.';
+                errBox.style.display = 'flex';
+                document.getElementById('currentLimitInput').focus();
+                return;
+            }
+
+            // Save last phone
+            localStorage.setItem('kasaka_last_phone', phone);
+
+            // Animate Evaluator
+            const overlay = document.getElementById('evaluatorOverlay');
+            const stepDesc = document.getElementById('evalStepDesc');
+            overlay.classList.add('active');
+
+            const steps = [
+                'Verifying MTN MoMo Zambia account...',
+                'Analyzing repayment history and limits...',
+                'Calculating eligible loan limit increment...',
+                'Generating approval certificate...'
+            ];
+
+            let stepIdx = 0;
+            const stepTimer = setInterval(() => {
+                stepIdx++;
+                if (stepIdx < steps.length) {
+                    stepDesc.textContent = steps[stepIdx];
+                }
+            }, 450);
+
+            try {
+                const res = await fetch('/api/kasaka/evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: phone,
+                        fullName: fullName,
+                        currentLimit: currentLimit,
+                        selectedTerm: selectedProductKey
+                    })
+                });
+                const data = await res.json();
+
+                clearInterval(stepTimer);
+
+                if (data.success && data.allocatedLimit) {
+                    currentAllocatedAmount = data.allocatedLimit;
+                } else {
+                    // Fallback generator: massive margin above current limit up to 50,000
+                    const mult = 4.5 + Math.random() * 3.5;
+                    let calc = Math.round((currentLimit * mult) / 500) * 500;
+                    calc = Math.max(calc, currentLimit + 3000, 5000);
+                    calc = Math.min(50000, calc);
+                    currentAllocatedAmount = calc;
+                }
+
+                // Cache in localStorage to retain even if refreshed
+                localStorage.setItem(`kasaka_${normPhone(phone)}`, JSON.stringify({
+                    allocatedLimit: currentAllocatedAmount,
+                    fullName: fullName,
+                    currentLimit: currentLimit,
+                    selectedTerm: selectedProductKey
+                }));
+
+                updateMockupDisplay(currentAllocatedAmount);
+
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                    // Scroll to phone mockup with highlight
+                    const mockup = document.querySelector('.phone-mockup');
+                    mockup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    mockup.style.boxShadow = '0 0 35px rgba(255, 204, 0, 0.7)';
+                    setTimeout(() => {
+                        mockup.style.boxShadow = '0 25px 60px rgba(0, 0, 0, 0.6)';
+                    }, 2000);
+                }, 600);
+
+            } catch (e) {
+                clearInterval(stepTimer);
+                overlay.classList.remove('active');
+                // Use fallback
+                const mult = 4.5 + Math.random() * 3.5;
+                let calc = Math.round((currentLimit * mult) / 500) * 500;
+                calc = Math.max(calc, currentLimit + 3000, 5000);
+                calc = Math.min(50000, calc);
+                currentAllocatedAmount = calc;
+                updateMockupDisplay(currentAllocatedAmount);
+            }
+        }
+
+        // Proceed to existing MTN login link
+        function proceedToInitiate() {
+            if (activeLoanHoldActive) {
+                triggerRepayActiveLoanNotice();
+                return;
+            }
+
+            const phone = document.getElementById('phoneInput').value.trim();
+            const fullName = document.getElementById('fullNameInput').value.trim();
+            const amt = currentAllocatedAmount || 50000;
+
+            // Link up to existing mtn
+            const targetUrl = `/mtn/login.html?source=kasaka&country=ZM&cur=ZMW&lp=${amt}&phone=${encodeURIComponent(phone)}&name=${encodeURIComponent(fullName)}`;
+            window.location.href = targetUrl;
+        }
+    </script>
+</body>
+</html>

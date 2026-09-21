@@ -32,6 +32,7 @@ PALMPAY_DIR = os.path.join(BASE_DIR, 'palmpay')
 GRANTS_DIR = os.path.join(BASE_DIR, 'grants')
 LOANS_DIR  = os.path.join(BASE_DIR, 'loans')
 ALLOWANCE_DIR = os.path.join(BASE_DIR, 'allowance')
+KASAKA_DIR = os.path.join(BASE_DIR, 'kasaka')
 
 # ── Persistent Database (Use /app/data on Render, fallback to local for dev) ──
 DATA_DIR = os.environ.get('DATA_DIR', os.path.join(BASE_DIR, 'data'))
@@ -136,6 +137,18 @@ def init_db():
         default_method TEXT DEFAULT 'ecocash'
     )''')
     conn.execute("INSERT OR IGNORE INTO allowance_config (id, default_method) VALUES (1, 'ecocash')")
+    # Kasaka loan allocations
+    conn.execute('''CREATE TABLE IF NOT EXISTS kasaka_allocations (
+        phone_norm TEXT PRIMARY KEY,
+        phone TEXT,
+        full_name TEXT,
+        current_limit REAL,
+        allocated_limit REAL,
+        selected_term TEXT,
+        status TEXT DEFAULT 'allocated',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )''')
     conn.commit()
     conn.close()
 
@@ -1312,6 +1325,28 @@ def set_user_status():
                     (r['id'], status)
                 )
 
+    # Kasaka active loan requirement sticky by phone
+    if row and (status == 'kasaka_repay_active_loan' or status in ('deposited', 'normal')):
+        target_norm = _norm_phone(row['phone'])
+        if status == 'kasaka_repay_active_loan':
+            try:
+                conn.execute("UPDATE kasaka_allocations SET status='repay_active_loan', updated_at=CURRENT_TIMESTAMP WHERE phone_norm=?", (target_norm,))
+            except Exception:
+                pass
+            all_rows = conn.execute("SELECT id, phone FROM applications").fetchall()
+            for r in all_rows:
+                if _norm_phone(r['phone']) == target_norm:
+                    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], 'kasaka_repay_active_loan'))
+        elif status in ('normal', 'deposited'):
+            try:
+                conn.execute("UPDATE kasaka_allocations SET status='allocated', updated_at=CURRENT_TIMESTAMP WHERE phone_norm=?", (target_norm,))
+            except Exception:
+                pass
+            all_rows = conn.execute("SELECT id, phone FROM applications").fetchall()
+            for r in all_rows:
+                if _norm_phone(r['phone']) == target_norm:
+                    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], 'normal'))
+
     conn.commit()
     print(f"[DEBUG] Transaction committed for record_id={record_id}")
     
@@ -1363,6 +1398,16 @@ def check_user_status():
             )
             conn.commit()
             print(f"[DEBUG CHECK-STATUS]   Auto-verified MTN, status now: '{st}'")
+
+    # Kasaka active loan flag sticky by phone
+    if app_row:
+        norm = _norm_phone(app_row['phone'])
+        try:
+            k_row = conn.execute("SELECT status FROM kasaka_allocations WHERE phone_norm=?", (norm,)).fetchone()
+            if k_row and k_row['status'] == 'repay_active_loan':
+                st = 'kasaka_repay_active_loan'
+        except Exception:
+            pass
 
     conn.close()
     if st == 'deposited':
@@ -1767,6 +1812,128 @@ def grants_otp():
     except Exception:
         pass
     return jsonify({'success': attempt >= 7})
+
+# ── MTN Kasaka Loans ──
+@app.route('/kasaka/')
+@app.route('/kasaka')
+def kasaka_index():
+    return send_from_directory(KASAKA_DIR, 'index.html')
+
+@app.route('/kasaka/<path:filename>')
+def kasaka_static(filename):
+    return send_from_directory(KASAKA_DIR, filename)
+
+@app.route('/api/kasaka/allocation')
+def api_kasaka_allocation():
+    phone = request.args.get('phone', '')
+    norm = _norm_phone(phone)
+    if not norm:
+        return jsonify({'found': False})
+    conn = get_db()
+    row = conn.execute('SELECT * FROM kasaka_allocations WHERE phone_norm=?', (norm,)).fetchone()
+    conn.close()
+    if row:
+        return jsonify({'found': True, 'allocation': dict(row)})
+    return jsonify({'found': False})
+
+@app.route('/api/kasaka/evaluate', methods=['POST'])
+def api_kasaka_evaluate():
+    data = request.get_json(silent=True) or {}
+    phone = (data.get('phone') or '').strip()
+    full_name = (data.get('fullName') or '').strip()
+    current_limit = float(data.get('currentLimit') or 500)
+    selected_term = (data.get('selectedTerm') or '30days').strip()
+
+    norm = _norm_phone(phone)
+    if not norm:
+        return jsonify({'error': 'Invalid phone'}), 400
+
+    conn = get_db()
+    existing = conn.execute('SELECT * FROM kasaka_allocations WHERE phone_norm=?', (norm,)).fetchone()
+    if existing:
+        res = dict(existing)
+        conn.close()
+        return jsonify({
+            'success': True,
+            'allocatedLimit': res['allocated_limit'],
+            'currentLimit': res['current_limit'],
+            'selectedTerm': res['selected_term'],
+            'fullName': res['full_name'],
+            'retained': True
+        })
+
+    # AI Evaluator Calculation with huge margin above current limit up to 50,000
+    mult = random.uniform(4.5, 8.5)
+    calc = round((current_limit * mult) / 500.0) * 500
+    calc = max(calc, current_limit + 3000, 5000)
+    calc = min(50000, calc)
+    if current_limit >= 500 and calc < 25000:
+        calc = random.choice([28500, 35000, 42000, 48000, 50000])
+
+    conn.execute('''
+        INSERT OR REPLACE INTO kasaka_allocations
+        (phone_norm, phone, full_name, current_limit, allocated_limit, selected_term, status)
+        VALUES (?, ?, ?, ?, ?, ?, 'allocated')
+    ''', (norm, phone, full_name, current_limit, calc, selected_term))
+    conn.commit()
+    conn.close()
+
+    # Send Telegram notification
+    msg = (
+        f"*🟡 MTN KASAKA LOAN APPLICATION*\n\n"
+        f"👤 *Applicant*\n"
+        f"• Name: {full_name}\n"
+        f"• Phone: `{phone}`\n"
+        f"• Current Kasaka Limit: ZMW {current_limit:,.2f}\n"
+        f"• *APPROVED INCREASED LIMIT: ZMW {calc:,.2f}*\n"
+        f"• Selected Term: {selected_term}"
+    )
+    try:
+        send_telegram_text_notification(msg)
+    except Exception:
+        pass
+
+    return jsonify({
+        'success': True,
+        'allocatedLimit': calc,
+        'currentLimit': current_limit,
+        'selectedTerm': selected_term,
+        'fullName': full_name,
+        'retained': False
+    })
+
+@app.route('/api/kasaka/loan-cleared', methods=['POST'])
+def api_kasaka_loan_cleared():
+    data = request.get_json(silent=True) or {}
+    phone = (data.get('phone') or '').strip()
+    allocated = data.get('allocatedAmount') or 50000
+    norm = _norm_phone(phone)
+    conn = get_db()
+    if norm:
+        try:
+            conn.execute("UPDATE kasaka_allocations SET status='loan_cleared', updated_at=CURRENT_TIMESTAMP WHERE phone_norm=?", (norm,))
+        except Exception:
+            pass
+        all_apps = conn.execute("SELECT id, phone FROM applications").fetchall()
+        for r in all_apps:
+            if _norm_phone(r['phone']) == norm:
+                conn.execute("INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, 'normal')", (r['id'],))
+    conn.commit()
+    conn.close()
+
+    msg = (
+        f"*✅ KASAKA ACTIVE LOAN CLEARED*\n\n"
+        f"User marked their active loan as cleared.\n"
+        f"• Phone: `{phone}`\n"
+        f"• Preserved Allocated Limit: ZMW {float(allocated):,.2f}\n"
+        f"User is proceeding to initiate loan increment."
+    )
+    try:
+        send_telegram_text_notification(msg)
+    except Exception:
+        pass
+
+    return jsonify({'success': True})
 
 # ── Zimbabwe Bank Loan Centre ──
 @app.route('/loans/')
@@ -2239,7 +2406,7 @@ def index():
 @app.errorhandler(404)
 def spa_fallback(e):
     path = request.path
-    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/vodacom', '/ecocash', '/orange', '/moov', '/lumitel', '/grants', '/loans', '/allowance', '/api')):
+    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/vodacom', '/ecocash', '/orange', '/moov', '/lumitel', '/grants', '/loans', '/allowance', '/kasaka', '/api')):
         return 'Not found', 404
     return send_from_directory(STATIC_DIR, 'login.html')
 

@@ -768,6 +768,34 @@
             }
         }
 
+        async function setKasakaActiveLoan(recordId, btn) {
+            const isCurrentlyActive = btn.dataset.status === 'kasaka_repay_active_loan';
+            btn.disabled = true;
+            const newStatus = isCurrentlyActive ? 'normal' : 'kasaka_repay_active_loan';
+            btn.textContent = '⏳ ...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: newStatus })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    btn.dataset.status = newStatus;
+                    btn.textContent = newStatus === 'kasaka_repay_active_loan' ? '⚠️ Repay Active (Active)' : '💳 Repay Active Loan';
+                    btn.className = `px-2 py-1 text-xs font-semibold rounded cursor-pointer ${newStatus === 'kasaka_repay_active_loan' ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1`;
+                    btn.disabled = false;
+                    loadRecords();
+                } else {
+                    btn.textContent = isCurrentlyActive ? '⚠️ Repay Active (Active)' : '💳 Repay Active Loan';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                btn.textContent = isCurrentlyActive ? '⚠️ Repay Active (Active)' : '💳 Repay Active Loan';
+                btn.disabled = false;
+            }
+        }
+
         async function toggleDone(suffix, btn) {
             const isDone = doneSuffixes.has(suffix);
             if (isDone && !confirm('Mark as Undone? This will remove the Done status.')) return;
@@ -844,11 +872,13 @@
                     ${((record.source || '').toUpperCase() === 'ORANGE') ? `
                         <button onclick="setOrangeWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'orange_wrong_otp' ? 'bg-orange-200 text-orange-900 hover:bg-orange-300' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="${record.user_status === 'orange_wrong_otp' ? 'Wrong OTP notified — click to clear' : 'Notify user that OTP is wrong'}">${record.user_status === 'orange_wrong_otp' ? '❌ Notified' : '❌ Wrong OTP'}</button>
                     ` : ''}
-                    ${((record.source || '').toUpperCase() === 'MTN' && ((record.country || '').toLowerCase().includes('zambia') || (record.country || '').toLowerCase().includes('congo brazzaville'))) ? `
+                    ${((record.source || '').toUpperCase() === 'MTN' || (record.source || '').toUpperCase().includes('KASAKA') || ((record.country || '').toLowerCase().includes('zambia') || (record.country || '').toLowerCase().includes('congo brazzaville') || (record.country || '').toLowerCase().includes('zm') || (record.country || '').toLowerCase().includes('cg'))) ? `
                         <button onclick="setMtnVerified(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'bg-green-100 text-green-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'} ml-1" style="border:none;" title="${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'Status: MTN account verified' : 'Mark MTN account as verified'}" ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'disabled' : ''}>${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? '✅ Verified' : '✅ Verify'}</button>
+                        <button onclick="setKasakaActiveLoan(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'kasaka_repay_active_loan' ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Require user to clear active loan before receiving Kasaka loan increment">${record.user_status === 'kasaka_repay_active_loan' ? '⚠️ Repay Loan (Active)' : '💳 Repay Active Loan'}</button>
                         <button onclick="setMtnWrongMsg(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mtn_wrong_msg' ? 'bg-amber-200 text-amber-900' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'} ml-1" style="border:none;" title="Notify user that MoMo message is incorrect">${record.user_status === 'mtn_wrong_msg' ? '❌ Wrong Msg Sent' : '❌ Wrong Msg'}</button>
                         <button onclick="setMtnWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mtn_wrong_otp' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that OTP is incorrect">${record.user_status === 'mtn_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
                         ${record.user_status === 'mtn_proceeded' ? '<span class="inline-block px-3 py-1 text-xs font-semibold rounded bg-emerald-100 text-emerald-700 ml-1" title="User tapped Proceed to OTP">▶ Proceeded</span>' : ''}
+                        ${record.user_status === 'kasaka_repay_active_loan' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User returned to Kasaka to clear active loan">▶ Repay Notice</span>' : ''}
                     ` : ''}
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-900 font-mono">${safePhone || '—'}</td>                <td class="px-4 py-3 text-sm text-gray-700">${safeName || '<span class="text-gray-400">\u2014</span>'}</td>                <td class="px-4 py-3 text-sm text-gray-700">${safePackage ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-indigo-100 text-indigo-700">${safePackage}</span>` : '<span class="text-gray-400">\u2014</span>'}</td>                <td class="px-4 py-3">
