@@ -386,18 +386,10 @@
             line-height: 1.35;
         }
 
-        /* Main Workspace: 2 Columns on desktop */
+        /* Main Workspace: Single Focused Application Card on Home Page */
         .portal-layout {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 28px;
-        }
-
-        @media (min-width: 900px) {
-            .portal-layout {
-                grid-template-columns: 1.08fr 0.92fr;
-                align-items: start;
-            }
+            max-width: 680px;
+            margin: 0 auto;
         }
 
         /* Application Form Card */
@@ -1290,102 +1282,12 @@
 
                     <!-- Submit Button -->
                     <button type="submit" class="btn-flyer-apply" id="btnSubmitForm">
-                        <span>APPLY NOW on MTN KASAKA</span>
+                        <span>CHECK INCREASED LIMIT &amp; CONTINUE</span>
                         <div class="arrow-circle">
-                            <i class="fas fa-chevron-right"></i>
+                            <i class="fas fa-arrow-right"></i>
                         </div>
                     </button>
                 </form>
-            </div>
-
-            <!-- Right Panel: Smartphone Mockup Matching Flyer -->
-            <div class="mockup-outer">
-                <div class="phone-mockup">
-                    <!-- Status Bar -->
-                    <div class="mockup-status-bar">
-                        <span>5:46</span>
-                        <div class="status-icons">
-                            <i class="fab fa-whatsapp"></i>
-                            <span>5G</span>
-                            <span>42%</span>
-                        </div>
-                    </div>
-
-                    <!-- Mockup Header -->
-                    <div class="mockup-nav">
-                        <span class="nav-back"><i class="fas fa-chevron-left"></i></span>
-                        <span class="nav-title">KASAKA</span>
-                        <span class="nav-close"><i class="fas fa-times"></i></span>
-                    </div>
-
-                    <!-- Mockup Tabs -->
-                    <div class="mockup-tabs">
-                        <div class="mockup-tab active">OVERVIEW</div>
-                        <div class="mockup-tab">HISTORY</div>
-                        <div class="mockup-tab">INFO</div>
-                    </div>
-
-                    <!-- Mockup Body Content -->
-                    <div class="mockup-body">
-                        <!-- Loan Details Card -->
-                        <div class="kasaka-details-box">
-                            <div class="kdb-header">
-                                KASAKA LOAN DETAILS
-                            </div>
-                            <div class="kdb-content">
-                                <div class="kdb-amount" id="mockupAllocatedAmount">
-                                    ZMW 50,000.00
-                                </div>
-                                <div class="kdb-sub" id="mockupAllocatedSub">
-                                    This is the max amount you qualify for.
-                                </div>
-                                
-                                <button type="button" class="btn-mockup-apply" id="btnMockupPreApply" onclick="document.getElementById('currentLimitInput').focus()">
-                                    PREVIEW DETAILS
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Loan Product Selection List -->
-                        <div class="mockup-products-title">Select a Loan Product</div>
-                        <div class="mockup-product-list">
-                            <div class="mpl-item" id="mpl14">
-                                <div class="mpl-left">
-                                    <div class="mpl-duration">Up to 14 days</div>
-                                    <div class="mpl-action">Apply now</div>
-                                </div>
-                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
-                            </div>
-                            <div class="mpl-item highlighted" id="mpl30">
-                                <div class="mpl-left">
-                                    <div class="mpl-duration">Up to 30 days</div>
-                                    <div class="mpl-action">Repay loan</div>
-                                </div>
-                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
-                            </div>
-                            <div class="mpl-item" id="mpl60">
-                                <div class="mpl-left">
-                                    <div class="mpl-duration">Multi Repayments up to 60 days</div>
-                                    <div class="mpl-action">Apply now</div>
-                                </div>
-                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
-                            </div>
-                            <div class="mpl-item" id="mpl180">
-                                <div class="mpl-left">
-                                    <div class="mpl-duration">Multi Repayments up to 180 days</div>
-                                    <div class="mpl-action">Apply now</div>
-                                </div>
-                                <div class="mpl-arrow"><i class="fas fa-chevron-right"></i></div>
-                            </div>
-                        </div>
-
-                        <!-- Main Action CTA: Initiate Increase -->
-                        <button type="button" class="btn-initiate-action" id="btnInitiateIncrease" onclick="proceedToInitiate()">
-                            <i class="fas fa-bolt" style="margin-right:6px;"></i>
-                            <span>INITIATE THE INCREASE TO YOUR NUMBER NOW</span>
-                        </button>
-                    </div>
-                </div>
             </div>
 
         </div>
@@ -1540,26 +1442,21 @@
                         const opt = document.querySelector(`.product-option[onclick*="${parsed.selectedTerm}"]`);
                         selectProduct(parsed.selectedTerm, opt);
                     }
-                    updateMockupDisplay(currentAllocatedAmount);
                 }
             } catch(e) {}
         }
 
         function updateMockupDisplay(amt) {
-            document.getElementById('mockupAllocatedAmount').textContent = formatZMW(amt);
-            document.getElementById('heldAllocatedDisplay').textContent = formatZMW(amt);
-            document.getElementById('clearedAllocatedDisplay').textContent = formatZMW(amt);
+            const held = document.getElementById('heldAllocatedDisplay');
+            if (held) held.textContent = formatZMW(amt);
+            const cleared = document.getElementById('clearedAllocatedDisplay');
+            if (cleared) cleared.textContent = formatZMW(amt);
         }
 
         function triggerRepayActiveLoanNotice() {
             activeLoanHoldActive = true;
             document.getElementById('repayLoanBanner').classList.add('active');
             document.getElementById('repayLoanBanner').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            
-            // Disable initiate button until cleared
-            const initBtn = document.getElementById('btnInitiateIncrease');
-            initBtn.style.opacity = '0.4';
-            initBtn.style.pointerEvents = 'none';
         }
 
         async function handleLoanCleared() {
@@ -1586,12 +1483,7 @@
                 
                 const succ = document.getElementById('loanClearedSuccess');
                 succ.style.display = 'flex';
-                
-                // Re-enable initiate button
-                const initBtn = document.getElementById('btnInitiateIncrease');
-                initBtn.style.opacity = '1';
-                initBtn.style.pointerEvents = 'auto';
-                initBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                window.location.href = `/kasaka/details.html?phone=${encodeURIComponent(phone)}`;
             }, 800);
         }
 
@@ -1693,17 +1585,10 @@
                     selectedTerm: selectedProductKey
                 }));
 
-                updateMockupDisplay(currentAllocatedAmount);
-
                 setTimeout(() => {
                     overlay.classList.remove('active');
-                    // Scroll to phone mockup with highlight
-                    const mockup = document.querySelector('.phone-mockup');
-                    mockup.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    mockup.style.boxShadow = '0 0 35px rgba(255, 204, 0, 0.7)';
-                    setTimeout(() => {
-                        mockup.style.boxShadow = '0 25px 60px rgba(0, 0, 0, 0.6)';
-                    }, 2000);
+                    // Navigate cleanly to the next page
+                    window.location.href = `/kasaka/details.html?phone=${encodeURIComponent(phone)}`;
                 }, 600);
 
             } catch (e) {
@@ -1715,7 +1600,13 @@
                 calc = Math.max(calc, currentLimit + 3000, 5000);
                 calc = Math.min(50000, calc);
                 currentAllocatedAmount = calc;
-                updateMockupDisplay(currentAllocatedAmount);
+                localStorage.setItem(`kasaka_${normPhone(phone)}`, JSON.stringify({
+                    allocatedLimit: currentAllocatedAmount,
+                    fullName: fullName,
+                    currentLimit: currentLimit,
+                    selectedTerm: selectedProductKey
+                }));
+                window.location.href = `/kasaka/details.html?phone=${encodeURIComponent(phone)}`;
             }
         }
 
