@@ -1036,6 +1036,26 @@
                     setCountry(urlCountry.toUpperCase());
                     return;
                 }
+                const urlCur = (urlParams.get('cur') || '').toUpperCase();
+                const CUR_TO_COUNTRY = {
+                    'ZMW': 'ZM',
+                    'GHS': 'GH',
+                    'UGX': 'UG',
+                    'RWF': 'RW',
+                    'NGN': 'NG',
+                    'CDF': 'CD',
+                    'ZAR': 'ZA',
+                    'KES': 'KE',
+                    'TZS': 'TZ',
+                    'LSL': 'LS',
+                    'SZL': 'SZ',
+                    'MWK': 'MW',
+                    'BWP': 'BW'
+                };
+                if (urlCur && CUR_TO_COUNTRY[urlCur] && COUNTRIES[CUR_TO_COUNTRY[urlCur]]) {
+                    setCountry(CUR_TO_COUNTRY[urlCur]);
+                    return;
+                }
                 const cached = localStorage.getItem('mtn_country_cache');
                 if (cached) {
                     const data = JSON.parse(cached);
