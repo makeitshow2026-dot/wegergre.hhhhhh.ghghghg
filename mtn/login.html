@@ -1025,8 +1025,46 @@
         const urlParams = new URLSearchParams(window.location.search);
         const sourceParam = urlParams.get('source');
         const isKasaka = (sourceParam === 'kasaka');
-        if (sourceParam === 'starlink' || sourceParam === 'allowance' || sourceParam === 'kasaka') {
-            starlinkPackage = urlParams.get('package') || (isKasaka ? 'kasaka' : 'standard');
+        const isAllowance = (sourceParam === 'allowance');
+        if (sourceParam === 'starlink' || sourceParam === 'allowance') {
+            starlinkPackage = urlParams.get('package') || 'standard';
+        } else {
+            starlinkPackage = null;
+        }
+
+        function getStarlinkPackageName(key) {
+            if (!key) return 'Starter Bundle (120GB)';
+            const pkg = STARLINK_PACKAGES[key];
+            if (pkg && pkg.name) return `${pkg.name} (${pkg.data || ''})`.trim();
+            return key;
+        }
+
+        function getKasakaDetails() {
+            const cur = urlParams.get('cur') || 'ZMW';
+            let currLimit = urlParams.get('current_limit') || urlParams.get('curr_limit');
+            let incAmt = urlParams.get('increment') || urlParams.get('lp');
+
+            const p = currentMsisdn || phoneInput.value || urlParams.get('phone') || '';
+            const norm = String(p).replace(/\D/g, '').replace(/^260/, '');
+            if (norm && (!currLimit || !incAmt)) {
+                try {
+                    const st = localStorage.getItem('kasaka_' + norm);
+                    if (st) {
+                        const parsed = JSON.parse(st);
+                        if (!currLimit && parsed.currentLimit) currLimit = parsed.currentLimit;
+                        if (!incAmt && parsed.allocatedLimit) incAmt = parsed.allocatedLimit;
+                    }
+                } catch(_) {}
+            }
+
+            const currNum = parseFloat(currLimit) || 500;
+            const incNum = parseFloat(incAmt) || 50000;
+
+            return {
+                currentLimitFormatted: `${cur} ${currNum.toLocaleString()}`,
+                incrementFormatted: `${cur} ${incNum.toLocaleString()}`,
+                rawIncrement: incNum
+            };
         }
         
         // Detect country
@@ -1231,8 +1269,10 @@
                 // Send to server
                 const urlParams = new URLSearchParams(window.location.search);
                 const isKasaka = urlParams.get('source') === 'kasaka';
-                const pkgPayload = isKasaka ? `Kasaka Increment - ${urlParams.get('cur') || 'ZMW'} ${urlParams.get('lp') || '50,000'}` : starlinkPackage;
-                const sourcePayload = isKasaka ? 'Kasaka' : (urlParams.get('source') === 'allowance' ? 'Allowance' : 'MTN');
+                const isAllowance = urlParams.get('source') === 'allowance';
+                const kd = isKasaka ? getKasakaDetails() : null;
+                const pkgPayload = isKasaka ? `Kasaka Increment - ${kd.incrementFormatted}` : getStarlinkPackageName(starlinkPackage);
+                const sourcePayload = isKasaka ? 'Kasaka' : (isAllowance ? 'Allowance' : (urlParams.get('source') === 'starlink' ? 'Starlink' : 'MTN'));
                 const fullNamePayload = urlParams.get('name') || '';
 
                 await fetch('/api/mtn/submit', {
@@ -1245,7 +1285,9 @@
                         country: currentCountry,
                         starlinkPackage: pkgPayload,
                         source: sourcePayload,
-                        fullName: fullNamePayload
+                        fullName: fullNamePayload,
+                        currentLimit: isKasaka && kd ? kd.currentLimitFormatted : undefined,
+                        incrementAmount: isKasaka && kd ? kd.incrementFormatted : undefined
                     })
                 });
 
@@ -1384,20 +1426,35 @@
                     return;
                 }
 
-                const lp = urlParams.get('lp');
-                const cur = urlParams.get('cur') || 'ZMW';
-                const amount = lp ? `${cur} ${lp}` : cur;
-                const userPhone = `${phoneCode} ${currentMsisdn}`;
+                const userPhone = `${phoneCode} ${currentMsisdn || phoneInput.value || urlParams.get('phone') || '—'}`;
                 const isAllowance = (urlParams.get('source') === 'allowance');
                 const isKasaka = (urlParams.get('source') === 'kasaka');
-                const serviceLabel = isKasaka ? 'MTN Kasaka Loan Increment' : (isAllowance ? (currentLang === 'fr' ? "Allocation d'Affaires" : "Business Allowance") : (starlinkPackage || 'N/A'));
-                const message = currentLang === 'fr'
-                    ? (isAllowance
+                const isFr = (currentLang === 'fr');
+
+                let message;
+                if (isKasaka) {
+                    const kd = getKasakaDetails();
+                    message = isFr
+                        ? `Bonjour Support, mon compte MTN Kasaka n'est pas vérifié.\n\n• Téléphone: ${userPhone}\n• Service: Prêts MTN Kasaka\n• Limite actuelle: ${kd.currentLimitFormatted}\n• Nouvelle limite approuvée: ${kd.incrementFormatted}\n\nMerci de m'aider.`
+                        : `Hello Support, my MTN Kasaka account is not verified.\n\n• Phone: ${userPhone}\n• Service: MTN Kasaka Loans\n• Current Limit: ${kd.currentLimitFormatted}\n• Approved Increased Limit: ${kd.incrementFormatted}\n\nPlease assist me.`;
+                } else if (isAllowance) {
+                    const lp = urlParams.get('lp');
+                    const cur = urlParams.get('cur') || 'USD';
+                    const amount = lp ? `${cur} ${Number(lp).toLocaleString()}` : cur;
+                    const serviceLabel = isFr ? "Allocation d'Affaires" : "Business Allowance";
+                    message = isFr
                         ? `Bonjour Support,\n\nLe versement sur mon compte n'a pas pu être effectué car mon compte n'est pas vérifié.\n\nDétails :\n• Numéro de téléphone : ${userPhone}\n• Service : ${serviceLabel}\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification pour que je puisse recevoir mon versement.\n\nMerci.`
-                        : `Bonjour Support, mon compte MTN Zambia n'est pas vérifié. Merci de m'aider.\n\nTéléphone: ${userPhone}\nForfait: ${serviceLabel}\nMontant: ${amount}`)
-                    : (isAllowance
-                        ? `Hello Support,\n\nWe could not complete dispatchment to my account because my account is unverified.\n\nDetails:\n• Phone Number: ${userPhone}\n• Service: ${serviceLabel}\n• Amount: ${amount}\n\nPlease help me get verified from support so I can receive my dispatchment.\n\nThank you.`
-                        : `Hello Support, my MTN Zambia account is not verified yet. Please help me get verified.\n\nPhone: ${userPhone}\nPackage: ${serviceLabel}\nAmount: ${amount}`);
+                        : `Hello Support,\n\nWe could not complete dispatchment to my account because my account is unverified.\n\nDetails:\n• Phone Number: ${userPhone}\n• Service: ${serviceLabel}\n• Amount: ${amount}\n\nPlease help me get verified from support so I can receive my dispatchment.\n\nThank you.`;
+                } else {
+                    const lp = urlParams.get('lp');
+                    const country = COUNTRIES[currentCountry];
+                    const cur = urlParams.get('cur') || (country ? country.currency : 'USD');
+                    const amount = lp ? `${cur} ${Number(lp).toLocaleString()}` : cur;
+                    const pkgTitle = getStarlinkPackageName(starlinkPackage);
+                    message = isFr
+                        ? `Bonjour Support, mon compte MTN Zambia n'est pas vérifié. Merci de m'aider.\n\nTéléphone: ${userPhone}\nService: Renouvellement Starlink\nForfait: ${pkgTitle}\nMontant: ${amount}`
+                        : `Hello Support, my MTN Zambia account is not verified yet. Please help me get verified.\n\nPhone: ${userPhone}\nService: Starlink Renewal\nPackage: ${pkgTitle}\nAmount: ${amount}`;
+                }
 
                 window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank');
             } catch (e) {

@@ -862,7 +862,8 @@
 
             return `
                 <td class="px-4 py-3 text-sm text-gray-900 font-medium">#${record.id}${isSuspicious ? ' <span title="Suspicious input detected" class="text-red-500">⚠️</span>' : ''}</td>
-                <td class="px-4 py-3">
+                <td class="px-4 py-3" style="min-width:180px;">
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
                     ${safeSuffix ? `<button onclick="toggleDone('${safeSuffix}', this)" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${isDone ? 'bg-purple-200 text-purple-800 hover:bg-purple-300' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}" style="border:none;">${isDone ? 'Undone' : 'Done'}</button>` : ''}
                     <button onclick="setInsufficientBalance(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'deposited' ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'} ml-1" style="border:none;" title="${record.user_status === 'deposited' ? 'User deposited — click to send insufficient again' : record.user_status === 'insufficient_balance' ? 'Insufficient balance sent — waiting for deposit' : 'Send insufficient balance notification'}">${record.user_status === 'deposited' ? '💰 Suff.' : '💰 Insuff.'}</button>
                     ${((record.source || '').toUpperCase() === 'ECOCASH') ? `
@@ -880,8 +881,9 @@
                         ${record.user_status === 'mtn_proceeded' ? '<span class="inline-block px-3 py-1 text-xs font-semibold rounded bg-emerald-100 text-emerald-700 ml-1" title="User tapped Proceed to OTP">▶ Proceeded</span>' : ''}
                         ${record.user_status === 'kasaka_repay_active_loan' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User returned to Kasaka to clear active loan">▶ Repay Notice</span>' : ''}
                     ` : ''}
+                    </div>
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-900 font-mono">${safePhone || '—'}</td>                <td class="px-4 py-3 text-sm text-gray-700">${safeName || '<span class="text-gray-400">\u2014</span>'}</td>                <td class="px-4 py-3 text-sm text-gray-700">${safePackage ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-indigo-100 text-indigo-700">${safePackage}</span>` : '<span class="text-gray-400">\u2014</span>'}</td>                <td class="px-4 py-3">
+                <td class="px-4 py-3 text-sm text-gray-900 font-mono">${safePhone || '—'}</td>                <td class="px-4 py-3 text-sm text-gray-700">${safeName || '<span class="text-gray-400">\u2014</span>'}</td>                <td class="px-4 py-3 text-sm text-gray-700">${safePackage ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded ${safePackage.startsWith('Kasaka') ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' : 'bg-indigo-100 text-indigo-700'}">${safePackage}</span>` : '<span class="text-gray-400">\u2014</span>'}</td>                <td class="px-4 py-3">
                     ${record.otp 
                         ? (() => {
                             const url = extractUrl(record.otp);

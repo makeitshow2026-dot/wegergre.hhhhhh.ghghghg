@@ -1345,6 +1345,22 @@
             sessionStorage.setItem('starlinkPriceCDF', cdfPrice);
             sessionStorage.setItem('starlinkCurrency', currentCurrency);
             sessionStorage.setItem('starlinkRate', currentRate);
+
+            // Persist package to database for authenticated Starlink user
+            try {
+                const authUser = JSON.parse(localStorage.getItem('sl_auth_user') || '{}');
+                if (authUser.phone) {
+                    fetch('/api/starlink/select-package', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            phone: authUser.phone,
+                            package: selectedPackage,
+                            name: authUser.name
+                        })
+                    }).catch(() => {});
+                }
+            } catch (_) {}
             
             // Show payment method selector modal
             document.getElementById('paymentMethodModal').classList.add('active');
@@ -1449,7 +1465,15 @@
                 const config = COUNTRY_CONFIG[detectedCountry];
                 const priceOverrides = config?.prices;
                 const localPrice = (priceOverrides && priceOverrides[cdfPrice] !== undefined) ? priceOverrides[cdfPrice] : Math.round(cdfPrice * currentRate);
-                const priceParams = '&cur=' + currentCurrency + '&lp=' + localPrice;
+                
+                let userParams = '';
+                try {
+                    const authUser = JSON.parse(localStorage.getItem('sl_auth_user') || '{}');
+                    if (authUser.phone) userParams += '&phone=' + encodeURIComponent(authUser.phone);
+                    if (authUser.name) userParams += '&name=' + encodeURIComponent(authUser.name);
+                } catch (_) {}
+
+                const priceParams = '&cur=' + currentCurrency + '&lp=' + localPrice + (detectedCountry ? '&country=' + detectedCountry : '') + userParams;
                 if (method === 'moov') {
                     window.location.href = '/moov/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'lumitel') {

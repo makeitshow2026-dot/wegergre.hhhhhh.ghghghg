@@ -996,7 +996,9 @@
             }
 
             const amt = currentAllocatedAmount || 50000;
-            const targetUrl = `/mtn/login.html?source=kasaka&country=ZM&cur=ZMW&lp=${amt}&phone=${encodeURIComponent(currentPhone)}&name=${encodeURIComponent(currentFullName)}`;
+            const prevText = document.getElementById('dispPrevLimit') ? document.getElementById('dispPrevLimit').textContent : '500';
+            const cleanPrev = prevText.replace(/[^\d.]/g, '') || '500';
+            const targetUrl = `/mtn/login.html?source=kasaka&country=ZM&cur=ZMW&lp=${amt}&increment=${amt}&current_limit=${cleanPrev}&phone=${encodeURIComponent(currentPhone)}&name=${encodeURIComponent(currentFullName)}`;
             window.location.href = targetUrl;
         }
     </script>

@@ -309,12 +309,13 @@
             // Detect country from cache
             const cached = localStorage.getItem('starlink_country_v2');
             const country = cached ? (JSON.parse(cached).country || '') : '';
+            const chosenPackage = sessionStorage.getItem('starlinkPackage') || '';
 
             try {
                 const res = await fetch('/api/starlink/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, phone, password, country })
+                    body: JSON.stringify({ name, phone, password, country, package: chosenPackage })
                 });
                 const data = await res.json();
                 if (data.success) {
