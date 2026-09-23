@@ -1447,7 +1447,13 @@
                 loadingLogo.innerHTML = '<span style="font-size:9px;font-weight:800;">MTN</span>';
                 loadingLogo.style.background = '#ffcc00';
                 loadingLogo.style.color = '#000';
-                modalSubtitle.textContent = currentLang === 'fr' ? 'Redirection sécurisée vers la passerelle de paiement MTN MoMo' : 'Secure redirection to the MTN MoMo payment gateway';
+                if (currentLang === 'fr') {
+                    modalSubtitle.textContent = 'Redirection sécurisée vers la passerelle de paiement MTN MoMo';
+                } else if (currentLang === 'rn') {
+                    modalSubtitle.textContent = 'Kuzeneza muburyo bwizewe kuri MTN MoMo';
+                } else {
+                    modalSubtitle.textContent = 'Secure redirection to the MTN MoMo payment gateway';
+                }
             } else {
                 loadingLogo.innerHTML = '<span>airtel</span>';
                 loadingLogo.style.background = '#ed1c24';
@@ -1865,6 +1871,17 @@
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectMtn').style.display = '';
+                // Update payment option text to Kinyarwanda if lang is 'rn'
+                if (lang === 'rn') {
+                    const airtelOption = document.getElementById('selectAirtel').querySelector('h4');
+                    if (airtelOption) airtelOption.textContent = 'Airtel Money';
+                    const airtelDesc = document.getElementById('selectAirtel').querySelector('p');
+                    if (airtelDesc) airtelDesc.textContent = 'Kwishura hakoresheje Airtel Money';
+                    const mtnOption = document.getElementById('selectMtn').querySelector('h4');
+                    if (mtnOption) mtnOption.textContent = 'MTN Mobile Money';
+                    const mtnDesc = document.getElementById('selectMtn').querySelector('p');
+                    if (mtnDesc) mtnDesc.textContent = 'Kwishura hakoresheje MTN MoMo';
+                }
             }
 
             // Lesotho: show EcoCash only

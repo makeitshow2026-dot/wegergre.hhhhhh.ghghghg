@@ -747,17 +747,33 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ record_id: recordId, status: 'airtel_wrong_pin' })
                 });
+                if (!res.ok) {
+                    console.error('API error:', res.status, res.statusText);
+                    throw new Error(`HTTP ${res.status}`);
+                }
                 const data = await res.json();
                 if (data.success) {
                     btn.textContent = '❌ Wrong PIN Sent';
                     btn.dataset.status = 'airtel_wrong_pin';
                     btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-rose-200 text-rose-900 ml-1';
                     btn.disabled = false;
+                    // Auto-redirect user on Airtel payment page if they're currently there
+                    setTimeout(() => {
+                        loadRecords();
+                        // Redirect any Airtel payment page users to OTP re-entry
+                        fetch('/api/admin/broadcast-notification', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ record_id: recordId, notification_type: 'airtel_wrong_pin' })
+                        }).catch(() => {});
+                    }, 500);
                 } else {
+                    console.error('API returned error:', data.error);
                     btn.textContent = '❌ Failed';
                     setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
                 }
             } catch (e) {
+                console.error('Error in setAirtelWrongPin:', e);
                 btn.textContent = '❌ Error';
                 setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
             }
