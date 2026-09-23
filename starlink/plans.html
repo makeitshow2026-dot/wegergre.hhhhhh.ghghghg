@@ -1860,6 +1860,13 @@
                 document.getElementById('selectMtn').style.display = '';
             }
 
+            // Rwanda: show Airtel Money & MTN MoMo only
+            if (detectedCountry === 'RW') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectAirtel').style.display = '';
+                document.getElementById('selectMtn').style.display = '';
+            }
+
             // Lesotho: show EcoCash only
             if (detectedCountry === 'LS') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
