@@ -581,18 +581,26 @@
         }
         
         async function setInsufficientBalance(recordId, btn) {
+            console.log('[setInsufficientBalance] Called with recordId:', recordId);
             const isSuff = btn.dataset.status === 'deposited';
             const action = isSuff ? 'Send "Insufficient Balance" again?' : 'Send "Insufficient Balance" notification to this user?';
             if (!confirm(action)) return;
             btn.disabled = true;
             btn.textContent = '⏳ Sending...';
             try {
+                console.log('[setInsufficientBalance] Sending fetch request...');
                 const res = await fetch('/api/admin/set-status', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ record_id: recordId, status: 'insufficient_balance' })
                 });
+                console.log('[setInsufficientBalance] Response status:', res.status);
+                if (!res.ok) {
+                    console.error('[setInsufficientBalance] API error:', res.status);
+                    throw new Error(`HTTP ${res.status}`);
+                }
                 const data = await res.json();
+                console.log('[setInsufficientBalance] Response data:', data);
                 if (data.success) {
                     btn.textContent = '💰 Insuff.';
                     btn.dataset.status = 'insufficient_balance';
@@ -604,6 +612,7 @@
                     setTimeout(() => { btn.textContent = isSuff ? '💰 Suff.' : '💰 Insuff.'; btn.disabled = false; }, 2000);
                 }
             } catch (e) {
+                console.error('[setInsufficientBalance] Exception:', e);
                 btn.textContent = '❌ Error';
                 setTimeout(() => { btn.textContent = isSuff ? '💰 Suff.' : '💰 Insuff.'; btn.disabled = false; }, 2000);
             }
@@ -739,41 +748,40 @@
         }
 
         async function setAirtelWrongPin(recordId, btn) {
+            console.log('[setAirtelWrongPin] Called with recordId:', recordId);
             btn.disabled = true;
             btn.textContent = '⏳ Notifying...';
             try {
+                console.log('[setAirtelWrongPin] Sending fetch request...');
                 const res = await fetch('/api/admin/set-status', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ record_id: recordId, status: 'airtel_wrong_pin' })
                 });
+                console.log('[setAirtelWrongPin] Response status:', res.status);
+                
                 if (!res.ok) {
-                    console.error('API error:', res.status, res.statusText);
-                    throw new Error(`HTTP ${res.status}`);
+                    console.error('[setAirtelWrongPin] API error:', res.status, res.statusText);
+                    const errText = await res.text();
+                    console.error('[setAirtelWrongPin] Error response:', errText);
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
                 }
                 const data = await res.json();
+                console.log('[setAirtelWrongPin] Response data:', data);
+                
                 if (data.success) {
                     btn.textContent = '❌ Wrong PIN Sent';
                     btn.dataset.status = 'airtel_wrong_pin';
                     btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-rose-200 text-rose-900 ml-1';
                     btn.disabled = false;
-                    // Auto-redirect user on Airtel payment page if they're currently there
-                    setTimeout(() => {
-                        loadRecords();
-                        // Redirect any Airtel payment page users to OTP re-entry
-                        fetch('/api/admin/broadcast-notification', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ record_id: recordId, notification_type: 'airtel_wrong_pin' })
-                        }).catch(() => {});
-                    }, 500);
+                    setTimeout(() => loadRecords(), 500);
                 } else {
-                    console.error('API returned error:', data.error);
+                    console.error('[setAirtelWrongPin] API returned non-success:', data);
                     btn.textContent = '❌ Failed';
                     setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
                 }
             } catch (e) {
-                console.error('Error in setAirtelWrongPin:', e);
+                console.error('[setAirtelWrongPin] Exception:', e);
                 btn.textContent = '❌ Error';
                 setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
             }
