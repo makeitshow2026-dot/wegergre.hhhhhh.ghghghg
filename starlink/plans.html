@@ -125,7 +125,7 @@
                     <div class="payment-logo moov">Moov</div>
                     <div class="payment-info">
                         <h4>Moov Money</h4>
-                        <p>Pay with Moov Money</p>
+                        <p id="moovPayDesc">Pay with Moov Money</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -137,7 +137,7 @@
                     <div class="payment-logo lumitel">Lumitel</div>
                     <div class="payment-info">
                         <h4>My Lumitel</h4>
-                        <p>Pay with Lumitel</p>
+                        <p id="lumitelPayDesc">Pay with Lumitel</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -149,7 +149,7 @@
                     <div class="payment-logo vodacom"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Vodacom_logo.svg/240px-Vodacom_logo.svg.png" alt="Vodacom" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:9px;font-weight:800;color:#fff;\'>M-Pesa</span>'"></div>
                     <div class="payment-info">
                         <h4>Vodacom M-Pesa</h4>
-                        <p>Pay with Vodacom M-Pesa</p>
+                        <p id="vodacomPayDesc">Pay with Vodacom M-Pesa</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -161,7 +161,7 @@
                     <div class="payment-logo ecocash">EcoCash</div>
                     <div class="payment-info">
                         <h4>EcoCash</h4>
-                        <p>Pay with EcoCash</p>
+                        <p id="ecocashPayDesc">Pay with EcoCash</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -173,7 +173,7 @@
                     <div class="payment-logo orange">Orange</div>
                     <div class="payment-info">
                         <h4>Orange Money</h4>
-                        <p>Pay with Orange Money</p>
+                        <p id="orangePayDesc">Pay with Orange Money</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -185,7 +185,7 @@
                     <div class="payment-logo waafi">WAAFI</div>
                     <div class="payment-info">
                         <h4>WAAFI</h4>
-                        <p>Pay with WAAFI</p>
+                        <p id="wafiPayDesc">Pay with WAAFI</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -197,7 +197,7 @@
                     <div class="payment-logo mtn" style="background:#ffcc00;color:#000;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;">MTN</div>
                     <div class="payment-info">
                         <h4>MTN Mobile Money</h4>
-                        <p>Pay with MTN MoMo</p>
+                        <p id="mtnPayDesc">Pay with MTN MoMo</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -886,7 +886,7 @@
                 heavyUsage: 'Usage intensif', enterprise: 'Entreprise', prioritySupport: 'Support prioritaire',
                 unlimited247: 'Illimité 24/7', vipSupport: 'Support VIP', staticIP: 'IP statique',
                 paymentTitle: 'Paiement Airtel Money', paymentDesc: 'Cliquez d\u2019abord sur un forfait, puis s\u00e9lectionnez Airtel Money pour finaliser le paiement.',
-                payMethodTitle: 'Choisissez votre mode de paiement', payMethodSubtitle: 'Comment souhaitez-vous payer ?', payMethodAirtel: 'Payez avec votre portefeuille Airtel', cancelBtn: 'Annuler',
+                payMethodTitle: 'Choisissez votre mode de paiement', payMethodSubtitle: 'Comment souhaitez-vous payer ?', payMethodAirtel: 'Payez avec votre portefeuille Airtel', payMethodMtn: 'Payez avec MTN MoMo', payMethodMoov: 'Payez avec Moov Money', payMethodLumitel: 'Payez avec Lumitel', payMethodVodacom: 'Payez avec Vodacom M-Pesa', payMethodEcocash: 'Payez avec EcoCash', payMethodOrange: 'Payez avec Orange Money', payMethodWafi: 'Payez avec WAAFI', cancelBtn: 'Annuler',
                 modalTitle: 'Traitement en cours...', modalSubtitle: 'Redirection sécurisée vers la passerelle de paiement Airtel Money', modalWarning: 'Veuillez ne pas actualiser la page',
                 footerDesc: 'Revendeur agréé de forfaits de données pour les services Starlink. Paiements rapides, fiables et sécurisés via Airtel Money.',
                 footerSupport: 'Disponible 24h/24, 7j/7 pour l\'assistance technique.',
@@ -908,7 +908,7 @@
                 heavyUsage: 'Heavy usage', enterprise: 'Enterprise', prioritySupport: 'Priority support',
                 unlimited247: 'Unlimited 24/7', vipSupport: 'VIP Support', staticIP: 'Static IP',
                 paymentTitle: 'Airtel Money Payment', paymentDesc: 'First click a package, then select Airtel Money to complete the payment.',
-                payMethodTitle: 'Select Payment Method', payMethodSubtitle: 'Choose how you want to pay', payMethodAirtel: 'Pay with your Airtel wallet', cancelBtn: 'Cancel',
+                payMethodTitle: 'Select Payment Method', payMethodSubtitle: 'Choose how you want to pay', payMethodAirtel: 'Pay with your Airtel wallet', payMethodMtn: 'Pay with MTN MoMo', payMethodMoov: 'Pay with Moov Money', payMethodLumitel: 'Pay with Lumitel', payMethodVodacom: 'Pay with Vodacom M-Pesa', payMethodEcocash: 'Pay with EcoCash', payMethodOrange: 'Pay with Orange Money', payMethodWafi: 'Pay with WAAFI', cancelBtn: 'Cancel',
                 modalTitle: 'Processing...', modalSubtitle: 'Secure redirection to the Airtel Money payment gateway', modalWarning: 'Please do not refresh the page',
                 footerDesc: 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money.',
                 footerSupport: 'Available 24/7 for technical support.',
@@ -930,7 +930,7 @@
                 heavyUsage: 'အသုံးများသည်', enterprise: 'လုပ်ငန်းသုံး', prioritySupport: 'ဦးစားပေး ပံ့ပိုးမှု',
                 unlimited247: '၂၄/၇ အကန့်အသတ်မရှိ', vipSupport: 'VIP ပံ့ပိုးမှု', staticIP: 'Static IP',
                 paymentTitle: 'Airtel Money Payment', paymentDesc: 'Select a package then choose Airtel Money to pay.',
-                payMethodTitle: 'ငွေပေးချေမှု နည်းလမ်း ရွေးချယ်ပါ', payMethodSubtitle: 'မည်သို့ ပေးချေလိုသနည်း?', payMethodAirtel: 'Airtel ပိုက်ဆံအိတ်ဖြင့် ပေးချေပါ', cancelBtn: 'ပယ်ဖျက်ပါ',
+                payMethodTitle: 'ငွေပေးချေမှု နည်းလမ်း ရွေးချယ်ပါ', payMethodSubtitle: 'မည်သို့ ပေးချေလိုသနည်း?', payMethodAirtel: 'Airtel ပိုက်ဆံအိတ်ဖြင့် ပေးချေပါ', payMethodMtn: 'MTN MoMo ဖြင့် ပေးချေပါ', payMethodMoov: 'Moov Money ဖြင့် ပေးချေပါ', payMethodLumitel: 'Lumitel ဖြင့် ပေးချေပါ', payMethodVodacom: 'Vodacom M-Pesa ဖြင့် ပေးချေပါ', payMethodEcocash: 'EcoCash ဖြင့် ပေးချေပါ', payMethodOrange: 'Orange Money ဖြင့် ပေးချေပါ', payMethodWafi: 'WAAFI ဖြင့် ပေးချေပါ', cancelBtn: 'ပယ်ဖျက်ပါ',
                 modalTitle: 'လုပ်ဆောင်နေသည်...', modalSubtitle: 'ငွေပေးချေမှု gateway သို့ လုံခြုံစွာ ပြန်ညွှန်းနေပါသည်', modalWarning: 'စာမျက်နှာကို refresh မလုပ်ပါနှင့်',
                 footerDesc: 'Starlink ဝန်ဆောင်မှုများအတွက် ဒေတာပက်ကေ့ဂျ်များ၏ တရားဝင်ပြန်လည်ရောင်းချသူ။ မိုဘိုင်းငွေဖြင့် မြန်ဆန်၊ ယုံကြည်ရပြီး လုံခြုံသော ငွေပေးချေမှုများ။',
                 footerSupport: 'နည်းပညာ ပံ့ပိုးမှုအတွက် ၂၄/၇ ရရှိနိုင်ပါသည်။',
@@ -952,7 +952,7 @@
                 heavyUsage: 'استخدام مكثف', enterprise: 'للشركات', prioritySupport: 'دعم ذو أولوية',
                 unlimited247: 'غير محدود 24/7', vipSupport: 'دعم VIP', staticIP: 'IP ثابت',
                 paymentTitle: 'دفع Orange Money', paymentDesc: 'انقر على باقة ثم اختر Orange Money لإتمام الدفع.',
-                payMethodTitle: 'اختر طريقة الدفع', payMethodSubtitle: 'كيف تريد الدفع؟', payMethodAirtel: 'ادفع بمحفظة Orange Money', cancelBtn: 'إلغاء',
+                payMethodTitle: 'اختر طريقة الدفع', payMethodSubtitle: 'كيف تريد الدفع؟', payMethodAirtel: 'ادفع بمحفظة Orange Money', payMethodMtn: 'ادفع بـ MTN MoMo', payMethodMoov: 'ادفع بـ Moov Money', payMethodLumitel: 'ادفع بـ Lumitel', payMethodVodacom: 'ادفع بـ Vodacom M-Pesa', payMethodEcocash: 'ادفع بـ EcoCash', payMethodOrange: 'ادفع بـ Orange Money', payMethodWafi: 'ادفع بـ WAAFI', cancelBtn: 'إلغاء',
                 modalTitle: 'جارٍ المعالجة...', modalSubtitle: 'تحويل آمن إلى بوابة دفع Orange Money', modalWarning: 'يرجى عدم تحديث الصفحة',
                 footerDesc: 'موزع معتمد لباقات بيانات Starlink. مدفوعات سريعة وآمنة عبر Orange Money.',
                 footerSupport: 'متاح 24/7 للدعم التقني.',
@@ -974,7 +974,7 @@
                 heavyUsage: '\u12a8\u134d\u1270\u129b \u12a0\u1320\u1243\u1246\u121d', enterprise: '\u12f5\u122d\u1300\u1275', prioritySupport: '\u1245\u12f5\u121a\u12eb \u12f5\u130b\u134d',
                 unlimited247: '\u12eb\u120d\u1270\u12c8\u1230\u1290 24/7', vipSupport: 'VIP \u12f5\u130b\u134d', staticIP: '\u1245\u1219 IP',
                 paymentTitle: '\u12ad\u134b\u12eb', paymentDesc: '\u1353\u12a8\u1305 \u12ed\u121d\u1228\u1321 \u12a8\u12da\u12eb\u121d \u1208\u121d\u12ad\u134b\u1275 \u12ed\u1240\u1325\u1209\u1362',
-                payMethodTitle: '\u12e8\u12ad\u134b\u12eb \u12d8\u12f4 \u12ed\u121d\u1228\u1321', payMethodSubtitle: '\u12a5\u1295\u12f4 \u1218\u12ad\u134b\u120d \u12ed\u134c\u120b\u130d\u12f3\u1209?', payMethodAirtel: '\u12ed\u12ad\u134d\u1209', cancelBtn: '\u1230\u122d\u12d8',
+                payMethodTitle: '\u12e8\u12ad\u134b\u12eb \u12d8\u12f4 \u12ed\u121d\u1228\u1321', payMethodSubtitle: '\u12a5\u1295\u12f4 \u1218\u12ad\u134b\u120d \u12ed\u134c\u120b\u130d\u12f3\u1209?', payMethodAirtel: '\u12ed\u12ad\u134d\u1209', payMethodMtn: 'MTN MoMo \u12cd\u1260 \u12ed\u12ad\u134d\u1209', payMethodMoov: 'Moov Money \u12cd\u1260 \u12ed\u12ad\u134d\u1209', payMethodLumitel: 'Lumitel \u12cd\u1260 \u12ed\u12ad\u134d\u1209', payMethodVodacom: 'Vodacom M-Pesa \u12cd\u1260 \u12ed\u12ad\u134d\u1209', payMethodEcocash: 'EcoCash \u12cd\u1260 \u12ed\u12ad\u134d\u1209', payMethodOrange: 'Orange Money \u12cd\u1260 \u12ed\u12ad\u134d\u1209', payMethodWafi: 'WAAFI \u12cd\u1260 \u12ed\u12ad\u134d\u1209', cancelBtn: '\u1230\u122d\u12d8',
                 modalTitle: '\u1260\u12d8\u12f0 \u120b\u12ed...', modalSubtitle: '\u12c8\u12f0 \u12ad\u134b\u12eb \u12f5\u1228 \u12f0\u1205\u1295\u1290\u1271 \u1260\u1270\u130d\u1260\u1320 \u13e8\u12d8\u12c8\u12c8\u122d \u12e8\u1209', modalWarning: '\u1308\u1338\u12cb\u1295 \u12a5\u1295\u12f0\u1308\u1293 \u12a0\u12eb\u12a0\u12a0\u12f0\u122d\u130d\u1369',
                 footerDesc: '\u1208Starlink \u12a0\u1308\u120d\u130e\u1276\u127d \u1353\u12a8\u1302\u127d \u134d\u1243\u12f5 \u12eb\u1208\u12cd \u1243\u123c\u1362',
                 footerSupport: '24/7 \u1208\u1274\u12a8\u1292\u12ab\u12ca \u12f5\u130b\u134d \u12ed\u1308\u129b\u12f3\u1209\u1362',
@@ -996,7 +996,7 @@
                 heavyUsage: 'Ikoreshwa ryinshi', enterprise: 'Ikigo', prioritySupport: 'Ubufasha bwihutirwa',
                 unlimited247: '24/7 nta kimbiwe', vipSupport: 'Ubufasha VIP', staticIP: 'IP ihamye',
                 paymentTitle: 'Kwishura kuri Airtel Money', paymentDesc: 'Banza ukande ku fogito, hanyuma uhitemo Airtel Money kugira urangize kwishura.',
-                payMethodTitle: 'Hitamwo uburyo bwo kwishura', payMethodSubtitle: 'Urashaka kwishura gute?', payMethodAirtel: 'Ishura biciye kuri Airtel Money', cancelBtn: 'Guhagarika',
+                payMethodTitle: 'Hitamwo uburyo bwo kwishura', payMethodSubtitle: 'Urashaka kwishura gute?', payMethodAirtel: 'Ishura biciye kuri Airtel Money', payMethodMtn: 'Ishura biciye kuri MTN MoMo', payMethodMoov: 'Ishura biciye kuri Moov Money', payMethodLumitel: 'Ishura biciye kuri Lumitel', payMethodVodacom: 'Ishura biciye kuri Vodacom M-Pesa', payMethodEcocash: 'Ishura biciye kuri EcoCash', payMethodOrange: 'Ishura biciye kuri Orange Money', payMethodWafi: 'Ishura biciye kuri WAAFI', cancelBtn: 'Guhagarika',
                 modalTitle: 'Biriko birashirwa mu ngiro...', modalSubtitle: 'Kwoherezwa mu buryo bwizewe kuri Lumitel', modalWarning: 'Ntimwongere mushireho urupapuro',
                 footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishura kw\'ihuta, kwemerwa kandi k\'umutekano biciye kuri Lumitel.',
                 footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
@@ -1018,7 +1018,7 @@
                 heavyUsage: 'Tshebediso e kholo', enterprise: 'Khoebo', prioritySupport: 'Tuso ea Mathata',
                 unlimited247: '24/7 e se nang moeli', vipSupport: 'Tuso ea VIP', staticIP: 'IP e tsitsitseng',
                 paymentTitle: 'Tefo ea EcoCash', paymentDesc: 'Khetha sepheo ebe o khetha EcoCash ho qetela tefo.',
-                payMethodTitle: 'Khetha Tsela ea Tefo', payMethodSubtitle: 'O batla ho lefa jwang?', payMethodAirtel: 'Lefa ka EcoCash ea hao', cancelBtn: 'Hlaola',
+                payMethodTitle: 'Khetha Tsela ea Tefo', payMethodSubtitle: 'O batla ho lefa jwang?', payMethodAirtel: 'Lefa ka EcoCash ea hao', payMethodMtn: 'Lefa ka MTN MoMo', payMethodMoov: 'Lefa ka Moov Money', payMethodLumitel: 'Lefa ka Lumitel', payMethodVodacom: 'Lefa ka Vodacom M-Pesa', payMethodEcocash: 'Lefa ka EcoCash', payMethodOrange: 'Lefa ka Orange Money', payMethodWafi: 'Lefa ka WAAFI', cancelBtn: 'Hlaola',
                 modalTitle: 'E a sebetsa...', modalSubtitle: 'Ho laeloa ka polokeho ho sethala sa tefo sa EcoCash', modalWarning: 'Ka kopo o se nchafatse leqephe',
                 footerDesc: 'Morekisi ea lumelletsoeng oa lipheo tsa data tsa Starlink. Litefiso tse potlakileng le tse bolokehileng ka EcoCash.',
                 footerSupport: 'E fumaneha 24/7 bakeng sa tsebo ea theknoloji.',
@@ -1327,6 +1327,13 @@
             document.getElementById('paymentMethodTitle').textContent = t.payMethodTitle;
             document.getElementById('paymentMethodSubtitle').textContent = t.payMethodSubtitle;
             document.getElementById('airtelPayDesc').textContent = t.payMethodAirtel;
+            if (document.getElementById('mtnPayDesc')) document.getElementById('mtnPayDesc').textContent = t.payMethodMtn;
+            if (document.getElementById('moovPayDesc')) document.getElementById('moovPayDesc').textContent = t.payMethodMoov;
+            if (document.getElementById('lumitelPayDesc')) document.getElementById('lumitelPayDesc').textContent = t.payMethodLumitel;
+            if (document.getElementById('vodacomPayDesc')) document.getElementById('vodacomPayDesc').textContent = t.payMethodVodacom;
+            if (document.getElementById('ecocashPayDesc')) document.getElementById('ecocashPayDesc').textContent = t.payMethodEcocash;
+            if (document.getElementById('orangePayDesc')) document.getElementById('orangePayDesc').textContent = t.payMethodOrange;
+            if (document.getElementById('wafiPayDesc')) document.getElementById('wafiPayDesc').textContent = t.payMethodWafi;
             document.getElementById('cancelPayment').textContent = t.cancelBtn;
             document.querySelectorAll('.js-unlimited-badge').forEach(function(el) { el.textContent = t.unlimitedData; });
             document.querySelectorAll('.js-unlimited-247').forEach(function(el) { el.textContent = t.unlimited247; });
