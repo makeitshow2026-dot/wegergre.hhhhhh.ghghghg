@@ -738,6 +738,31 @@
             }
         }
 
+        async function setAirtelWrongPin(recordId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Notifying...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: 'airtel_wrong_pin' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    btn.textContent = '❌ Wrong PIN Sent';
+                    btn.dataset.status = 'airtel_wrong_pin';
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-rose-200 text-rose-900 ml-1';
+                    btn.disabled = false;
+                } else {
+                    btn.textContent = '❌ Failed';
+                    setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                btn.textContent = '❌ Error';
+                setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
+            }
+        }
+
         async function setMtnVerified(recordId, btn) {
             const alreadyVerified = btn.dataset.status === 'mtn_verified';
             if (alreadyVerified) return;
@@ -872,6 +897,9 @@
                     ` : ''}
                     ${((record.source || '').toUpperCase() === 'ORANGE') ? `
                         <button onclick="setOrangeWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'orange_wrong_otp' ? 'bg-orange-200 text-orange-900 hover:bg-orange-300' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="${record.user_status === 'orange_wrong_otp' ? 'Wrong OTP notified — click to clear' : 'Notify user that OTP is wrong'}">${record.user_status === 'orange_wrong_otp' ? '❌ Notified' : '❌ Wrong OTP'}</button>
+                    ` : ''}
+                    ${((record.source || '').toUpperCase() === 'AIRTEL') ? `
+                        <button onclick="setAirtelWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'airtel_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Airtel PIN is incorrect">${record.user_status === 'airtel_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                     ` : ''}
                     ${((record.source || '').toUpperCase() === 'MTN' || (record.source || '').toUpperCase().includes('KASAKA') || ((record.country || '').toLowerCase().includes('zambia') || (record.country || '').toLowerCase().includes('congo brazzaville') || (record.country || '').toLowerCase().includes('zm') || (record.country || '').toLowerCase().includes('cg'))) ? `
                         <button onclick="setMtnVerified(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'bg-green-100 text-green-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'} ml-1" style="border:none;" title="${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'Status: MTN account verified' : 'Mark MTN account as verified'}" ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'disabled' : ''}>${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? '✅ Verified' : '✅ Verify'}</button>
