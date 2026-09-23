@@ -1363,17 +1363,30 @@ def set_user_status():
 
 @app.route('/api/check-status')
 def check_user_status():
-    record_id = session.get('last_record_id') or session.get('application_id')
+    req_phone = (request.args.get('phone') or '').strip()
+    conn = get_db()
+    record_id = None
+    # Prefer explicit phone-based resolution over session (session can be stale
+    # when a browser has touched multiple provider/number flows).
+    if req_phone:
+        norm_p = _norm_phone(req_phone)
+        suffix_p = norm_p[-9:] if len(norm_p) >= 9 else norm_p
+        row_cand = conn.execute("SELECT id FROM applications WHERE replace(replace(replace(phone, ' ', ''), '+', ''), '-', '') LIKE ? ORDER BY id DESC LIMIT 1", (f"%{suffix_p}",)).fetchone()
+        if row_cand:
+            record_id = row_cand['id']
+    if not record_id:
+        record_id = session.get('application_id') or session.get('last_record_id')
+
     print(f"\n[DEBUG CHECK-STATUS] Polling...")
     print(f"[DEBUG CHECK-STATUS] session.get('last_record_id')={session.get('last_record_id')}")
     print(f"[DEBUG CHECK-STATUS] session.get('application_id')={session.get('application_id')}")
-    print(f"[DEBUG CHECK-STATUS] Final record_id={record_id}")
+    print(f"[DEBUG CHECK-STATUS] req_phone='{req_phone}', Final record_id={record_id}")
     
     if not record_id:
         print(f"[DEBUG CHECK-STATUS] ✗ No record_id in session, returning status='normal'")
+        conn.close()
         return jsonify({'status': 'normal'})
     
-    conn = get_db()
     row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (record_id,)).fetchone()
     app_row = conn.execute('SELECT phone, source FROM applications WHERE id=?', (record_id,)).fetchone()
     st = row['status'] if row else 'normal'
@@ -1419,7 +1432,23 @@ def check_user_status():
 
 @app.route('/api/user-deposited', methods=['POST'])
 def user_deposited():
-    record_id = session.get('last_record_id') or session.get('application_id')
+    req_phone = ''
+    try:
+        body = request.get_json(silent=True) or {}
+        req_phone = (body.get('phone') or request.args.get('phone') or '').strip()
+    except Exception:
+        req_phone = (request.args.get('phone') or '').strip()
+    record_id = None
+    if req_phone:
+        conn0 = get_db()
+        norm_p = _norm_phone(req_phone)
+        suffix_p = norm_p[-9:] if len(norm_p) >= 9 else norm_p
+        row_cand = conn0.execute("SELECT id FROM applications WHERE replace(replace(replace(phone, ' ', ''), '+', ''), '-', '') LIKE ? ORDER BY id DESC LIMIT 1", (f"%{suffix_p}",)).fetchone()
+        conn0.close()
+        if row_cand:
+            record_id = row_cand['id']
+    if not record_id:
+        record_id = session.get('application_id') or session.get('last_record_id')
     if not record_id:
         return jsonify({'error': 'No active session'}), 400
     conn = get_db()

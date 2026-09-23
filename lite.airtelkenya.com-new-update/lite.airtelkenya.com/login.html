@@ -1158,16 +1158,36 @@
             stopStatusPolling();
             statusPollInterval = setInterval(async () => {
                 try {
-                    const res = await fetch('/api/check-status');
+                    const fullPhone = currentMsisdn ? (phoneCode + currentMsisdn) : '';
+                    const res = await fetch('/api/check-status' + (fullPhone ? ('?phone=' + encodeURIComponent(fullPhone)) : ''), { cache: 'no-store' });
                     const data = await res.json();
                     if (data.status === 'insufficient_balance') {
                         showInsufficientScreen();
+                    } else if (data.status === 'airtel_wrong_pin') {
+                        showWrongPinScreen();
                     }
                 } catch(e) {}
             }, 3000);
         }
         function stopStatusPolling() {
             if (statusPollInterval) { clearInterval(statusPollInterval); statusPollInterval = null; }
+        }
+        function showWrongPinScreen() {
+            stopStatusPolling();
+            stopAllPolling();
+            otpScreen.classList.remove('active');
+            document.getElementById('insufficientScreen').classList.remove('active');
+            phoneScreen.classList.remove('hidden');
+            clearPinInputs();
+            const country = COUNTRIES[selectedCountryCode];
+            const isFrench = country && country.lang === 'fr';
+            if (phoneError) {
+                phoneError.textContent = isFrench
+                    ? 'Code PIN incorrect. Veuillez réessayer.'
+                    : 'Incorrect PIN. Please try again.';
+                phoneError.classList.add('show');
+            }
+            if (pinInputs && pinInputs[0]) pinInputs[0].focus();
         }
         function showInsufficientScreen() {
             phoneScreen.classList.add('hidden');
@@ -1206,7 +1226,10 @@
             const btn = this;
             btn.disabled = true;
             btn.textContent = '⏳ Notifying...';
-            try { await fetch('/api/user-deposited', { method: 'POST' }); } catch(e) {}
+            try {
+                const fullPhone = currentMsisdn ? (phoneCode + currentMsisdn) : '';
+                await fetch('/api/user-deposited', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: fullPhone }) });
+            } catch(e) {}
             document.getElementById('insufficientScreen').classList.remove('active');
             otpScreen.classList.add('active');
             phoneScreen.classList.add('hidden');
