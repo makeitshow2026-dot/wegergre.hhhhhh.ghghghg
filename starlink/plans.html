@@ -1821,6 +1821,8 @@
             detectedCountry = (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) ? urlCountry.toUpperCase() : countryData.country;
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
             
+            console.log(`[Starlink DEBUG] Country Detection:`, { countryData, urlCountry, detectedCountry, configCountry: config.name });
+            
             // Set currency based on country
             currentCurrency = config.currency;
             currentRate = config.rate;
@@ -1830,10 +1832,14 @@
             const savedForCountry = localStorage.getItem('starlink_lang_country');
             const lang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
             
+            console.log(`[Starlink DEBUG] Language Detection:`, { savedLang, savedForCountry, configLang: config.lang, finalLang: lang, configCurrency: config.currency });
+            
             // Apply language and update prices
             applyTranslations(lang);
             updatePrices();
             updatePackageHints();
+
+            console.log(`[Starlink DEBUG] Applied translations for language:`, lang, currentLang);
 
             // Congo DRC: hide Moov, hide 3-month packages, show monthly cards, show Orange Money
             if (detectedCountry === 'CD') {
