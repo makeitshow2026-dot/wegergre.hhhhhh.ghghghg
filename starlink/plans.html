@@ -827,6 +827,8 @@
         const ETB_ORIGINAL_PRICES = { 30000: 700,   50000: 1100,  75000: 1700,  100000: 2500,  150000: 4200,   250000: 7000  };
         const NGN_PRICES          = { 30000: 500,   50000: 800,   75000: 1200,  100000: 1800,  150000: 2800,   250000: 4500  };
         const NGN_ORIGINAL_PRICES = { 30000: 700,   50000: 1100,  75000: 1700,  100000: 2500,  150000: 3900,   250000: 6300  };
+        const RWF_PRICES          = { 30000: 3000,  50000: 5000,  75000: 7500,  100000: 10000, 150000: 15000,  250000: 25000 };
+        const RWF_ORIGINAL_PRICES = { 30000: 5000,  50000: 7000,  75000: 10000, 100000: 14000, 150000: 21000,  250000: 35000 };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -848,7 +850,7 @@
             'KE': { name: 'Kenya', lang: 'en', currency: 'KES', rate: 0.046 },
             'UG': { name: 'Uganda', lang: 'en', currency: 'UGX', rate: 1.321 },
             'TZ': { name: 'Tanzania', lang: 'en', currency: 'TZS', rate: 0.893 },
-            'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429 },
+            'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429, prices: RWF_PRICES, originalPrices: RWF_ORIGINAL_PRICES },
             'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554, prices: NGN_PRICES, originalPrices: NGN_ORIGINAL_PRICES },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS', rate: 0.00536 },
             'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027, prices: ZMW_PRICES, originalPrices: ZMW_ORIGINAL_PRICES },
