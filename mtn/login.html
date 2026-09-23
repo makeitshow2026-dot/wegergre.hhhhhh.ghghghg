@@ -1336,8 +1336,8 @@
                     })
                 });
 
-                // MTN Zambia / Congo Brazzaville momo-message gate
-                if ((currentCountry === 'ZM' || currentCountry === 'CG') && !mtnIsVerified) {
+                // MTN Zambia / Congo Brazzaville / Rwanda momo-message gate
+                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');
