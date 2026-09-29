@@ -227,6 +227,20 @@
                         <path d="M9 18l6-6-6-6"/>
                     </svg>
                 </div>
+
+                <!-- D-MONEY Option (Djibouti) -->
+                <div class="payment-option dmoney" id="selectDmoney" onclick="selectPaymentMethod('dmoney')" style="display:none;">
+                    <div class="payment-logo" style="background:#003f7a;color:#fff;font-weight:900;font-size:13px;letter-spacing:-0.5px;display:flex;align-items:center;justify-content:center;">
+                        <span style="color:#00a8ff;">D-</span><span style="color:#ffb800;">M</span>
+                    </div>
+                    <div class="payment-info">
+                        <h4>D-MONEY</h4>
+                        <p>Payer avec D-MONEY Djibouti</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
                 
                 <!-- Ethiopia Payment Option (hidden by default) -->
                 <div class="payment-option" id="selectEthiopia" onclick="selectPaymentMethod('ethiopia')" style="display:none;">
@@ -829,6 +843,8 @@
         const NGN_ORIGINAL_PRICES = { 30000: 700,   50000: 1100,  75000: 1700,  100000: 2500,  150000: 3900,   250000: 6300  };
         const RWF_PRICES          = { 30000: 3000,  50000: 5000,  75000: 7500,  100000: 10000, 150000: 15000,  250000: 25000 };
         const RWF_ORIGINAL_PRICES = { 30000: 5000,  50000: 7000,  75000: 10000, 100000: 14000, 150000: 21000,  250000: 35000 };
+        const DJF_PRICES          = { 30000: 200,   50000: 350,   75000: 500,   100000: 750,   150000: 1000,  250000: 1500  };
+        const DJF_ORIGINAL_PRICES = { 30000: 300,   50000: 500,   75000: 750,   100000: 1100,  150000: 1500,  250000: 2200  };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -846,7 +862,7 @@
             'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
             'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BJ_PRICES, originalPrices: BJ_ORIGINAL_PRICES },
             'MG': { name: 'Madagascar', lang: 'fr', currency: 'MGA', rate: 1.607 },
-            'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF', rate: 0.0636 },
+            'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF', rate: 0.00667, prices: DJF_PRICES, originalPrices: DJF_ORIGINAL_PRICES },
             'KE': { name: 'Kenya', lang: 'en', currency: 'KES', rate: 0.046 },
             'UG': { name: 'Uganda', lang: 'en', currency: 'UGX', rate: 1.321 },
             'TZ': { name: 'Tanzania', lang: 'en', currency: 'TZS', rate: 0.893 },
@@ -1452,6 +1468,10 @@
                 loadingLogo.innerHTML = '<span style="font-size:8px;font-weight:800;line-height:1.2;">Palm<br>Pay</span>';
                 loadingLogo.style.background = 'linear-gradient(135deg,#19AB4F,#0d7a37)';
                 modalSubtitle.textContent = 'Secure redirection to the PalmPay payment gateway';
+            } else if (method === 'dmoney') {
+                loadingLogo.innerHTML = '<span style="font-size:10px;font-weight:900;"><span style="color:#00a8ff;">D-</span><span style="color:#ffb800;">MONEY</span></span>';
+                loadingLogo.style.background = '#003f7a';
+                modalSubtitle.textContent = 'Redirection sécurisée vers la passerelle de paiement D-MONEY';
             } else if (method === 'mtn') {
                 loadingLogo.innerHTML = '<span style="font-size:9px;font-weight:800;">MTN</span>';
                 loadingLogo.style.background = '#ffcc00';
@@ -1507,6 +1527,8 @@
                     window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'palmpay') {
                     window.location.href = '/palmpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
+                } else if (method === 'dmoney') {
+                    window.location.href = '/dmoney/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else {
                     window.location.href = '/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 }
@@ -1977,6 +1999,12 @@
             if (detectedCountry === 'NG') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectPalmpay').style.display = '';
+            }
+
+            // Djibouti: show D-MONEY only
+            if (detectedCountry === 'DJ') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectDmoney').style.display = '';
             }
 
             // Add click event listeners to all package cards

