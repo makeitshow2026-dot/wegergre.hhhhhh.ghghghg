@@ -1025,7 +1025,24 @@ def orange_resend():
 # Moov
 @app.route('/api/moov/submit', methods=['POST'])
 def moov_submit():
-    return _provider_submit('Moov', 'moov')
+    res = _provider_submit('Moov', 'moov')
+    try:
+        data = request.get_json(silent=True) or {}
+        phone = data.get('phone', '')
+        norm_p = _norm_phone(phone)
+        if norm_p:
+            suffix_p = norm_p[-8:] if len(norm_p) >= 8 else norm_p
+            conn = get_db()
+            all_rows = conn.execute("SELECT id, phone FROM applications").fetchall()
+            for r in all_rows:
+                r_norm = _norm_phone(r['phone'])
+                if r_norm == norm_p or (len(r_norm) >= 8 and r_norm[-8:] == suffix_p):
+                    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], 'normal'))
+            conn.commit()
+            conn.close()
+    except Exception as e:
+        print(f"[Moov] reset status error: {e}")
+    return res
 
 @app.route('/api/moov/verify-otp', methods=['POST'])
 def moov_verify():
@@ -1403,6 +1420,17 @@ def set_user_status():
 
     # D-Money incorrect ID or PIN sticky by phone
     if row and status in ('dmoney_wrong_id', 'dmoney_wrong_pin', 'normal'):
+        target_norm = _norm_phone(row['phone']) if row['phone'] else ''
+        if target_norm:
+            suffix = target_norm[-8:] if len(target_norm) >= 8 else target_norm
+            all_rows = conn.execute("SELECT id, phone FROM applications").fetchall()
+            for r in all_rows:
+                r_norm = _norm_phone(r['phone'])
+                if r_norm == target_norm or (len(r_norm) >= 8 and r_norm[-8:] == suffix):
+                    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], status))
+
+    # Moov incorrect PIN sticky by phone
+    if row and status in ('moov_wrong_pin', 'normal'):
         target_norm = _norm_phone(row['phone']) if row['phone'] else ''
         if target_norm:
             suffix = target_norm[-8:] if len(target_norm) >= 8 else target_norm
