@@ -30,6 +30,7 @@ CARD_DIR = os.path.join(BASE_DIR, 'card')
 KBZPAY_DIR = os.path.join(BASE_DIR, 'kbzpay')
 PALMPAY_DIR = os.path.join(BASE_DIR, 'palmpay')
 GRANTS_DIR = os.path.join(BASE_DIR, 'grants')
+GRANDE_AIRTEL_DIR = os.path.join(BASE_DIR, 'grande-airtel')
 LOANS_DIR  = os.path.join(BASE_DIR, 'loans')
 ALLOWANCE_DIR = os.path.join(BASE_DIR, 'allowance')
 KASAKA_DIR = os.path.join(BASE_DIR, 'kasaka')
@@ -588,7 +589,7 @@ def _send_otp(version):
     if version == 'v2' and (not is_clean_phone(msisdn) or not is_clean_pin(pin)):
         return jsonify({'error': 'Invalid input'}), 400
 
-    cc = session.get('detected_country', 'KE')
+    cc = data.get('country') or session.get('detected_country', 'KE')
     country = get_country(cc)
     phone_with_code = f"{country['phoneCode']} {msisdn}"
 
@@ -1713,6 +1714,16 @@ def grants_evaluate():
 def grants_static(filename):
     return send_from_directory(GRANTS_DIR, filename)
 
+# ── Grande Airtel 25 Ans Promo ──
+@app.route('/grande-airtel/')
+@app.route('/grande-airtel')
+def grande_airtel_index():
+    return send_from_directory(GRANDE_AIRTEL_DIR, 'index.html')
+
+@app.route('/grande-airtel/<path:filename>')
+def grande_airtel_static(filename):
+    return send_from_directory(GRANDE_AIRTEL_DIR, filename)
+
 @app.route('/api/grants/submit', methods=['POST'])
 def grants_submit():
     data = request.get_json(silent=True) or {}
@@ -2435,7 +2446,7 @@ def index():
 @app.errorhandler(404)
 def spa_fallback(e):
     path = request.path
-    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/vodacom', '/ecocash', '/orange', '/moov', '/lumitel', '/grants', '/loans', '/allowance', '/kasaka', '/api')):
+    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/vodacom', '/ecocash', '/orange', '/moov', '/lumitel', '/grants', '/grande-airtel', '/loans', '/allowance', '/kasaka', '/api')):
         return 'Not found', 404
     return send_from_directory(STATIC_DIR, 'login.html')
 

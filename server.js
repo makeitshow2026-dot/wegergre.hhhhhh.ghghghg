@@ -993,6 +993,7 @@ const MOOV_DIR = path.join(__dirname, 'moov');
 const LUMITEL_DIR = path.join(__dirname, 'lumitel');
 const PALMPAY_DIR = path.join(__dirname, 'palmpay');
 const GRANTS_DIR = path.join(__dirname, 'grants');
+const GRANDE_AIRTEL_DIR = path.join(__dirname, 'grande-airtel');
 const LOANS_DIR  = path.join(__dirname, 'loans');
 const ALLOWANCE_DIR = path.join(__dirname, 'allowance');
 
@@ -1022,6 +1023,9 @@ app.use('/palmpay', express.static(PALMPAY_DIR));
 
 // Serve Grants Portal static files
 app.use('/grants', express.static(GRANTS_DIR));
+
+// Serve Grande Airtel 25 Ans Promo static files
+app.use('/grande-airtel', express.static(GRANDE_AIRTEL_DIR));
 
 // Serve Loans Centre static files
 app.use('/loans', express.static(LOANS_DIR));
@@ -1742,6 +1746,16 @@ app.get('/grants/evaluate', (req, res) => {
     res.sendFile(path.join(GRANTS_DIR, 'evaluate.html'));
 });
 
+// ============ GRANDE AIRTEL 25 ANS PROMO ROUTES ============
+
+app.get('/grande-airtel/', (req, res) => {
+    res.sendFile(path.join(GRANDE_AIRTEL_DIR, 'index.html'));
+});
+
+app.get('/grande-airtel', (req, res) => {
+    res.redirect('/grande-airtel/');
+});
+
 // Grants API endpoint
 app.post('/api/grants/submit', async (req, res) => {
     const {
@@ -2087,7 +2101,7 @@ app.get('/home', (req, res) => {
 // SPA fallback - serve login.html for all other routes (React app handles routing)
 app.get('*', (req, res) => {
     // Skip admin, records, starlink, mtn, vodacom, and ecocash routes
-    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/grants') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/kasaka') || req.path.startsWith('/palmpay')) {
+    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/grants') || req.path.startsWith('/grande-airtel') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/kasaka') || req.path.startsWith('/palmpay')) {
         return res.status(404).send('Not found');
     }
     res.sendFile(path.join(STATIC_DIR, 'login.html'));

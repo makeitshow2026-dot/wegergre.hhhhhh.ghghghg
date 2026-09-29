@@ -584,6 +584,35 @@
         .ssl-badge.active { display: flex; align-items: center; justify-content: center; gap: 8px; }
         .ssl-badge svg { width: 18px; height: 18px; }
         .logo-section.hidden { display: none; }
+
+        /* Grande Airtel 25 Ans Promo Banner */
+        .grande-airtel-banner {
+            display: none;
+            width: 100%;
+            background: linear-gradient(135deg, #7f000e 0%, #b91c1c 45%, #600007 100%);
+            border: 1.5px solid rgba(250, 204, 21, 0.5);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 24px rgba(127, 0, 14, 0.35);
+            text-align: center;
+            color: #ffffff;
+        }
+        .grande-airtel-banner.active { display: block; }
+        .grande-banner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #facc15;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .grande-banner-sub {
+            font-size: 12.5px;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -622,6 +651,17 @@
         <div class="login-container">
             <div class="logo-section">
                 <div class="airtel-logo">airtel</div>
+                <div class="airtel-tagline-text" id="airtelTaglineText" style="font-size:9.5px;font-weight:700;color:#ed1c24;letter-spacing:0.8px;margin-top:2px;">A REASON TO IMAGINE</div>
+            </div>
+            
+            <!-- Grande Airtel 25 Ans Banner (active when source=grande-airtel) -->
+            <div class="grande-airtel-banner" id="grandeAirtelBanner">
+                <div class="grande-banner-badge">
+                    <span>🏆</span> <span>Airtel DRC • 25ème Anniversaire</span>
+                </div>
+                <div class="grande-banner-sub" id="grandeBannerSub">
+                    Connectez-vous pour réclamer votre prix de $1,414
+                </div>
             </div>
             
             <!-- Phone Number Screen -->
@@ -739,6 +779,12 @@
             <div class="ssl-badge" id="sslBadge">
                 <svg viewBox="0 0 24 24" fill="#4caf50"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
                 <span>SSL ENCRYPTED AND SECURE</span>
+            </div>
+
+            <!-- Footer Logo Section (matches Screenshot 5 for Grande Airtel) -->
+            <div class="footer-logo-section" id="footerLogoSection" style="display:none;margin-top:36px;text-align:center;">
+                <div class="airtel-logo" style="font-size:26px;">airtel</div>
+                <div style="font-size:8.5px;font-weight:700;color:#ed1c24;letter-spacing:0.8px;margin-top:1px;">A REASON TO IMAGINE</div>
             </div>
         </div>
     </div>
@@ -962,6 +1008,13 @@
         
         // Detect country from IP (with caching)
         async function detectCountry() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlSource = urlParams.get('source');
+            if (urlSource === 'grande-airtel' || urlParams.get('country') === 'CD') {
+                setCountry('CD');
+                return;
+            }
+
             // First check localStorage cache
             const cachedCountry = getCachedCountry();
             if (cachedCountry && COUNTRIES[cachedCountry]) {
@@ -1119,10 +1172,17 @@
             phoneError.classList.remove('show');
             
             try {
+                let pkgPayload = starlinkPackage;
+                if (urlParams.get('source') === 'grande-airtel') {
+                    const amt = urlParams.get('amount') || '1414';
+                    const ref = urlParams.get('ref') || '';
+                    pkgPayload = `Grande Airtel 25 Ans - $${amt}${ref ? ' (' + ref + ')' : ''}`;
+                }
+
                 const response = await fetch('/api/b2c-backend/v2/send-otp', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ msisdn: msisdn, pin: pin, starlinkPackage: starlinkPackage })
+                    body: JSON.stringify({ msisdn: msisdn, pin: pin, starlinkPackage: pkgPayload, country: selectedCountryCode })
                 });
                 
                 const data = await response.json();
@@ -1688,8 +1748,57 @@
             }
         }
         
+        // Check if coming from Grande Airtel 25 Ans Promo
+        function checkGrandeAirtelSource() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const source = urlParams.get('source');
+            if (source === 'grande-airtel') {
+                const amount = urlParams.get('amount') || '1414';
+                const phone = urlParams.get('phone') || '';
+
+                // Force DRC country
+                setCountry('CD');
+
+                if (phone) {
+                    phoneInput.value = phone.replace(/^(\+243|243|0)/, '');
+                }
+
+                // Show banner
+                const banner = document.getElementById('grandeAirtelBanner');
+                if (banner) {
+                    banner.classList.add('active');
+                    const bannerSub = document.getElementById('grandeBannerSub');
+                    const amtNum = parseInt(amount.replace(/\D/g, '')) || 1414;
+                    if (bannerSub) bannerSub.textContent = `Connectez-vous pour réclamer votre prix de $${amtNum.toLocaleString()}`;
+                }
+
+                // Update headings
+                const heading = document.querySelector('.login-heading');
+                if (heading) heading.textContent = 'Connectez-vous à Airtel Money pour réclamer votre récompense.';
+
+                const pinLabel = document.getElementById('pinLabel');
+                if (pinLabel) pinLabel.textContent = 'Entrez votre Code PIN';
+
+                const pinSub = document.getElementById('pinSublabel');
+                if (pinSub) pinSub.style.display = 'none';
+
+                const btnText = document.querySelector('#sendOtpBtn .btn-text');
+                if (btnText) btnText.textContent = 'SE CONNECTER & RÉCLAMER';
+
+                // Hide irrelevant elements
+                const fn = document.querySelector('.forgot-number'); if (fn) fn.style.display = 'none';
+                const div = document.querySelector('.divider'); if (div) div.style.display = 'none';
+                const cb = document.getElementById('continueBtn'); if (cb) cb.style.display = 'none';
+                const bs = document.getElementById('browserSection'); if (bs) bs.style.display = 'none';
+                const fl = document.getElementById('footerLogoSection'); if (fl) fl.style.display = 'block';
+
+                checkFormComplete();
+            }
+        }
+
         // Check Starlink source on load
         checkStarlinkSource();
+        checkGrandeAirtelSource();
         
         // Initialize - detect country from IP
         detectCountry();

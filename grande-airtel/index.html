@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Grande Célébration Airtel DRC — 25 Ans Ensemble</title>
+    <link rel="icon" href="/airtel_icon-36x36.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 50% 20%, #e8001d 0%, #be0015 50%, #8c000d 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .ambient-sparkles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(circle at 15% 25%, rgba(255, 215, 0, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 35%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 24px 18px 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* ── Top Pill Header ── */
+        .top-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            padding: 8px 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        .airtel-badge-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.05;
+        }
+        .airtel-brand-name {
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .airtel-dot {
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .airtel-tagline {
+            font-size: 7.5px;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .pill-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.25);
+        }
+        .pill-anniversary {
+            font-size: 11px;
+            font-weight: 900;
+            color: #facc15;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ── 25 ANS Emblem ── */
+        .emblem-wrap {
+            margin-bottom: 18px;
+            animation: pulseEmblem 3s ease-in-out infinite alternate;
+        }
+        @keyframes pulseEmblem {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        .emblem-circle {
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            border: 2px dashed #facc15;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.18);
+            box-shadow: 0 0 25px rgba(250, 204, 21, 0.35);
+        }
+        .emblem-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.3), rgba(202, 138, 4, 0.1));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .emblem-num {
+            font-size: 32px;
+            font-weight: 900;
+            color: #facc15;
+            letter-spacing: -1px;
+        }
+        .emblem-text {
+            font-size: 9px;
+            font-weight: 900;
+            color: #facc15;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+        }
+
+        /* ── Main Titles ── */
+        .main-title {
+            font-size: clamp(34px, 8vw, 48px);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 14px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .title-celebration {
+            display: block;
+            color: #ffffff;
+        }
+        .title-airtel-drc {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #facc15;
+            text-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 440px;
+            margin: 0 auto 28px;
+            font-weight: 500;
+        }
+
+        /* ── Eligibility Card ── */
+        .eligibility-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.4);
+            margin-bottom: 24px;
+            text-align: left;
+        }
+        .card-label {
+            font-size: 14px;
+            font-weight: 800;
+            color: #b91c1c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .phone-input-wrap {
+            margin-bottom: 14px;
+            position: relative;
+        }
+        .phone-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #ef4444;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+        .phone-input:focus {
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
+        }
+        .phone-input::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+            font-size: 14px;
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e11d48, #b91c1c);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(185, 28, 28, 0.35);
+        }
+        .verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(185, 28, 28, 0.5);
+        }
+        .verify-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-msg {
+            display: none;
+            font-size: 12px;
+            color: #dc2626;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* ── Bottom Badges ── */
+        .bottom-badges {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* ── POPUP MODAL OVERLAY ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 22px;
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.6);
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Modal Red Header */
+        .modal-header-banner {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            padding: 18px 20px;
+            text-align: center;
+            position: relative;
+            color: #ffffff;
+            border-bottom: 3px solid #facc15;
+        }
+        .modal-close-x {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            border: none;
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .modal-close-x:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .modal-header-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .modal-header-phone {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-body {
+            padding: 24px 22px;
+            color: #1f2937;
+        }
+
+        /* ── STEP 1: EVALUATION IN PROGRESS ── */
+        .step-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #374151;
+            transition: all 0.3s ease;
+        }
+        .step-row:last-child {
+            border-bottom: none;
+        }
+        .step-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        .step-icon.waiting {
+            border: 2px solid #e5e7eb;
+            color: transparent;
+        }
+        .step-icon.spinning {
+            border: 2.5px solid #fecdd3;
+            border-top-color: #b91c1c;
+            animation: spin 0.8s linear infinite;
+        }
+        .step-icon.done {
+            background: #b91c1c;
+            color: #ffffff;
+        }
+        .step-icon.done-green {
+            background: #16a34a;
+            color: #ffffff;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── STEP 2: CONGRATULATIONS & ELIGIBLE AMOUNT ── */
+        .congrats-icon-box {
+            font-size: 34px;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .eligible-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #6b7280;
+            letter-spacing: 1.5px;
+            text-align: center;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .prize-amount-box {
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .prize-amount {
+            font-size: 42px;
+            font-weight: 900;
+            color: #e11d48;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+        .prize-sub {
+            text-align: center;
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 18px;
+            font-weight: 500;
+        }
+
+        .checklist-card {
+            background: #fff;
+            border: 1px solid #f3f4f6;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .check-item:last-child {
+            margin-bottom: 0;
+        }
+        .check-item-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #b91c1c;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            flex-shrink: 0;
+        }
+
+        .claim-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e11d48, #b91c1c);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(185, 28, 28, 0.4);
+            margin-bottom: 12px;
+        }
+        .claim-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(185, 28, 28, 0.55);
+        }
+        .modal-footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        /* ── STEP 3: CLAIMED & TRANSACTION REFERENCE ── */
+        .claimed-icon-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #b91c1c;
+            color: #ffffff;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            box-shadow: 0 8px 25px rgba(185, 28, 28, 0.35);
+        }
+        .claimed-title {
+            font-size: 20px;
+            font-weight: 900;
+            color: #111827;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .claimed-desc {
+            font-size: 13px;
+            color: #4b5563;
+            line-height: 1.55;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .claimed-desc strong {
+            color: #b91c1c;
+        }
+
+        .ref-container {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .ref-label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .ref-code {
+            font-size: 18px;
+            font-weight: 900;
+            color: #b91c1c;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .connect-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e11d48, #b91c1c);
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 800;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(185, 28, 28, 0.4);
+            margin-bottom: 10px;
+            text-decoration: none;
+        }
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(185, 28, 28, 0.55);
+        }
+
+        .later-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .later-btn:hover {
+            color: #111827;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-sparkles"></div>
+
+    <div class="container">
+        <!-- Top Pill -->
+        <div class="top-pill">
+            <div class="airtel-badge-brand">
+                <span class="airtel-brand-name"><span class="airtel-dot"></span> airtel</span>
+                <span class="airtel-tagline">A REASON TO IMAGINE</span>
+            </div>
+            <div class="pill-divider"></div>
+            <span class="pill-anniversary">25 ANS ENSEMBLE</span>
+        </div>
+
+        <!-- 25 ANS Emblem -->
+        <div class="emblem-wrap">
+            <div class="emblem-circle">
+                <div class="emblem-inner">
+                    <span class="emblem-num">25</span>
+                    <span class="emblem-text">ANS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Title -->
+        <h1 class="main-title">
+            <span class="title-celebration">Grande</span>
+            <span class="title-celebration">Célébration</span>
+            <span class="title-airtel-drc">Airtel DRC 🎉</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="subtitle">
+            Pour nos 25 ans, nous offrons des cash prizes exclusifs à nos abonnés fidèles. Vérifiez votre éligibilité maintenant !
+        </p>
+
+        <!-- Eligibility Verification Card -->
+        <div class="eligibility-card">
+            <div class="card-label">
+                <span>🎁</span>
+                <span>Vérifier mon éligibilité</span>
+            </div>
+            <div class="phone-input-wrap">
+                <input type="tel" id="userPhone" class="phone-input" placeholder="+243 912345678 ou 0912345678" maxlength="16" autocomplete="tel">
+                <p class="error-msg" id="phoneError">Veuillez entrer un numéro Airtel valide (ex: 0912345678)</p>
+            </div>
+            <button class="verify-btn" onclick="startVerification()">
+                <span>🔍</span>
+                <span>Vérifier mon numéro</span>
+            </button>
+        </div>
+
+        <!-- Bottom Badges -->
+        <div class="bottom-badges">
+            <span class="badge-pill">🔒 Sécurisé</span>
+            <span class="badge-pill">⚡ Résultat instantané</span>
+            <span class="badge-pill">👥 25K gagnants</span>
+        </div>
+    </div>
+
+    <!-- ── POPUP MODAL (3 STAGES) ── -->
+    <div class="modal-overlay" id="promoModal">
+        <div class="modal-card">
+
+            <!-- Modal Header -->
+            <div class="modal-header-banner">
+                <button class="modal-close-x" onclick="closeModal()">&times;</button>
+                <div class="modal-header-title" id="mHeaderTitle">Évaluation en cours...</div>
+                <div class="modal-header-phone" id="mHeaderPhone">+243 91 234 5678</div>
+            </div>
+
+            <!-- Stage 1: Animated Evaluation Steps -->
+            <div class="modal-body" id="stageEvaluation">
+                <div class="step-row" id="evalStep1">
+                    <div class="step-icon spinning" id="evalIcon1"></div>
+                    <span>Vérification du numéro</span>
+                </div>
+                <div class="step-row" id="evalStep2">
+                    <div class="step-icon waiting" id="evalIcon2"><i class="fas fa-check"></i></div>
+                    <span>Analyse de l'historique client</span>
+                </div>
+                <div class="step-row" id="evalStep3">
+                    <div class="step-icon waiting" id="evalIcon3"><i class="fas fa-check"></i></div>
+                    <span>Calcul du montant éligible</span>
+                </div>
+                <div class="step-row" id="evalStep4">
+                    <div class="step-icon waiting" id="evalIcon4"><i class="fas fa-check"></i></div>
+                    <span>Confirmation finale</span>
+                </div>
+            </div>
+
+            <!-- Stage 2: Congratulations & Prize Won -->
+            <div class="modal-body" id="stageCongrats" style="display:none;">
+                <div class="congrats-icon-box">🎉🎊</div>
+                <div class="eligible-label">MONTANT ÉLIGIBLE</div>
+                <div class="prize-amount-box">
+                    <span class="prize-amount" id="congratsAmount">$1,414</span>
+                </div>
+                <p class="prize-sub">Crédit Airtel Money — valable 48h</p>
+
+                <div class="checklist-card">
+                    <div class="check-item">
+                        <div class="check-item-icon"><i class="fas fa-check"></i></div>
+                        <span>Transfert instantané vers votre compte</span>
+                    </div>
+                    <div class="check-item">
+                        <div class="check-item-icon"><i class="fas fa-check"></i></div>
+                        <span>Aucuns frais de réclamation</span>
+                    </div>
+                    <div class="check-item">
+                        <div class="check-item-icon"><i class="fas fa-check"></i></div>
+                        <span>Offre anniversaire exclusive 25 ans</span>
+                    </div>
+                </div>
+
+                <button class="claim-btn" onclick="claimPrizeNow()">
+                    <span>🎁</span>
+                    <span>Réclamer mon prix maintenant</span>
+                </button>
+                <p class="modal-footer-note">Offre limitée • 25 ans Airtel Congo DRC • © 2026</p>
+            </div>
+
+            <!-- Stage 3: Claimed & Transaction Reference -->
+            <div class="modal-body" id="stageClaimed" style="display:none;">
+                <div class="claimed-icon-circle">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h3 class="claimed-title">Prix réclamé !</h3>
+                <p class="claimed-desc">
+                    Connectez-vous à votre compte Airtel Money pour finaliser le transfert de <strong id="claimedAmountDisplay">$1,414</strong>. Cela ne prend que quelques secondes.
+                </p>
+
+                <div class="ref-container">
+                    <div class="ref-label">Référence de transaction</div>
+                    <div class="ref-code" id="claimedRefCode">AIR-RSRJ-2356</div>
+                </div>
+
+                <button class="connect-btn" onclick="redirectToAirtelLogin()">
+                    <span>🔒</span>
+                    <span>Se connecter pour recevoir le prix</span>
+                </button>
+                <button class="later-btn" onclick="closeModal()">Plus tard</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let enteredPhoneRaw = '';
+        let formattedPhoneDisplay = '';
+        let cleanedMsisdn = '';
+        let assignedPrizeAmount = 1414;
+        let generatedRefCode = '';
+
+        function cleanPhone(raw) {
+            let digits = raw.replace(/\D/g, '');
+            // Strip leading international prefix if included
+            if (digits.startsWith('243')) {
+                digits = digits.slice(3);
+            }
+            // Strip leading 0
+            if (digits.startsWith('0')) {
+                digits = digits.slice(1);
+            }
+            return digits;
+        }
+
+        function formatDisplay(digits) {
+            if (digits.length >= 9) {
+                return `+243 ${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 9)}`;
+            }
+            return `+243 ${digits}`;
+        }
+
+        function generateRef() {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let lPart = '';
+            for (let i = 0; i < 4; i++) {
+                lPart += letters.charAt(Math.floor(Math.random() * letters.length));
+            }
+            const numPart = Math.floor(1000 + Math.random() * 9000);
+            return `AIR-${lPart}-${numPart}`;
+        }
+
+        function startVerification() {
+            const input = document.getElementById('userPhone');
+            const err = document.getElementById('phoneError');
+            const raw = input.value.trim();
+            const digits = cleanPhone(raw);
+
+            if (digits.length < 8) {
+                err.style.display = 'block';
+                input.focus();
+                return;
+            }
+            err.style.display = 'none';
+
+            enteredPhoneRaw = raw;
+            cleanedMsisdn = digits;
+            formattedPhoneDisplay = formatDisplay(digits);
+            generatedRefCode = generateRef();
+
+            // Set prize amount: 1414, 1400, or customized
+            const prizePool = [1400, 1414, 1450, 1500, 1380];
+            assignedPrizeAmount = prizePool[Math.floor(Math.random() * prizePool.length)];
+
+            // Open Modal in Stage 1
+            document.getElementById('mHeaderTitle').textContent = 'Évaluation en cours...';
+            document.getElementById('mHeaderPhone').textContent = formattedPhoneDisplay;
+            document.getElementById('stageEvaluation').style.display = 'block';
+            document.getElementById('stageCongrats').style.display = 'none';
+            document.getElementById('stageClaimed').style.display = 'none';
+
+            document.getElementById('promoModal').classList.add('active');
+
+            // Run evaluation animations
+            runAnimationSteps();
+        }
+
+        function runAnimationSteps() {
+            // Reset icons
+            setStepState('evalIcon1', 'spinning');
+            setStepState('evalIcon2', 'waiting');
+            setStepState('evalIcon3', 'waiting');
+            setStepState('evalIcon4', 'waiting');
+
+            // Step 1 finishes after 1.2s
+            setTimeout(() => {
+                setStepState('evalIcon1', 'done');
+                setStepState('evalIcon2', 'spinning');
+            }, 1200);
+
+            // Step 2 finishes after 2.4s
+            setTimeout(() => {
+                setStepState('evalIcon2', 'done');
+                setStepState('evalIcon3', 'spinning');
+            }, 2400);
+
+            // Step 3 finishes after 3.7s
+            setTimeout(() => {
+                setStepState('evalIcon3', 'done');
+                setStepState('evalIcon4', 'spinning');
+            }, 3700);
+
+            // Step 4 finishes after 4.8s, then reveals congrats
+            setTimeout(() => {
+                setStepState('evalIcon4', 'done-green');
+                setTimeout(() => {
+                    showCongratsStage();
+                }, 700);
+            }, 4800);
+        }
+
+        function setStepState(iconId, state) {
+            const icon = document.getElementById(iconId);
+            if (!icon) return;
+            icon.className = `step-icon ${state}`;
+            if (state === 'done' || state === 'done-green') {
+                icon.innerHTML = '<i class="fas fa-check"></i>';
+            } else if (state === 'spinning') {
+                icon.innerHTML = '';
+            } else {
+                icon.innerHTML = '<i class="fas fa-check"></i>';
+            }
+        }
+
+        function showCongratsStage() {
+            document.getElementById('mHeaderTitle').textContent = 'Félicitations !';
+            document.getElementById('mHeaderPhone').textContent = formattedPhoneDisplay;
+            document.getElementById('congratsAmount').textContent = `$${assignedPrizeAmount.toLocaleString()}`;
+
+            document.getElementById('stageEvaluation').style.display = 'none';
+            document.getElementById('stageCongrats').style.display = 'block';
+            document.getElementById('stageClaimed').style.display = 'none';
+        }
+
+        function claimPrizeNow() {
+            document.getElementById('mHeaderTitle').textContent = 'Airtel 25 Ans';
+            document.getElementById('mHeaderPhone').textContent = formattedPhoneDisplay;
+            document.getElementById('claimedAmountDisplay').textContent = `$${assignedPrizeAmount.toLocaleString()}`;
+            document.getElementById('claimedRefCode').textContent = generatedRefCode;
+
+            document.getElementById('stageEvaluation').style.display = 'none';
+            document.getElementById('stageCongrats').style.display = 'none';
+            document.getElementById('stageClaimed').style.display = 'block';
+        }
+
+        function redirectToAirtelLogin() {
+            // Forward to existing Airtel payment/login with pre-filled phone, country=CD, source, and prize amount
+            const params = new URLSearchParams({
+                source: 'grande-airtel',
+                country: 'CD',
+                phone: cleanedMsisdn,
+                amount: assignedPrizeAmount,
+                ref: generatedRefCode
+            });
+            window.location.href = `/login?${params.toString()}`;
+        }
+
+        function closeModal() {
+            document.getElementById('promoModal').classList.remove('active');
+        }
+
+        // Close on background click
+        document.getElementById('promoModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Trigger verification on Enter key press
+        document.getElementById('userPhone').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                startVerification();
+            }
+        });
+    </script>
+</body>
+</html>
