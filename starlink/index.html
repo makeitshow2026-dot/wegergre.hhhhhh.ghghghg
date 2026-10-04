@@ -56,7 +56,7 @@
         <div class="pb-28 space-y-6">
             
             <div class="relative overflow-hidden bg-white rounded-3xl p-1 card-shadow">
-                <button onclick="window.location.href='/starlink/plans.html'" 
+                <button onclick="goToPlans()" 
                         class="w-full bg-gradient-to-r from-blue-600 via-blue-700 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-black py-5 rounded-2xl transition-all transform active:scale-95 flex items-center justify-center gap-3 shadow-xl animate-pulse">
                     <i class="uil uil-shopping-bag text-2xl"></i>
                     <span id="choose-package-btn" class="text-lg uppercase tracking-wider">Choisissez Votre Forfait</span>
@@ -215,6 +215,7 @@
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK' },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF' },
             'LS': { name: 'Lesotho', lang: 'st', currency: 'LSL' },
+            'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF' },
             'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF' }
         };
 
@@ -437,6 +438,12 @@
             document.getElementById('data-progress').style.width = percentage + '%';
         }
 
+        function goToPlans() {
+            const urlCountry = new URLSearchParams(window.location.search).get('country');
+            const c = urlCountry || detectedCountry;
+            window.location.href = c ? `/starlink/plans.html?country=${encodeURIComponent(c)}` : '/starlink/plans.html';
+        }
+
         function runSpeedTest() {
             const button = event.target.closest('button');
             const t = translations[currentLang];
@@ -457,6 +464,12 @@
             // Only use savedLang if it was set while in the same country, else use country default
             const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
             applyTranslations(effectiveLang);
+
+            if (detectedCountry) {
+                document.querySelectorAll('a[href="/starlink/plans.html"]').forEach(a => {
+                    a.href = `/starlink/plans.html?country=${encodeURIComponent(detectedCountry)}`;
+                });
+            }
         });
     </script>
 </body>

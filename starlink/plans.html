@@ -1282,8 +1282,10 @@
                 document.getElementById('pkg-unlimited-period').textContent = '/month';
             }
 
-            // Bénin: custom package names, Go sizes, and monthly period
+            // Bénin: custom package names, Go sizes, monthly period, Moov and MTN
             if (detectedCountry === 'BJ') {
+                document.getElementById('selectMtn').style.display = '';
+                document.getElementById('selectMoov').style.display = '';
                 document.getElementById('pkg-starter-name').textContent = 'Forfait Basique';
                 document.getElementById('pkg-starter-data').textContent = '5 Go /mois';
                 document.getElementById('pkg-starter-period').textContent = '/mois';
@@ -1972,10 +1974,11 @@
                 document.getElementById('selectEthiopia').style.display = '';
             }
 
-            // Bénin: show only MTN MoMo, hide everything else
+            // Bénin: show Moov Money & MTN MoMo only
             if (detectedCountry === 'BJ') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectMtn').style.display = '';
+                document.getElementById('selectMoov').style.display = '';
             }
 
             // Congo Brazzaville: show Airtel + MTN, hide Moov

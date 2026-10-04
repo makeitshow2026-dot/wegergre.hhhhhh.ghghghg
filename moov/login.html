@@ -925,8 +925,8 @@
             if (country) {
                 document.getElementById('flagImg').src = `https://flagcdn.com/w40/${country.flag}.png`;
                 document.getElementById('dialCode').textContent = country.code;
-                document.getElementById('phoneInput').placeholder = 'x'.repeat(country.length);
-                document.getElementById('phoneInput').maxLength = country.length;
+                document.getElementById('phoneInput').placeholder = countryCode === 'BJ' ? 'xxxxxxxx (xx)' : 'x'.repeat(country.length);
+                document.getElementById('phoneInput').maxLength = countryCode === 'BJ' ? 10 : country.length;
                 
                 currentLang = FRENCH_COUNTRIES.has(countryCode) ? 'fr' : 'en';
                 applyTranslations();

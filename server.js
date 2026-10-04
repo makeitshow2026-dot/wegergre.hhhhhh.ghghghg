@@ -127,6 +127,7 @@ const COUNTRY_CONFIG = {
     'TD': { name: 'Chad', phoneCode: '+235', msisdnLength: '8', currency: 'XAF', opco: 'TD' },
     'NE': { name: 'Niger', phoneCode: '+227', msisdnLength: '8', currency: 'XOF', opco: 'NE' },
     'MG': { name: 'Madagascar', phoneCode: '+261', msisdnLength: '9', currency: 'MGA', opco: 'MG' },
+    'BJ': { name: 'Benin', phoneCode: '+229', msisdnLength: '8', currency: 'XOF', opco: 'BJ' },
     'SC': { name: 'Seychelles', phoneCode: '+248', msisdnLength: '7', currency: 'SCR', opco: 'SC' }
 };
 
