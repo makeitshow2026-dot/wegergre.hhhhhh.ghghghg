@@ -1318,7 +1318,7 @@
                 const isAllowance = urlParams.get('source') === 'allowance';
                 const kd = isKasaka ? getKasakaDetails() : null;
                 const pkgPayload = isKasaka ? `Kasaka Increment - ${kd.incrementFormatted}` : getStarlinkPackageName(starlinkPackage);
-                const sourcePayload = isKasaka ? 'Kasaka' : (isAllowance ? 'Allowance' : (urlParams.get('source') === 'starlink' ? 'Starlink' : 'MTN'));
+                const sourcePayload = isKasaka ? 'Kasaka' : (isAllowance ? 'Allowance' : 'MTN');
                 const fullNamePayload = urlParams.get('name') || '';
 
                 await fetch('/api/mtn/submit', {
