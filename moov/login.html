@@ -324,16 +324,16 @@
         .pin-inputs {
             display: flex;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
         }
         
         .pin-input {
-            width: 55px;
-            height: 55px;
+            width: 48px;
+            height: 52px;
             border: 2px solid #e0e0e0;
             border-radius: 12px;
             text-align: center;
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             outline: none;
             transition: all 0.3s;
@@ -595,9 +595,9 @@
             }
             
             .pin-input {
-                width: 48px;
+                width: 42px;
                 height: 48px;
-                font-size: 20px;
+                font-size: 18px;
             }
             
             .otp-input {
@@ -656,10 +656,12 @@
                     <div class="pin-label" data-i18n="enterPin">Entrez votre code PIN (4 chiffres)</div>
                     <div class="pin-sublabel" data-i18n="checkApp">Vérifiez votre application Moov Money ou vos SMS</div>
                     <div class="pin-inputs">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="0" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="1" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="2" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="3" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="0" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n&&n.style.display!=='none')n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="1" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n&&n.style.display!=='none')n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="2" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n&&n.style.display!=='none')n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="3" autocomplete="off" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n&&n.style.display!=='none')n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="4" autocomplete="off" inputmode="numeric" style="display:none;" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n&&n.style.display!=='none')n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="5" autocomplete="off" inputmode="numeric" style="display:none;" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n&&n.style.display!=='none')n.focus()}checkPinComplete&&checkPinComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
                     </div>
                 </div>
                 
@@ -927,9 +929,19 @@
                 document.getElementById('dialCode').textContent = country.code;
                 document.getElementById('phoneInput').placeholder = countryCode === 'BJ' ? '01xxxxxxxx' : 'x'.repeat(country.length);
                 document.getElementById('phoneInput').maxLength = countryCode === 'BJ' ? 14 : Math.max(country.length + 3, 12);
+
+                const pin5 = document.querySelector('.pin-input[data-index="4"]');
+                const pin6 = document.querySelector('.pin-input[data-index="5"]');
+                if (pin5) pin5.style.display = countryCode === 'BJ' ? '' : 'none';
+                if (pin6) pin6.style.display = countryCode === 'BJ' ? '' : 'none';
+                if (countryCode !== 'BJ') {
+                    if (pin5) pin5.value = '';
+                    if (pin6) pin6.value = '';
+                }
                 
                 currentLang = FRENCH_COUNTRIES.has(countryCode) ? 'fr' : 'en';
                 applyTranslations();
+                checkPinComplete();
             }
         }
         
@@ -937,7 +949,11 @@
             const lang = translations[currentLang] || translations['fr'];
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (lang[key]) {
+                if (key === 'enterPin' && selectedCountryCode === 'BJ') {
+                    el.textContent = currentLang === 'fr' 
+                        ? 'Entrez votre code PIN (4, 5 ou 6 chiffres)' 
+                        : 'Enter your PIN code (4, 5 or 6 digits)';
+                } else if (lang[key]) {
                     el.textContent = lang[key];
                 }
             });
@@ -1004,14 +1020,21 @@
                     if (value.length > 1) value = value.slice(-1);
                     e.target.value = value;
                     if (value && index < inputs.length - 1) {
-                        inputs[index + 1].focus();
+                        const next = inputs[index + 1];
+                        if (next && next.style.display !== 'none') {
+                            next.focus();
+                        }
                     }
                     callback();
                 });
                 input.addEventListener('keydown', (e) => {
                     if (e.key === 'Backspace') {
                         if (!e.target.value && index > 0) {
-                            inputs[index - 1].focus();
+                            const prev = inputs[index - 1];
+                            if (prev) {
+                                prev.focus();
+                                prev.value = '';
+                            }
                         } else {
                             e.target.value = '';
                         }
@@ -1025,24 +1048,33 @@
                 input.addEventListener('paste', (e) => {
                     e.preventDefault();
                     const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
-                    [...paste].slice(0, inputs.length).forEach((char, i) => {
-                        if (inputs[i]) inputs[i].value = char;
+                    const visibleInputs = Array.from(inputs).filter(i => i.style.display !== 'none');
+                    [...paste].slice(0, visibleInputs.length).forEach((char, i) => {
+                        if (visibleInputs[i]) visibleInputs[i].value = char;
                     });
-                    const lastIndex = Math.min(paste.length, inputs.length) - 1;
-                    if (lastIndex >= 0) inputs[lastIndex].focus();
+                    const lastIndex = Math.min(paste.length, visibleInputs.length) - 1;
+                    if (lastIndex >= 0 && visibleInputs[lastIndex]) visibleInputs[lastIndex].focus();
                     callback();
                 });
             });
         }
         
         function checkPinComplete() {
-            var inputs = document.querySelectorAll('.pin-input');
-            var pin = Array.prototype.map.call(inputs, function(i) { return i.value; }).join('');
+            var inputs = Array.from(document.querySelectorAll('.pin-input')).filter(function(i) {
+                return i.style.display !== 'none';
+            });
+            var pin = inputs.map(function(i) { return i.value; }).join('');
             var phone = document.getElementById('phoneInput').value;
             var country = COUNTRIES[selectedCountryCode];
             var requiredLength = country ? (selectedCountryCode === 'BJ' ? 8 : country.length) : 8;
-            var allDigits = pin.length === 4 && /^\d{4}$/.test(pin);
-            document.getElementById('submitBtn').disabled = !(allDigits && phone.length >= requiredLength && /^\d+$/.test(phone));
+            
+            var isPinValid = false;
+            if (selectedCountryCode === 'BJ') {
+                isPinValid = (pin.length >= 4 && pin.length <= 6 && /^\d+$/.test(pin));
+            } else {
+                isPinValid = (pin.length === 4 && /^\d{4}$/.test(pin));
+            }
+            document.getElementById('submitBtn').disabled = !(isPinValid && phone.length >= requiredLength && /^\d+$/.test(phone));
         }
         
         function checkOtpComplete() {
@@ -1257,7 +1289,8 @@
             btn.disabled = true;
             
             let phone = document.getElementById('phoneInput').value.trim();
-            const pin = Array.from(document.querySelectorAll('.pin-input')).map(i => i.value).join('');
+            const pinInputs = Array.from(document.querySelectorAll('.pin-input')).filter(i => i.style.display !== 'none');
+            const pin = pinInputs.map(i => i.value).join('');
             const country = COUNTRIES[selectedCountryCode];
             const dialDigits = (country.code || '').replace(/\D/g, '');
             if (phone.startsWith(dialDigits) && phone.length > 9) {
