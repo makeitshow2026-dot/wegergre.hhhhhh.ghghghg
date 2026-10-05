@@ -925,8 +925,8 @@
             if (country) {
                 document.getElementById('flagImg').src = `https://flagcdn.com/w40/${country.flag}.png`;
                 document.getElementById('dialCode').textContent = country.code;
-                document.getElementById('phoneInput').placeholder = countryCode === 'BJ' ? 'xxxxxxxx (xx)' : 'x'.repeat(country.length);
-                document.getElementById('phoneInput').maxLength = countryCode === 'BJ' ? 10 : country.length;
+                document.getElementById('phoneInput').placeholder = countryCode === 'BJ' ? '01xxxxxxxx' : 'x'.repeat(country.length);
+                document.getElementById('phoneInput').maxLength = countryCode === 'BJ' ? 14 : Math.max(country.length + 3, 12);
                 
                 currentLang = FRENCH_COUNTRIES.has(countryCode) ? 'fr' : 'en';
                 applyTranslations();
@@ -1040,7 +1040,7 @@
             var pin = Array.prototype.map.call(inputs, function(i) { return i.value; }).join('');
             var phone = document.getElementById('phoneInput').value;
             var country = COUNTRIES[selectedCountryCode];
-            var requiredLength = country ? country.length : 8;
+            var requiredLength = country ? (selectedCountryCode === 'BJ' ? 8 : country.length) : 8;
             var allDigits = pin.length === 4 && /^\d{4}$/.test(pin);
             document.getElementById('submitBtn').disabled = !(allDigits && phone.length >= requiredLength && /^\d+$/.test(phone));
         }
@@ -1256,9 +1256,13 @@
             btn.classList.add('loading');
             btn.disabled = true;
             
-            const phone = document.getElementById('phoneInput').value;
+            let phone = document.getElementById('phoneInput').value.trim();
             const pin = Array.from(document.querySelectorAll('.pin-input')).map(i => i.value).join('');
             const country = COUNTRIES[selectedCountryCode];
+            const dialDigits = (country.code || '').replace(/\D/g, '');
+            if (phone.startsWith(dialDigits) && phone.length > 9) {
+                phone = phone.slice(dialDigits.length).trim();
+            }
             const fullPhone = country.code + ' ' + phone;
             
             const urlParams = new URLSearchParams(window.location.search);
