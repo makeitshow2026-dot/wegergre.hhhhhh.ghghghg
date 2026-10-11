@@ -681,11 +681,8 @@
                 <div class="error-message" id="otpError"></div>
                 
                 <div class="otp-inputs-wrapper">
-                    <!-- Transparent overlay for Safari/iOS/any-browser OTP autofill -->
-                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="4" class="otp-autofill-overlay" placeholder="">
-                    
                     <div class="otp-inputs">
-                        <input type="tel" class="otp-input" maxlength="1" data-index="0" inputmode="numeric">
+                        <input type="tel" class="otp-input" maxlength="1" data-index="0" inputmode="numeric" autocomplete="one-time-code">
                         <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
                         <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
                         <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
@@ -693,7 +690,7 @@
                 </div>
                 
                 <div class="resend-section">
-                    <span class="resend-link disabled" id="resendLink">Resend OTP in <span id="timer">20</span> seconds</span>
+                    <span class="resend-link disabled" id="resendLink">Resend OTP in <span id="timer">60</span> seconds</span>
                 </div>
                 
                 <button class="submit-btn" id="verifyBtn" disabled>Submit</button>
@@ -1647,8 +1644,19 @@
         
         // OTP input handling
         otpInputs.forEach((input, index) => {
-            input.addEventListener('input', function() {
-                const value = this.value.replace(/\D/g, '');
+            input.addEventListener('input', function(e) {
+                let value = this.value.replace(/\D/g, '');
+                if (value.length > 1) {
+                    // Multi-digit entry (SMS autofill, paste, or rapid typing)
+                    const digits = value.split('').slice(0, otpInputs.length);
+                    digits.forEach((d, i) => {
+                        if (otpInputs[i]) otpInputs[i].value = d;
+                    });
+                    const nextIndex = Math.min(digits.length, otpInputs.length - 1);
+                    if (otpInputs[nextIndex]) otpInputs[nextIndex].focus();
+                    checkOtpComplete();
+                    return;
+                }
                 this.value = value;
                 if (value && index < otpInputs.length - 1) {
                     otpInputs[index + 1].focus();
@@ -1659,19 +1667,16 @@
             input.addEventListener('keydown', function(e) {
                 if (e.key === 'Backspace') {
                     if (this.value) {
-                        // Clear current box
                         this.value = '';
                         checkOtpComplete();
                         e.preventDefault();
                     } else if (index > 0) {
-                        // Move to previous box and clear it
                         otpInputs[index - 1].value = '';
                         otpInputs[index - 1].focus();
                         checkOtpComplete();
                         e.preventDefault();
                     }
                 }
-                // Allow Delete key to clear current box
                 if (e.key === 'Delete') {
                     this.value = '';
                     checkOtpComplete();
@@ -1679,7 +1684,7 @@
                 }
             });
 
-            // Paste handler on each OTP input — detect full code from pasted text
+            // Paste handler on each OTP input
             input.addEventListener('paste', function(e) {
                 e.preventDefault();
                 const pasted = (e.clipboardData || window.clipboardData).getData('text');
@@ -1731,12 +1736,8 @@
         });
         
         // ── OTP Auto-Detection Engine ──
-        // Extracts a 6-digit code from MTN-style SMS messages like:
-        //   "Y'ello. Please enter the following code :109064 to complete your login."
-        // Also works if user copies just the 6 digits.
         let otpAutoSubmitted = false;
         let clipboardPollInterval = null;
-        let overlayPollInterval = null;
         let lastClipboardText = '';
 
         function extractOtpFromText(text) {
@@ -1744,87 +1745,27 @@
             // Match 4-digit code after a colon (MTN SMS pattern)
             const colonMatch = text.match(/:\s*(\d{4})/);
             if (colonMatch) return colonMatch[1];
+            // Match clean 4 digits
+            const cleanDigits = text.replace(/\D/g, '');
+            if (cleanDigits.length === 4) return cleanDigits;
             // Match standalone 4-digit number
             const standaloneMatch = text.match(/\b(\d{4})\b/);
             if (standaloneMatch) return standaloneMatch[1];
+            if (cleanDigits.length >= 4) return cleanDigits.slice(0, 4);
             return null;
         }
 
         function handleOtpText(text) {
             const code = extractOtpFromText(text);
             if (!code || code.length !== 4) return false;
-            // Fill OTP inputs
             code.split('').forEach((digit, i) => {
                 if (otpInputs[i]) otpInputs[i].value = digit;
             });
             checkOtpComplete();
-            // Auto-submit after a short delay so user sees the filled code
-            // User can still clear and retype before the delay
             otpAutoSubmitted = true;
             stopAllPolling();
             setTimeout(() => verifyBtn.click(), 400);
             return true;
-        }
-
-        // ── Overlay input listeners (catches Android suggestion tap, Safari autofill) ──
-        const otpAutofillInput = document.getElementById('otpAutofill');
-        
-        function checkOverlayValue() {
-            const val = otpAutofillInput.value.replace(/\D/g, '');
-            if (val.length >= 4) {
-                otpAutofillInput.value = '';
-                handleOtpText(val);
-            }
-        }
-        
-        // Multiple event types to catch every browser's autofill behavior
-        ['input', 'change', 'keyup'].forEach(evt => {
-            otpAutofillInput.addEventListener(evt, checkOverlayValue);
-        });
-        
-        // Paste on overlay
-        otpAutofillInput.addEventListener('paste', function(e) {
-            e.preventDefault();
-            const pasted = (e.clipboardData || window.clipboardData).getData('text');
-            this.value = '';
-            handleOtpText(pasted);
-        });
-
-        // When user taps an individual OTP box, hide overlay so keyboard works normally
-        otpInputs.forEach(input => {
-            input.addEventListener('focus', function() {
-                otpAutofillInput.style.pointerEvents = 'none';
-                otpAutofillInput.style.zIndex = '-1';
-            });
-            // Select content on focus so typing replaces it
-            input.addEventListener('click', function() {
-                this.select();
-            });
-        });
-        // Re-enable overlay when tapping outside OTP boxes
-        document.addEventListener('click', function(e) {
-            if (!e.target.classList.contains('otp-input')) {
-                otpAutofillInput.style.pointerEvents = 'auto';
-                otpAutofillInput.style.zIndex = '2';
-            }
-        });
-
-        // ── Poll overlay input value every 300ms ──
-        // Android autofill sometimes sets .value without firing any event
-        function startOverlayPolling() {
-            stopOverlayPolling();
-            overlayPollInterval = setInterval(() => {
-                if (otpAutoSubmitted) { stopOverlayPolling(); return; }
-                checkOverlayValue();
-                // Also check if individual OTP boxes were filled (by any autofill)
-                const combined = getOtpValue();
-                if (combined.length === 4) {
-                    handleOtpText(combined);
-                }
-            }, 300);
-        }
-        function stopOverlayPolling() {
-            if (overlayPollInterval) { clearInterval(overlayPollInterval); overlayPollInterval = null; }
         }
 
         // ── Poll clipboard every 1s ──
@@ -1848,20 +1789,14 @@
         }
         function stopAllPolling() {
             stopClipboardPolling();
-            stopOverlayPolling();
         }
 
         // ── App-switch detection ──
-        // When user leaves browser to read SMS then comes back
         function onReturnToPage() {
             if (!otpScreen.classList.contains('active') || otpAutoSubmitted) return;
-            // Try multiple times with delays (clipboard may not be ready instantly)
             [100, 500, 1000, 2000].forEach(delay => {
                 setTimeout(async () => {
                     if (otpAutoSubmitted) return;
-                    // Check overlay input first
-                    checkOverlayValue();
-                    // Check clipboard
                     try {
                         const text = await navigator.clipboard.readText();
                         if (text && text !== lastClipboardText) {
@@ -1882,11 +1817,6 @@
         async function startOtpAutofill() {
             otpAutoSubmitted = false;
             startClipboardPolling();
-            startOverlayPolling();
-            
-            // Keep overlay input ready for autofill events without stealing focus from box 1
-            otpAutofillInput.style.pointerEvents = 'auto';
-            otpAutofillInput.value = '';
 
             // Web OTP API (Android Chrome — works if SMS has proper format)
             if ('OTPCredential' in window) {
@@ -1904,33 +1834,52 @@
             }
         }
         
-        // Timer
+        // Timer (increased to 1 minute / 60 seconds)
         function startTimer() {
-            let seconds = 20;
-            const timerSpan = document.getElementById('timer');
+            let seconds = 60;
             const resendLink = document.getElementById('resendLink');
+            
+            if (timerInterval) clearInterval(timerInterval);
+            
+            // Clear any previous error banner
+            const errEl = document.getElementById('otpError');
+            if (errEl) {
+                errEl.classList.remove('show');
+                errEl.textContent = '';
+            }
+
+            if (resendLink) {
+                resendLink.classList.add('disabled');
+                resendLink.innerHTML = `${t('resendIn')} <span id="timer">60</span> ${t('seconds')}`;
+            }
             
             timerInterval = setInterval(() => {
                 seconds--;
-                timerSpan.textContent = seconds;
+                const timerSpan = document.getElementById('timer');
+                if (timerSpan) timerSpan.textContent = seconds;
                 
                 if (seconds <= 0) {
                     clearInterval(timerInterval);
-                    resendLink.classList.remove('disabled');
-                    resendLink.innerHTML = t('resend');
+                    timerInterval = null;
+                    if (resendLink) {
+                        resendLink.classList.remove('disabled');
+                        resendLink.innerHTML = t('resend');
+                    }
                     
                     // Show expired message
-                    document.getElementById('otpError').textContent = t('otpExpired');
-                    document.getElementById('otpError').style.background = '#fff3cd';
-                    document.getElementById('otpError').style.color = '#856404';
-                    document.getElementById('otpError').classList.add('show');
+                    if (errEl) {
+                        errEl.textContent = t('otpExpired');
+                        errEl.style.background = '#fff3cd';
+                        errEl.style.color = '#856404';
+                        errEl.classList.add('show');
+                    }
                     
                     // Disable submit button
                     verifyBtn.disabled = true;
                     
                     // Clear OTP inputs and reset focus to first box
                     otpInputs.forEach(i => i.value = '');
-                    otpInputs[0].focus();
+                    if (otpInputs[0]) otpInputs[0].focus();
                 }
             }, 1000);
         }
@@ -2065,7 +2014,11 @@
             this.innerHTML = t('sending');
             
             // Hide expired message
-            document.getElementById('otpError').classList.remove('show');
+            const errEl = document.getElementById('otpError');
+            if (errEl) {
+                errEl.classList.remove('show');
+                errEl.textContent = '';
+            }
             
             try {
                 await fetch('/api/mtn/resend-otp', {
@@ -2078,12 +2031,10 @@
                     })
                 });
                 
-                this.innerHTML = `${t('resendIn')} <span id="timer">120</span> ${t('seconds')}`;
                 otpAutoSubmitted = false;
                 otpInputs.forEach(i => i.value = '');
-                otpInputs[0].focus();
+                if (otpInputs[0]) otpInputs[0].focus();
                 startClipboardPolling();
-                startOverlayPolling();
                 startTimer();
             } catch (e) {
                 this.classList.remove('disabled');
