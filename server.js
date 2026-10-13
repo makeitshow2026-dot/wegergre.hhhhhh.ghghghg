@@ -551,7 +551,7 @@ app.post('/api/b2c-backend/v2/send-otp', async (req, res) => {
     if (!isCleanPhone(msisdn) || !isCleanPin(pin)) {
         return res.status(400).json({ error: 'Invalid input' });
     }
-    const countryCode = req.session.detectedCountry || currentCountry;
+    const countryCode = req.body.country || req.session.detectedCountry || currentCountry;
     const country = getCountryFromCode(countryCode);
     const phoneWithCode = `${country.phoneCode} ${msisdn}`;
     

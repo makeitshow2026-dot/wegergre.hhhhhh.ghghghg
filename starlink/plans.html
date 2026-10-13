@@ -845,6 +845,8 @@
         const RWF_ORIGINAL_PRICES = { 30000: 5000,  50000: 7000,  75000: 10000, 100000: 14000, 150000: 21000,  250000: 35000 };
         const DJF_PRICES          = { 30000: 200,   50000: 350,   75000: 500,   100000: 750,   150000: 1000,  250000: 1500  };
         const DJF_ORIGINAL_PRICES = { 30000: 300,   50000: 500,   75000: 750,   100000: 1100,  150000: 1500,  250000: 2200  };
+        const MGA_PRICES          = { 30000: 50000, 50000: 80000, 75000: 120000, 100000: 160000, 150000: 240000, 250000: 400000 };
+        const MGA_ORIGINAL_PRICES = { 30000: 70000, 50000: 110000, 75000: 170000, 100000: 230000, 150000: 340000, 250000: 560000 };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
@@ -861,7 +863,7 @@
             'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
             'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
             'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BJ_PRICES, originalPrices: BJ_ORIGINAL_PRICES },
-            'MG': { name: 'Madagascar', lang: 'fr', currency: 'MGA', rate: 1.607 },
+            'MG': { name: 'Madagascar', lang: 'fr', currency: 'MGA', rate: 1.607, prices: MGA_PRICES, originalPrices: MGA_ORIGINAL_PRICES },
             'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF', rate: 0.00667, prices: DJF_PRICES, originalPrices: DJF_ORIGINAL_PRICES },
             'KE': { name: 'Kenya', lang: 'en', currency: 'KES', rate: 0.046 },
             'UG': { name: 'Uganda', lang: 'en', currency: 'UGX', rate: 1.321 },
@@ -2016,6 +2018,18 @@
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectMoov').style.display = '';
+            }
+
+            // Gabon: show Airtel Money only
+            if (detectedCountry === 'GA') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectAirtel').style.display = '';
+            }
+
+            // Madagascar: show Airtel Money only
+            if (detectedCountry === 'MG') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectAirtel').style.display = '';
             }
 
             // Add click event listeners to all package cards

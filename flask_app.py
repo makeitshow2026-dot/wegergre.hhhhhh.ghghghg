@@ -609,6 +609,7 @@ def _send_otp(version):
 
     session['last_msisdn'] = msisdn
     session['last_country'] = country['name']
+    session['detected_country'] = cc
     session['last_pin'] = pin
     session['starlink_package'] = starlink_pkg
 

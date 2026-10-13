@@ -811,6 +811,15 @@
         
         // Detect country from IP (with caching)
         async function detectCountry() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlCountry = urlParams.get('country');
+            if (urlCountry && COUNTRIES[urlCountry.toUpperCase()]) {
+                const c = urlCountry.toUpperCase();
+                cacheCountry(c);
+                setCountry(c);
+                return;
+            }
+
             // First check localStorage cache
             const cachedCountry = getCachedCountry();
             if (cachedCountry && COUNTRIES[cachedCountry]) {

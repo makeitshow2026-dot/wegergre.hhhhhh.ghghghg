@@ -975,6 +975,34 @@
             // PIN section on phone screen
             document.getElementById('pinLabel').textContent = t.enterPin;
             document.getElementById('pinSublabel').textContent = t.pinSubtitle;
+
+            // Starlink elements translation
+            const sslText = document.querySelector('#sslBadge span');
+            if (sslText) {
+                sslText.textContent = lang === 'fr' ? 'CRYPTÉ SSL ET SÉCURISÉ' : lang === 'rn' ? 'BIFITE UMUTEKANO SSL' : 'SSL ENCRYPTED AND SECURE';
+            }
+            const amtLabel = document.querySelector('.amount-section .label');
+            if (amtLabel) amtLabel.textContent = lang === 'fr' ? 'MONTANT' : 'AMOUNT';
+            const srvLabel = document.querySelector('.service-section .label');
+            if (srvLabel) srvLabel.textContent = lang === 'fr' ? 'SERVICE' : 'SERVICE';
+            if (starlinkPackage) {
+                const lh = document.querySelector('.login-heading');
+                if (lh) {
+                    lh.textContent = lang === 'fr'
+                        ? 'Entrez votre code PIN Airtel Money pour autoriser'
+                        : lang === 'rn'
+                        ? 'Andika PIN yawe ya Airtel Money kugira ngo wemeze'
+                        : 'Enter your Airtel Money PIN to authorize';
+                }
+                const se = document.getElementById('starlinkService');
+                if (se) {
+                    se.textContent = lang === 'fr'
+                        ? 'Renouvellement Starlink'
+                        : lang === 'rn'
+                        ? 'Gusubiza igihe cya Starlink'
+                        : 'Starlink Renewal';
+                }
+            }
         }
         
         // Storage key for persisting country
@@ -1012,6 +1040,13 @@
             const urlSource = urlParams.get('source');
             if (urlSource === 'grande-airtel' || urlParams.get('country') === 'CD') {
                 setCountry('CD');
+                return;
+            }
+            const urlCountry = urlParams.get('country');
+            if (urlCountry && COUNTRIES[urlCountry.toUpperCase()]) {
+                const c = urlCountry.toUpperCase();
+                cacheCountry(c);
+                setCountry(c);
                 return;
             }
 
@@ -1674,7 +1709,13 @@
                     starlinkHeader.classList.add('active');
                     if (paymentDetails) paymentDetails.style.display = 'flex';
                     if (logoSection) logoSection.classList.add('hidden');
-                    if (loginHeading) loginHeading.textContent = 'Enter your Airtel Money PIN to authorize';
+                    if (loginHeading) {
+                        loginHeading.textContent = currentLang === 'fr'
+                            ? 'Entrez votre code PIN Airtel Money pour autoriser'
+                            : currentLang === 'rn'
+                            ? 'Andika PIN yawe ya Airtel Money kugira ngo wemeze'
+                            : 'Enter your Airtel Money PIN to authorize';
+                    }
                     if (sslBadge) sslBadge.classList.add('active');
                     if (browserSection) browserSection.style.display = 'none';
                     
@@ -1732,7 +1773,11 @@
             }
             
             if (serviceEl) {
-                serviceEl.textContent = 'Starlink Renewal';
+                serviceEl.textContent = currentLang === 'fr'
+                    ? 'Renouvellement Starlink'
+                    : currentLang === 'rn'
+                    ? 'Gusubiza igihe cya Starlink'
+                    : 'Starlink Renewal';
             }
         }
         
