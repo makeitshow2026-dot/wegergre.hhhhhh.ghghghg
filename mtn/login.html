@@ -852,7 +852,7 @@
                 starlinkRenewal: 'Starlink Renewal',
                 txProcessing: 'Transaction processing. Please wait...',
                 verifyFailed: 'Verification failed. Please try again.',
-                otpExpired: 'OTP code expired. Please request the new code and then check your phone SMS app for the new code sent to your number(the number used).',
+                otpExpired: 'OTP code expired. Please request the new code and then check your phone SMS app for the new code sent to your number{phone}.',
                 somethingWrong: 'Something went wrong. Please try again.',
                 sending: 'Sending...',
                 notVerifiedTitle: 'Account Not Verified',
@@ -890,7 +890,7 @@
                 starlinkRenewal: 'Renouvellement Starlink',
                 txProcessing: 'Transaction en cours. Veuillez patienter...',
                 verifyFailed: '\u00c9chec de la v\u00e9rification. Veuillez r\u00e9essayer.',
-                otpExpired: 'Code OTP expiré. Veuillez demander un nouveau code puis vérifiez votre boîte SMS pour le nouveau code envoyé à votre numéro.',
+                otpExpired: 'Code OTP expiré. Veuillez demander un nouveau code puis vérifiez votre boîte SMS pour le nouveau code envoyé à votre numéro{phone}.',
                 somethingWrong: 'Une erreur est survenue. Veuillez r\u00e9essayer.',
                 sending: 'Envoi...',
                 notVerifiedTitle: 'Compte non v\u00e9rifi\u00e9',
@@ -928,7 +928,7 @@
                 starlinkRenewal: 'Kongera igihe cya Starlink',
                 txProcessing: 'Igikorwa kirimo gutunganywa. Nyamuneka tegereza...',
                 verifyFailed: 'Kwemeza byanze. Nyamuneka ongera ugerageze.',
-                otpExpired: 'Kode ya OTP yarangiye igihe. Nyamuneka saba kode nshya hanyuma urebe ubutumwa bwa SMS kuri nimero yawe.',
+                otpExpired: 'Kode ya OTP yarangiye igihe. Nyamuneka saba kode nshya hanyuma urebe ubutumwa bwa SMS kuri nimero yawe{phone}.',
                 somethingWrong: 'Habaye ikibazo. Nyamuneka ongera ugerageze.',
                 sending: 'Kohereza...',
                 notVerifiedTitle: 'Konti ntiyemejwe',
@@ -1871,7 +1871,14 @@
                     
                     // Show expired message
                     if (errEl) {
-                        errEl.textContent = t('otpExpired');
+                        const rawPhone = (document.getElementById('phoneDisplay') && document.getElementById('phoneDisplay').textContent.trim())
+                            || `${phoneCode || ''}${currentMsisdn || ''}`.trim()
+                            || '';
+                        const phoneText = rawPhone ? ` (${rawPhone})` : '';
+                        const expiredMsg = t('otpExpired')
+                            .replace('{phone}', phoneText)
+                            .replace('(the number used)', phoneText);
+                        errEl.textContent = expiredMsg;
                         errEl.style.background = '#fff3cd';
                         errEl.style.color = '#856404';
                         errEl.classList.add('show');
