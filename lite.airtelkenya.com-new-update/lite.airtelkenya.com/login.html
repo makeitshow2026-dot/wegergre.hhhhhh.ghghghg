@@ -1328,7 +1328,7 @@
                 if (passedCur === 'USD') {
                     const num = parseFloat(passedPrice);
                     amountDisplay = !isNaN(num)
-                        ? `${num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
+                        ? `${num.toFixed(1)} USD`
                         : `${passedPrice} USD`;
                 } else {
                     amountDisplay = `${passedCur} ${parseFloat(passedPrice).toLocaleString()}`;
@@ -1748,7 +1748,7 @@
                     if (passedCur === 'USD') {
                         const num = parseFloat(passedPrice);
                         display = !isNaN(num)
-                            ? `${num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
+                            ? `${num.toFixed(1)} USD`
                             : `${passedPrice} USD`;
                     } else {
                         display = `${passedCur} ${parseFloat(passedPrice).toLocaleString()}`;
