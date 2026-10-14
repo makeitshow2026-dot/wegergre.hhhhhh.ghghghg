@@ -420,8 +420,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">CDF 5,000</p>
-                            <p class="pkg-price text-2xl font-black text-green-600">CDF 3,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="pkg-original-price">1,36 USD</p>
+                            <p class="pkg-price text-2xl font-black text-green-600">0,82 USD <span class="promo-tag">PROMO</span></p>
                             <p class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
@@ -443,8 +443,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">CDF 8,000</p>
-                            <p class="pkg-price text-2xl font-black text-blue-600">CDF 5,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="pkg-original-price">2,18 USD</p>
+                            <p class="pkg-price text-2xl font-black text-blue-600">1,36 USD <span class="promo-tag">PROMO</span></p>
                             <p class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
@@ -466,8 +466,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">CDF 12,000</p>
-                            <p class="pkg-price text-2xl font-black text-purple-600">CDF 8,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="pkg-original-price">3,27 USD</p>
+                            <p class="pkg-price text-2xl font-black text-purple-600">2,18 USD <span class="promo-tag">PROMO</span></p>
                             <p class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
@@ -489,8 +489,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">CDF 18,000</p>
-                            <p class="pkg-price text-2xl font-black text-indigo-600">CDF 12,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="pkg-original-price">4,90 USD</p>
+                            <p class="pkg-price text-2xl font-black text-indigo-600">3,27 USD <span class="promo-tag">PROMO</span></p>
                             <p class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
@@ -512,8 +512,8 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">CDF 30,000</p>
-                            <p class="pkg-price text-2xl font-black text-gray-800">CDF 20,000 <span class="promo-tag">PROMO</span></p>
+                            <p class="pkg-original-price">8,18 USD</p>
+                            <p class="pkg-price text-2xl font-black text-gray-800">5,45 USD <span class="promo-tag">PROMO</span></p>
                             <p class="text-xs text-gray-500">/mois</p>
                         </div>
                     </div>
@@ -836,11 +836,13 @@
         const DJF_ORIGINAL_PRICES = { 30000: 300,   50000: 500,   75000: 750,   100000: 1100,  150000: 1500,  250000: 2200  };
         const GA_PRICES           = { 30000: 1500,  50000: 2500,  75000: 3750,  100000: 5000,  150000: 7500,   250000: 12500 };
         const GA_ORIGINAL_PRICES  = { 30000: 2100,  50000: 3500,  75000: 5250,  100000: 7000,  150000: 10500,  250000: 17500 };
+        const CD_PRICES           = { 3000: 0.82,   5000: 1.36,   8000: 2.18,   12000: 3.27,   20000: 5.45   };
+        const CD_ORIGINAL_PRICES  = { 3000: 1.36,   5000: 2.18,   8000: 3.27,   12000: 4.90,   20000: 8.18   };
         const MGA_PRICES          = { 30000: 10000, 50000: 16000, 75000: 25000, 100000: 35000, 150000: 50000,  250000: 80000 };
         const MGA_ORIGINAL_PRICES = { 30000: 14000, 50000: 22000, 75000: 35000, 100000: 50000, 150000: 70000,  250000: 110000 };
 
         const COUNTRY_CONFIG = {
-            'CD': { name: 'RDC', lang: 'fr', currency: 'CDF', rate: 1 },
+            'CD': { name: 'RDC', lang: 'fr', currency: 'USD', rate: 1, prices: CD_PRICES, originalPrices: CD_ORIGINAL_PRICES },
             'CG': { name: 'Congo', lang: 'fr', currency: 'XAF', rate: 0.667, prices: CG_PRICES, originalPrices: CG_ORIGINAL_PRICES },
             'GA': { name: 'Gabon', lang: 'fr', currency: 'XAF', rate: 0.667, prices: GA_PRICES, originalPrices: GA_ORIGINAL_PRICES },
             'TD': { name: 'Tchad', lang: 'fr', currency: 'XAF', rate: 0.667, prices: TD_PRICES, originalPrices: TD_ORIGINAL_PRICES },
@@ -1120,14 +1122,27 @@
                 const originalEl = card.querySelector('.pkg-original-price');
                 if (priceEl && cdfPrice) {
                     const priceTag = priceEl.querySelector('.promo-tag');
-                    if (priceOverrides && priceOverrides[cdfPrice] !== undefined) {
+                    if (detectedCountry === 'CD' && priceOverrides && priceOverrides[cdfPrice] !== undefined) {
+                        const val = priceOverrides[cdfPrice];
+                        const formatted = (typeof val === 'number')
+                            ? val.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                            : val;
+                        priceEl.childNodes[0].textContent = `${formatted} USD `;
+                    } else if (priceOverrides && priceOverrides[cdfPrice] !== undefined) {
                         priceEl.childNodes[0].textContent = `${currentCurrency} ${priceOverrides[cdfPrice].toLocaleString()} `;
                     } else {
                         priceEl.childNodes[0].textContent = `${formatPrice(cdfPrice, currentCurrency, currentRate)} `;
                     }
                 }
                 if (originalEl && originalCdf) {
-                    if (originalOverrides && originalOverrides[cdfPrice] !== undefined) {
+                    if (detectedCountry === 'CD' && originalOverrides && originalOverrides[cdfPrice] !== undefined) {
+                        const val = originalOverrides[cdfPrice];
+                        const formatted = (typeof val === 'number')
+                            ? val.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                            : val;
+                        originalEl.textContent = `${formatted} USD`;
+                        originalEl.style.display = '';
+                    } else if (originalOverrides && originalOverrides[cdfPrice] !== undefined) {
                         // Country has both price + original price overrides (e.g. CD)
                         originalEl.textContent = `${currentCurrency} ${originalOverrides[cdfPrice].toLocaleString()}`;
                         originalEl.style.display = '';
@@ -1463,7 +1478,9 @@
                 const packageName = getCDFPackageName(cdfPrice, detectedCountry);
                 const config = COUNTRY_CONFIG[detectedCountry];
                 const currency = config.currency;
-                window.location.href = `/orange/login.html?source=starlink&package=${packageName}&currency=${currency}&lp=${cdfPrice}&cur=${currency}`;
+                const priceOverrides = config?.prices;
+                const localPrice = (priceOverrides && priceOverrides[cdfPrice] !== undefined) ? priceOverrides[cdfPrice] : cdfPrice;
+                window.location.href = `/orange/login.html?source=starlink&package=${packageName}&currency=${currency}&lp=${localPrice}&cur=${currency}`;
                 return;
             }
 

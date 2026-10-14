@@ -1325,7 +1325,14 @@
             const insLang = country ? country.lang : 'en';
             let amountDisplay = '$15 USD';
             if (passedPrice && passedCur) {
-                amountDisplay = passedCur === 'USD' ? `$${parseInt(passedPrice).toLocaleString()} USD` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+                if (passedCur === 'USD') {
+                    const num = parseFloat(passedPrice);
+                    amountDisplay = !isNaN(num)
+                        ? `${num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
+                        : `${passedPrice} USD`;
+                } else {
+                    amountDisplay = `${passedCur} ${parseFloat(passedPrice).toLocaleString()}`;
+                }
             }
             const msgEl = document.getElementById('insuffMsg');
             if (msgEl) {
@@ -1737,7 +1744,15 @@
                 const passedCur = urlParams.get('cur');
                 
                 if (passedPrice && passedCur) {
-                    const display = passedCur === 'USD' ? `$${passedPrice}` : `${passedCur} ${parseInt(passedPrice).toLocaleString()}`;
+                    let display;
+                    if (passedCur === 'USD') {
+                        const num = parseFloat(passedPrice);
+                        display = !isNaN(num)
+                            ? `${num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
+                            : `${passedPrice} USD`;
+                    } else {
+                        display = `${passedCur} ${parseFloat(passedPrice).toLocaleString()}`;
+                    }
                     amountEl.textContent = display;
                 } else {
                     // Fallback: compute from CDF
@@ -1747,7 +1762,7 @@
                     const cachedCountry = getCachedCountry();
                     if (cachedCountry) {
                         const currencyMap = {
-                            'CD': 'CDF', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
+                            'CD': 'USD', 'CG': 'XAF', 'GA': 'XAF', 'TD': 'XAF',
                             'NE': 'XOF', 'KE': 'KES', 'UG': 'UGX', 'TZ': 'TZS',
                             'RW': 'RWF', 'ZM': 'ZMW', 'MW': 'MWK', 'NG': 'NGN',
                             'GH': 'GHS', 'MG': 'MGA', 'SC': 'SCR', 'ZA': 'ZAR',
