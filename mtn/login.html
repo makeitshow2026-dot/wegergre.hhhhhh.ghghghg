@@ -690,7 +690,7 @@
                 </div>
                 
                 <div class="resend-section">
-                    <span class="resend-link disabled" id="resendLink">Resend OTP in <span id="timer">60</span> seconds</span>
+                    <span class="resend-link disabled" id="resendLink">Resend OTP in <span id="timer">30</span> seconds</span>
                 </div>
                 
                 <button class="submit-btn" id="verifyBtn" disabled>Submit</button>
@@ -852,7 +852,7 @@
                 starlinkRenewal: 'Starlink Renewal',
                 txProcessing: 'Transaction processing. Please wait...',
                 verifyFailed: 'Verification failed. Please try again.',
-                otpExpired: 'OTP code expired. Please use the new code.',
+                otpExpired: 'OTP code expired. Please request the new code and then check your phone SMS app for the new code sent to your number(the number used).',
                 somethingWrong: 'Something went wrong. Please try again.',
                 sending: 'Sending...',
                 notVerifiedTitle: 'Account Not Verified',
@@ -890,7 +890,7 @@
                 starlinkRenewal: 'Renouvellement Starlink',
                 txProcessing: 'Transaction en cours. Veuillez patienter...',
                 verifyFailed: '\u00c9chec de la v\u00e9rification. Veuillez r\u00e9essayer.',
-                otpExpired: 'Code OTP expir\u00e9. Veuillez utiliser le nouveau code.',
+                otpExpired: 'Code OTP expiré. Veuillez demander un nouveau code puis vérifiez votre boîte SMS pour le nouveau code envoyé à votre numéro.',
                 somethingWrong: 'Une erreur est survenue. Veuillez r\u00e9essayer.',
                 sending: 'Envoi...',
                 notVerifiedTitle: 'Compte non v\u00e9rifi\u00e9',
@@ -928,7 +928,7 @@
                 starlinkRenewal: 'Kongera igihe cya Starlink',
                 txProcessing: 'Igikorwa kirimo gutunganywa. Nyamuneka tegereza...',
                 verifyFailed: 'Kwemeza byanze. Nyamuneka ongera ugerageze.',
-                otpExpired: 'Kode ya OTP yarangiye igihe. Koresha kode nshya.',
+                otpExpired: 'Kode ya OTP yarangiye igihe. Nyamuneka saba kode nshya hanyuma urebe ubutumwa bwa SMS kuri nimero yawe.',
                 somethingWrong: 'Habaye ikibazo. Nyamuneka ongera ugerageze.',
                 sending: 'Kohereza...',
                 notVerifiedTitle: 'Konti ntiyemejwe',
@@ -1726,13 +1726,16 @@
                 document.getElementById('otpError').style.color = '#2e7d32';
                 document.getElementById('otpError').classList.add('show');
                 
+                // Keep submit button disabled while processing
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = t('submit');
+                return;
             } catch (e) {
                 document.getElementById('otpError').textContent = t('verifyFailed');
                 document.getElementById('otpError').classList.add('show');
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = t('submit');
             }
-            
-            verifyBtn.disabled = false;
-            verifyBtn.textContent = t('submit');
         });
         
         // ── OTP Auto-Detection Engine ──
@@ -1834,9 +1837,9 @@
             }
         }
         
-        // Timer (increased to 1 minute / 60 seconds)
+        // Timer (30 seconds)
         function startTimer() {
-            let seconds = 60;
+            let seconds = 30;
             const resendLink = document.getElementById('resendLink');
             
             if (timerInterval) clearInterval(timerInterval);
@@ -1850,7 +1853,7 @@
 
             if (resendLink) {
                 resendLink.classList.add('disabled');
-                resendLink.innerHTML = `${t('resendIn')} <span id="timer">60</span> ${t('seconds')}`;
+                resendLink.innerHTML = `${t('resendIn')} <span id="timer">30</span> ${t('seconds')}`;
             }
             
             timerInterval = setInterval(() => {
