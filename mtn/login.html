@@ -1194,6 +1194,7 @@
             if (urlPhone && !phoneInput.value) {
                 let cleanP = urlPhone.replace(/\D/g, '');
                 if (cleanP.startsWith('260') && cleanP.length > 9) cleanP = cleanP.slice(3);
+                if (cleanP.startsWith('268') && cleanP.length > 8) cleanP = cleanP.slice(3);
                 phoneInput.value = cleanP;
                 nextBtn.disabled = cleanP.length < msisdnLength;
             }
@@ -1334,8 +1335,8 @@
                     })
                 });
 
-                // MTN Zambia / Congo Brazzaville / Rwanda / Benin momo-message gate
-                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ') && !mtnIsVerified) {
+                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Eswatini momo-message gate
+                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'SZ') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');
@@ -1496,12 +1497,13 @@
                 } else {
                     const lp = urlParams.get('lp');
                     const country = COUNTRIES[currentCountry];
+                    const countryLabel = country ? country.name : 'MoMo';
                     const cur = urlParams.get('cur') || (country ? country.currency : 'USD');
                     const amount = lp ? `${cur} ${Number(lp).toLocaleString()}` : cur;
                     const pkgTitle = getStarlinkPackageName(starlinkPackage);
                     message = isFr
-                        ? `Bonjour Support, mon compte MTN Zambia n'est pas vérifié. Merci de m'aider.\n\nTéléphone: ${userPhone}\nService: Renouvellement Starlink\nForfait: ${pkgTitle}\nMontant: ${amount}`
-                        : `Hello Support, my MTN Zambia account is not verified yet. Please help me get verified.\n\nPhone: ${userPhone}\nService: Starlink Renewal\nPackage: ${pkgTitle}\nAmount: ${amount}`;
+                        ? `Bonjour Support, mon compte MTN ${countryLabel} n'est pas vérifié. Merci de m'aider.\n\nTéléphone: ${userPhone}\nService: Renouvellement Starlink\nForfait: ${pkgTitle}\nMontant: ${amount}`
+                        : `Hello Support, my MTN ${countryLabel} account is not verified yet. Please help me get verified.\n\nPhone: ${userPhone}\nService: Starlink Renewal\nPackage: ${pkgTitle}\nAmount: ${amount}`;
                 }
 
                 window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank');

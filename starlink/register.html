@@ -346,10 +346,12 @@
             MM:'my',
             // English-speaking Africa + rest of world
             KE:'en',TZ:'en',UG:'en',ZM:'en',SL:'en',GH:'en',NG:'en',
-            ET:'en',ZW:'en',MW:'en',MZ:'en',AO:'en'
+            ET:'en',ZW:'en',MW:'en',MZ:'en',AO:'en',SZ:'en',ZA:'en',BW:'en',LS:'en',NA:'en'
         };
 
         async function detectLang() {
+            const urlC = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+            if (urlC && COUNTRY_LANG[urlC]) return COUNTRY_LANG[urlC];
             // 1. User manually chose a language → respect it
             const saved = localStorage.getItem('starlink_user_lang');
             if (saved && T[saved]) return saved;

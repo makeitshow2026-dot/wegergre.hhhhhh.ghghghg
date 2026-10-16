@@ -194,6 +194,7 @@ COUNTRY_CONFIG = {
     'BJ': {'name': 'Benin',              'phoneCode': '+229', 'msisdnLength': '8',  'currency': 'XOF', 'opco': 'BJ'},
     'MM': {'name': 'Myanmar',             'phoneCode': '+95',  'msisdnLength': '9',  'currency': 'MMK', 'opco': 'MM'},
     'LS': {'name': 'Lesotho',             'phoneCode': '+266', 'msisdnLength': '8',  'currency': 'LSL', 'opco': 'LS'},
+    'SZ': {'name': 'Eswatini',            'phoneCode': '+268', 'msisdnLength': '8',  'currency': 'SZL', 'opco': 'SZ'},
 }
 
 def get_country(code):

@@ -215,6 +215,7 @@
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK' },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF' },
             'LS': { name: 'Lesotho', lang: 'st', currency: 'LSL' },
+            'SZ': { name: 'Eswatini', lang: 'en', currency: 'SZL' },
             'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF' },
             'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF' }
         };
@@ -455,9 +456,13 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             updateNetworkStats();
-            const countryData = await detectCountry();
             const urlCountry = new URLSearchParams(window.location.search).get('country');
-            detectedCountry = (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) ? urlCountry.toUpperCase() : countryData.country;
+            if (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) {
+                detectedCountry = urlCountry.toUpperCase();
+            } else {
+                const countryData = await detectCountry();
+                detectedCountry = countryData.country;
+            }
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
             const savedLang = localStorage.getItem('starlink_user_lang');
             const savedForCountry = localStorage.getItem('starlink_lang_country');
@@ -468,6 +473,12 @@
             if (detectedCountry) {
                 document.querySelectorAll('a[href="/starlink/plans.html"]').forEach(a => {
                     a.href = `/starlink/plans.html?country=${encodeURIComponent(detectedCountry)}`;
+                });
+                document.querySelectorAll('a[href="/starlink/orders.html"]').forEach(a => {
+                    a.href = `/starlink/orders.html?country=${encodeURIComponent(detectedCountry)}`;
+                });
+                document.querySelectorAll('a[href="/starlink/settings.html"]').forEach(a => {
+                    a.href = `/starlink/settings.html?country=${encodeURIComponent(detectedCountry)}`;
                 });
             }
         });

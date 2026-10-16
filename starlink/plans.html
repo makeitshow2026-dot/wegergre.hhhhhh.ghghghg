@@ -838,6 +838,8 @@
         const CD_ORIGINAL_PRICES  = { 3000: 1.4,    5000: 2.2,    8000: 3.3,    12000: 4.9,    20000: 8.2    };
         const MGA_PRICES          = { 30000: 10000, 50000: 16000, 75000: 25000, 100000: 35000, 150000: 50000,  250000: 80000 };
         const MGA_ORIGINAL_PRICES = { 30000: 14000, 50000: 22000, 75000: 35000, 100000: 50000, 150000: 70000,  250000: 110000 };
+        const SZL_PRICES          = { 30000: 15,    50000: 30,    75000: 45,    100000: 60,    150000: 90,     250000: 150   };
+        const SZL_ORIGINAL_PRICES = { 30000: 21,    50000: 42,    75000: 63,    100000: 84,    150000: 126,    250000: 210   };
 
         const COUNTRY_CONFIG = {
             'CD': { name: 'RDC', lang: 'fr', currency: 'USD', rate: 1, prices: CD_PRICES, originalPrices: CD_ORIGINAL_PRICES },
@@ -880,6 +882,7 @@
             'LR': { name: 'Liberia', lang: 'en', currency: 'LRD', rate: 0.068, prices: LRD_PRICES, originalPrices: LRD_ORIGINAL_PRICES },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF', rate: 2.97 },
             'LS': { name: 'Lesotho', lang: 'st', currency: 'LSL', rate: 0.054, prices: LSL_PRICES, originalPrices: LSL_ORIGINAL_PRICES },
+            'SZ': { name: 'Eswatini', lang: 'en', currency: 'SZL', rate: 0.00643, prices: SZL_PRICES, originalPrices: SZL_ORIGINAL_PRICES },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 },
             'JO': { name: 'الأردن', lang: 'ar', currency: 'JOD', rate: 0.000253, prices: JOD_PRICES, originalPrices: JOD_ORIGINAL_PRICES }
         };
@@ -1959,6 +1962,12 @@
 
             // Zambia: show MTN MoMo only
             if (detectedCountry === 'ZM') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectMtn').style.display = '';
+            }
+
+            // Eswatini: show MTN MoMo only
+            if (detectedCountry === 'SZ') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectMtn').style.display = '';
             }

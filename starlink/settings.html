@@ -197,9 +197,14 @@
             'RW': { name: 'Rwanda', lang: 'en' }, 'NG': { name: 'Nigeria', lang: 'en' }, 'GH': { name: 'Ghana', lang: 'en' },
             'ZM': { name: 'Zambia', lang: 'en' }, 'MW': { name: 'Malawi', lang: 'en' },
             'ZW': { name: 'Zimbabwe', lang: 'en' },
+            'SZ': { name: 'Eswatini', lang: 'en' },
+            'LS': { name: 'Lesotho', lang: 'en' },
+            'BW': { name: 'Botswana', lang: 'en' },
             'SL': { name: 'Sierra Leone', lang: 'en' },
             'MM': { name: 'မြန်မာ', lang: 'my' },
-            'BI': { name: 'Burundi', lang: 'rn' }
+            'BI': { name: 'Burundi', lang: 'rn' },
+            'BJ': { name: 'Bénin', lang: 'fr' },
+            'DJ': { name: 'Djibouti', lang: 'fr' }
         };
 
         const translations = {
@@ -330,14 +335,23 @@
             const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
+            localStorage.setItem('starlink_lang_country', detectedCountry);
             if (typeof window.updatePWABannerLang === 'function') window.updatePWABannerLang();
         }
-            const countryData = await detectCountry();
+
+        document.addEventListener('DOMContentLoaded', async () => {
             const urlCountry = new URLSearchParams(window.location.search).get('country');
-            detectedCountry = (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) ? urlCountry.toUpperCase() : countryData.country;
+            if (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) {
+                detectedCountry = urlCountry.toUpperCase();
+            } else {
+                const countryData = await detectCountry();
+                detectedCountry = countryData.country;
+            }
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
             const savedLang = localStorage.getItem('starlink_user_lang');
-            applyTranslations(savedLang || config.lang);
+            const savedForCountry = localStorage.getItem('starlink_lang_country');
+            const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
+            applyTranslations(effectiveLang);
         });
     </script>
 </body>
