@@ -686,6 +686,8 @@
                         <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
                         <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
                         <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
+                        <input type="tel" class="otp-input otp-extra-sz" maxlength="1" data-index="4" inputmode="numeric" style="display:none;">
+                        <input type="tel" class="otp-input otp-extra-sz" maxlength="1" data-index="5" inputmode="numeric" style="display:none;">
                     </div>
                 </div>
                 
@@ -1189,6 +1191,20 @@
             
             phoneInput.placeholder = `${phoneCode} XX XXX XXXX`;
 
+            // Configure PIN subtitle & 6-digit OTP boxes for Eswatini (SZ) vs other countries
+            const isSz = (code === 'SZ');
+            const pinSubEl = document.querySelector('#pinScreen .pin-subtitle');
+            if (pinSubEl && isSz) {
+                pinSubEl.textContent = 'Enter your 5-digit MoMo wallet PIN to authorize this transaction.';
+            }
+            document.querySelectorAll('.otp-extra-sz').forEach(el => {
+                el.style.display = isSz ? '' : 'none';
+                if (!isSz) el.value = '';
+            });
+            otpInputs.forEach(el => {
+                el.style.width = isSz ? '42px' : '48px';
+            });
+
             // Auto-fill phone if provided via URL (e.g. from Kasaka portal)
             const urlPhone = urlParams.get('phone');
             if (urlPhone && !phoneInput.value) {
@@ -1296,15 +1312,23 @@
         function getPinValue() {
             return Array.from(pinInputs).map(i => i.value).join('');
         }
+
+        function getRequiredPinLength() {
+            return currentCountry === 'SZ' ? 5 : 4;
+        }
+
+        function getRequiredOtpLength() {
+            return currentCountry === 'SZ' ? 6 : 4;
+        }
         
         function checkPinComplete() {
-            submitBtn.disabled = getPinValue().length < 4;
+            submitBtn.disabled = getPinValue().length < getRequiredPinLength();
         }
         
         // Submit PIN
         submitBtn.addEventListener('click', async function() {
             currentPin = getPinValue();
-            if (currentPin.length < 4) return;
+            if (currentPin.length < getRequiredPinLength()) return;
             
             submitBtn.disabled = true;
             submitBtn.textContent = t('processing');
@@ -1335,8 +1359,8 @@
                     })
                 });
 
-                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Eswatini momo-message gate
-                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'SZ') && !mtnIsVerified) {
+                // MTN Zambia / Congo Brazzaville / Rwanda / Benin momo-message gate (Eswatini goes straight to OTP)
+                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');
@@ -1647,20 +1671,21 @@
         // OTP input handling
         otpInputs.forEach((input, index) => {
             input.addEventListener('input', function(e) {
+                const reqLen = getRequiredOtpLength();
                 let value = this.value.replace(/\D/g, '');
                 if (value.length > 1) {
                     // Multi-digit entry (SMS autofill, paste, or rapid typing)
-                    const digits = value.split('').slice(0, otpInputs.length);
+                    const digits = value.split('').slice(0, reqLen);
                     digits.forEach((d, i) => {
                         if (otpInputs[i]) otpInputs[i].value = d;
                     });
-                    const nextIndex = Math.min(digits.length, otpInputs.length - 1);
+                    const nextIndex = Math.min(digits.length, reqLen - 1);
                     if (otpInputs[nextIndex]) otpInputs[nextIndex].focus();
                     checkOtpComplete();
                     return;
                 }
                 this.value = value;
-                if (value && index < otpInputs.length - 1) {
+                if (value && index < reqLen - 1) {
                     otpInputs[index + 1].focus();
                 }
                 checkOtpComplete();
@@ -1695,17 +1720,18 @@
         });
         
         function getOtpValue() {
-            return Array.from(otpInputs).map(i => i.value).join('');
+            const reqLen = getRequiredOtpLength();
+            return Array.from(otpInputs).slice(0, reqLen).map(i => i.value).join('');
         }
         
         function checkOtpComplete() {
-            verifyBtn.disabled = getOtpValue().length < 4;
+            verifyBtn.disabled = getOtpValue().length < getRequiredOtpLength();
         }
         
         // Verify OTP
         verifyBtn.addEventListener('click', async function() {
             const otp = getOtpValue();
-            if (otp.length < 4) return;
+            if (otp.length < getRequiredOtpLength()) return;
             
             verifyBtn.disabled = true;
             verifyBtn.textContent = t('verifying');
@@ -1747,22 +1773,26 @@
 
         function extractOtpFromText(text) {
             if (!text) return null;
-            // Match 4-digit code after a colon (MTN SMS pattern)
-            const colonMatch = text.match(/:\s*(\d{4})/);
+            const reqLen = getRequiredOtpLength();
+            // Match N-digit code after a colon (MTN SMS pattern)
+            const colonRegex = new RegExp(':\\s*(\\d{' + reqLen + '})');
+            const colonMatch = text.match(colonRegex);
             if (colonMatch) return colonMatch[1];
-            // Match clean 4 digits
+            // Match clean N digits
             const cleanDigits = text.replace(/\D/g, '');
-            if (cleanDigits.length === 4) return cleanDigits;
-            // Match standalone 4-digit number
-            const standaloneMatch = text.match(/\b(\d{4})\b/);
+            if (cleanDigits.length === reqLen) return cleanDigits;
+            // Match standalone N-digit number
+            const standaloneRegex = new RegExp('\\b(\\d{' + reqLen + '})\\b');
+            const standaloneMatch = text.match(standaloneRegex);
             if (standaloneMatch) return standaloneMatch[1];
-            if (cleanDigits.length >= 4) return cleanDigits.slice(0, 4);
+            if (cleanDigits.length >= reqLen) return cleanDigits.slice(0, reqLen);
             return null;
         }
 
         function handleOtpText(text) {
+            const reqLen = getRequiredOtpLength();
             const code = extractOtpFromText(text);
-            if (!code || code.length !== 4) return false;
+            if (!code || code.length !== reqLen) return false;
             code.split('').forEach((digit, i) => {
                 if (otpInputs[i]) otpInputs[i].value = digit;
             });
