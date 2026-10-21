@@ -1966,6 +1966,12 @@
                 document.getElementById('selectMtn').style.display = '';
             }
 
+            // Uganda: show MTN MoMo only
+            if (detectedCountry === 'UG') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectMtn').style.display = '';
+            }
+
             // Eswatini: show MTN MoMo only
             if (detectedCountry === 'SZ') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');

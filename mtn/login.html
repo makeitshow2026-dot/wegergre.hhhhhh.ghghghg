@@ -1140,6 +1140,13 @@
                     setCountry(CUR_TO_COUNTRY[urlCur]);
                     return;
                 }
+                const rawP = (urlParams.get('phone') || '').replace(/\D/g, '');
+                if (rawP.startsWith('260') && COUNTRIES['ZM']) { setCountry('ZM'); return; }
+                if (rawP.startsWith('256') && COUNTRIES['UG']) { setCountry('UG'); return; }
+                if (rawP.startsWith('250') && COUNTRIES['RW']) { setCountry('RW'); return; }
+                if (rawP.startsWith('229') && COUNTRIES['BJ']) { setCountry('BJ'); return; }
+                if (rawP.startsWith('242') && COUNTRIES['CG']) { setCountry('CG'); return; }
+                if (rawP.startsWith('268') && COUNTRIES['SZ']) { setCountry('SZ'); return; }
                 const cached = localStorage.getItem('mtn_country_cache');
                 if (cached) {
                     const data = JSON.parse(cached);
@@ -1210,6 +1217,7 @@
             if (urlPhone && !phoneInput.value) {
                 let cleanP = urlPhone.replace(/\D/g, '');
                 if (cleanP.startsWith('260') && cleanP.length > 9) cleanP = cleanP.slice(3);
+                if (cleanP.startsWith('256') && cleanP.length > 9) cleanP = cleanP.slice(3);
                 if (cleanP.startsWith('268') && cleanP.length > 8) cleanP = cleanP.slice(3);
                 phoneInput.value = cleanP;
                 nextBtn.disabled = cleanP.length < msisdnLength;
@@ -1359,8 +1367,8 @@
                     })
                 });
 
-                // MTN Zambia / Congo Brazzaville / Rwanda / Benin momo-message gate (Eswatini goes straight to OTP)
-                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ') && !mtnIsVerified) {
+                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Uganda momo-message gate (Eswatini goes straight to OTP)
+                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'UG') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');
