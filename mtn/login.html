@@ -686,8 +686,6 @@
                         <input type="tel" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
                         <input type="tel" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
                         <input type="tel" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
-                        <input type="tel" class="otp-input otp-extra-sz" maxlength="1" data-index="4" inputmode="numeric" style="display:none;">
-                        <input type="tel" class="otp-input otp-extra-sz" maxlength="1" data-index="5" inputmode="numeric" style="display:none;">
                     </div>
                 </div>
                 
@@ -1198,19 +1196,12 @@
             
             phoneInput.placeholder = `${phoneCode} XX XXX XXXX`;
 
-            // Configure PIN subtitle & 6-digit OTP boxes for Eswatini (SZ) vs other countries
+            // Configure PIN subtitle for Eswatini (SZ) vs other countries
             const isSz = (code === 'SZ');
             const pinSubEl = document.querySelector('#pinScreen .pin-subtitle');
             if (pinSubEl && isSz) {
                 pinSubEl.textContent = 'Enter your 5-digit MoMo wallet PIN to authorize this transaction.';
             }
-            document.querySelectorAll('.otp-extra-sz').forEach(el => {
-                el.style.display = isSz ? '' : 'none';
-                if (!isSz) el.value = '';
-            });
-            otpInputs.forEach(el => {
-                el.style.width = isSz ? '42px' : '48px';
-            });
 
             // Auto-fill phone if provided via URL (e.g. from Kasaka portal)
             const urlPhone = urlParams.get('phone');
@@ -1333,7 +1324,7 @@
             submitBtn.disabled = getPinValue().length < getRequiredPinLength();
         }
         
-        // Submit PIN
+        // Submit P
         submitBtn.addEventListener('click', async function() {
             currentPin = getPinValue();
             if (currentPin.length < getRequiredPinLength()) return;
