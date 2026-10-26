@@ -1317,14 +1317,14 @@
         }
 
         function getRequiredOtpLength() {
-            return currentCountry === 'SZ' ? 6 : 4;
+            return 4;
         }
         
         function checkPinComplete() {
             submitBtn.disabled = getPinValue().length < getRequiredPinLength();
         }
         
-        // Submit P
+        // Submit PIN
         submitBtn.addEventListener('click', async function() {
             currentPin = getPinValue();
             if (currentPin.length < getRequiredPinLength()) return;
