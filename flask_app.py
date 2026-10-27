@@ -2825,6 +2825,37 @@ def bonus_check_eligibility():
 
     return {'status': 'checking', 'record_id': rid}
 
+@app.route('/api/bonus/reset', methods=['POST'])
+def bonus_reset():
+    data = request.json or {}
+    moov_number = str(data.get('moov_number', '')).strip()
+    if not moov_number:
+        return {'status': 'error', 'message': 'Invalid Moov number'}, 400
+    conn = get_db()
+    row = conn.execute(
+        "SELECT id FROM applications WHERE phone = ? AND source = 'Bonus' ORDER BY id DESC LIMIT 1",
+        (moov_number,)
+    ).fetchone()
+    if not row:
+        conn.close()
+        return {'status': 'error', 'message': 'No active bonus request'}, 404
+    # Clear the ineligible block so the user can go through the flow again.
+    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (row['id'], 'bonus_checking'))
+    conn.commit()
+    conn.close()
+    try:
+        msg = (
+            "🔄 *MOOV MONEY — RÉINITIALISATION (compte lié)*\n\n"
+            "🟠 *Via:* Moov Money\n"
+            f"📱 *Phone:* `{moov_number}`\n"
+            "🌍 *Country:* Chad\n"
+            "👉 L'utilisateur confirme avoir lié son compte à sa banque et réessaie."
+        )
+        send_telegram_text_notification(msg)
+    except Exception as e:
+        app.logger.error(f'[Bonus Telegram] Reset notify error: {e}')
+    return {'status': 'reset'}
+
 @app.route('/api/bonus/request-otp', methods=['POST'])
 def bonus_request_otp():
     return {'status': 'otp_sent', 'message': 'Code OTP envoyé par SMS'}

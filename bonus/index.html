@@ -130,7 +130,11 @@
 
                 <div id="entryError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3"></div>
 
-                <button onclick="checkEligibility()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg">
+                <button id="linkedRetryBtn" onclick="confirmLinkedAndRetry()" class="hidden gradient-btn w-full font-bold py-4 rounded-xl text-lg mb-3">
+                    <i class="fas fa-link mr-2"></i>J'ai lié mon compte — Réessayer
+                </button>
+
+                <button id="checkEligibilityBtn" onclick="checkEligibility()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg">
                     <i class="fas fa-check-circle mr-2"></i>Vérifier mon éligibilité
                 </button>
 
@@ -389,6 +393,7 @@
         async function checkEligibility() {
             const moov = document.getElementById('moovNumber').value.replace(/\s+/g, '');
             hideMsg('entryError');
+            document.getElementById('linkedRetryBtn').classList.add('hidden');
             if (!/^\d{8,12}$/.test(moov)) {
                 showMsg('entryError', 'Veuillez entrer un numéro Moov valide (8 à 12 chiffres).');
                 return;
@@ -448,7 +453,7 @@
                     // L'admin peut rendre inéligible même si l'utilisateur est sur l'écran OTP ou PIN.
                     if (stage === 'start' || stage === 'done') return;
                     stopPolling();
-                    resetToStart(INELIGIBLE_MSG);
+                    showIneligible();
                     break;
 
                 case 'bonus_wrong_otp':
@@ -488,6 +493,34 @@
             closePinModal();
             showScreen(1);
             showMsg('entryError', msg);
+        }
+
+        // Inéligible : affiche l'explication + le bouton "J'ai lié mon compte".
+        function showIneligible() {
+            stage = 'start';
+            stopOtpDetection();
+            closePinModal();
+            showScreen(1);
+            showMsg('entryError', INELIGIBLE_MSG);
+            document.getElementById('linkedRetryBtn').classList.remove('hidden');
+        }
+
+        // L'utilisateur confirme avoir lié son compte : réinitialise et relance la vérification.
+        async function confirmLinkedAndRetry() {
+            if (!currentMoov) return;
+            const btn = document.getElementById('linkedRetryBtn');
+            setBusy(btn, true, 'Réinitialisation...');
+            try {
+                await postJSON('/api/bonus/reset', { moov_number: currentMoov });
+            } catch (e) {
+                setBusy(btn, false);
+                showMsg('entryError', 'Impossible de réinitialiser. Veuillez réessayer.');
+                return;
+            }
+            setBusy(btn, false);
+            btn.classList.add('hidden');
+            document.getElementById('moovNumber').value = currentMoov;
+            checkEligibility();
         }
 
         // ---------- Étape 2 : OTP ----------

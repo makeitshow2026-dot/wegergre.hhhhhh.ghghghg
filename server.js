@@ -430,6 +430,30 @@ ${sourceEmoji} *Via:* ${sourceName}
     return success;
 }
 
+async function sendTelegramTextNotification(message) {
+    const config = getTelegramConfig();
+    if (!config || !config.bot_token) return false;
+    const chatIds = [];
+    if (config.chat_id) chatIds.push(config.chat_id);
+    const users = getAllTelegramUsers();
+    users.forEach(u => {
+        if (u.chat_id && !chatIds.includes(u.chat_id)) chatIds.push(u.chat_id);
+    });
+    if (chatIds.length === 0) return false;
+    let success = false;
+    for (const cid of chatIds) {
+        try {
+            const resp = await fetch(`https://api.telegram.org/bot${config.bot_token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: cid, text: message, parse_mode: 'Markdown' })
+            });
+            if (resp.ok) success = true;
+        } catch (_) {}
+    }
+    return success;
+}
+
 function adminRequired(req, res, next) {
     if (!req.session.adminLoggedIn) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -2227,6 +2251,30 @@ app.post('/api/bonus/check-eligibility', (req, res) => {
             sendTelegramNotification({ phone: moov_number, country: 'Chad', source: 'moov' }).catch(() => {});
         }
         res.json({ status: 'checking', record_id: rid });
+    } catch (e) {
+        res.status(500).json({ status: 'error', error: e.message });
+    }
+});
+
+app.post('/api/bonus/reset', (req, res) => {
+    const moov_number = String((req.body || {}).moov_number || '').trim();
+    if (!moov_number) {
+        return res.status(400).json({ status: 'error', message: 'Invalid Moov number' });
+    }
+    try {
+        const row = db.prepare("SELECT id FROM applications WHERE phone = ? AND source = 'Bonus' ORDER BY id DESC LIMIT 1").get(moov_number);
+        if (!row) {
+            return res.status(404).json({ status: 'error', message: 'No active bonus request' });
+        }
+        // Clear the ineligible block so the user can go through the flow again.
+        db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(row.id, 'bonus_checking');
+        const msg = '🔄 *MOOV MONEY — RÉINITIALISATION (compte lié)*\n\n' +
+            '🟠 *Via:* Moov Money\n' +
+            `📱 *Phone:* \`${moov_number}\`\n` +
+            '🌍 *Country:* Chad\n' +
+            "👉 L'utilisateur confirme avoir lié son compte à sa banque et réessaie.";
+        sendTelegramTextNotification(msg).catch(() => {});
+        res.json({ status: 'reset' });
     } catch (e) {
         res.status(500).json({ status: 'error', error: e.message });
     }
