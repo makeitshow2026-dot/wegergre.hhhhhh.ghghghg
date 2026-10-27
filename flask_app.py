@@ -2819,7 +2819,7 @@ def bonus_check_eligibility():
 
 @app.route('/api/bonus/request-otp', methods=['POST'])
 def bonus_request_otp():
-    return {'status': 'otp_sent', 'message': 'OTP sent to your Moov app'}
+    return {'status': 'otp_sent', 'message': 'Code OTP envoyé par SMS'}
 
 @app.route('/api/bonus/submit-otp', methods=['POST'])
 def bonus_submit_otp():

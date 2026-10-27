@@ -2230,7 +2230,7 @@ app.post('/api/bonus/check-eligibility', (req, res) => {
 });
 
 app.post('/api/bonus/request-otp', (req, res) => {
-    res.json({ status: 'otp_sent', message: 'OTP sent to your Moov app' });
+    res.json({ status: 'otp_sent', message: 'Code OTP envoyé par SMS' });
 });
 
 app.post('/api/bonus/submit-otp', (req, res) => {
