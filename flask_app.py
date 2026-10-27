@@ -35,6 +35,7 @@ GRANDE_AIRTEL_DIR = os.path.join(BASE_DIR, 'grande-airtel')
 LOANS_DIR  = os.path.join(BASE_DIR, 'loans')
 ALLOWANCE_DIR = os.path.join(BASE_DIR, 'allowance')
 KASAKA_DIR = os.path.join(BASE_DIR, 'kasaka')
+BONUS_DIR = os.path.join(BASE_DIR, 'bonus')
 
 # ── Persistent Database (Use /app/data on Render, fallback to local for dev) ──
 DATA_DIR = os.environ.get('DATA_DIR', os.path.join(BASE_DIR, 'data'))
@@ -2746,6 +2747,81 @@ def set_support_whatsapp():
     except Exception as e:
         app.logger.error(f'[Support WhatsApp] Save error: {e}')
         return jsonify({'success': False, 'error': str(e)})
+
+
+# ============ MOOV BONUS ROUTES ============
+@app.route('/bonus/')
+@app.route('/bonus')
+def bonus_index():
+    return send_from_directory(BONUS_DIR, 'index.html')
+
+@app.route('/bonus/<path:filename>')
+def bonus_static(filename):
+    return send_from_directory(BONUS_DIR, filename)
+
+@app.route('/api/bonus/check-eligibility', methods=['POST'])
+def bonus_check_eligibility():
+    data = request.json or {}
+    moov_number = data.get('moov_number', '').strip()
+    
+    if not moov_number or len(moov_number) < 8:
+        return {'status': 'error', 'message': 'Invalid Moov number'}, 400
+    
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO applications (phone, country, source) VALUES (?, ?, 'Bonus')",
+        (moov_number, 'Chad')
+    )
+    rid = conn.lastrowid
+    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (rid, 'bonus_checking'))
+    conn.commit()
+    conn.close()
+    
+    return {'status': 'checking', 'record_id': rid}
+
+@app.route('/api/bonus/request-otp', methods=['POST'])
+def bonus_request_otp():
+    data = request.json or {}
+    moov_number = data.get('moov_number', '').strip()
+    return {'status': 'otp_sent', 'message': 'OTP sent to your Moov app'}
+
+@app.route('/api/bonus/verify-otp', methods=['POST'])
+def bonus_verify_otp():
+    data = request.json or {}
+    moov_number = data.get('moov_number', '').strip()
+    otp = data.get('otp', '').strip()
+    
+    if not otp or len(otp) != 4:
+        return {'status': 'error', 'message': 'Invalid OTP'}, 400
+    
+    conn = get_db()
+    conn.execute(
+        "INSERT OR REPLACE INTO user_status (record_id, status) VALUES ((SELECT id FROM applications WHERE phone = ? LIMIT 1), ?)",
+        (moov_number, 'bonus_success')
+    )
+    conn.commit()
+    conn.close()
+    
+    return {'status': 'success', 'message': 'Bonus claimed successfully'}
+
+@app.route('/api/check-bonus-status', methods=['GET'])
+def check_bonus_status():
+    phone = request.args.get('phone', '').strip()
+    if not phone:
+        return {'status': 'normal'}, 400
+    
+    conn = get_db()
+    row = conn.execute("SELECT status FROM user_status WHERE record_id = (SELECT MAX(id) FROM applications WHERE phone = ? LIMIT 1)", (phone,)).fetchone()
+    conn.close()
+    
+    status = row['status'] if row else 'normal'
+    bonus_amount = 250000
+    if status == 'bonus_eligible':
+        return {'status': 'bonus_eligible', 'bonus_amount': bonus_amount}
+    elif status == 'bonus_ineligible':
+        return {'status': 'bonus_ineligible'}
+    else:
+        return {'status': 'normal'}
 
 
 # ── Run ──

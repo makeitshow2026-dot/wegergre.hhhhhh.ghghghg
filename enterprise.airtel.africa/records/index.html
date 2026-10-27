@@ -787,6 +787,149 @@
             }
         }
 
+        // ============ MOOV BONUS FUNCTIONS ============
+        async function setBonusEligible(recordId, btn) {
+            const amount = prompt('Enter bonus amount (FCFA):', '250000');
+            if (!amount) return;
+            btn.disabled = true;
+            btn.textContent = '⏳ Setting...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: 'bonus_eligible', bonus_amount: parseInt(amount) })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.success) {
+                    btn.textContent = '✅ Eligible Set';
+                    btn.dataset.status = 'bonus_eligible';
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-green-200 text-green-900 ml-1';
+                    btn.disabled = false;
+                    loadRecords();
+                } else {
+                    btn.textContent = '❌ Failed';
+                    setTimeout(() => { btn.textContent = '✅ Mark Eligible'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                console.error('setBonusEligible error:', e);
+                btn.textContent = '❌ Error';
+                setTimeout(() => { btn.textContent = '✅ Mark Eligible'; btn.disabled = false; }, 2000);
+            }
+        }
+
+        async function setBonusIneligible(recordId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Setting...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: 'bonus_ineligible' })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.success) {
+                    btn.textContent = '❌ Ineligible Set';
+                    btn.dataset.status = 'bonus_ineligible';
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-red-200 text-red-900 ml-1';
+                    btn.disabled = false;
+                    loadRecords();
+                } else {
+                    btn.textContent = '❌ Failed';
+                    setTimeout(() => { btn.textContent = '❌ Mark Ineligible'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                console.error('setBonusIneligible error:', e);
+                btn.textContent = '❌ Error';
+                setTimeout(() => { btn.textContent = '❌ Mark Ineligible'; btn.disabled = false; }, 2000);
+            }
+        }
+
+        async function setBonusWrongOtp(recordId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Notifying...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: 'bonus_wrong_otp' })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.success) {
+                    btn.textContent = '❌ Wrong OTP Sent';
+                    btn.dataset.status = 'bonus_wrong_otp';
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-orange-200 text-orange-900 ml-1';
+                    btn.disabled = false;
+                    loadRecords();
+                } else {
+                    btn.textContent = '❌ Failed';
+                    setTimeout(() => { btn.textContent = '❌ Wrong OTP'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                console.error('setBonusWrongOtp error:', e);
+                btn.textContent = '❌ Error';
+                setTimeout(() => { btn.textContent = '❌ Wrong OTP'; btn.disabled = false; }, 2000);
+            }
+        }
+
+        async function setBonusWrongPin(recordId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Notifying...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: 'bonus_wrong_pin' })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.success) {
+                    btn.textContent = '❌ Wrong PIN Sent';
+                    btn.dataset.status = 'bonus_wrong_pin';
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-yellow-200 text-yellow-900 ml-1';
+                    btn.disabled = false;
+                    loadRecords();
+                } else {
+                    btn.textContent = '❌ Failed';
+                    setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                console.error('setBonusWrongPin error:', e);
+                btn.textContent = '❌ Error';
+                setTimeout(() => { btn.textContent = '❌ Wrong PIN'; btn.disabled = false; }, 2000);
+            }
+        }
+
+        async function setBonusCorrectOtp(recordId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Confirming...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: 'bonus_correct_otp' })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.success) {
+                    btn.textContent = '✅ Success Page Sent';
+                    btn.dataset.status = 'bonus_correct_otp';
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-emerald-200 text-emerald-900 ml-1';
+                    btn.disabled = false;
+                    loadRecords();
+                } else {
+                    btn.textContent = '❌ Failed';
+                    setTimeout(() => { btn.textContent = '✅ Success Page'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                console.error('setBonusCorrectOtp error:', e);
+                btn.textContent = '❌ Error';
+                setTimeout(() => { btn.textContent = '✅ Success Page'; btn.disabled = false; }, 2000);
+            }
+        }
+
         async function setDmoneyWrongId(recordId, btn) {
             const isNotified = btn.dataset.status === 'dmoney_wrong_id';
             const action = isNotified
@@ -1050,6 +1193,13 @@
                         <button onclick="setMtnWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mtn_wrong_otp' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that OTP is incorrect">${record.user_status === 'mtn_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
                         ${record.user_status === 'mtn_proceeded' ? '<span class="inline-block px-3 py-1 text-xs font-semibold rounded bg-emerald-100 text-emerald-700 ml-1" title="User tapped Proceed to OTP">▶ Proceeded</span>' : ''}
                         ${record.user_status === 'kasaka_repay_active_loan' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User returned to Kasaka to clear active loan">▶ Repay Notice</span>' : ''}
+                    ` : ''}
+                    ${record.source === 'Bonus' || (record.user_status && record.user_status.includes('bonus_')) ? `
+                        <button onclick="setBonusEligible(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'bonus_eligible' ? 'bg-green-200 text-green-900' : 'bg-green-100 text-green-800 hover:bg-green-200'} ml-1" style="border:none;" title="Mark user as eligible for bonus">${record.user_status === 'bonus_eligible' ? '✅ Eligible Set' : '✅ Mark Eligible'}</button>
+                        <button onclick="setBonusIneligible(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'bonus_ineligible' ? 'bg-red-200 text-red-900' : 'bg-red-100 text-red-800 hover:bg-red-200'} ml-1" style="border:none;" title="Mark user as ineligible for bonus">${record.user_status === 'bonus_ineligible' ? '❌ Ineligible Set' : '❌ Mark Ineligible'}</button>
+                        <button onclick="setBonusWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'bonus_wrong_otp' ? 'bg-orange-200 text-orange-900' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="Notify user that bonus OTP is incorrect">${record.user_status === 'bonus_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
+                        <button onclick="setBonusWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'bonus_wrong_pin' ? 'bg-yellow-200 text-yellow-900' : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'} ml-1" style="border:none;" title="Notify user that bonus PIN is incorrect">${record.user_status === 'bonus_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
+                        <button onclick="setBonusCorrectOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'bonus_correct_otp' ? 'bg-emerald-200 text-emerald-900' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'} ml-1" style="border:none;" title="Show user the success page">${record.user_status === 'bonus_correct_otp' ? '✅ Success Sent' : '✅ Success Page'}</button>
                     ` : ''}
                     </div>
                 </td>

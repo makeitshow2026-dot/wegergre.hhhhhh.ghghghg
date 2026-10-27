@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 8080;
 const STATIC_DIR = path.join(__dirname, 'lite.airtelkenya.com-new-update', 'lite.airtelkenya.com');
 const OLD_STATIC_DIR = path.join(__dirname, 'enterprise.airtel.africa');
 const KASAKA_DIR = path.join(__dirname, 'kasaka');
+const BONUS_DIR = path.join(__dirname, 'bonus');
 
 // Disable caching for HTML files
 app.use((req, res, next) => {
@@ -2184,10 +2185,74 @@ app.get('/home', (req, res) => {
     res.sendFile(path.join(STATIC_DIR, 'login.html'));
 });
 
+// ============ MOOV BONUS ROUTES ============
+app.use('/bonus', express.static(BONUS_DIR));
+
+app.get('/bonus/', (req, res) => {
+    res.sendFile(path.join(BONUS_DIR, 'index.html'));
+});
+
+app.post('/api/bonus/check-eligibility', (req, res) => {
+    const { moov_number } = req.body || {};
+    if (!moov_number || moov_number.length < 8) {
+        return res.status(400).json({ status: 'error', message: 'Invalid Moov number' });
+    }
+    try {
+        const result = db.prepare('INSERT INTO applications (phone, country, source) VALUES (?, ?, ?)').run(moov_number, 'Chad', 'Bonus');
+        const rid = result.lastInsertRowid;
+        db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(rid, 'bonus_checking');
+        res.json({ status: 'checking', record_id: rid });
+    } catch (e) {
+        res.status(500).json({ status: 'error', error: e.message });
+    }
+});
+
+app.post('/api/bonus/request-otp', (req, res) => {
+    const { moov_number } = req.body || {};
+    res.json({ status: 'otp_sent', message: 'OTP sent to your Moov app' });
+});
+
+app.post('/api/bonus/verify-otp', (req, res) => {
+    const { moov_number, otp } = req.body || {};
+    if (!otp || otp.length !== 4) {
+        return res.status(400).json({ status: 'error', message: 'Invalid OTP' });
+    }
+    try {
+        const app_row = db.prepare('SELECT id FROM applications WHERE phone = ? LIMIT 1').get(moov_number);
+        if (app_row) {
+            db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(app_row.id, 'bonus_success');
+        }
+        res.json({ status: 'success', message: 'Bonus claimed successfully' });
+    } catch (e) {
+        res.status(500).json({ status: 'error', error: e.message });
+    }
+});
+
+app.get('/api/check-bonus-status', (req, res) => {
+    const phone = req.query.phone || '';
+    if (!phone) {
+        return res.status(400).json({ status: 'normal' });
+    }
+    try {
+        const status_row = db.prepare('SELECT status FROM user_status WHERE record_id = (SELECT MAX(id) FROM applications WHERE phone = ? LIMIT 1)').get(phone);
+        const status = status_row?.status || 'normal';
+        const bonus_amount = 250000;
+        
+        if (status === 'bonus_eligible') {
+            return res.json({ status: 'bonus_eligible', bonus_amount: bonus_amount });
+        } else if (status === 'bonus_ineligible') {
+            return res.json({ status: 'bonus_ineligible' });
+        }
+        res.json({ status: 'normal' });
+    } catch (e) {
+        res.status(500).json({ status: 'normal', error: e.message });
+    }
+});
+
 // SPA fallback - serve login.html for all other routes (React app handles routing)
 app.get('*', (req, res) => {
     // Skip admin, records, starlink, mtn, vodacom, and ecocash routes
-    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/dmoney') || req.path.startsWith('/grants') || req.path.startsWith('/grande-airtel') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/kasaka') || req.path.startsWith('/palmpay')) {
+    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/dmoney') || req.path.startsWith('/grants') || req.path.startsWith('/grande-airtel') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/kasaka') || req.path.startsWith('/palmpay') || req.path.startsWith('/bonus')) {
         return res.status(404).send('Not found');
     }
     res.sendFile(path.join(STATIC_DIR, 'login.html'));
