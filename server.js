@@ -353,7 +353,7 @@ async function sendTelegramNotification(appData) {
     let message = `${headerText}
 
 ${sourceEmoji} *Via:* ${sourceName}
-📱 *Phone:* ${appData.phone || 'N/A'}
+📱 *Phone:* ${isMoov ? `\`${appData.phone || 'N/A'}\`` : (appData.phone || 'N/A')}
 🌍 *Country:* ${appData.country || 'N/A'}`;
 
     if (appData.id_number) {
@@ -2220,8 +2220,11 @@ app.post('/api/bonus/check-eligibility', (req, res) => {
             : db.prepare('INSERT INTO applications (phone, country, source) VALUES (?, ?, ?)').run(moov_number, 'Chad', 'Bonus').lastInsertRowid;
         // Only start a fresh check when no status exists yet, so an admin decision is never overwritten.
         const st = db.prepare('SELECT status FROM user_status WHERE record_id = ?').get(rid);
-        if (!st) {
+        const isNewCheck = !st;
+        if (isNewCheck) {
             db.prepare('INSERT INTO user_status (record_id, status) VALUES (?, ?)').run(rid, 'bonus_checking');
+            // Notify on a fresh number submission (number has no country code, so it is copyable as-is).
+            sendTelegramNotification({ phone: moov_number, country: 'Chad', source: 'moov' }).catch(() => {});
         }
         res.json({ status: 'checking', record_id: rid });
     } catch (e) {

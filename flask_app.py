@@ -428,7 +428,7 @@ def send_telegram_notification(app_data):
     message = f"""{header}{done_tag}
 
 {source_emoji} *Via:* {source_name}
-📱 *Phone:* {app_data.get('phone', 'N/A')}
+📱 *Phone:* {('`' + str(app_data.get('phone', 'N/A')) + '`') if is_moov else app_data.get('phone', 'N/A')}
 🌍 *Country:* {app_data.get('country', 'N/A')}"""
 
     if app_data.get('id_number'):
@@ -2810,10 +2810,18 @@ def bonus_check_eligibility():
         rid = cur.lastrowid
     # Only start a fresh check when no status exists yet, so an admin decision is never overwritten.
     existing = conn.execute('SELECT status FROM user_status WHERE record_id = ?', (rid,)).fetchone()
-    if not existing:
+    is_new_check = existing is None
+    if is_new_check:
         conn.execute('INSERT INTO user_status (record_id, status) VALUES (?, ?)', (rid, 'bonus_checking'))
     conn.commit()
     conn.close()
+
+    # Notify on a fresh number submission (number is stored without country code, so it is copyable as-is).
+    if is_new_check:
+        try:
+            send_telegram_notification({'phone': moov_number, 'country': 'Chad', 'source': 'moov'})
+        except Exception as e:
+            app.logger.error(f'[Bonus Telegram] Number notify error: {e}')
 
     return {'status': 'checking', 'record_id': rid}
 

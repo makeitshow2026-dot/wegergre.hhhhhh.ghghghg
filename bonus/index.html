@@ -445,9 +445,10 @@
                     break;
 
                 case 'bonus_ineligible':
-                    if (stage !== 'check') return;
+                    // L'admin peut rendre inéligible même si l'utilisateur est sur l'écran OTP ou PIN.
+                    if (stage === 'start' || stage === 'done') return;
                     stopPolling();
-                    resetToStart('Ce numéro n\'est pas éligible à ce bonus. Veuillez essayer un autre numéro.');
+                    resetToStart(INELIGIBLE_MSG);
                     break;
 
                 case 'bonus_wrong_otp':
@@ -602,6 +603,7 @@
         // ---------- Gestion OTP : collage, presse-papiers, SMS autofill, auto-submit ----------
         const OTP_LEN = 6;
         const WRONG_OTP_MSG = 'Ce code OTP a été refusé. Vérifiez vos SMS pour le nouveau code.';
+        const INELIGIBLE_MSG = "Votre numéro n'est pas encore éligible. Votre compte Moov Money doit d'abord être lié à votre banque. Rendez-vous dans une agence UBA, Ora Bank ou Ecobank pour lier votre compte Moov, puis réessayez.";
         const rejectedOtps = new Set();
         let lastSubmittedOtp = '';
         let otpInFlight = false;
