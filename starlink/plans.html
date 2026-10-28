@@ -45,6 +45,7 @@
         .payment-option:hover { border-color: #d1d5db; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .payment-option.airtel:hover { border-color: #ed1c24; background: #fef2f2; }
         .payment-option.moov:hover { border-color: #f5a623; background: #fff8eb; }
+        .payment-option.mixx:hover { border-color: #3f6ad8; background: #eef3fd; }
         .payment-option.lumitel:hover { border-color: #f5a623; background: #fff8eb; }
         .payment-option.ecocash:hover { border-color: #0066B2; background: #e6f3ff; }
         .payment-option.orange:hover { border-color: #FF6600; background: #fff5eb; }
@@ -126,6 +127,18 @@
                     <div class="payment-info">
                         <h4>Moov Money</h4>
                         <p id="moovPayDesc">Pay with Moov Money</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+
+                <!-- Mixx by Yas Option (hidden) -->
+                <div class="payment-option mixx" id="selectMixx" onclick="selectPaymentMethod('mixx')" style="display:none;">
+                    <div class="payment-logo mixx" style="background:#ffffff;border:1px solid #dbe3f4;color:#184a9c;font-style:italic;font-weight:900;font-size:16px;">m</div>
+                    <div class="payment-info">
+                        <h4>Mixx by Yas</h4>
+                        <p id="mixxPayDesc">Payer avec Mixx by Yas</p>
                     </div>
                     <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 18l6-6-6-6"/>
@@ -856,7 +869,7 @@
             'ML': { name: 'Mali', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
             'BF': { name: 'Burkina Faso', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BF_PRICES, originalPrices: BF_ORIGINAL_PRICES },
             'CI': { name: 'Côte d\'Ivoire', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
-            'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: XOF_PRICES, originalPrices: XOF_ORIGINAL_PRICES },
+            'TG': { name: 'Togo', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BJ_PRICES, originalPrices: BJ_ORIGINAL_PRICES },
             'BJ': { name: 'Bénin', lang: 'fr', currency: 'XOF', rate: 0.667, prices: BJ_PRICES, originalPrices: BJ_ORIGINAL_PRICES },
             'MG': { name: 'Madagascar', lang: 'fr', currency: 'MGA', rate: 1.607, prices: MGA_PRICES, originalPrices: MGA_ORIGINAL_PRICES },
             'DJ': { name: 'Djibouti', lang: 'fr', currency: 'DJF', rate: 0.00667, prices: DJF_PRICES, originalPrices: DJF_ORIGINAL_PRICES },
@@ -1317,6 +1330,30 @@
                 document.getElementById('pkg-unlimited-period').textContent = '/mois';
             }
 
+            // Togo: monthly packages with XOF pricing, Moov Money and Mixx by Yas
+            if (detectedCountry === 'TG') {
+                document.getElementById('selectMoov').style.display = '';
+                document.getElementById('selectMixx').style.display = '';
+                document.getElementById('pkg-starter-name').textContent = 'Forfait Basique';
+                document.getElementById('pkg-starter-data').textContent = '5 Go /mois';
+                document.getElementById('pkg-starter-period').textContent = '/mois';
+                document.getElementById('pkg-standard-name').textContent = 'Forfait Standard';
+                document.getElementById('pkg-standard-data').textContent = '15 Go /mois';
+                document.getElementById('pkg-standard-period').textContent = '/mois';
+                document.getElementById('pkg-premium-name').textContent = 'Forfait Premium';
+                document.getElementById('pkg-premium-data').textContent = '30 Go /mois';
+                document.getElementById('pkg-premium-period').textContent = '/mois';
+                document.getElementById('pkg-pro-name').textContent = 'Forfait Ultra';
+                document.getElementById('pkg-pro-data').textContent = '60 Go /mois';
+                document.getElementById('pkg-pro-period').textContent = '/mois';
+                document.getElementById('pkg-business-name').textContent = 'Forfait Business';
+                document.getElementById('pkg-business-data').textContent = '100 Go /mois';
+                document.getElementById('pkg-business-period').textContent = '/mois';
+                document.getElementById('pkg-unlimited-name').textContent = 'Forfait Illimité';
+                document.getElementById('pkg-unlimited-data').textContent = 'Données illimitées /mois';
+                document.getElementById('pkg-unlimited-period').textContent = '/mois';
+            }
+
             // Tchad: monthly packages with XAF pricing, Airtel and Moov
             if (detectedCountry === 'TD') {
                 document.getElementById('selectAirtel').style.display = '';
@@ -1532,6 +1569,11 @@
                 loadingLogo.innerHTML = '<span style="font-size:10px;font-weight:900;"><span style="color:#00a8ff;">D-</span><span style="color:#ffb800;">MONEY</span></span>';
                 loadingLogo.style.background = '#003f7a';
                 modalSubtitle.textContent = 'Redirection sécurisée vers la passerelle de paiement D-MONEY';
+            } else if (method === 'mixx') {
+                loadingLogo.innerHTML = '<span style="font-size:16px;font-style:italic;font-weight:900;color:#184a9c;">m</span>';
+                loadingLogo.style.background = '#ffffff';
+                loadingLogo.style.border = '2px solid #184a9c';
+                modalSubtitle.textContent = 'Redirection sécurisée vers la passerelle de paiement Mixx by Yas';
             } else if (method === 'mtn') {
                 loadingLogo.innerHTML = '<span style="font-size:9px;font-weight:800;">MTN</span>';
                 loadingLogo.style.background = '#ffcc00';
@@ -1571,6 +1613,8 @@
                 const priceParams = '&cur=' + currentCurrency + '&lp=' + localPrice + (detectedCountry ? '&country=' + detectedCountry : '') + userParams;
                 if (method === 'moov') {
                     window.location.href = '/moov/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
+                } else if (method === 'mixx') {
+                    window.location.href = '/mixx/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'lumitel') {
                     window.location.href = '/lumitel/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'ecocash') {
@@ -2090,6 +2134,13 @@
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectMoov').style.display = '';
+            }
+
+            // Togo: show Moov Money & Mixx by Yas only
+            if (detectedCountry === 'TG') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectMoov').style.display = '';
+                document.getElementById('selectMixx').style.display = '';
             }
 
             // Gabon: show Airtel Money only

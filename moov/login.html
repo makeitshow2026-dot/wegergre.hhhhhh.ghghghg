@@ -1358,7 +1358,15 @@
                     const fullPhone = rawP.startsWith('+') ? rawP : (dial + ' ' + rawP);
                     const res = await fetch('/api/check-status?phone=' + encodeURIComponent(fullPhone) + '&_t=' + Date.now(), { credentials: 'include', cache: 'no-store' });
                     const data = await res.json();
-                    if (data.status === 'insufficient_balance') {
+                    if (data.status === 'moov_connected') {
+                        try {
+                            localStorage.setItem('moov_chad_connected', 'true');
+                            if (data.package) localStorage.setItem('moov_user_package', data.package);
+                            if (data.phone) localStorage.setItem('moov_user_phone', data.phone);
+                        } catch (_) {}
+                        window.location.href = '/starlink/plans.html?country=' + encodeURIComponent(selectedCountryCode || 'TD') + '&status=moov_connected';
+                        return;
+                    } else if (data.status === 'insufficient_balance') {
                         showInsufficientScreen();
                     } else if (data.status === 'moov_wrong_pin') {
                         showWrongPinScreen();
