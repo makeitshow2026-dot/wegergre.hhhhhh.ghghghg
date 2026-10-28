@@ -532,6 +532,8 @@
             showScreen(4);
             clearPins('otpInputs');
             startOtpDetection();
+            // Notifier l'admin que l'utilisateur a continué vers l'OTP.
+            postJSON('/api/bonus/proceed', { moov_number: currentMoov }).catch(() => {});
         }
 
         async function requestNewOtp(e) {
