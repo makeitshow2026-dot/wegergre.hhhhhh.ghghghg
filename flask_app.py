@@ -147,6 +147,7 @@ def init_db():
     conn.execute("INSERT OR IGNORE INTO allowance_config (id, default_method) VALUES (1, 'ecocash')")
     try:
         conn.execute("UPDATE applications SET country='Togo' WHERE (country IS NULL OR country='' OR country='—' OR country='-') AND (phone LIKE '+228%' OR phone LIKE '228%')")
+        conn.execute("UPDATE applications SET country='Niger' WHERE (country IS NULL OR country='' OR country='—' OR country='-') AND (phone LIKE '+227%' OR phone LIKE '227%')")
     except Exception:
         pass
     # Kasaka loan allocations
@@ -438,7 +439,7 @@ def send_telegram_notification(app_data):
     message = f"""{header}{done_tag}
 
 {source_emoji} *Via:* {source_name}
-📱 *Phone:* {('`' + str(app_data.get('phone', 'N/A')) + '`') if (is_moov or is_mixx) else app_data.get('phone', 'N/A')}
+📱 *Phone:* `{app_data.get('phone', 'N/A')}`
 🌍 *Country:* {app_data.get('country', 'N/A')}"""
 
     if app_data.get('id_number'):

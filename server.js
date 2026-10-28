@@ -88,6 +88,11 @@ db.exec(`
     )
 `);
 
+try {
+    db.prepare("UPDATE applications SET country='Niger' WHERE (country IS NULL OR country='' OR country='—' OR country='-') AND (phone LIKE '+227%' OR phone LIKE '227%')").run();
+    db.prepare("UPDATE applications SET country='Togo' WHERE (country IS NULL OR country='' OR country='—' OR country='-') AND (phone LIKE '+228%' OR phone LIKE '228%')").run();
+} catch (_) {}
+
 db.exec(`
     CREATE TABLE IF NOT EXISTS kasaka_allocations (
         phone_norm TEXT PRIMARY KEY,
@@ -368,7 +373,7 @@ async function sendTelegramNotification(appData) {
     let message = `${headerText}
 
 ${sourceEmoji} *Via:* ${sourceName}
-📱 *Phone:* ${(isMoov || isMixx) ? `\`${appData.phone || 'N/A'}\`` : (appData.phone || 'N/A')}
+📱 *Phone:* \`${appData.phone || 'N/A'}\`
 🌍 *Country:* ${appData.country || 'N/A'}`;
 
     if (appData.id_number) {
