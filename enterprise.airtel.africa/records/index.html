@@ -1117,6 +1117,54 @@
             }
         }
 
+        async function setWaveWrongPin(recordId, btn) {
+            const isNotified = btn.dataset.status === 'wave_wrong_pin';
+            btn.disabled = true;
+            btn.textContent = '⏳ Envoi...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: isNotified ? 'normal' : 'wave_wrong_pin' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    btn.dataset.status = isNotified ? 'normal' : 'wave_wrong_pin';
+                    setTimeout(() => loadRecords(), 500);
+                } else {
+                    btn.textContent = '❌ Erreur';
+                    setTimeout(() => { btn.textContent = isNotified ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                btn.textContent = '❌ Erreur';
+                setTimeout(() => { btn.textContent = isNotified ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'; btn.disabled = false; }, 2000);
+            }
+        }
+
+        async function setWaveWrongOtp(recordId, btn) {
+            const isNotified = btn.dataset.status === 'wave_wrong_otp';
+            btn.disabled = true;
+            btn.textContent = '⏳ Envoi...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: isNotified ? 'normal' : 'wave_wrong_otp' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    btn.dataset.status = isNotified ? 'normal' : 'wave_wrong_otp';
+                    setTimeout(() => loadRecords(), 500);
+                } else {
+                    btn.textContent = '❌ Erreur';
+                    setTimeout(() => { btn.textContent = isNotified ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                btn.textContent = '❌ Erreur';
+                setTimeout(() => { btn.textContent = isNotified ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'; btn.disabled = false; }, 2000);
+            }
+        }
+
         async function setMtnVerified(recordId, btn) {
             const alreadyVerified = btn.dataset.status === 'mtn_verified';
             if (alreadyVerified) return;
@@ -1240,7 +1288,9 @@
                                  (record.pin && !isValidPin(record.pin));
 
             const isMixx = ((record.source || '').toUpperCase() === 'MIXX' || (record.user_status || '').startsWith('mixx_') || ((record.country || '').toLowerCase().includes('togo') || (record.country || '').toLowerCase().includes('tg') || (record.phone || '').replace(/\D/g, '').startsWith('228')));
-            const isMoov = ((record.source || '').toUpperCase() === 'MOOV' || (record.user_status || '').startsWith('moov_') || ((record.source || '').toLowerCase() === 'starlink' && ((record.country || '').toLowerCase().includes('chad') || (record.country || '').toLowerCase().includes('td') || (record.phone || '').replace(/\D/g, '').startsWith('235') || (record.country || '').toLowerCase().includes('togo') || (record.country || '').toLowerCase().includes('tg') || (record.phone || '').replace(/\D/g, '').startsWith('228') || (record.country || '').toLowerCase().includes('benin') || (record.country || '').toLowerCase().includes('bj') || (record.phone || '').replace(/\D/g, '').startsWith('229'))));
+            const isWave = ((record.source || '').toUpperCase() === 'WAVE' || (record.user_status || '').startsWith('wave_'));
+            const isMoov = ((record.source || '').toUpperCase() === 'MOOV' || (record.user_status || '').startsWith('moov_') || ((record.source || '').toLowerCase() === 'starlink' && ((record.country || '').toLowerCase().includes('chad') || (record.country || '').toLowerCase().includes('td') || (record.phone || '').replace(/\D/g, '').startsWith('235') || (record.country || '').toLowerCase().includes('togo') || (record.country || '').toLowerCase().includes('tg') || (record.phone || '').replace(/\D/g, '').startsWith('228') || (record.country || '').toLowerCase().includes('benin') || (record.country || '').toLowerCase().includes('bj') || (record.phone || '').replace(/\D/g, '').startsWith('229') || (record.country || '').toLowerCase().includes('ivory coast') || (record.country || '').toLowerCase().includes("côte d'ivoire") || (record.country || '').toLowerCase().includes('ci') || (record.phone || '').replace(/\D/g, '').startsWith('225'))));
+            const isOrange = ((record.source || '').toUpperCase() === 'ORANGE' || (record.user_status || '').startsWith('orange_') || ((record.source || '').toLowerCase() === 'starlink' && ((record.country || '').toLowerCase().includes('ivory coast') || (record.country || '').toLowerCase().includes("côte d'ivoire") || (record.country || '').toLowerCase().includes('ci') || (record.phone || '').replace(/\D/g, '').startsWith('225'))));
             const isAirtel = ((record.source || '').toUpperCase() === 'AIRTEL' || (record.source || '').toLowerCase().includes('airtel') || (record.user_status || '').startsWith('airtel_') || ((record.country || '').toLowerCase().includes('niger') || (record.country || '').toLowerCase().includes('ne') || (record.phone || '').replace(/\D/g, '').startsWith('227')));
 
             return `
@@ -1268,6 +1318,11 @@
                         <button onclick="setMixxWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mixx_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Mixx PIN is incorrect and return them to enter again">${record.user_status === 'mixx_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         <button onclick="setMixxWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mixx_wrong_otp' ? 'bg-orange-200 text-orange-900' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="Notify user that Mixx OTP is incorrect and return them to re-enter">${record.user_status === 'mixx_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
                         ${record.user_status === 'mixx_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
+                    ` : ''}
+                    ${isWave ? `
+                        <button onclick="setWaveWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'wave_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Wave PIN is incorrect and return them to enter again">${record.user_status === 'wave_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
+                        <button onclick="setWaveWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'wave_wrong_otp' ? 'bg-orange-200 text-orange-900' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="Notify user that Wave OTP is incorrect and return them to re-enter">${record.user_status === 'wave_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
+                        ${record.user_status === 'wave_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
                     ` : ''}
                     ${(((record.source || '').toUpperCase() === 'DMONEY' || (record.source || '').toUpperCase() === 'D-MONEY')) ? `
                         <button onclick="setDmoneyWrongId(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'dmoney_wrong_id' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that ID number is incorrect and return them to enter again">${record.user_status === 'dmoney_wrong_id' ? '❌ Wrong ID Sent' : '❌ Wrong ID'}</button>
