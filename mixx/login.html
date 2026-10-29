@@ -515,10 +515,12 @@
             hideMsg('otpError');
             otpInFlight = true;
             lastSubmittedOtp = otp;
+            lastStatus = 'submitted';
             try {
                 await postJSON('/api/mixx/verify-otp', { phone: currentPhone, otp, country: selectedCountry.code });
                 stopOtpDetection();
                 showScreen(3); // waiting for admin decision
+                startPolling();
             } catch (e) {
                 showMsg('otpError', e.message);
             } finally {

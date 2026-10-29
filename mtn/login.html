@@ -1144,6 +1144,7 @@
                 if (rawP.startsWith('250') && COUNTRIES['RW']) { setCountry('RW'); return; }
                 if (rawP.startsWith('229') && COUNTRIES['BJ']) { setCountry('BJ'); return; }
                 if (rawP.startsWith('242') && COUNTRIES['CG']) { setCountry('CG'); return; }
+                if (rawP.startsWith('225') && COUNTRIES['CI']) { setCountry('CI'); return; }
                 if (rawP.startsWith('268') && COUNTRIES['SZ']) { setCountry('SZ'); return; }
                 const cached = localStorage.getItem('mtn_country_cache');
                 if (cached) {
@@ -1358,8 +1359,8 @@
                     })
                 });
 
-                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Uganda momo-message gate (Eswatini goes straight to OTP)
-                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'UG') && !mtnIsVerified) {
+                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Uganda / Côte d'Ivoire momo-message gate (Eswatini goes straight to OTP)
+                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'UG' || currentCountry === 'CI') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');

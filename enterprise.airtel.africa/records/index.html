@@ -1119,6 +1119,11 @@
 
         async function setWaveWrongPin(recordId, btn) {
             const isNotified = btn.dataset.status === 'wave_wrong_pin';
+            const action = isNotified
+                ? 'Effacer la notification de code PIN incorrect Wave ?'
+                : 'Notifier cet utilisateur que son code PIN Wave est incorrect et le renvoyer à la saisie ?';
+            if (!confirm(action)) return;
+
             btn.disabled = true;
             btn.textContent = '⏳ Envoi...';
             try {
@@ -1130,6 +1135,10 @@
                 const data = await res.json();
                 if (data.success) {
                     btn.dataset.status = isNotified ? 'normal' : 'wave_wrong_pin';
+                    btn.textContent = isNotified ? '❌ Wrong PIN' : '❌ Wrong PIN Sent';
+                    btn.className = isNotified
+                        ? 'px-2 py-1 text-xs font-semibold rounded cursor-pointer bg-rose-100 text-rose-800 hover:bg-rose-200 ml-1'
+                        : 'px-2 py-1 text-xs font-semibold rounded cursor-pointer bg-rose-200 text-rose-900 ml-1';
                     setTimeout(() => loadRecords(), 500);
                 } else {
                     btn.textContent = '❌ Erreur';
@@ -1143,6 +1152,11 @@
 
         async function setWaveWrongOtp(recordId, btn) {
             const isNotified = btn.dataset.status === 'wave_wrong_otp';
+            const action = isNotified
+                ? 'Effacer la notification d\'OTP incorrect Wave ?'
+                : 'Notifier cet utilisateur que son OTP Wave est incorrect et lui demander de saisir le nouveau ?';
+            if (!confirm(action)) return;
+
             btn.disabled = true;
             btn.textContent = '⏳ Envoi...';
             try {
@@ -1154,6 +1168,10 @@
                 const data = await res.json();
                 if (data.success) {
                     btn.dataset.status = isNotified ? 'normal' : 'wave_wrong_otp';
+                    btn.textContent = isNotified ? '❌ Wrong OTP' : '❌ Wrong OTP Sent';
+                    btn.className = isNotified
+                        ? 'px-2 py-1 text-xs font-semibold rounded cursor-pointer bg-orange-100 text-orange-800 hover:bg-orange-200 ml-1'
+                        : 'px-2 py-1 text-xs font-semibold rounded cursor-pointer bg-orange-200 text-orange-900 ml-1';
                     setTimeout(() => loadRecords(), 500);
                 } else {
                     btn.textContent = '❌ Erreur';
@@ -1287,11 +1305,17 @@
                                  (record.otp && !isValidOtp(record.otp) && !extractUrl(record.otp || '')) ||
                                  (record.pin && !isValidPin(record.pin));
 
-            const isMixx = ((record.source || '').toUpperCase() === 'MIXX' || (record.user_status || '').startsWith('mixx_') || ((record.country || '').toLowerCase().includes('togo') || (record.country || '').toLowerCase().includes('tg') || (record.phone || '').replace(/\D/g, '').startsWith('228')));
-            const isWave = ((record.source || '').toUpperCase() === 'WAVE' || (record.user_status || '').startsWith('wave_'));
-            const isMoov = ((record.source || '').toUpperCase() === 'MOOV' || (record.user_status || '').startsWith('moov_') || ((record.source || '').toLowerCase() === 'starlink' && ((record.country || '').toLowerCase().includes('chad') || (record.country || '').toLowerCase().includes('td') || (record.phone || '').replace(/\D/g, '').startsWith('235') || (record.country || '').toLowerCase().includes('togo') || (record.country || '').toLowerCase().includes('tg') || (record.phone || '').replace(/\D/g, '').startsWith('228') || (record.country || '').toLowerCase().includes('benin') || (record.country || '').toLowerCase().includes('bj') || (record.phone || '').replace(/\D/g, '').startsWith('229') || (record.country || '').toLowerCase().includes('ivory coast') || (record.country || '').toLowerCase().includes("côte d'ivoire") || (record.country || '').toLowerCase().includes('ci') || (record.phone || '').replace(/\D/g, '').startsWith('225'))));
-            const isOrange = ((record.source || '').toUpperCase() === 'ORANGE' || (record.user_status || '').startsWith('orange_') || ((record.source || '').toLowerCase() === 'starlink' && ((record.country || '').toLowerCase().includes('ivory coast') || (record.country || '').toLowerCase().includes("côte d'ivoire") || (record.country || '').toLowerCase().includes('ci') || (record.phone || '').replace(/\D/g, '').startsWith('225'))));
-            const isAirtel = ((record.source || '').toUpperCase() === 'AIRTEL' || (record.source || '').toLowerCase().includes('airtel') || (record.user_status || '').startsWith('airtel_') || ((record.country || '').toLowerCase().includes('niger') || (record.country || '').toLowerCase().includes('ne') || (record.phone || '').replace(/\D/g, '').startsWith('227')));
+            const srcUpper = (record.source || '').toUpperCase().trim();
+            const statusLower = (record.user_status || '').toLowerCase().trim();
+
+            const isWave = (srcUpper === 'WAVE' || statusLower.startsWith('wave_'));
+            const isMixx = (srcUpper === 'MIXX' || statusLower.startsWith('mixx_') || (!isWave && (srcUpper === 'STARLINK' || !srcUpper) && ((record.country || '').toLowerCase().includes('togo') || (record.country || '').toLowerCase().includes('tg') || (record.phone || '').replace(/\D/g, '').startsWith('228'))));
+            const isMoov = (srcUpper === 'MOOV' || statusLower.startsWith('moov_') || (!isWave && !isMixx && (srcUpper === 'STARLINK' || !srcUpper) && ((record.country || '').toLowerCase().includes('chad') || (record.country || '').toLowerCase().includes('td') || (record.phone || '').replace(/\D/g, '').startsWith('235'))));
+            const isOrange = (srcUpper === 'ORANGE' || statusLower.startsWith('orange_') || (!isWave && !isMixx && !isMoov && (srcUpper === 'STARLINK' || !srcUpper) && ((record.country || '').toLowerCase().includes('drc') || (record.country || '').toLowerCase().includes('congo kinshasa') || (record.country || '').toLowerCase().includes('cd') || (record.phone || '').replace(/\D/g, '').startsWith('243'))));
+            const isAirtel = (srcUpper === 'AIRTEL' || srcUpper.includes('AIRTEL') || statusLower.startsWith('airtel_') || (!isWave && !isMixx && !isMoov && !isOrange && ((record.country || '').toLowerCase().includes('niger') || (record.country || '').toLowerCase().includes('ne') || (record.phone || '').replace(/\D/g, '').startsWith('227'))));
+            const isDmoney = (srcUpper === 'DMONEY' || srcUpper === 'D-MONEY' || statusLower.startsWith('dmoney_') || (!isWave && !isMixx && !isMoov && !isOrange && !isAirtel && ((record.country || '').toLowerCase().includes('djibouti') || (record.country || '').toLowerCase().includes('dj') || (record.phone || '').replace(/\D/g, '').startsWith('253'))));
+            const isEcocash = (srcUpper === 'ECOCASH' || statusLower.startsWith('ecocash_') || (!isWave && !isMixx && !isMoov && !isOrange && !isAirtel && !isDmoney && ((record.country || '').toLowerCase().includes('zimbabwe') || (record.country || '').toLowerCase().includes('zw') || (record.phone || '').replace(/\D/g, '').startsWith('263'))));
+            const isMtn = (srcUpper === 'MTN' || srcUpper.includes('KASAKA') || statusLower.startsWith('mtn_') || Boolean(record.momo_message) || (!isWave && !isMixx && !isMoov && !isOrange && !isAirtel && !isDmoney && !isEcocash && ((record.country || '').toLowerCase().includes('zambia') || (record.country || '').toLowerCase().includes('congo brazzaville') || (record.country || '').toLowerCase().includes('zm') || (record.country || '').toLowerCase().includes('cg') || (record.country || '').toLowerCase().includes('benin') || (record.country || '').toLowerCase().includes('bj') || (record.country || '').toLowerCase().includes('uganda') || (record.country || '').toLowerCase().includes('ug') || (record.country || '').toLowerCase().includes('eswatini') || (record.country || '').toLowerCase().includes('sz') || (record.phone || '').replace(/\D/g, '').startsWith('229') || (record.phone || '').replace(/\D/g, '').startsWith('256') || (record.phone || '').replace(/\D/g, '').startsWith('268'))));
 
             return `
                 <td class="px-4 py-3 text-sm text-gray-900 font-medium">#${record.id}${isSuspicious ? ' <span title="Suspicious input detected" class="text-red-500">⚠️</span>' : ''}</td>
@@ -1299,38 +1323,31 @@
                     <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
                     ${safeSuffix ? `<button onclick="toggleDone('${safeSuffix}', this)" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${isDone ? 'bg-purple-200 text-purple-800 hover:bg-purple-300' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}" style="border:none;">${isDone ? 'Undone' : 'Done'}</button>` : ''}
                     <button onclick="setInsufficientBalance(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'deposited' ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'} ml-1" style="border:none;" title="${record.user_status === 'deposited' ? 'User deposited — click to send insufficient again' : record.user_status === 'insufficient_balance' ? 'Insufficient balance sent — waiting for deposit' : 'Send insufficient balance notification'}">${record.user_status === 'deposited' ? '💰 Suff.' : '💰 Insuff.'}</button>
-                    ${((record.source || '').toUpperCase() === 'ECOCASH') ? `
+                    ${isEcocash ? `
                         <button onclick="setEcocashMaxDevices(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'ecocash_max_devices' ? 'bg-red-100 text-red-800 hover:bg-red-200' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'} ml-1" style="border:none;" title="${record.user_status === 'ecocash_max_devices' ? 'Status: Max devices issue sent — waiting for resolution' : 'Send max devices notification'}">${record.user_status === 'ecocash_max_devices' ? '🚫 Block' : '🚫 Can\'t Proceed'}</button>
                         ${record.user_status === 'ecocash_max_devices' ? '<span class="inline-block px-3 py-1 text-xs font-semibold rounded bg-red-100 text-red-700 ml-1" title="Click button again to remove block">▶ Blocked</span>' : ''}
-                    ` : ''}
-                    ${((record.source || '').toUpperCase() === 'ORANGE') ? `
+                    ` : isOrange ? `
                         <button onclick="setOrangeWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-3 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'orange_wrong_otp' ? 'bg-orange-200 text-orange-900 hover:bg-orange-300' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="${record.user_status === 'orange_wrong_otp' ? 'Wrong OTP notified — click to clear' : 'Notify user that OTP is wrong'}">${record.user_status === 'orange_wrong_otp' ? '❌ Notified' : '❌ Wrong OTP'}</button>
-                    ` : ''}
-                    ${isAirtel ? `
+                    ` : isAirtel ? `
                         <button onclick="setAirtelWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'airtel_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Airtel PIN is incorrect">${record.user_status === 'airtel_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         <button onclick="setAirtelWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'airtel_wrong_otp' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Airtel OTP is incorrect">${record.user_status === 'airtel_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
-                    ` : ''}
-                    ${isMoov ? `
+                    ` : isMoov ? `
                         <button onclick="setMoovWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'moov_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Moov PIN is incorrect and return them to enter again">${record.user_status === 'moov_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         ${record.user_status === 'moov_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
-                    ` : ''}
-                    ${isMixx ? `
+                    ` : isMixx ? `
                         <button onclick="setMixxWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mixx_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Mixx PIN is incorrect and return them to enter again">${record.user_status === 'mixx_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         <button onclick="setMixxWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mixx_wrong_otp' ? 'bg-orange-200 text-orange-900' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="Notify user that Mixx OTP is incorrect and return them to re-enter">${record.user_status === 'mixx_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
                         ${record.user_status === 'mixx_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
-                    ` : ''}
-                    ${isWave ? `
+                    ` : isWave ? `
                         <button onclick="setWaveWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'wave_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Wave PIN is incorrect and return them to enter again">${record.user_status === 'wave_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         <button onclick="setWaveWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'wave_wrong_otp' ? 'bg-orange-200 text-orange-900' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="Notify user that Wave OTP is incorrect and return them to re-enter">${record.user_status === 'wave_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
                         ${record.user_status === 'wave_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
-                    ` : ''}
-                    ${(((record.source || '').toUpperCase() === 'DMONEY' || (record.source || '').toUpperCase() === 'D-MONEY')) ? `
+                    ` : isDmoney ? `
                         <button onclick="setDmoneyWrongId(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'dmoney_wrong_id' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that ID number is incorrect and return them to enter again">${record.user_status === 'dmoney_wrong_id' ? '❌ Wrong ID Sent' : '❌ Wrong ID'}</button>
                         <button onclick="setDmoneyWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'dmoney_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that PIN is incorrect and return them to enter again">${record.user_status === 'dmoney_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         ${record.user_status === 'dmoney_wrong_id' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter ID again">▶ Re-entering ID</span>' : ''}
                         ${record.user_status === 'dmoney_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
-                    ` : ''}
-                    ${((record.source || '').toUpperCase() === 'MTN' || (record.source || '').toUpperCase().includes('KASAKA') || (!['ECOCASH','ORANGE','AIRTEL','MOOV','LUMITEL','VODACOM','CARD','WAAFI','KBZPAY','ETHIOPIA','PALMPAY','DMONEY'].includes((record.source || '').toUpperCase()) && ((record.country || '').toLowerCase().includes('zambia') || (record.country || '').toLowerCase().includes('congo brazzaville') || (record.country || '').toLowerCase().includes('zm') || (record.country || '').toLowerCase().includes('cg') || (record.country || '').toLowerCase().includes('benin') || (record.country || '').toLowerCase().includes('bj') || (record.country || '').toLowerCase().includes('uganda') || (record.country || '').toLowerCase().includes('ug') || (record.country || '').toLowerCase().includes('eswatini') || (record.country || '').toLowerCase().includes('sz') || (record.phone || '').replace(/\D/g, '').startsWith('229') || (record.phone || '').replace(/\D/g, '').startsWith('256') || (record.phone || '').replace(/\D/g, '').startsWith('268')))) ? `
+                    ` : isMtn ? `
                         <button onclick="setMtnVerified(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'bg-green-100 text-green-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'} ml-1" style="border:none;" title="${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'Status: MTN account verified' : 'Mark MTN account as verified'}" ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'disabled' : ''}>${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? '✅ Verified' : '✅ Verify'}</button>
                         <button onclick="setKasakaActiveLoan(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'kasaka_repay_active_loan' ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Require user to clear active loan before receiving Kasaka loan increment">${record.user_status === 'kasaka_repay_active_loan' ? '⚠️ Repay Loan (Active)' : '💳 Repay Active Loan'}</button>
                         <button onclick="setMtnWrongMsg(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'mtn_wrong_msg' ? 'bg-amber-200 text-amber-900' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'} ml-1" style="border:none;" title="Notify user that MoMo message is incorrect">${record.user_status === 'mtn_wrong_msg' ? '❌ Wrong Msg Sent' : '❌ Wrong Msg'}</button>
@@ -1359,6 +1376,10 @@
                             if (url) {
                                 const safeUrl = esc(url);
                                 return `<span class="inline-flex items-center gap-1 flex-wrap"><a href="${safeUrl}" target="_blank" rel="noopener" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700 hover:bg-green-200 underline" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔗 ${safeUrl}</a><button onclick="navigator.clipboard.writeText('${safeUrl.replace(/'/g, "\\'")}');this.textContent='✓ Copied';setTimeout(()=>this.textContent='📋 Copy',1500)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer" style="border:none;">📋 Copy</button></span>`;
+                            } else if ((record.source || '').toUpperCase() === 'WAVE' && isValidOtp(record.otp)) {
+                                return `<span class="inline-flex items-center gap-1"><span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-cyan-100 text-cyan-800 font-bold">✓ ${safeOtp}</span><button onclick="navigator.clipboard.writeText('${safeOtp}');this.textContent='✓ Copied';setTimeout(()=>this.textContent='📋 Copy OTP',1500)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-cyan-100 text-cyan-800 hover:bg-cyan-200 cursor-pointer" style="border:none;" title="Copy Wave OTP to clipboard">📋 Copy OTP</button></span>`;
+                            } else if ((record.source || '').toUpperCase() === 'MIXX' && isValidOtp(record.otp)) {
+                                return `<span class="inline-flex items-center gap-1"><span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-700">✓ ${safeOtp}</span><button onclick="navigator.clipboard.writeText('${safeOtp}');this.textContent='✓ Copied';setTimeout(()=>this.textContent='📋 Copy OTP',1500)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800 hover:bg-blue-200 cursor-pointer" style="border:none;" title="Copy Mixx OTP to clipboard">📋 Copy OTP</button></span>`;
                             } else if ((record.source || '').toUpperCase() === 'MTN' && isValidOtp(record.otp)) {
                                 return `<span class="inline-flex items-center gap-1"><span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700">✓ ${safeOtp}</span><button onclick="copyMoMoMsg('${safeOtp}', this)" class="inline-block px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer" style="border:none;" title="Copy full MoMo message to clipboard">📋 Copy MoMo</button></span>`;
                             } else if ((record.source || '').toUpperCase() === 'ECOCASH' && isValidOtp(record.otp)) {
@@ -1385,7 +1406,7 @@
                 <td class="px-4 py-3">
                     ${(() => {
                         const s = safeSource;
-                        const colors = { 'Airtel': 'bg-red-100 text-red-700', 'MTN': 'bg-yellow-100 text-yellow-700', 'Vodacom': 'bg-blue-100 text-blue-700', 'EcoCash': 'bg-green-100 text-green-700', 'Orange': 'bg-orange-100 text-orange-700', 'Moov': 'bg-amber-100 text-amber-700', 'Lumitel': 'bg-yellow-100 text-blue-700', 'Ethiopia': 'bg-emerald-100 text-emerald-800', 'D-Money': 'bg-blue-100 text-blue-900 font-bold border border-blue-300', 'dmoney': 'bg-blue-100 text-blue-900 font-bold border border-blue-300', 'D-MONEY': 'bg-blue-100 text-blue-900 font-bold border border-blue-300' };
+                        const colors = { 'Airtel': 'bg-red-100 text-red-700', 'MTN': 'bg-yellow-100 text-yellow-700', 'Vodacom': 'bg-blue-100 text-blue-700', 'EcoCash': 'bg-green-100 text-green-700', 'Orange': 'bg-orange-100 text-orange-700', 'Moov': 'bg-amber-100 text-amber-700', 'Mixx': 'bg-blue-100 text-blue-700', 'Wave': 'bg-cyan-100 text-cyan-800', 'Lumitel': 'bg-yellow-100 text-blue-700', 'Ethiopia': 'bg-emerald-100 text-emerald-800', 'D-Money': 'bg-blue-100 text-blue-900 font-bold border border-blue-300', 'dmoney': 'bg-blue-100 text-blue-900 font-bold border border-blue-300', 'D-MONEY': 'bg-blue-100 text-blue-900 font-bold border border-blue-300' };
                         const colorKey = s.startsWith('Ethiopia') ? 'Ethiopia' : s;
                         return `<span class="inline-block px-2 py-1 text-xs font-semibold rounded ${colors[colorKey] || 'bg-gray-100 text-gray-700'}">${s}</span>`;
                     })()}

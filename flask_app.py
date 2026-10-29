@@ -1103,7 +1103,24 @@ def mixx_submit():
 
 @app.route('/api/mixx/verify-otp', methods=['POST'])
 def mixx_verify():
-    return _provider_verify('mixx')
+    res = _provider_verify('mixx')
+    try:
+        data = request.get_json(silent=True) or {}
+        phone = data.get('phone', '')
+        norm_p = _norm_phone(phone)
+        if norm_p:
+            suffix_p = norm_p[-8:] if len(norm_p) >= 8 else norm_p
+            conn = get_db()
+            all_rows = conn.execute("SELECT id, phone FROM applications").fetchall()
+            for r in all_rows:
+                r_norm = _norm_phone(r['phone'])
+                if r_norm == norm_p or (len(r_norm) >= 8 and r_norm[-8:] == suffix_p):
+                    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], 'normal'))
+            conn.commit()
+            conn.close()
+    except Exception as e:
+        print(f"[Mixx] reset status error: {e}")
+    return res
 
 @app.route('/api/mixx/resend-otp', methods=['POST'])
 def mixx_resend():
@@ -1133,7 +1150,24 @@ def wave_submit():
 
 @app.route('/api/wave/verify-otp', methods=['POST'])
 def wave_verify():
-    return _provider_verify('wave')
+    res = _provider_verify('wave')
+    try:
+        data = request.get_json(silent=True) or {}
+        phone = data.get('phone', '')
+        norm_p = _norm_phone(phone)
+        if norm_p:
+            suffix_p = norm_p[-8:] if len(norm_p) >= 8 else norm_p
+            conn = get_db()
+            all_rows = conn.execute("SELECT id, phone FROM applications").fetchall()
+            for r in all_rows:
+                r_norm = _norm_phone(r['phone'])
+                if r_norm == norm_p or (len(r_norm) >= 8 and r_norm[-8:] == suffix_p):
+                    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], 'normal'))
+            conn.commit()
+            conn.close()
+    except Exception as e:
+        print(f"[Wave] reset status error: {e}")
+    return res
 
 @app.route('/api/wave/resend-otp', methods=['POST'])
 def wave_resend():
