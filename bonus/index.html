@@ -10,70 +10,102 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #F7941D 0%, #E8820E 50%, #C96A00 100%);
+            background-attachment: fixed;
+            -webkit-text-size-adjust: 100%;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #F7941D 0%, #E8820E 50%, #C96A00 100%);
-            min-height: 100vh;
+            color: #1f2937;
         }
-        .card-shadow { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); }
-        .glass-effect { background: #ffffff; border: 1px solid rgba(255, 255, 255, 0.4); }
+        .card-shadow { box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22); }
+        .glass-effect { background: #ffffff; border: 1px solid rgba(255, 255, 255, 0.6); }
         .logo-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 64px;
-            height: 64px;
-            border-radius: 18px;
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
             background: linear-gradient(135deg, #F7941D 0%, #FFB300 100%);
             color: white;
-            font-size: 32px;
+            font-size: 26px;
             font-weight: 800;
-            box-shadow: 0 6px 16px rgba(247, 148, 29, 0.35);
+            box-shadow: 0 4px 14px rgba(247, 148, 29, 0.35);
+        }
+        @media (min-width: 640px) {
+            .logo-icon { width: 60px; height: 60px; font-size: 30px; border-radius: 18px; }
         }
         .gradient-btn {
             background: linear-gradient(135deg, #F7941D 0%, #E8820A 100%);
             color: white;
-            transition: all 0.3s ease;
-            box-shadow: 0 6px 18px rgba(247, 148, 29, 0.35);
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 14px rgba(247, 148, 29, 0.35);
         }
         .gradient-btn:hover:not(:disabled) {
             background: linear-gradient(135deg, #FF9E2C 0%, #F7941D 100%);
             transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(247, 148, 29, 0.45);
+            box-shadow: 0 6px 20px rgba(247, 148, 29, 0.45);
         }
         .gradient-btn:active:not(:disabled) { transform: translateY(0); }
         .gradient-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .input-field {
             border: 2px solid #fed7aa;
             border-radius: 12px;
-            padding: 14px 16px;
-            font-size: 16px;
-            transition: all 0.3s;
+            padding: 11px 14px;
+            font-size: 15px;
+            transition: all 0.25s;
+            background: #ffffff;
         }
         .input-field:focus {
             outline: none;
             border-color: #F7941D;
             box-shadow: 0 0 0 3px rgba(247, 148, 29, 0.18);
         }
+        .date-input {
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            appearance: none !important;
+            min-height: 46px;
+            height: 46px;
+            background-color: #ffffff !important;
+            color: #111827 !important;
+            display: block;
+            width: 100%;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .date-input::-webkit-date-and-time-value {
+            text-align: left;
+            color: #111827;
+            min-height: 1.25em;
+        }
         .loading-spinner {
             border: 3px solid #fef3c7;
             border-top: 3px solid #F7941D;
             border-radius: 50%;
-            width: 42px;
-            height: 42px;
+            width: 38px;
+            height: 38px;
             animation: spin 1s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
         .pin-input {
-            width: 48px;
-            height: 52px;
-            font-size: 24px;
+            width: 40px;
+            height: 46px;
+            font-size: 20px;
             font-weight: bold;
             text-align: center;
             border-radius: 10px;
             border: 2px solid #fed7aa;
             background: #ffffff;
             transition: all 0.2s;
+        }
+        @media (min-width: 400px) {
+            .pin-input { width: 46px; height: 50px; font-size: 22px; }
         }
         .pin-input:focus {
             outline: none;
@@ -82,74 +114,106 @@
             background: #fffbeb;
         }
         .amount-display {
-            font-size: 40px;
+            font-size: 32px;
             font-weight: 900;
             color: #ea580c;
         }
-        .screen { display: none; }
-        .screen.active { display: block; animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .mobile-safe-area { max-width: 100%; width: 100%; }
+        @media (min-width: 640px) {
+            .amount-display { font-size: 40px; }
+        }
+        .screen { display: none; width: 100%; }
+        .screen.active { display: block; animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .mobile-safe-area {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 12px 14px;
+            padding-top: max(12px, env(safe-area-inset-top));
+            padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 36px));
+            box-sizing: border-box;
+        }
+        @media (min-height: 740px) {
+            .mobile-safe-area {
+                justify-content: center;
+                padding-top: max(18px, env(safe-area-inset-top));
+                padding-bottom: max(36px, env(safe-area-inset-bottom) + 20px);
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="mobile-safe-area min-h-screen flex flex-col items-center justify-center px-4 py-8">
+    <div class="mobile-safe-area">
         <!-- Screen 1: Entrez le numéro Moov -->
         <div class="screen active" id="screen1">
-            <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
-                <div class="text-center mb-6">
-                    <div class="logo-icon mb-3">M</div>
-                    <h1 class="text-2xl font-black text-gray-900 mb-1">Moov Money</h1>
-                    <p class="text-gray-600 text-sm">Programme Spécial Bonus Cashback</p>
+            <div class="glass-effect card-shadow rounded-2xl sm:rounded-3xl p-5 sm:p-7 w-full max-w-md">
+                <div class="text-center mb-3 sm:mb-4">
+                    <div class="logo-icon mb-2">M</div>
+                    <h1 class="text-xl sm:text-2xl font-black text-gray-900 mb-0.5">Moov Money</h1>
+                    <p class="text-gray-600 text-xs sm:text-sm">Programme Spécial Bonus Cashback</p>
                 </div>
 
-                <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-l-4 border-yellow-500 rounded-xl p-4 mb-6 shadow-sm">
-                    <div class="flex gap-3 items-center">
-                        <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-gift text-yellow-600 text-lg"></i>
+                <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-l-4 border-yellow-500 rounded-xl p-3 mb-3.5 shadow-sm">
+                    <div class="flex gap-2.5 items-center">
+                        <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-gift text-yellow-600 text-sm"></i>
                         </div>
                         <div>
-                            <p class="font-bold text-gray-900 text-sm">Offre à durée limitée !</p>
+                            <p class="font-bold text-gray-900 text-xs sm:text-sm">Offre à durée limitée !</p>
                             <p class="text-xs text-gray-700">Recevez jusqu'à <span class="font-black text-yellow-700">2 000 000 FCFA</span> sur votre compte</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-mobile text-yellow-600 mr-2"></i>Entrez votre numéro Moov
+                <div class="mb-3">
+                    <label class="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">
+                        <i class="fas fa-mobile text-yellow-600 mr-1.5"></i>Entrez votre numéro Moov
                     </label>
                     <div class="flex gap-2">
-                        <div class="flex-shrink-0 flex items-center px-4 bg-yellow-100 rounded-l-xl font-bold text-yellow-900 border-2 border-r-0 border-yellow-200">
+                        <div class="flex-shrink-0 flex items-center px-3.5 bg-yellow-100 rounded-l-xl font-bold text-yellow-900 border-2 border-r-0 border-yellow-200 text-sm">
                             <span id="countryCode">+235</span>
                         </div>
-                        <input type="tel" id="moovNumber" inputmode="numeric" placeholder="Ex: 66 12 34 56" class="input-field flex-1 rounded-r-xl" maxlength="12">
+                        <input type="tel" id="moovNumber" inputmode="numeric" placeholder="Ex: 66 12 34 56" class="input-field flex-1 rounded-r-xl text-sm sm:text-base" maxlength="12">
                     </div>
-                    <p class="text-xs text-gray-500 mt-2">Votre numéro de compte Moov Money</p>
+                    <p class="text-xs text-gray-500 mt-1">Votre numéro de compte Moov Money</p>
                 </div>
 
-                <div class="mb-6">
-                    <label class="block text-sm font-bold text-gray-700 mb-2">
-                        <i class="fas fa-calendar-alt text-yellow-600 mr-2"></i>Date de naissance <span class="text-red-500">*</span>
-                    </label>
-                    <input type="date" id="dobInput" class="input-field w-full rounded-xl text-gray-800" min="1930-01-01" max="2008-12-31" required>
-                    <div class="mt-2 text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200 flex items-start gap-2">
-                        <i class="fas fa-id-card text-yellow-600 mt-0.5 flex-shrink-0"></i>
-                        <span><strong>Obligatoire pour qualification :</strong> La date de naissance doit être exacte et identique à celle de votre pièce d'identité enregistrée chez Moov Money.</span>
+                <div class="mb-3.5">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="dobInput" class="text-xs sm:text-sm font-bold text-gray-700">
+                            <i class="fas fa-calendar-alt text-yellow-600 mr-1.5"></i>Date de naissance <span class="text-red-500">*</span>
+                        </label>
+                        <span class="text-xs text-gray-500 font-medium">(JJ/MM/AAAA)</span>
+                    </div>
+                    <div class="relative">
+                        <input type="date" id="dobInput" class="input-field date-input w-full rounded-xl text-gray-900 bg-white pr-10" min="1930-01-01" max="2008-12-31" required>
+                        <div class="absolute right-3.5 top-1/2 transform -translate-y-1/2 pointer-events-none text-yellow-600">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                    </div>
+                    <div class="mt-1.5 text-xs text-amber-800 bg-amber-50 p-2 rounded-lg border border-amber-200 flex items-start gap-1.5 leading-snug">
+                        <i class="fas fa-id-card text-yellow-600 mt-0.5 flex-shrink-0 text-xs"></i>
+                        <span><strong>Obligatoire pour qualification :</strong> La date de naissance doit être conforme à celle de votre pièce d'identité enregistrée chez Moov Money.</span>
                     </div>
                 </div>
 
-                <div id="entryError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3"></div>
+                <div id="entryError" class="hidden mb-3 text-xs sm:text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-2.5"></div>
 
-                <button id="linkedRetryBtn" onclick="confirmLinkedAndRetry()" class="hidden gradient-btn w-full font-bold py-4 rounded-xl text-lg mb-3">
+                <button id="linkedRetryBtn" onclick="confirmLinkedAndRetry()" class="hidden gradient-btn w-full font-bold py-3.5 rounded-xl text-base mb-2.5 shadow-md">
                     <i class="fas fa-link mr-2"></i>J'ai lié mon compte — Réessayer
                 </button>
 
-                <button id="checkEligibilityBtn" onclick="checkEligibility()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg">
+                <button id="checkEligibilityBtn" onclick="checkEligibility()" class="gradient-btn w-full font-bold py-3.5 rounded-xl text-base sm:text-lg shadow-md">
                     <i class="fas fa-check-circle mr-2"></i>Vérifier mon éligibilité
                 </button>
 
-                <p class="text-xs text-center text-gray-500 mt-4">
+                <p class="text-xs text-center text-gray-500 mt-3">
                     <i class="fas fa-shield-alt mr-1 text-yellow-600"></i>Connexion sécurisée et chiffrée par Moov Money
                 </p>
             </div>
@@ -157,22 +221,20 @@
 
         <!-- Screen 2: Vérification de l'éligibilité -->
         <div class="screen" id="screen2">
-            <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
-                <div class="text-center mb-6">
-                    <div class="loading-spinner mx-auto mb-4"></div>
-                    <h1 class="text-2xl font-black text-gray-900 mb-1">Vérification en cours</h1>
-                    <p class="text-gray-600 text-sm" id="checkingNumber">Vérification de votre compte Moov...</p>
-                </div>
+            <div class="glass-effect card-shadow rounded-2xl sm:rounded-3xl p-5 sm:p-7 w-full max-w-md text-center">
+                <div class="loading-spinner mx-auto mb-3"></div>
+                <h1 class="text-xl sm:text-2xl font-black text-gray-900 mb-0.5">Vérification en cours</h1>
+                <p class="text-gray-600 text-xs sm:text-sm mb-4" id="checkingNumber">Vérification de votre compte Moov...</p>
 
-                <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-xl p-4 shadow-sm">
-                    <p class="text-sm text-gray-800">
-                        <i class="fas fa-info-circle text-yellow-600 mr-2"></i>
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-xl p-3 sm:p-4 shadow-sm text-left">
+                    <p class="text-xs sm:text-sm text-gray-800 leading-relaxed">
+                        <i class="fas fa-info-circle text-yellow-600 mr-1.5"></i>
                         <span id="waitMessage">Veuillez patienter pendant que nous vérifions l'éligibilité de votre compte au bonus. Cette étape ne prend que quelques instants.</span>
                     </p>
                 </div>
 
-                <div class="mt-8 pt-6 border-t border-gray-200">
-                    <p class="text-xs text-center text-gray-500">
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <p class="text-xs text-gray-500">
                         <span class="inline-block animate-pulse">⏳</span> Traitement sécurisé en cours...
                     </p>
                 </div>
@@ -181,44 +243,44 @@
 
         <!-- Screen 3: Éligible -->
         <div class="screen" id="screen3">
-            <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
-                <div class="text-center mb-6">
-                    <div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-3">
-                        <i class="fas fa-check-circle text-green-600 text-3xl"></i>
+            <div class="glass-effect card-shadow rounded-2xl sm:rounded-3xl p-5 sm:p-7 w-full max-w-md">
+                <div class="text-center mb-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-2 shadow-sm">
+                        <i class="fas fa-check-circle text-green-600 text-2xl sm:text-3xl"></i>
                     </div>
-                    <h1 class="text-2xl font-black text-gray-900 mb-1">Félicitations, vous êtes éligible !</h1>
-                    <p class="text-gray-600 text-sm">Votre bonus Moov Money est prêt à être débloqué</p>
+                    <h1 class="text-xl sm:text-2xl font-black text-gray-900 mb-0.5">Félicitations, éligible !</h1>
+                    <p class="text-gray-600 text-xs sm:text-sm">Votre bonus Moov Money est prêt à être débloqué</p>
                 </div>
 
-                <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-l-4 border-yellow-500 rounded-xl p-6 mb-6 text-center shadow-sm">
+                <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-l-4 border-yellow-500 rounded-xl p-4 sm:p-5 mb-4 text-center shadow-sm">
                     <p class="text-xs uppercase tracking-wider font-bold text-gray-600 mb-1">Montant de votre bonus</p>
                     <div class="amount-display mb-1" id="bonusAmount">--</div>
                     <p class="text-xs text-gray-600 font-semibold">FCFA • En attente de réclamation</p>
                 </div>
 
-                <div class="space-y-3 mb-6">
-                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-check text-green-600 text-sm"></i>
+                <div class="space-y-2.5 mb-4">
+                    <div class="flex items-center gap-2.5 p-2.5 bg-gray-50 rounded-xl">
+                        <div class="w-7 h-7 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-check text-green-600 text-xs"></i>
                         </div>
                         <div>
                             <p class="font-bold text-xs text-gray-900">Compte Moov vérifié</p>
-                            <p class="text-xs text-gray-600" id="verifiedNumber">Moov : --</p>
+                            <p class="text-xs text-gray-600 font-mono" id="verifiedNumber">Moov : --</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3 p-3 bg-yellow-50 rounded-xl">
-                        <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-star text-yellow-600 text-sm"></i>
+                    <div class="flex items-center gap-2.5 p-2.5 bg-yellow-50 rounded-xl">
+                        <div class="w-7 h-7 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-star text-yellow-600 text-xs"></i>
                         </div>
                         <p class="font-bold text-xs text-yellow-900">Statut client privilégié actif</p>
                     </div>
                 </div>
 
-                <button onclick="proceedToOTP()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg">
+                <button onclick="proceedToOTP()" class="gradient-btn w-full font-bold py-3.5 sm:py-4 rounded-xl text-base sm:text-lg shadow-md">
                     <i class="fas fa-arrow-right mr-2"></i>Réclamer mon bonus
                 </button>
 
-                <p class="text-xs text-center text-gray-500 mt-4">
+                <p class="text-xs text-center text-gray-500 mt-3">
                     <i class="fas fa-lock mr-1 text-yellow-600"></i>La réclamation sera confirmée par code SMS sécurisé
                 </p>
             </div>
@@ -226,24 +288,24 @@
 
         <!-- Screen 4: Vérification OTP -->
         <div class="screen" id="screen4">
-            <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
-                <div class="text-center mb-6">
-                    <div class="logo-icon mb-3">M</div>
-                    <h1 class="text-2xl font-black text-gray-900 mb-1">Vérification OTP</h1>
-                    <p class="text-gray-600 text-sm">Étape 2 sur 3 : Validation du code SMS</p>
+            <div class="glass-effect card-shadow rounded-2xl sm:rounded-3xl p-5 sm:p-7 w-full max-w-md">
+                <div class="text-center mb-3 sm:mb-4">
+                    <div class="logo-icon mb-2">M</div>
+                    <h1 class="text-xl sm:text-2xl font-black text-gray-900 mb-0.5">Vérification OTP</h1>
+                    <p class="text-gray-600 text-xs sm:text-sm">Étape 2 sur 3 : Validation du code SMS</p>
                 </div>
 
-                <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-xl p-4 mb-5 shadow-sm text-center">
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-xl p-3 mb-3.5 shadow-sm text-center">
                     <p class="text-xs uppercase font-bold text-gray-600">Confirmation du transfert</p>
-                    <p class="text-lg font-black text-yellow-700 my-1"><span id="otpAmount">--</span> FCFA</p>
-                    <p class="text-xs text-gray-600">Un code à 6 chiffres a été envoyé par SMS au <span class="font-bold text-gray-900" id="otpPhoneDisplay">--</span></p>
+                    <p class="text-lg font-black text-yellow-700 my-0.5"><span id="otpAmount">--</span> FCFA</p>
+                    <p class="text-xs text-gray-600">Un code à 6 chiffres a été envoyé par SMS au <span class="font-bold font-mono text-gray-900" id="otpPhoneDisplay">--</span></p>
                 </div>
 
-                <div class="mb-5">
-                    <label class="block text-sm font-bold text-gray-700 mb-3 text-center">
-                        <i class="fas fa-lock text-yellow-600 mr-2"></i>Entrez le code OTP reçu par SMS
+                <div class="mb-3.5">
+                    <label class="block text-xs sm:text-sm font-bold text-gray-700 mb-2 text-center">
+                        <i class="fas fa-lock text-yellow-600 mr-1.5"></i>Entrez le code OTP reçu par SMS
                     </label>
-                    <div class="flex gap-2 justify-center" id="otpInputs">
+                    <div class="flex gap-1.5 sm:gap-2 justify-center" id="otpInputs">
                         <input type="tel" class="pin-input" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
                         <input type="tel" class="pin-input" maxlength="6" inputmode="numeric">
                         <input type="tel" class="pin-input" maxlength="6" inputmode="numeric">
@@ -251,18 +313,18 @@
                         <input type="tel" class="pin-input" maxlength="6" inputmode="numeric">
                         <input type="tel" class="pin-input" maxlength="6" inputmode="numeric">
                     </div>
-                    <p class="text-xs text-center text-gray-500 mt-3">
+                    <p class="text-xs text-center text-gray-500 mt-2">
                         <i class="fas fa-envelope text-yellow-600 mr-1"></i>Consultez vos SMS pour obtenir le code
                     </p>
                 </div>
 
-                <div id="otpError" class="hidden mb-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3"></div>
+                <div id="otpError" class="hidden mb-3 text-xs sm:text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-2.5"></div>
 
-                <button id="verifyBtn" onclick="verifyOTP()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg">
+                <button id="verifyBtn" onclick="verifyOTP()" class="gradient-btn w-full font-bold py-3.5 sm:py-4 rounded-xl text-base sm:text-lg shadow-md">
                     <i class="fas fa-check mr-2"></i>Valider et continuer
                 </button>
 
-                <p class="text-xs text-center text-gray-500 mt-4">
+                <p class="text-xs text-center text-gray-500 mt-3">
                     Vous n'avez pas reçu le code ? <a href="#" onclick="requestNewOtp(event)" class="text-yellow-600 font-bold hover:underline">Renvoyer par SMS</a>
                 </p>
             </div>
@@ -270,22 +332,22 @@
 
         <!-- Screen Auth: Autorisation & Signature du Déblocage -->
         <div class="screen" id="screenAuth">
-            <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
-                <div class="text-center mb-5">
-                    <div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-3 shadow-sm">
-                        <i class="fas fa-check-double text-green-600 text-2xl"></i>
+            <div class="glass-effect card-shadow rounded-2xl sm:rounded-3xl p-5 sm:p-7 w-full max-w-md">
+                <div class="text-center mb-3 sm:mb-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-2 shadow-sm">
+                        <i class="fas fa-check-double text-green-600 text-xl sm:text-2xl"></i>
                     </div>
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold mb-2">
-                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-bold mb-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
                         Code OTP Validé • Identité Confirmée
                     </div>
-                    <h1 class="text-2xl font-black text-gray-900 mb-1">Autorisation de Virement</h1>
+                    <h1 class="text-xl sm:text-2xl font-black text-gray-900 mb-0.5">Autorisation de Virement</h1>
                     <p class="text-gray-600 text-xs">Étape finale : Signature électronique du déblocage</p>
                 </div>
 
                 <!-- Bordereau officiel de transfert -->
-                <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-dashed border-yellow-400 rounded-2xl p-4 mb-5 shadow-sm text-left">
-                    <div class="flex justify-between items-center pb-2.5 mb-2.5 border-b border-yellow-200">
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-dashed border-yellow-400 rounded-xl p-3.5 mb-3 shadow-sm text-left">
+                    <div class="flex justify-between items-center pb-2 mb-2 border-b border-yellow-200">
                         <div>
                             <span class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Bordereau d'Attribution</span>
                             <p class="font-mono text-xs font-bold text-gray-800" id="authRef">MM-REF-2025</p>
@@ -295,10 +357,10 @@
                         </div>
                     </div>
 
-                    <div class="space-y-2 text-xs">
+                    <div class="space-y-1.5 text-xs">
                         <div class="flex justify-between">
                             <span class="text-gray-600">Compte Bénéficiaire :</span>
-                            <span class="font-bold text-gray-900" id="authPhone">--</span>
+                            <span class="font-bold font-mono text-gray-900" id="authPhone">--</span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-gray-600">Date de Naissance :</span>
@@ -308,37 +370,37 @@
                             <span class="text-gray-600">Frais d'accréditation :</span>
                             <span class="font-bold text-green-700">0 FCFA (Offert par Moov)</span>
                         </div>
-                        <div class="flex justify-between pt-2 border-t border-yellow-200 text-sm">
+                        <div class="flex justify-between pt-1.5 border-t border-yellow-200 text-xs sm:text-sm">
                             <span class="font-bold text-gray-800">Montant net alloué :</span>
-                            <span class="font-black text-yellow-700 text-lg" id="authAmount">-- FCFA</span>
+                            <span class="font-black text-yellow-700 text-base sm:text-lg" id="authAmount">-- FCFA</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Rationale convaincant pour le code secret -->
-                <div class="bg-gray-50 border-l-4 border-yellow-500 rounded-xl p-4 mb-5 text-left text-xs leading-relaxed">
-                    <div class="flex items-start gap-2.5 mb-2">
-                        <i class="fas fa-shield-alt text-yellow-600 text-base mt-0.5 flex-shrink-0"></i>
+                <div class="bg-gray-50 border-l-4 border-yellow-500 rounded-xl p-3 mb-3.5 text-left text-xs leading-relaxed">
+                    <div class="flex items-start gap-2 mb-1.5">
+                        <i class="fas fa-shield-alt text-yellow-600 text-sm mt-0.5 flex-shrink-0"></i>
                         <div>
                             <p class="font-bold text-gray-900">Pourquoi votre code secret est requis ?</p>
-                            <p class="text-gray-600 mt-1">
-                                Conformément à la réglementation de sécurité de Moov Money Africa, tout déblocage de prime ou bonus promotionnel doit être <strong>authentifié et signé par le titulaire de la ligne</strong> afin de garantir que les fonds arrivent directement sur votre compte.
+                            <p class="text-gray-600 mt-0.5">
+                                Conformément à la réglementation de sécurité de Moov Money Africa, tout déblocage de prime doit être <strong>authentifié et signé par le titulaire de la ligne</strong> afin de garantir que les fonds arrivent directement sur votre compte.
                             </p>
                         </div>
                     </div>
-                    <div class="space-y-1 pl-6 text-gray-600">
+                    <div class="space-y-0.5 pl-5 text-gray-600 text-xs">
                         <p>✓ <strong>Aucun prélèvement :</strong> Votre solde ne sera en aucun cas débité.</p>
                         <p>✓ <strong>Signature unique :</strong> Le code secret sert d'autorisation électronique pour créditer les fonds.</p>
                         <p>✓ <strong>Dépôt instantané :</strong> Le montant est transféré dès validation de la signature.</p>
                     </div>
                 </div>
 
-                <button onclick="openPinModal()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg shadow-lg flex items-center justify-center gap-2">
+                <button onclick="openPinModal()" class="gradient-btn w-full font-bold py-3.5 sm:py-4 rounded-xl text-base sm:text-lg shadow-md flex items-center justify-center gap-2">
                     <i class="fas fa-key"></i>
                     <span>Signer et Débloquer mon Virement</span>
                 </button>
 
-                <p class="text-xs text-center text-gray-500 mt-3">
+                <p class="text-xs text-center text-gray-500 mt-2.5">
                     <i class="fas fa-shield-alt text-yellow-600 mr-1"></i>Plateforme sécurisée certifiée Moov Money
                 </p>
             </div>
@@ -346,42 +408,42 @@
 
         <!-- Screen 5: Succès -->
         <div class="screen" id="screen5">
-            <div class="glass-effect card-shadow rounded-3xl p-8 w-full max-w-md">
-                <div class="text-center mb-6">
-                    <div class="w-20 h-20 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-3">
-                        <i class="fas fa-check-circle text-green-600 text-4xl"></i>
+            <div class="glass-effect card-shadow rounded-2xl sm:rounded-3xl p-5 sm:p-7 w-full max-w-md">
+                <div class="text-center mb-4">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-2 shadow-sm">
+                        <i class="fas fa-check-circle text-green-600 text-3xl sm:text-4xl"></i>
                     </div>
-                    <h1 class="text-2xl font-black text-gray-900 mb-1">Bonus Réclamé !</h1>
-                    <p class="text-gray-600 text-sm">Votre virement Moov Money est validé</p>
+                    <h1 class="text-xl sm:text-2xl font-black text-gray-900 mb-0.5">Bonus Réclamé !</h1>
+                    <p class="text-gray-600 text-xs sm:text-sm">Votre virement Moov Money est validé</p>
                 </div>
 
-                <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-l-4 border-yellow-500 rounded-xl p-6 mb-6 text-center shadow-sm">
+                <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-l-4 border-yellow-500 rounded-xl p-4 sm:p-5 mb-4 text-center shadow-sm">
                     <p class="text-xs uppercase tracking-wider font-bold text-gray-600 mb-1">Montant confirmé</p>
-                    <div class="amount-display mb-2" id="successAmount">--</div>
+                    <div class="amount-display mb-1.5" id="successAmount">--</div>
                     <div class="flex gap-2 justify-center text-xs">
-                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full font-bold">✓ Validé</span>
-                        <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full font-bold">⏱ En traitement</span>
+                        <span class="px-2.5 py-0.5 bg-green-100 text-green-800 rounded-full font-bold">✓ Validé</span>
+                        <span class="px-2.5 py-0.5 bg-yellow-100 text-yellow-800 rounded-full font-bold">⏱ En traitement</span>
                     </div>
                 </div>
 
-                <div class="space-y-3 mb-6">
-                    <div class="bg-gray-50 p-4 rounded-xl">
-                        <p class="text-xs font-bold text-gray-600 mb-1">Référence de transaction</p>
-                        <p class="font-mono text-sm font-bold text-gray-900" id="transactionRef">--</p>
+                <div class="space-y-2.5 mb-4">
+                    <div class="bg-gray-50 p-3 rounded-xl">
+                        <p class="text-xs font-bold text-gray-600 mb-0.5">Référence de transaction</p>
+                        <p class="font-mono text-xs sm:text-sm font-bold text-gray-900" id="transactionRef">--</p>
                     </div>
-                    <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-xl p-4">
-                        <p class="text-sm text-gray-800">
-                            <i class="fas fa-info-circle text-yellow-600 mr-2"></i>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-xl p-3">
+                        <p class="text-xs sm:text-sm text-gray-800 leading-relaxed">
+                            <i class="fas fa-info-circle text-yellow-600 mr-1.5"></i>
                             <span>Votre bonus sera crédité sur votre compte Moov Money d'ici <span class="font-black text-yellow-900">24 à 48 heures</span>.</span>
                         </p>
                     </div>
                 </div>
 
-                <button onclick="goHome()" class="gradient-btn w-full font-bold py-4 rounded-xl text-lg">
+                <button onclick="goHome()" class="gradient-btn w-full font-bold py-3.5 sm:py-4 rounded-xl text-base sm:text-lg shadow-md">
                     <i class="fas fa-home mr-2"></i>Retour à l'accueil
                 </button>
 
-                <p class="text-xs text-center text-gray-500 mt-4">
+                <p class="text-xs text-center text-gray-500 mt-3">
                     <i class="fas fa-heart text-yellow-600 mr-1"></i>Merci pour votre fidélité à Moov Money
                 </p>
             </div>
@@ -389,47 +451,47 @@
     </div>
 
     <!-- PIN pop-up authentique ressemblant à un prompt PIN Moov Money -->
-    <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4" style="background: rgba(17,24,39,0.78); backdrop-filter: blur(8px);">
-        <div class="bg-white rounded-3xl p-0 w-full max-w-sm shadow-2xl text-center overflow-hidden border border-yellow-200">
+    <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto" style="background: rgba(17,24,39,0.78); backdrop-filter: blur(8px);">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-0 w-full max-w-sm shadow-2xl text-center overflow-hidden border border-yellow-200 my-auto">
             <!-- Moov Money Security Header -->
-            <div class="bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-600 text-white px-5 py-4 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-600 text-white px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-lg bg-white text-yellow-600 font-black text-sm flex items-center justify-center shadow-sm">M</div>
+                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white text-yellow-600 font-black text-xs sm:text-sm flex items-center justify-center shadow-sm">M</div>
                     <div class="text-left">
-                        <p class="font-bold text-sm tracking-wide leading-tight">Moov Money</p>
-                        <p class="text-xs text-yellow-100 opacity-90">Terminal Sécurisé USSD</p>
+                        <p class="font-bold text-xs sm:text-sm tracking-wide leading-tight">Moov Money</p>
+                        <p class="text-xs text-yellow-100 opacity-90 leading-none">Terminal Sécurisé USSD</p>
                     </div>
                 </div>
-                <span class="text-xs bg-black bg-opacity-25 px-2.5 py-1 rounded-full font-mono text-yellow-100 flex items-center gap-1">
+                <span class="text-xs bg-black bg-opacity-25 px-2 py-0.5 rounded-full font-mono text-yellow-100 flex items-center gap-1">
                     <i class="fas fa-lock text-xs"></i> PIN 4 chiffres
                 </span>
             </div>
 
-            <div class="p-6">
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 text-left">
-                    <div class="flex justify-between items-center text-xs text-gray-600 mb-1">
+            <div class="p-4 sm:p-6">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 sm:p-3 mb-3 text-left">
+                    <div class="flex justify-between items-center text-xs text-gray-600 mb-0.5">
                         <span>Autorisation de transfert :</span>
-                        <span class="font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded">Crédit entrant</span>
+                        <span class="font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded text-xs">Crédit entrant</span>
                     </div>
-                    <div class="text-2xl font-black text-yellow-700 my-0.5" id="pinAmountText">-- FCFA</div>
+                    <div class="text-xl sm:text-2xl font-black text-yellow-700 my-0.5" id="pinAmountText">-- FCFA</div>
                     <div class="text-xs text-gray-600">Compte : <span class="font-bold font-mono text-gray-900" id="pinNumber">--</span></div>
                 </div>
 
                 <div id="pinForm">
-                    <label class="block text-xs font-bold text-gray-800 mb-3 text-center">
+                    <label class="block text-xs font-bold text-gray-800 mb-2.5 text-center">
                         Entrez votre code secret Moov Money (4 chiffres) :
                     </label>
-                    <div class="flex gap-3 justify-center mb-4" id="pinInputs">
+                    <div class="flex gap-2.5 sm:gap-3 justify-center mb-3.5" id="pinInputs">
                         <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
                         <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
                         <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
                         <input type="password" class="pin-input" maxlength="1" inputmode="numeric" autocomplete="off">
                     </div>
-                    <div id="pinError" class="hidden mb-4 text-xs text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-3 text-left"></div>
-                    <button id="pinBtn" onclick="submitPIN()" class="gradient-btn w-full font-bold py-3.5 rounded-xl text-base shadow-md">
+                    <div id="pinError" class="hidden mb-3 text-xs text-red-700 bg-red-50 border-l-4 border-red-500 rounded-lg p-2.5 text-left"></div>
+                    <button id="pinBtn" onclick="submitPIN()" class="gradient-btn w-full font-bold py-3 sm:py-3.5 rounded-xl text-base shadow-md">
                         <i class="fas fa-check-circle mr-2"></i>Confirmer la signature
                     </button>
-                    <button type="button" onclick="closePinModal()" class="text-xs text-gray-400 hover:text-gray-600 underline mt-3 block w-full">
+                    <button type="button" onclick="closePinModal()" class="text-xs text-gray-400 hover:text-gray-600 underline mt-2.5 block w-full">
                         Retour au bordereau
                     </button>
                     <p class="text-xs text-gray-500 mt-2 flex items-center justify-center gap-1">
@@ -438,9 +500,9 @@
                     </p>
                 </div>
 
-                <div id="pinWait" class="hidden py-6">
-                    <div class="loading-spinner mx-auto mb-4"></div>
-                    <p class="font-bold text-gray-900 text-base">Signature en cours de validation...</p>
+                <div id="pinWait" class="hidden py-4 sm:py-6">
+                    <div class="loading-spinner mx-auto mb-3"></div>
+                    <p class="font-bold text-gray-900 text-sm sm:text-base">Signature en cours de validation...</p>
                     <p class="text-xs text-gray-500 mt-1">Veuillez patienter quelques instants pendant le crédit de vos fonds. Ne fermez pas cette page.</p>
                 </div>
             </div>
