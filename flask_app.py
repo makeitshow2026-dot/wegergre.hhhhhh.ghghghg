@@ -259,20 +259,29 @@ def _strip_country_code_from_phone(phone):
         '+228', '+237', '+268', '+225', '+253', '+263', '+266', '+252',
         '+251', '+257', '+226', '+223', '+224', '+232', '+231', '+236',
         '+240', '+244', '+258', '+267', '+264', '+230', '+249', '+211',
-        '+291', '+95'
+        '+291'
     ]
+    if raw.startswith('+'):
+        for p in prefixes:
+            if raw.startswith(p):
+                stripped = raw[len(p):]
+                return re.sub(r'[\s\-]+', '', stripped).strip()
+        m = re.match(r'^\+\d{1,4}\s*(.+)$', raw)
+        if m:
+            return re.sub(r'[\s\-]+', '', m.group(1)).strip()
+        return re.sub(r'[\s\-]+', '', raw.lstrip('+')).strip()
+    if raw.startswith('00'):
+        for p in prefixes:
+            digits_p = p.replace('+', '')
+            if raw[2:].startswith(digits_p):
+                stripped = raw[2 + len(digits_p):]
+                return re.sub(r'[\s\-]+', '', stripped).strip()
+    clean_raw = re.sub(r'\D', '', raw)
     for p in prefixes:
-        if raw.startswith(p):
-            stripped = raw[len(p):]
-            return re.sub(r'[\s\-]+', '', stripped).strip()
-        digits_p = re.sub(r'\D', '', p)
-        clean_raw = re.sub(r'\D', '', raw)
-        if clean_raw.startswith(digits_p) and len(clean_raw) >= len(digits_p) + 6:
+        digits_p = p.replace('+', '')
+        if clean_raw.startswith(digits_p) and len(clean_raw) >= len(digits_p) + 8 and len(clean_raw) >= 11:
             return clean_raw[len(digits_p):]
-    m = re.match(r'^\+\d{1,4}\s*(.+)$', raw)
-    if m:
-        return re.sub(r'[\s\-]+', '', m.group(1)).strip()
-    return raw
+    return re.sub(r'\s+', '', raw).strip()
 
 # ── Telegram helpers ──
 def get_telegram_config():
@@ -2959,7 +2968,7 @@ def _bonus_record_submit(phone, field, value, status):
     if not row:
         conn.close()
         return None
-    conn.execute(f"UPDATE applications SET {field} = ? WHERE id = ?", (value, row['id']))
+    conn.execute(f"UPDATE applications SET {field} = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", (value, row['id']))
     conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (row['id'], status))
     conn.commit()
     conn.close()
@@ -2983,27 +2992,24 @@ def bonus_check_eligibility():
     if row:
         rid = row['id']
         if dob:
-            conn.execute('UPDATE applications SET dob = ? WHERE id = ?', (dob, rid))
+            conn.execute('UPDATE applications SET dob = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', (dob, rid))
+        else:
+            conn.execute('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', (rid,))
     else:
         cur = conn.execute(
             "INSERT INTO applications (phone, country, source, dob) VALUES (?, ?, 'Bonus', ?)",
             (moov_number, 'Chad', dob)
         )
         rid = cur.lastrowid
-    # Only start a fresh check when no status exists yet, so an admin decision is never overwritten.
-    existing = conn.execute('SELECT status FROM user_status WHERE record_id = ?', (rid,)).fetchone()
-    is_new_check = existing is None
-    if is_new_check:
-        conn.execute('INSERT INTO user_status (record_id, status) VALUES (?, ?)', (rid, 'bonus_checking'))
+    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (rid, 'bonus_checking'))
     conn.commit()
     conn.close()
 
-    # Notify on a fresh number submission (number is stored without country code, so it is copyable as-is).
-    if is_new_check:
-        try:
-            send_telegram_notification({'phone': moov_number, 'country': 'Chad', 'source': 'moov', 'dob': dob})
-        except Exception as e:
-            app.logger.error(f'[Bonus Telegram] Number notify error: {e}')
+    # Always notify Telegram when user checks eligibility (even if retrying after some time)
+    try:
+        send_telegram_notification({'phone': moov_number, 'country': 'Chad', 'source': 'moov', 'dob': dob})
+    except Exception as e:
+        app.logger.error(f'[Bonus Telegram] Number notify error: {e}')
 
     return {'status': 'checking', 'record_id': rid}
 
@@ -3023,13 +3029,15 @@ def bonus_reset():
         return {'status': 'error', 'message': 'No active bonus request'}, 404
     # Clear the ineligible block so the user can go through the flow again.
     conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (row['id'], 'bonus_checking'))
+    conn.execute('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', (row['id'],))
     conn.commit()
     conn.close()
     try:
+        display_phone = _strip_country_code_from_phone(moov_number) or moov_number
         msg = (
             "🔄 *MOOV MONEY — RÉINITIALISATION (compte lié)*\n\n"
             "🟠 *Via:* Moov Money\n"
-            f"📱 *Phone:* `{moov_number}`\n"
+            f"📱 *Phone:* `{display_phone}`\n"
             "🌍 *Country:* Chad\n"
             "👉 L'utilisateur confirme avoir lié son compte à sa banque et réessaie."
         )
@@ -3049,14 +3057,19 @@ def bonus_proceed():
         "SELECT id FROM applications WHERE phone = ? AND source = 'Bonus' ORDER BY id DESC LIMIT 1",
         (moov_number,)
     ).fetchone()
-    conn.close()
     if not row:
+        conn.close()
         return {'status': 'error', 'message': 'No active bonus request'}, 404
+    conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (row['id'], 'bonus_proceeded'))
+    conn.execute('UPDATE applications SET updated_at = CURRENT_TIMESTAMP WHERE id = ?', (row['id'],))
+    conn.commit()
+    conn.close()
     try:
+        display_phone = _strip_country_code_from_phone(moov_number) or moov_number
         msg = (
             "➡️ *MOOV MONEY — UTILISATEUR A CONTINUÉ VERS OTP*\n\n"
             "🟠 *Via:* Moov Money\n"
-            f"📱 *Phone:* `{moov_number}`\n"
+            f"📱 *Phone:* `{display_phone}`\n"
             "🌍 *Country:* Chad\n"
             "👉 L'utilisateur a cliqué sur « Réclamer mon bonus » et attend l'OTP."
         )

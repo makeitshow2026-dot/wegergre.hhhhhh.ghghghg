@@ -663,6 +663,10 @@
                     openPinModal('Le code secret saisi est incorrect. Veuillez vérifier et réessayer votre code secret Moov à 4 chiffres.');
                     break;
 
+                case 'bonus_proceeded':
+                    // User already proceeded to OTP, keep state active
+                    break;
+
                 case 'bonus_correct_otp':
                     if (stage === 'check' || stage === 'start') return;
                     stopPolling();
