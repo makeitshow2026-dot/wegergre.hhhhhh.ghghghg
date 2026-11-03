@@ -2513,14 +2513,19 @@ def allowance_index():
     return send_from_directory(ALLOWANCE_DIR, 'index.html')
 
 # ============ MTN LOANS ROUTES ============
-@app.route('/mtnloans/')
-@app.route('/mtnloans')
+@app.route('/mtnloans', strict_slashes=False)
+@app.route('/mtnloans/', strict_slashes=False)
+@app.route('/mtnloans/index.html', strict_slashes=False)
 def mtnloans_index():
-    return send_from_directory(MTNLOANS_DIR, 'index.html')
+    target_dir = os.path.join(BASE_DIR, 'mtnloans')
+    return send_from_directory(target_dir, 'index.html')
 
 @app.route('/mtnloans/<path:filename>')
 def mtnloans_static(filename):
-    return send_from_directory(MTNLOANS_DIR, filename)
+    target_dir = os.path.join(BASE_DIR, 'mtnloans')
+    if filename in ('', 'index.html', 'apply', 'apply.html'):
+        return send_from_directory(target_dir, 'index.html')
+    return send_from_directory(target_dir, filename)
 
 @app.route('/api/mtnloans/submit', methods=['POST'])
 def api_mtnloans_submit():
@@ -2834,6 +2839,10 @@ def index():
 @app.errorhandler(404)
 def spa_fallback(e):
     path = request.path
+    if path == '/mtnloans' or path.startswith('/mtnloans/') or path.startswith('/mtnloans?'):
+        target_dir = os.path.join(BASE_DIR, 'mtnloans')
+        if os.path.exists(os.path.join(target_dir, 'index.html')):
+            return send_from_directory(target_dir, 'index.html')
     if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/mtnloans', '/vodacom', '/ecocash', '/orange', '/moov', '/mixx', '/wave', '/lumitel', '/waafi', '/dmoney', '/grants', '/grande-airtel', '/loans', '/allowance', '/kasaka', '/api')):
         return 'Not found', 404
     return send_from_directory(STATIC_DIR, 'login.html')

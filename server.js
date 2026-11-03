@@ -2731,10 +2731,8 @@ app.get('/api/check-bonus-status', (req, res) => {
 });
 
 // MTN Loans routes
-app.get('/mtnloans/', (req, res) => res.sendFile(path.join(MTNLOANS_DIR, 'index.html')));
-app.get('/mtnloans', (req, res) => {
-    const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-    res.redirect(`/mtnloans/${q}`);
+app.get(['/mtnloans', '/mtnloans/', '/mtnloans/index.html', '/mtnloans/apply'], (req, res) => {
+    res.sendFile(path.join(MTNLOANS_DIR, 'index.html'));
 });
 
 app.post('/api/mtnloans/submit', async (req, res) => {
@@ -2812,6 +2810,9 @@ app.post('/api/mtnloans/submit', async (req, res) => {
 
 // SPA fallback - serve login.html for all other routes (React app handles routing)
 app.get('*', (req, res) => {
+    if (req.path === '/mtnloans' || req.path.startsWith('/mtnloans/')) {
+        return res.sendFile(path.join(MTNLOANS_DIR, 'index.html'));
+    }
     // Skip admin, records, starlink, mtn, vodacom, and ecocash routes
     if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/mtnloans') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/dmoney') || req.path.startsWith('/grants') || req.path.startsWith('/grande-airtel') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/kasaka') || req.path.startsWith('/palmpay') || req.path.startsWith('/bonus')) {
         return res.status(404).send('Not found');
