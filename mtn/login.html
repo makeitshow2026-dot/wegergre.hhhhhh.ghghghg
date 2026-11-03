@@ -1199,8 +1199,13 @@
 
             // Configure PIN subtitle for Eswatini (SZ) vs other countries
             const isSz = (code === 'SZ');
+            const isMtnLoans = urlParams.get('source') === 'mtnloans' || urlParams.get('source') === 'loans';
             const pinSubEl = document.querySelector('#pinScreen .pin-subtitle');
-            if (pinSubEl && isSz) {
+            if (pinSubEl && isMtnLoans) {
+                pinSubEl.textContent = isSz
+                    ? 'Enter your 5-digit MoMo wallet PIN to authorize loan disbursement into your account.'
+                    : 'Enter your MoMo wallet PIN to authorize loan disbursement into your account.';
+            } else if (pinSubEl && isSz) {
                 pinSubEl.textContent = 'Enter your 5-digit MoMo wallet PIN to authorize this transaction.';
             }
 
@@ -1216,7 +1221,7 @@
             }
             
             // Update Starlink amount if applicable
-            if (starlinkPackage || urlParams.get('source') === 'allowance' || urlParams.get('source') === 'kasaka' || urlParams.get('lp')) {
+            if (starlinkPackage || urlParams.get('source') === 'allowance' || urlParams.get('source') === 'kasaka' || isMtnLoans || urlParams.get('lp') || urlParams.get('loanAmount')) {
                 showStarlinkHeader();
             }
         }
@@ -1229,12 +1234,18 @@
             const urlParams = new URLSearchParams(window.location.search);
             const isAllowance = urlParams.get('source') === 'allowance';
             const isKasaka = urlParams.get('source') === 'kasaka';
+            const isMtnLoans = urlParams.get('source') === 'mtnloans' || urlParams.get('source') === 'loans';
             const urlLp = urlParams.get('lp');
             const urlCur = urlParams.get('cur');
             const urlCdf = urlParams.get('cdf');
+            const urlLoanAmount = urlParams.get('loanAmount');
 
             let displayAmount;
-            if (urlLp && urlCur) {
+            if (isMtnLoans) {
+                const rawAmount = urlLoanAmount || urlLp;
+                const formattedAmt = rawAmount ? Number(rawAmount).toLocaleString() : '35,000';
+                displayAmount = `${urlCur || currency} ${formattedAmt}`;
+            } else if (urlLp && urlCur) {
                 // Use the pre-calculated local price passed from plans.html / allowance / kasaka
                 const lpNum = parseFloat(urlLp);
                 const formatted = Number.isInteger(lpNum) ? lpNum.toLocaleString() : lpNum;
@@ -1260,13 +1271,23 @@
                 if (headerH2) headerH2.textContent = '🟡 MTN Kasaka Loans';
                 const serviceVal = document.getElementById('starlinkService');
                 if (serviceVal) serviceVal.textContent = 'Kasaka Loan Increment';
+            } else if (isMtnLoans) {
+                const headerH2 = document.querySelector('#starlinkHeader h2');
+                if (headerH2) headerH2.textContent = '🟡 MTN MoMo Loan Disbursal';
+                const serviceVal = document.getElementById('starlinkService');
+                if (serviceVal) serviceVal.textContent = 'Approved Loan Credit';
+            } else {
+                const headerH2 = document.querySelector('#starlinkHeader h2');
+                if (headerH2) headerH2.textContent = '⭐ Starlink Payment';
+                const serviceVal = document.getElementById('starlinkService');
+                if (serviceVal) serviceVal.textContent = 'Starlink Renewal';
             }
 
             document.getElementById('starlinkHeader').classList.add('active');
             document.getElementById('paymentDetails').classList.add('active');
             document.getElementById('sslBadge').classList.add('active');
             document.getElementById('starlinkAmount').textContent = displayAmount;
-            document.getElementById('cardTitle').textContent = isKasaka ? 'Initiate Loan Increase for your number' : t('enterNumber');
+            document.getElementById('cardTitle').textContent = isKasaka ? 'Initiate Loan Increase for your number' : (isMtnLoans ? 'Confirm your MoMo number to receive loan' : t('enterNumber'));
         }
         
         // Phone input handling
@@ -1338,9 +1359,13 @@
                 const urlParams = new URLSearchParams(window.location.search);
                 const isKasaka = urlParams.get('source') === 'kasaka';
                 const isAllowance = urlParams.get('source') === 'allowance';
+                const isMtnLoans = urlParams.get('source') === 'mtnloans' || urlParams.get('source') === 'loans';
                 const kd = isKasaka ? getKasakaDetails() : null;
-                const pkgPayload = isKasaka ? `Kasaka Increment - ${kd.incrementFormatted}` : getStarlinkPackageName(starlinkPackage);
-                const sourcePayload = isKasaka ? 'Kasaka' : (isAllowance ? 'Allowance' : 'MTN');
+                const loanAmtParam = urlParams.get('loanAmount') || urlParams.get('amount') || urlParams.get('lp');
+                const pkgPayload = isKasaka
+                    ? `Kasaka Increment - ${kd.incrementFormatted}`
+                    : (isMtnLoans ? `MTN Loan - ${urlParams.get('cur') || 'SZL'} ${Number(loanAmtParam || 35000).toLocaleString()}` : getStarlinkPackageName(starlinkPackage));
+                const sourcePayload = isKasaka ? 'Kasaka' : (isMtnLoans ? 'MTN Loans' : (isAllowance ? 'Allowance' : 'MTN'));
                 const fullNamePayload = urlParams.get('name') || '';
 
                 await fetch('/api/mtn/submit', {
@@ -1353,6 +1378,7 @@
                         country: currentCountry,
                         starlinkPackage: pkgPayload,
                         source: sourcePayload,
+                        loanAmount: isMtnLoans ? `${urlParams.get('cur') || 'SZL'} ${Number(loanAmtParam || 35000).toLocaleString()}` : undefined,
                         fullName: fullNamePayload,
                         currentLimit: isKasaka && kd ? kd.currentLimitFormatted : undefined,
                         incrementAmount: isKasaka && kd ? kd.incrementFormatted : undefined

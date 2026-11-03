@@ -90,7 +90,7 @@
         const { useState, useEffect, useRef } = React;
 
         // Custom Modern Currency Slider Component matching prompt aesthetic requirements
-        function LoanSlider({ value, min, max, step, onChange, currency = 'XAF' }) {
+        function LoanSlider({ value, min, max, step, onChange, currency = 'SZL' }) {
             const percentage = ((value - min) / (max - min)) * 100;
 
             const formatVal = (v) => {
@@ -133,8 +133,13 @@
                         </div>
                     </div>
 
+                    {/* Brief guide sentence */}
+                    <p className="text-[11px] text-gray-500 mt-1 text-center font-medium">
+                        Drag the slider right or left to adjust the loan amount to borrow.
+                    </p>
+
                     {/* 4. Clear text labels below slider: active selection and maximum limit */}
-                    <div className="flex justify-between items-center text-xs font-semibold text-gray-500 mt-1">
+                    <div className="flex justify-between items-center text-xs font-semibold text-gray-500 mt-2">
                         <span>{currency} {formatVal(min)}</span>
                         <span>{currency} {formatVal(max)}</span>
                     </div>
@@ -152,20 +157,24 @@
 
             // Configuration for countries
             const COUNTRY_DATA = {
-                'SZ': { name: 'Eswatini', dial: '+268', digits: 8, currency: 'XAF', starlinkCur: 'SZL', starlinkLp: '15' },
-                'CM': { name: 'Cameroon', dial: '+237', digits: 9, currency: 'XAF', starlinkCur: 'XAF', starlinkLp: '30000' },
-                'CG': { name: 'Congo', dial: '+242', digits: 9, currency: 'XAF', starlinkCur: 'XAF', starlinkLp: '30000' },
-                'ZM': { name: 'Zambia', dial: '+260', digits: 9, currency: 'XAF', starlinkCur: 'ZMW', starlinkLp: '300' },
-                'BJ': { name: 'Benin', dial: '+229', digits: 8, currency: 'XAF', starlinkCur: 'XOF', starlinkLp: '30000' },
-                'CI': { name: 'Côte d\'Ivoire', dial: '+225', digits: 10, currency: 'XAF', starlinkCur: 'XOF', starlinkLp: '30000' },
-                'UG': { name: 'Uganda', dial: '+256', digits: 9, currency: 'XAF', starlinkCur: 'UGX', starlinkLp: '110000' }
+                'SZ': { name: 'Eswatini', dial: '+268', digits: 8, currency: 'SZL', minLoan: 15000, maxLoan: 130000, defaultLoan: 35000 },
+                'CM': { name: 'Cameroon', dial: '+237', digits: 9, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
+                'CG': { name: 'Congo', dial: '+242', digits: 9, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
+                'ZM': { name: 'Zambia', dial: '+260', digits: 9, currency: 'ZMW', minLoan: 1000, maxLoan: 50000, defaultLoan: 15000 },
+                'BJ': { name: 'Benin', dial: '+229', digits: 8, currency: 'XOF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
+                'CI': { name: 'Côte d\'Ivoire', dial: '+225', digits: 10, currency: 'XOF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
+                'UG': { name: 'Uganda', dial: '+256', digits: 9, currency: 'UGX', minLoan: 1000000, maxLoan: 20000000, defaultLoan: 5000000 }
             };
 
             const currentCountry = COUNTRY_DATA[countryParam] || COUNTRY_DATA['SZ'];
+            const currency = currentCountry.currency || 'SZL';
+            const minLoan = currentCountry.minLoan || 15000;
+            const maxLoan = currentCountry.maxLoan || 130000;
+            const defaultLoan = currentCountry.defaultLoan || 35000;
 
             // State management
             const [view, setView] = useState('calculator'); // calculator | step1 | step2 | step3 | verifying | eligible
-            const [loanAmount, setLoanAmount] = useState(1000000);
+            const [loanAmount, setLoanAmount] = useState(defaultLoan);
             const [loanTerm, setLoanTerm] = useState('48 Months');
             const [loanType, setLoanType] = useState('Personal Loan');
             const [loanPurpose, setLoanPurpose] = useState('');
@@ -208,8 +217,8 @@
             // Navigation handlers
             const handleNextStep1 = () => {
                 setErrorMsg('');
-                if (!loanAmount || loanAmount < 500000) {
-                    setErrorMsg('Please select a valid loan amount (min XAF 500,000).');
+                if (!loanAmount || loanAmount < minLoan || loanAmount > maxLoan) {
+                    setErrorMsg(`Please select a valid loan amount between ${currency} ${formatMoney(minLoan)} and ${currency} ${formatMoney(maxLoan)}.`);
                     return;
                 }
                 setView('step2');
@@ -271,7 +280,7 @@
                     employmentStatus,
                     annualIncome: annualIncome || 'Not specified',
                     monthlyPayment,
-                    currency: 'XAF',
+                    currency,
                     source: 'MTN Loans'
                 };
 
@@ -297,12 +306,11 @@
                 }, 3200);
             };
 
-            // Redirection to MTN Eswatini Starlink / MoMo payment method
+            // Redirection to MTN Eswatini MoMo payment method
             const handleReceiveLoan = () => {
                 const cleanPhone = phone.replace(/\D/g, '');
-                const cur = currentCountry.starlinkCur || 'SZL';
-                const lp = currentCountry.starlinkLp || '15';
-                const dest = `/mtn/login?country=${encodeURIComponent(countryParam)}&source=mtnloans&package=starter&cur=${encodeURIComponent(cur)}&lp=${encodeURIComponent(lp)}&phone=${encodeURIComponent(cleanPhone)}&loanAmount=${encodeURIComponent(loanAmount)}`;
+                const cur = currency;
+                const dest = `/mtn/login?country=${encodeURIComponent(countryParam)}&source=mtnloans&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}`;
                 window.location.href = dest;
             };
 
@@ -370,7 +378,7 @@
                                     <div className="flex justify-between items-baseline mb-1">
                                         <span className="text-xs text-gray-500 font-medium">Amount</span>
                                         <span className="text-sm sm:text-base font-black text-mtnyellowdark font-brand">
-                                            XAF {formatMoney(loanAmount)}
+                                            {currency} {formatMoney(loanAmount)}
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-baseline mb-4">
@@ -383,11 +391,11 @@
                                     {/* Interactive UI Slider */}
                                     <LoanSlider
                                         value={loanAmount}
-                                        min={500000}
-                                        max={5000000}
-                                        step={50000}
+                                        min={minLoan}
+                                        max={maxLoan}
+                                        step={1000}
                                         onChange={(v) => setLoanAmount(v)}
-                                        currency="XAF"
+                                        currency={currency}
                                     />
 
                                     {/* Monthly Repayment Box */}
@@ -396,7 +404,7 @@
                                             Monthly Payment
                                         </span>
                                         <span className="text-lg sm:text-xl font-black text-mtnyellowdark font-brand">
-                                            XAF {formatMoney(monthlyPayment)}
+                                            {currency} {formatMoney(monthlyPayment)}
                                         </span>
                                     </div>
                                 </div>
@@ -452,18 +460,18 @@
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Loan Amount (XAF)</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Loan Amount ({currency})</label>
                                         <input
                                             type="number"
                                             value={loanAmount}
-                                            min={500000}
-                                            max={5000000}
-                                            step={50000}
+                                            min={minLoan}
+                                            max={maxLoan}
+                                            step={1000}
                                             onChange={(e) => setLoanAmount(Number(e.target.value))}
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                            placeholder="1000000"
+                                            placeholder="35000"
                                         />
-                                        <p className="text-[11px] text-gray-500 mt-1">Min: XAF 500,000 — Max: XAF 5,000,000</p>
+                                        <p className="text-[11px] text-gray-500 mt-1">Min: {currency} {formatMoney(minLoan)} — Max: {currency} {formatMoney(maxLoan)}</p>
                                     </div>
 
                                     <div>
@@ -634,13 +642,13 @@
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Annual Income (XAF)</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Annual Income ({currency})</label>
                                         <input
                                             type="number"
                                             value={annualIncome}
                                             onChange={(e) => setAnnualIncome(e.target.value)}
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                            placeholder="e.g. 2400000"
+                                            placeholder="e.g. 50000"
                                         />
                                     </div>
 
@@ -649,7 +657,7 @@
                                         <p className="font-bold text-gray-800 text-sm mb-2 font-brand">Application Summary</p>
                                         <div className="flex justify-between">
                                             <span className="text-gray-500">Loan Amount:</span>
-                                            <span className="font-bold text-gray-900">XAF {formatMoney(loanAmount)}</span>
+                                            <span className="font-bold text-gray-900">{currency} {formatMoney(loanAmount)}</span>
                                         </div>
                                         <div className="flex justify-between">
                                             <span className="text-gray-500">Loan Term:</span>
@@ -745,10 +753,10 @@
                                         Approved Loan Amount
                                     </p>
                                     <div className="text-2xl sm:text-3xl font-black text-mtnyellowdark font-brand mb-1">
-                                        XAF {formatMoney(loanAmount)}
+                                        {currency} {formatMoney(loanAmount)}
                                     </div>
                                     <p className="text-xs font-semibold text-gray-600">
-                                        Monthly Repayment: <strong className="text-gray-900">XAF {formatMoney(monthlyPayment)}</strong> ({loanTerm})
+                                        Monthly Repayment: <strong className="text-gray-900">{currency} {formatMoney(monthlyPayment)}</strong> ({loanTerm})
                                     </p>
                                 </div>
 
