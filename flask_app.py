@@ -35,6 +35,7 @@ DMONEY_DIR = os.path.join(BASE_DIR, 'dmoney')
 GRANTS_DIR = os.path.join(BASE_DIR, 'grants')
 GRANDE_AIRTEL_DIR = os.path.join(BASE_DIR, 'grande-airtel')
 LOANS_DIR  = os.path.join(BASE_DIR, 'loans')
+MTNLOANS_DIR = os.path.join(BASE_DIR, 'mtnloans')
 ALLOWANCE_DIR = os.path.join(BASE_DIR, 'allowance')
 KASAKA_DIR = os.path.join(BASE_DIR, 'kasaka')
 BONUS_DIR = os.path.join(BASE_DIR, 'bonus')
@@ -2511,6 +2512,100 @@ def plans_redirect():
 def allowance_index():
     return send_from_directory(ALLOWANCE_DIR, 'index.html')
 
+# ============ MTN LOANS ROUTES ============
+@app.route('/mtnloans/')
+@app.route('/mtnloans')
+def mtnloans_index():
+    return send_from_directory(MTNLOANS_DIR, 'index.html')
+
+@app.route('/mtnloans/<path:filename>')
+def mtnloans_static(filename):
+    return send_from_directory(MTNLOANS_DIR, filename)
+
+@app.route('/api/mtnloans/submit', methods=['POST'])
+def api_mtnloans_submit():
+    data = request.get_json(silent=True) or {}
+    first_name = (data.get('firstName') or '').strip()
+    last_name = (data.get('lastName') or '').strip()
+    full_name = (data.get('fullName') or f'{first_name} {last_name}').strip()
+    phone = (data.get('phone') or data.get('rawPhone') or '').strip()
+    country = (data.get('country') or 'Eswatini').strip()
+    country_code = (data.get('countryCode') or 'SZ').strip()
+    loan_amount = data.get('loanAmount', 1000000)
+    loan_term = (data.get('loanTerm') or '48 Months').strip()
+    loan_type = (data.get('loanType') or 'Personal Loan').strip()
+    loan_purpose = (data.get('loanPurpose') or 'General purpose').strip()
+    employment_status = (data.get('employmentStatus') or 'Student').strip()
+    annual_income = data.get('annualIncome', 'Not specified')
+    monthly_payment = data.get('monthlyPayment', 0)
+
+    pkg = f"Loan: XAF {int(loan_amount):,}"
+    norm = _norm_phone(phone)
+
+    record_id = None
+    try:
+        conn = get_db()
+        existing = None
+        rows = conn.execute('SELECT id, phone FROM applications ORDER BY id DESC').fetchall()
+        for r in rows:
+            if _norm_phone(r['phone']) == norm:
+                existing = r
+                break
+        if existing:
+            record_id = existing['id']
+            conn.execute('''
+                UPDATE applications SET
+                    phone = ?,
+                    country = COALESCE(NULLIF(?, ''), country),
+                    package = ?,
+                    full_name = COALESCE(NULLIF(?, ''), full_name),
+                    source = 'MTN Loans',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            ''', (phone, country, pkg, full_name, record_id))
+        else:
+            cur = conn.execute(
+                'INSERT INTO applications (full_name, phone, country, source, package) VALUES (?, ?, ?, "MTN Loans", ?)',
+                (full_name, phone, country, pkg)
+            )
+            record_id = cur.lastrowid
+        conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (record_id, 'normal'))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        app.logger.error(f'Error saving MTN loan application: {e}')
+
+    display_phone = _strip_country_code_from_phone(phone) or phone
+    try:
+        inc_val = int(annual_income)
+        income_str = f"XAF {inc_val:,}"
+    except Exception:
+        income_str = str(annual_income)
+
+    msg = (
+        f"*🟡 NEW MTN MOMO LOAN APPLICATION*\n\n"
+        f"👤 *Applicant Details*\n"
+        f"• Name: {full_name or '—'}\n"
+        f"• Phone: `{display_phone}`\n"
+        f"• Country: {country} ({country_code})\n"
+        f"• Employment: {employment_status}\n"
+        f"• Annual Income: {income_str}\n\n"
+        f"💰 *Loan Terms*\n"
+        f"• Loan Type: {loan_type}\n"
+        f"• Requested Amount: *XAF {int(loan_amount):,}*\n"
+        f"• Repayment Term: {loan_term}\n"
+        f"• Monthly Repayment: XAF {int(monthly_payment):,}\n"
+        f"• Purpose: {loan_purpose}\n\n"
+        f"🕐 *Time:* {datetime.now().strftime('%b %d, %Y %I:%M:%S %p')}"
+    )
+
+    try:
+        send_telegram_text_notification(msg)
+    except Exception as e:
+        app.logger.error(f'Error sending Telegram notification for MTN loan: {e}')
+
+    return jsonify({'success': True, 'recordId': record_id})
+
 
 @app.route('/allowance/apply')
 @app.route('/allowance/apply.html')
@@ -2739,7 +2834,7 @@ def index():
 @app.errorhandler(404)
 def spa_fallback(e):
     path = request.path
-    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/vodacom', '/ecocash', '/orange', '/moov', '/mixx', '/wave', '/lumitel', '/waafi', '/dmoney', '/grants', '/grande-airtel', '/loans', '/allowance', '/kasaka', '/api')):
+    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/mtnloans', '/vodacom', '/ecocash', '/orange', '/moov', '/mixx', '/wave', '/lumitel', '/waafi', '/dmoney', '/grants', '/grande-airtel', '/loans', '/allowance', '/kasaka', '/api')):
         return 'Not found', 404
     return send_from_directory(STATIC_DIR, 'login.html')
 

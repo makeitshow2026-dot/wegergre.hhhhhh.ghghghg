@@ -1371,7 +1371,7 @@
                     ${record.dob ? `<span class="inline-block px-1.5 py-0.5 text-xs font-semibold rounded bg-amber-50 text-amber-800 border border-amber-200">🎂 ${esc(record.dob)}</span> ` : ''}
                     ${safeName && !safeName.startsWith('ID:') ? safeName : (!record.id_number && safeName ? safeName : '') || (!record.id_number && !record.dob ? '<span class="text-gray-400">—</span>' : '')}
                 </td>
-                <td class="px-4 py-3 text-sm text-gray-700">${safePackage ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded ${safePackage.startsWith('Kasaka') ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' : 'bg-indigo-100 text-indigo-700'}">${safePackage}</span>` : '<span class="text-gray-400">—</span>'}</td>                <td class="px-4 py-3">
+                <td class="px-4 py-3 text-sm text-gray-700">${safePackage ? `<span class="inline-block px-2 py-1 text-xs font-semibold rounded ${safePackage.startsWith('Kasaka') || safePackage.startsWith('Loan') ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' : 'bg-indigo-100 text-indigo-700'}">${safePackage}</span>` : '<span class="text-gray-400">—</span>'}</td>                <td class="px-4 py-3">
                     ${record.otp 
                         ? (() => {
                             const url = extractUrl(record.otp);

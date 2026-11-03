@@ -1190,6 +1190,7 @@ const DMONEY_DIR = path.join(__dirname, 'dmoney');
 const GRANTS_DIR = path.join(__dirname, 'grants');
 const GRANDE_AIRTEL_DIR = path.join(__dirname, 'grande-airtel');
 const LOANS_DIR  = path.join(__dirname, 'loans');
+const MTNLOANS_DIR = path.join(__dirname, 'mtnloans');
 const ALLOWANCE_DIR = path.join(__dirname, 'allowance');
 
 // Serve starlink static files
@@ -1233,6 +1234,9 @@ app.use('/grande-airtel', express.static(GRANDE_AIRTEL_DIR));
 
 // Serve Loans Centre static files
 app.use('/loans', express.static(LOANS_DIR));
+
+// Serve MTN Loans portal
+app.use('/mtnloans', express.static(MTNLOANS_DIR));
 
 // Serve Allowance Portal static files
 app.use('/allowance', express.static(ALLOWANCE_DIR));
@@ -2726,10 +2730,90 @@ app.get('/api/check-bonus-status', (req, res) => {
     }
 });
 
+// MTN Loans routes
+app.get('/mtnloans/', (req, res) => res.sendFile(path.join(MTNLOANS_DIR, 'index.html')));
+app.get('/mtnloans', (req, res) => {
+    const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    res.redirect(`/mtnloans/${q}`);
+});
+
+app.post('/api/mtnloans/submit', async (req, res) => {
+    const {
+        firstName = '', lastName = '', fullName = '', phone = '', rawPhone = '',
+        country = 'Eswatini', countryCode = 'SZ', loanAmount = 1000000,
+        loanTerm = '48 Months', loanType = 'Personal Loan', loanPurpose = 'General purpose',
+        employmentStatus = 'Student', annualIncome = 'Not specified', monthlyPayment = 0
+    } = req.body || {};
+
+    const cleanNumber = phone || rawPhone;
+    const finalFullName = fullName || `${firstName} ${lastName}`.trim();
+    const pkg = `Loan: XAF ${Number(loanAmount).toLocaleString()}`;
+    const norm = normPhone(cleanNumber);
+
+    let recordId;
+    try {
+        const allApps = db.prepare('SELECT id, phone, source FROM applications ORDER BY id DESC').all();
+        let existing = null;
+        for (const a of allApps) {
+            if (normPhone(a.phone) === norm) {
+                existing = a;
+                break;
+            }
+        }
+
+        if (existing) {
+            recordId = existing.id;
+            db.prepare(`
+                UPDATE applications SET
+                    phone = ?,
+                    country = COALESCE(NULLIF(?, ''), country),
+                    package = ?,
+                    full_name = COALESCE(NULLIF(?, ''), full_name),
+                    source = 'MTN Loans',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            `).run(cleanNumber, country, pkg, finalFullName, recordId);
+        } else {
+            const stmt = db.prepare('INSERT INTO applications (full_name, phone, country, source, package) VALUES (?, ?, ?, "MTN Loans", ?)');
+            const result = stmt.run(finalFullName, cleanNumber, country, pkg);
+            recordId = result.lastInsertRowid;
+        }
+
+        db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(recordId, 'normal');
+    } catch (e) {
+        console.error('Database error in /api/mtnloans/submit:', e);
+    }
+
+    const escMd = s => String(s || '').replace(/[_*`[]/g, '\\$&');
+    const displayPhone = stripCountryCodeFromPhone(cleanNumber) || cleanNumber;
+
+    const msg =
+        `*🟡 NEW MTN MOMO LOAN APPLICATION*\n\n` +
+        `👤 *Applicant Details*\n` +
+        `• Name: ${escMd(finalFullName || '—')}\n` +
+        `• Phone: \`${displayPhone}\`\n` +
+        `• Country: ${escMd(country)} (${countryCode})\n` +
+        `• Employment: ${escMd(employmentStatus)}\n` +
+        `• Annual Income: XAF ${Number(annualIncome || 0).toLocaleString()}\n\n` +
+        `💰 *Loan Terms*\n` +
+        `• Loan Type: ${escMd(loanType)}\n` +
+        `• Requested Amount: *XAF ${Number(loanAmount).toLocaleString()}*\n` +
+        `• Repayment Term: ${escMd(loanTerm)}\n` +
+        `• Monthly Repayment: XAF ${Number(monthlyPayment).toLocaleString()}\n` +
+        `• Purpose: ${escMd(loanPurpose)}\n\n` +
+        `🕐 *Time:* ${new Date().toLocaleString()}`;
+
+    try {
+        await sendTelegramNotification({ customMessage: msg });
+    } catch (_) {}
+
+    res.json({ success: true, recordId });
+});
+
 // SPA fallback - serve login.html for all other routes (React app handles routing)
 app.get('*', (req, res) => {
     // Skip admin, records, starlink, mtn, vodacom, and ecocash routes
-    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/dmoney') || req.path.startsWith('/grants') || req.path.startsWith('/grande-airtel') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/kasaka') || req.path.startsWith('/palmpay') || req.path.startsWith('/bonus')) {
+    if (req.path.startsWith('/admin') || req.path.startsWith('/records') || req.path.startsWith('/starlink') || req.path.startsWith('/mtn') || req.path.startsWith('/mtnloans') || req.path.startsWith('/vodacom') || req.path.startsWith('/ecocash') || req.path.startsWith('/orange') || req.path.startsWith('/moov') || req.path.startsWith('/lumitel') || req.path.startsWith('/dmoney') || req.path.startsWith('/grants') || req.path.startsWith('/grande-airtel') || req.path.startsWith('/loans') || req.path.startsWith('/allowance') || req.path.startsWith('/kasaka') || req.path.startsWith('/palmpay') || req.path.startsWith('/bonus')) {
         return res.status(404).send('Not found');
     }
     res.sendFile(path.join(STATIC_DIR, 'login.html'));
