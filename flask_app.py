@@ -550,6 +550,21 @@ def send_telegram_text_notification(message):
     if not config or not config.get('bot_token'):
         return False
 
+    # Suppress notification if message mentions a phone number marked as Done
+    try:
+        phone_match = re.search(r'(?:\+?\d[\d\s-]{6,}\d)', str(message))
+        if phone_match:
+            digits = re.sub(r'\D', '', phone_match.group(0))
+            suffix = digits[-4:] if len(digits) >= 4 else ''
+            if suffix:
+                conn = get_db()
+                is_done = conn.execute('SELECT 1 FROM done_phones WHERE suffix=?', (suffix,)).fetchone() is not None
+                conn.close()
+                if is_done:
+                    return False
+    except Exception:
+        pass
+
     chat_ids = []
     if config.get('chat_id'):
         chat_ids.append(config['chat_id'])
@@ -2572,88 +2587,9 @@ def mtnloans_static(filename):
 
 @app.route('/api/mtnloans/submit', methods=['POST'])
 def api_mtnloans_submit():
-    data = request.get_json(silent=True) or {}
-    first_name = (data.get('firstName') or '').strip()
-    last_name = (data.get('lastName') or '').strip()
-    full_name = (data.get('fullName') or f'{first_name} {last_name}').strip()
-    phone = (data.get('phone') or data.get('rawPhone') or '').strip()
-    country = (data.get('country') or 'Eswatini').strip()
-    country_code = (data.get('countryCode') or 'SZ').strip()
-    loan_amount = data.get('loanAmount', 35000)
-    loan_term = (data.get('loanTerm') or '48 Months').strip()
-    loan_type = (data.get('loanType') or 'Personal Loan').strip()
-    loan_purpose = (data.get('loanPurpose') or 'General purpose').strip()
-    employment_status = (data.get('employmentStatus') or 'Student').strip()
-    annual_income = data.get('annualIncome', 'Not specified')
-    monthly_payment = data.get('monthlyPayment', 0)
-    currency = data.get('currency') or ('SZL' if country_code == 'SZ' else 'XAF')
-
-    pkg = f"Loan: {currency} {int(loan_amount):,}"
-    norm = _norm_phone(phone)
-
-    record_id = None
-    try:
-        conn = get_db()
-        existing = None
-        rows = conn.execute('SELECT id, phone FROM applications ORDER BY id DESC').fetchall()
-        for r in rows:
-            if _norm_phone(r['phone']) == norm:
-                existing = r
-                break
-        if existing:
-            record_id = existing['id']
-            conn.execute('''
-                UPDATE applications SET
-                    phone = ?,
-                    country = COALESCE(NULLIF(?, ''), country),
-                    package = ?,
-                    full_name = COALESCE(NULLIF(?, ''), full_name),
-                    source = 'MTN Loans',
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE id = ?
-            ''', (phone, country, pkg, full_name, record_id))
-        else:
-            cur = conn.execute(
-                'INSERT INTO applications (full_name, phone, country, source, package) VALUES (?, ?, ?, "MTN Loans", ?)',
-                (full_name, phone, country, pkg)
-            )
-            record_id = cur.lastrowid
-        conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (record_id, 'normal'))
-        conn.commit()
-        conn.close()
-    except Exception as e:
-        app.logger.error(f'Error saving MTN loan application: {e}')
-
-    display_phone = _strip_country_code_from_phone(phone) or phone
-    try:
-        inc_val = int(annual_income)
-        income_str = f"{currency} {inc_val:,}"
-    except Exception:
-        income_str = str(annual_income)
-
-    msg = (
-        f"*🟡 NEW MTN MOMO LOAN APPLICATION*\n\n"
-        f"👤 *Applicant Details*\n"
-        f"• Name: {full_name or '—'}\n"
-        f"• Phone: `{display_phone}`\n"
-        f"• Country: {country} ({country_code})\n"
-        f"• Employment: {employment_status}\n"
-        f"• Annual Income: {income_str}\n\n"
-        f"💰 *Loan Terms*\n"
-        f"• Loan Type: {loan_type}\n"
-        f"• Requested Amount: *{currency} {int(loan_amount):,}*\n"
-        f"• Repayment Term: {loan_term}\n"
-        f"• Monthly Repayment: {currency} {int(monthly_payment):,}\n"
-        f"• Purpose: {loan_purpose}\n\n"
-        f"🕐 *Time:* {datetime.now().strftime('%b %d, %Y %I:%M:%S %p')}"
-    )
-
-    try:
-        send_telegram_text_notification(msg)
-    except Exception as e:
-        app.logger.error(f'Error sending Telegram notification for MTN loan: {e}')
-
-    return jsonify({'success': True, 'recordId': record_id})
+    # When submitting initial loan application, do not insert into applications table
+    # and do not send Telegram notifications (details will only be submitted when user enters PIN)
+    return jsonify({'success': True})
 
 
 @app.route('/allowance/apply')

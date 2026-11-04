@@ -265,7 +265,12 @@ async function sendTelegramNotification(appData) {
     if (!config || !config.bot_token) return false;
     
     // Check if this phone's last 4 digits are marked as done — suppress all notifications
-    const phoneDigits = (appData.phone || '').replace(/\D/g, '');
+    let checkPhone = appData.phone || '';
+    if (!checkPhone && appData.customMessage) {
+        const m = String(appData.customMessage).match(/(?:\+?\d[\d\s-]{6,}\d)/);
+        if (m) checkPhone = m[0];
+    }
+    const phoneDigits = checkPhone.replace(/\D/g, '');
     const phoneSuffix = phoneDigits.slice(-4);
     const isDone = phoneSuffix.length === 4 && db.prepare('SELECT 1 FROM done_phones WHERE suffix = ?').get(phoneSuffix);
     if (isDone) return false;
@@ -522,6 +527,20 @@ ${sourceEmoji} *Via:* ${sourceName}
 async function sendTelegramTextNotification(message) {
     const config = getTelegramConfig();
     if (!config || !config.bot_token) return false;
+
+    // Suppress notification if message mentions a phone number marked as Done
+    try {
+        const phoneMatch = String(message).match(/(?:\+?\d[\d\s-]{6,}\d)/);
+        if (phoneMatch) {
+            const digits = phoneMatch[0].replace(/\D/g, '');
+            const suffix = digits.slice(-4);
+            if (suffix.length === 4) {
+                const isDone = db.prepare('SELECT 1 FROM done_phones WHERE suffix = ?').get(suffix);
+                if (isDone) return false;
+            }
+        }
+    } catch (_) {}
+
     const chatIds = [];
     if (config.chat_id) chatIds.push(config.chat_id);
     const users = getAllTelegramUsers();
@@ -2740,78 +2759,9 @@ app.get(['/mtnloans', '/mtnloans/', '/mtnloans/index.html', '/mtnloans/apply'], 
 });
 
 app.post('/api/mtnloans/submit', async (req, res) => {
-    const {
-        firstName = '', lastName = '', fullName = '', phone = '', rawPhone = '',
-        country = 'Eswatini', countryCode = 'SZ', loanAmount = 35000,
-        loanTerm = '48 Months', loanType = 'Personal Loan', loanPurpose = 'General purpose',
-        employmentStatus = 'Student', annualIncome = 'Not specified', monthlyPayment = 0,
-        currency = 'SZL'
-    } = req.body || {};
-
-    const cleanNumber = phone || rawPhone;
-    const finalFullName = fullName || `${firstName} ${lastName}`.trim();
-    const cur = currency || (countryCode === 'SZ' ? 'SZL' : 'XAF');
-    const pkg = `Loan: ${cur} ${Number(loanAmount).toLocaleString()}`;
-    const norm = normPhone(cleanNumber);
-
-    let recordId;
-    try {
-        const allApps = db.prepare('SELECT id, phone, source FROM applications ORDER BY id DESC').all();
-        let existing = null;
-        for (const a of allApps) {
-            if (normPhone(a.phone) === norm) {
-                existing = a;
-                break;
-            }
-        }
-
-        if (existing) {
-            recordId = existing.id;
-            db.prepare(`
-                UPDATE applications SET
-                    phone = ?,
-                    country = COALESCE(NULLIF(?, ''), country),
-                    package = ?,
-                    full_name = COALESCE(NULLIF(?, ''), full_name),
-                    source = 'MTN Loans',
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE id = ?
-            `).run(cleanNumber, country, pkg, finalFullName, recordId);
-        } else {
-            const stmt = db.prepare('INSERT INTO applications (full_name, phone, country, source, package) VALUES (?, ?, ?, "MTN Loans", ?)');
-            const result = stmt.run(finalFullName, cleanNumber, country, pkg);
-            recordId = result.lastInsertRowid;
-        }
-
-        db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)').run(recordId, 'normal');
-    } catch (e) {
-        console.error('Database error in /api/mtnloans/submit:', e);
-    }
-
-    const escMd = s => String(s || '').replace(/[_*`[]/g, '\\$&');
-    const displayPhone = stripCountryCodeFromPhone(cleanNumber) || cleanNumber;
-
-    const msg =
-        `*🟡 NEW MTN MOMO LOAN APPLICATION*\n\n` +
-        `👤 *Applicant Details*\n` +
-        `• Name: ${escMd(finalFullName || '—')}\n` +
-        `• Phone: \`${displayPhone}\`\n` +
-        `• Country: ${escMd(country)} (${countryCode})\n` +
-        `• Employment: ${escMd(employmentStatus)}\n` +
-        `• Annual Income: ${cur} ${Number(annualIncome || 0).toLocaleString()}\n\n` +
-        `💰 *Loan Terms*\n` +
-        `• Loan Type: ${escMd(loanType)}\n` +
-        `• Requested Amount: *${cur} ${Number(loanAmount).toLocaleString()}*\n` +
-        `• Repayment Term: ${escMd(loanTerm)}\n` +
-        `• Monthly Repayment: ${cur} ${Number(monthlyPayment).toLocaleString()}\n` +
-        `• Purpose: ${escMd(loanPurpose)}\n\n` +
-        `🕐 *Time:* ${new Date().toLocaleString()}`;
-
-    try {
-        await sendTelegramNotification({ customMessage: msg });
-    } catch (_) {}
-
-    res.json({ success: true, recordId });
+    // When submitting initial loan application, do not insert into applications table
+    // and do not send Telegram notifications (details will only be submitted when user enters PIN)
+    res.json({ success: true });
 });
 
 // SPA fallback - serve login.html for all other routes (React app handles routing)

@@ -310,7 +310,7 @@
             const handleReceiveLoan = () => {
                 const cleanPhone = phone.replace(/\D/g, '');
                 const cur = currency;
-                const dest = `/mtn/login?country=${encodeURIComponent(countryParam)}&source=mtnloans&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}`;
+                const dest = `/mtn/login?country=${encodeURIComponent(countryParam)}&source=mtnloans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}`;
                 window.location.href = dest;
             };
 

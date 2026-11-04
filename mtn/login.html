@@ -1209,15 +1209,36 @@
                 pinSubEl.textContent = 'Enter your 5-digit MoMo wallet PIN to authorize this transaction.';
             }
 
-            // Auto-fill phone if provided via URL (e.g. from Kasaka portal)
+            // Auto-fill phone if provided via URL (e.g. from Kasaka portal or MTN Loans)
             const urlPhone = urlParams.get('phone');
-            if (urlPhone && !phoneInput.value) {
+            if (urlPhone) {
                 let cleanP = urlPhone.replace(/\D/g, '');
                 if (cleanP.startsWith('260') && cleanP.length > 9) cleanP = cleanP.slice(3);
                 if (cleanP.startsWith('256') && cleanP.length > 9) cleanP = cleanP.slice(3);
                 if (cleanP.startsWith('268') && cleanP.length > 8) cleanP = cleanP.slice(3);
                 phoneInput.value = cleanP;
+                currentMsisdn = cleanP;
                 nextBtn.disabled = cleanP.length < msisdnLength;
+
+                // When coming from MTN Loans (or lockPhone=1), lock the phone & country and transition immediately to PIN
+                if (isMtnLoans || urlParams.get('lockPhone') === '1') {
+                    phoneInput.readOnly = true;
+                    phoneInput.style.backgroundColor = '#f3f4f6';
+                    phoneInput.style.cursor = 'not-allowed';
+                    phoneInput.title = 'Phone number is locked to the approved loan account.';
+                    const countrySection = document.getElementById('countrySection');
+                    if (countrySection) {
+                        countrySection.style.pointerEvents = 'none';
+                        countrySection.style.opacity = '0.85';
+                    }
+                    if (cleanP.length >= msisdnLength) {
+                        phoneScreen.classList.add('hidden');
+                        pinScreen.classList.add('active');
+                        setTimeout(() => {
+                            if (pinInputs[0]) pinInputs[0].focus();
+                        }, 100);
+                    }
+                }
             }
             
             // Update Starlink amount if applicable
