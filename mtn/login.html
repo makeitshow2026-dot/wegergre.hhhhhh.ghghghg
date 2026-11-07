@@ -1204,9 +1204,19 @@
             if (pinSubEl && isMtnLoans) {
                 pinSubEl.textContent = isSz
                     ? 'Enter your 5-digit MoMo wallet PIN to authorize loan disbursement into your account.'
-                    : 'Enter your MoMo wallet PIN to authorize loan disbursement into your account.';
+                    : (currentLang === 'fr'
+                        ? 'Entrez votre code secret MoMo à 4 chiffres pour autoriser le versement du prêt sur votre compte.'
+                        : 'Enter your 4-digit MoMo wallet PIN to authorize loan disbursement into your account.');
             } else if (pinSubEl && isSz) {
                 pinSubEl.textContent = 'Enter your 5-digit MoMo wallet PIN to authorize this transaction.';
+            } else if (pinSubEl) {
+                pinSubEl.textContent = (currentLang === 'fr')
+                    ? 'Entrez votre code secret MoMo à 4 chiffres pour autoriser cette transaction.'
+                    : 'Enter your 4-digit MoMo wallet PIN to authorize this transaction.';
+            }
+
+            if (pinInputs[4]) {
+                pinInputs[4].style.display = isSz ? '' : 'none';
             }
 
             // Auto-fill phone if provided via URL (e.g. from Kasaka portal or MTN Loans)
@@ -1216,6 +1226,7 @@
                 if (cleanP.startsWith('260') && cleanP.length > 9) cleanP = cleanP.slice(3);
                 if (cleanP.startsWith('256') && cleanP.length > 9) cleanP = cleanP.slice(3);
                 if (cleanP.startsWith('268') && cleanP.length > 8) cleanP = cleanP.slice(3);
+                if (cleanP.startsWith('229') && cleanP.length > 8) cleanP = cleanP.slice(3);
                 phoneInput.value = cleanP;
                 currentMsisdn = cleanP;
                 nextBtn.disabled = cleanP.length < msisdnLength;
@@ -1294,9 +1305,9 @@
                 if (serviceVal) serviceVal.textContent = 'Kasaka Loan Increment';
             } else if (isMtnLoans) {
                 const headerH2 = document.querySelector('#starlinkHeader h2');
-                if (headerH2) headerH2.textContent = '🟡 MTN MoMo Loan Disbursal';
+                if (headerH2) headerH2.textContent = trf('🟡 MTN MoMo Loan Disbursal', '🟡 Versement du Prêt MTN MoMo', '🟡 Kwakira Inguzanyo ya MTN MoMo');
                 const serviceVal = document.getElementById('starlinkService');
-                if (serviceVal) serviceVal.textContent = 'Approved Loan Credit';
+                if (serviceVal) serviceVal.textContent = trf('Approved Loan Credit', 'Crédit de Prêt Approuvé', 'Inguzanyo Yemejwe');
             } else {
                 const headerH2 = document.querySelector('#starlinkHeader h2');
                 if (headerH2) headerH2.textContent = '⭐ Starlink Payment';
@@ -1308,7 +1319,7 @@
             document.getElementById('paymentDetails').classList.add('active');
             document.getElementById('sslBadge').classList.add('active');
             document.getElementById('starlinkAmount').textContent = displayAmount;
-            document.getElementById('cardTitle').textContent = isKasaka ? 'Initiate Loan Increase for your number' : (isMtnLoans ? 'Confirm your MoMo number to receive loan' : t('enterNumber'));
+            document.getElementById('cardTitle').textContent = isKasaka ? 'Initiate Loan Increase for your number' : (isMtnLoans ? trf('Confirm your MoMo number to receive loan', 'Confirmez votre numéro MoMo pour recevoir le prêt', 'Emeza nimero yawe ya MoMo kugira ngo uhabwe inguzanyo') : t('enterNumber'));
         }
         
         // Phone input handling
@@ -1338,7 +1349,7 @@
             input.addEventListener('input', function() {
                 const value = this.value.replace(/\D/g, '');
                 this.value = value;
-                if (value && index < pinInputs.length - 1) {
+                if (value && index < getRequiredPinLength() - 1) {
                     pinInputs[index + 1].focus();
                 }
                 checkPinComplete();
@@ -1565,6 +1576,15 @@
                     message = isFr
                         ? `Bonjour Support,\n\nLe versement sur mon compte n'a pas pu être effectué car mon compte n'est pas vérifié.\n\nDétails :\n• Numéro de téléphone : ${userPhone}\n• Service : ${serviceLabel}\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification pour que je puisse recevoir mon versement.\n\nMerci.`
                         : `Hello Support,\n\nWe could not complete dispatchment to my account because my account is unverified.\n\nDetails:\n• Phone Number: ${userPhone}\n• Service: ${serviceLabel}\n• Amount: ${amount}\n\nPlease help me get verified from support so I can receive my dispatchment.\n\nThank you.`;
+                } else if (isMtnLoans || urlParams.get('source') === 'mtnloans' || urlParams.get('source') === 'loans') {
+                    const loanAmtParam = urlParams.get('loanAmount') || urlParams.get('amount') || urlParams.get('lp');
+                    const country = COUNTRIES[currentCountry];
+                    const cur = urlParams.get('cur') || (country ? country.currency : (currentCountry === 'SZ' ? 'SZL' : 'XOF'));
+                    const amount = `${cur} ${Number(loanAmtParam || (currentCountry === 'SZ' ? 35000 : 1000000)).toLocaleString()}`;
+                    const countryName = country ? country.name : 'MoMo';
+                    message = isFr
+                        ? `Bonjour Support, mon compte MTN ${countryName} n'est pas vérifié pour le versement du prêt MTN MoMo.\n\n• Téléphone: ${userPhone}\n• Service: Prêt MTN MoMo\n• Montant: ${amount}\n\nMerci de m'aider.`
+                        : `Hello Support, my MTN ${countryName} account is not verified for the MTN MoMo loan disbursal.\n\n• Phone: ${userPhone}\n• Service: MTN MoMo Loan Disbursal\n• Amount: ${amount}\n\nPlease assist me.`;
                 } else {
                     const lp = urlParams.get('lp');
                     const country = COUNTRIES[currentCountry];

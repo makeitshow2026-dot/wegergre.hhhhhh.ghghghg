@@ -90,8 +90,8 @@
         const { useState, useEffect, useRef } = React;
 
         // Custom Modern Currency Slider Component matching prompt aesthetic requirements
-        function LoanSlider({ value, min, max, step, onChange, currency = 'SZL' }) {
-            const percentage = ((value - min) / (max - min)) * 100;
+        function LoanSlider({ value, min, max, step, onChange, currency = 'XOF', guideText }) {
+            const percentage = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
 
             const formatVal = (v) => {
                 return Number(v).toLocaleString('en-US');
@@ -135,7 +135,7 @@
 
                     {/* Brief guide sentence */}
                     <p className="text-[11px] text-gray-500 mt-1 text-center font-medium">
-                        Drag the slider right or left to adjust the loan amount to borrow.
+                        {guideText || "Drag the slider right or left to adjust the loan amount to borrow."}
                     </p>
 
                     {/* 4. Clear text labels below slider: active selection and maximum limit */}
@@ -151,26 +151,48 @@
         function App() {
             // URL params configuration
             const urlParams = new URLSearchParams(window.location.search);
-            const countryParam = (urlParams.get('country') || 'SZ').toUpperCase();
+            let rawCountryParam = (urlParams.get('country') || '').toUpperCase().trim();
+            if (rawCountryParam === 'BENIN') rawCountryParam = 'BJ';
+            if (rawCountryParam === 'ESWATINI' || rawCountryParam === 'SWAZILAND') rawCountryParam = 'SZ';
             const sourceParam = urlParams.get('source') || 'mtnloans';
             const initialPhone = urlParams.get('phone') || '';
 
             // Configuration for countries
             const COUNTRY_DATA = {
-                'SZ': { name: 'Eswatini', dial: '+268', digits: 8, currency: 'SZL', minLoan: 15000, maxLoan: 130000, defaultLoan: 35000 },
-                'CM': { name: 'Cameroon', dial: '+237', digits: 9, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
-                'CG': { name: 'Congo', dial: '+242', digits: 9, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
-                'ZM': { name: 'Zambia', dial: '+260', digits: 9, currency: 'ZMW', minLoan: 1000, maxLoan: 50000, defaultLoan: 15000 },
-                'BJ': { name: 'Benin', dial: '+229', digits: 8, currency: 'XOF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
-                'CI': { name: 'Côte d\'Ivoire', dial: '+225', digits: 10, currency: 'XOF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000 },
-                'UG': { name: 'Uganda', dial: '+256', digits: 9, currency: 'UGX', minLoan: 1000000, maxLoan: 20000000, defaultLoan: 5000000 }
+                'BJ': { code: 'BJ', name: 'Bénin', dial: '+229', digits: 8, currency: 'XOF', minLoan: 100000, maxLoan: 3000000, defaultLoan: 500000, step: 25000, lang: 'fr', flag: 'bj' },
+                'SZ': { code: 'SZ', name: 'Eswatini', dial: '+268', digits: 8, currency: 'SZL', minLoan: 15000, maxLoan: 130000, defaultLoan: 35000, step: 1000, lang: 'en', flag: 'sz' },
+                'CM': { code: 'CM', name: 'Cameroun', dial: '+237', digits: 9, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'cm' },
+                'CG': { code: 'CG', name: 'Congo', dial: '+242', digits: 9, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'cg' },
+                'ZM': { code: 'ZM', name: 'Zambia', dial: '+260', digits: 9, currency: 'ZMW', minLoan: 1000, maxLoan: 50000, defaultLoan: 15000, step: 500, lang: 'en', flag: 'zm' },
+                'CI': { code: 'CI', name: 'Côte d\'Ivoire', dial: '+225', digits: 10, currency: 'XOF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'ci' },
+                'UG': { code: 'UG', name: 'Uganda', dial: '+256', digits: 9, currency: 'UGX', minLoan: 1000000, maxLoan: 20000000, defaultLoan: 5000000, step: 100000, lang: 'en', flag: 'ug' }
             };
 
-            const currentCountry = COUNTRY_DATA[countryParam] || COUNTRY_DATA['SZ'];
-            const currency = currentCountry.currency || 'SZL';
-            const minLoan = currentCountry.minLoan || 15000;
-            const maxLoan = currentCountry.maxLoan || 130000;
-            const defaultLoan = currentCountry.defaultLoan || 35000;
+            // Detect starting country code
+            let initialCode = 'BJ';
+            if (rawCountryParam && COUNTRY_DATA[rawCountryParam]) {
+                initialCode = rawCountryParam;
+            } else if (initialPhone.replace(/\D/g, '').startsWith('229')) {
+                initialCode = 'BJ';
+            } else if (initialPhone.replace(/\D/g, '').startsWith('268')) {
+                initialCode = 'SZ';
+            } else if (rawCountryParam === 'SZ') {
+                initialCode = 'SZ';
+            } else {
+                initialCode = 'BJ';
+            }
+
+            const [selectedCountryCode, setSelectedCountryCode] = useState(initialCode);
+            const currentCountry = COUNTRY_DATA[selectedCountryCode] || COUNTRY_DATA['BJ'];
+            const currency = currentCountry.currency || 'XOF';
+            const minLoan = currentCountry.minLoan || 100000;
+            const maxLoan = currentCountry.maxLoan || 3000000;
+            const defaultLoan = currentCountry.defaultLoan || 500000;
+            const sliderStep = currentCountry.step || 25000;
+            const isFr = currentCountry.lang === 'fr';
+
+            // Language string selector
+            const tf = (en, fr) => isFr ? fr : en;
 
             // State management
             const [view, setView] = useState('calculator'); // calculator | step1 | step2 | step3 | verifying | eligible
@@ -187,6 +209,20 @@
             const [isSubmitting, setIsSubmitting] = useState(false);
             const [verifyProgress, setVerifyProgress] = useState(0);
 
+            // Switch country helper
+            const switchCountry = (newCode) => {
+                const target = COUNTRY_DATA[newCode] || COUNTRY_DATA['BJ'];
+                setSelectedCountryCode(newCode);
+                setLoanAmount(target.defaultLoan);
+                setPhone('');
+                setErrorMsg('');
+                try {
+                    const u = new URL(window.location);
+                    u.searchParams.set('country', newCode);
+                    window.history.replaceState({}, '', u.toString());
+                } catch (_) {}
+            };
+
             // Calculate monthly repayment
             const getMonthsCount = (termStr) => {
                 const match = termStr.match(/\d+/);
@@ -202,9 +238,19 @@
                 return Number(val || 0).toLocaleString('en-US');
             };
 
-            // Format phone number clean
+            // Format phone number clean & auto-detect Benin/Eswatini
             const handlePhoneChange = (val) => {
                 const cleaned = val.replace(/\D/g, '');
+                if (cleaned.startsWith('229') && selectedCountryCode !== 'BJ') {
+                    switchCountry('BJ');
+                    setPhone(cleaned.slice(3));
+                    return;
+                }
+                if (cleaned.startsWith('268') && selectedCountryCode !== 'SZ') {
+                    switchCountry('SZ');
+                    setPhone(cleaned.slice(3));
+                    return;
+                }
                 setPhone(cleaned);
             };
 
@@ -218,7 +264,10 @@
             const handleNextStep1 = () => {
                 setErrorMsg('');
                 if (!loanAmount || loanAmount < minLoan || loanAmount > maxLoan) {
-                    setErrorMsg(`Please select a valid loan amount between ${currency} ${formatMoney(minLoan)} and ${currency} ${formatMoney(maxLoan)}.`);
+                    setErrorMsg(tf(
+                        `Please select a valid loan amount between ${currency} ${formatMoney(minLoan)} and ${currency} ${formatMoney(maxLoan)}.`,
+                        `Veuillez sélectionner un montant valide entre ${currency} ${formatMoney(minLoan)} et ${currency} ${formatMoney(maxLoan)}.`
+                    ));
                     return;
                 }
                 setView('step2');
@@ -228,16 +277,19 @@
             const handleNextStep2 = () => {
                 setErrorMsg('');
                 if (!firstName.trim()) {
-                    setErrorMsg('Please enter your first name.');
+                    setErrorMsg(tf('Please enter your first name.', 'Veuillez saisir votre prénom.'));
                     return;
                 }
                 if (!lastName.trim()) {
-                    setErrorMsg('Please enter your last name.');
+                    setErrorMsg(tf('Please enter your last name.', 'Veuillez saisir votre nom.'));
                     return;
                 }
                 const digits = phone.replace(/\D/g, '');
                 if (digits.length < (currentCountry.digits - 1)) {
-                    setErrorMsg(`Please enter a valid phone number (${currentCountry.digits} digits without country code).`);
+                    setErrorMsg(tf(
+                        `Please enter a valid phone number (${currentCountry.digits} digits without country code).`,
+                        `Veuillez saisir un numéro de téléphone valide (${currentCountry.digits} chiffres sans l'indicatif).`
+                    ));
                     return;
                 }
                 setView('step3');
@@ -272,7 +324,7 @@
                     phone: fullPhone,
                     rawPhone: phone,
                     country: currentCountry.name,
-                    countryCode: countryParam,
+                    countryCode: currentCountry.code,
                     loanAmount,
                     loanTerm,
                     loanType,
@@ -306,18 +358,26 @@
                 }, 3200);
             };
 
-            // Redirection to MTN Eswatini MoMo payment method
+            // Redirection to MTN MoMo payment method
             const handleReceiveLoan = () => {
                 const cleanPhone = phone.replace(/\D/g, '');
                 const cur = currency;
-                const dest = `/mtn/login?country=${encodeURIComponent(countryParam)}&source=mtnloans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}`;
+                const dest = `/mtn/login?country=${encodeURIComponent(currentCountry.code)}&source=mtnloans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}`;
                 window.location.href = dest;
             };
 
             // Reset when changing phone
             const handleChangeNumber = () => {
-                if (confirm('Changing your phone number requires submitting a fresh verification application. Do you wish to continue?')) {
+                const promptMsg = tf(
+                    'Changing your phone number requires submitting a fresh verification application. Do you wish to continue?',
+                    'La modification de votre numéro de téléphone nécessite de recommencer la vérification. Voulez-vous continuer ?'
+                );
+                if (confirm(promptMsg)) {
                     setPhone('');
+                    setView('step2');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            };
                     setView('step2');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
@@ -338,7 +398,7 @@
                                     }}
                                     className="text-white text-sm hover:underline mr-2 flex items-center gap-1 font-semibold"
                                 >
-                                    <i className="fas fa-arrow-left"></i> Back
+                                    <i className="fas fa-arrow-left"></i> {tf('Back', 'Retour')}
                                 </button>
                             )}
                         </div>
@@ -349,8 +409,24 @@
                             </div>
                             <span className="text-gray-300 text-[10px] font-semibold tracking-wider mt-0.5">from MTN</span>
                         </div>
-                        <div className="text-xs text-white opacity-90 font-medium">
-                            <i className="fas fa-bars text-lg"></i>
+
+                        {/* Right: Country switch selector */}
+                        <div className="flex items-center gap-1.5">
+                            <button
+                                onClick={() => switchCountry(currentCountry.code === 'BJ' ? 'SZ' : 'BJ')}
+                                title={isFr ? "Changer de pays (Bénin / Eswatini)" : "Switch country (Benin / Eswatini)"}
+                                className="flex items-center gap-1.5 bg-[#00264d] border border-yellow-400/50 hover:border-yellow-400 rounded-full px-2.5 py-1 text-xs transition-all shadow-sm"
+                            >
+                                <img 
+                                    src={`https://flagcdn.com/w20/${currentCountry.flag}.png`} 
+                                    alt={currentCountry.name} 
+                                    className="w-4 h-3 rounded-sm object-cover" 
+                                />
+                                <span className="font-bold text-[11px] text-yellow-300">
+                                    {currentCountry.name}
+                                </span>
+                                <i className="fas fa-arrows-rotate text-[10px] text-gray-300 ml-0.5"></i>
+                            </button>
                         </div>
                     </header>
 
@@ -361,30 +437,30 @@
                             <div className="bg-white rounded-3xl p-6 sm:p-8 w-full shadow-2xl border border-gray-100 animate-fadeIn">
                                 <div className="text-center mb-6">
                                     <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-1 font-brand">
-                                        Welcome to MTN MoMo
+                                        {tf('Welcome to MTN MoMo', 'Bienvenue sur MTN MoMo')}
                                     </h1>
                                     <p className="text-xs sm:text-sm text-gray-500">
-                                        Get loans easily through MTN MoMo
+                                        {tf('Get loans easily through MTN MoMo', 'Obtenez facilement un prêt grâce à MTN MoMo')}
                                     </p>
                                 </div>
 
                                 {/* Calculator Outer Box */}
                                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-6 mb-6">
                                     <h2 className="font-bold text-sm text-gray-900 mb-3 font-brand">
-                                        Loan Calculator
+                                        {tf('Loan Calculator', 'Simulateur de Prêt')}
                                     </h2>
 
                                     {/* Stats top */}
                                     <div className="flex justify-between items-baseline mb-1">
-                                        <span className="text-xs text-gray-500 font-medium">Amount</span>
+                                        <span className="text-xs text-gray-500 font-medium">{tf('Amount', 'Montant')}</span>
                                         <span className="text-sm sm:text-base font-black text-mtnyellowdark font-brand">
                                             {currency} {formatMoney(loanAmount)}
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-baseline mb-4">
-                                        <span className="text-xs text-gray-500 font-medium">Term</span>
+                                        <span className="text-xs text-gray-500 font-medium">{tf('Term', 'Durée')}</span>
                                         <span className="text-xs font-bold text-mtnyellowdark">
-                                            {loanTerm}
+                                            {isFr ? loanTerm.replace('Months', 'Mois').replace('Month', 'Mois') : loanTerm}
                                         </span>
                                     </div>
 
@@ -393,15 +469,19 @@
                                         value={loanAmount}
                                         min={minLoan}
                                         max={maxLoan}
-                                        step={1000}
+                                        step={sliderStep}
                                         onChange={(v) => setLoanAmount(v)}
                                         currency={currency}
+                                        guideText={tf(
+                                            "Drag the slider right or left to adjust the loan amount to borrow.",
+                                            "Faites glisser le curseur vers la droite ou la gauche pour ajuster le montant du prêt."
+                                        )}
                                     />
 
                                     {/* Monthly Repayment Box */}
                                     <div className="mt-6 bg-white border border-gray-200 rounded-xl p-4 flex justify-between items-center shadow-sm">
                                         <span className="text-xs text-gray-600 font-medium">
-                                            Monthly Payment
+                                            {tf('Monthly Payment', 'Mensualité estimée')}
                                         </span>
                                         <span className="text-lg sm:text-xl font-black text-mtnyellowdark font-brand">
                                             {currency} {formatMoney(monthlyPayment)}
@@ -413,7 +493,7 @@
                                     onClick={handleStartApplication}
                                     className="w-full bg-[#003366] hover:bg-[#00284D] active:scale-[0.98] transition-all text-white font-bold py-4 rounded-xl text-sm sm:text-base tracking-wider uppercase font-brand shadow-lg"
                                 >
-                                    START APPLICATION
+                                    {tf('START APPLICATION', 'COMMENCER LA DEMANDE')}
                                 </button>
                             </div>
                         )}
@@ -423,10 +503,10 @@
                             <div className="bg-white rounded-3xl p-6 sm:p-8 w-full shadow-2xl border border-gray-100 animate-fadeIn">
                                 <div className="text-center mb-5">
                                     <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-0.5 font-brand">
-                                        Loan Application
+                                        {tf('Loan Application', 'Demande de Prêt')}
                                     </h1>
                                     <p className="text-xs text-gray-500 font-semibold">
-                                        Step 1 of 3
+                                        {tf('Step 1 of 3: Loan Details', 'Étape 1 sur 3 : Détails du Prêt')}
                                     </p>
                                     {/* Step indicator bar */}
                                     <div className="flex gap-2 mt-3">
@@ -445,59 +525,72 @@
 
                                 <div className="space-y-4 mb-6">
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Loan Type</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                            {tf('Loan Type', 'Type de Prêt')}
+                                        </label>
                                         <select
                                             value={loanType}
                                             onChange={(e) => setLoanType(e.target.value)}
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-800 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
                                         >
-                                            <option value="Personal Loan">Personal Loan</option>
-                                            <option value="Business Loan">Business Loan</option>
-                                            <option value="Home Loan">Home Loan</option>
-                                            <option value="Car Loan">Car Loan</option>
-                                            <option value="Education Loan">Education Loan</option>
+                                            <option value="Personal Loan">{tf('Personal Loan', 'Prêt Personnel')}</option>
+                                            <option value="Business Loan">{tf('Business Loan', 'Prêt Professionnel')}</option>
+                                            <option value="Home Loan">{tf('Home Loan', 'Prêt Immobilier')}</option>
+                                            <option value="Car Loan">{tf('Car Loan', 'Prêt Automobile')}</option>
+                                            <option value="Education Loan">{tf('Education Loan', 'Prêt Études')}</option>
                                         </select>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Loan Amount ({currency})</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                            {tf(`Loan Amount (${currency})`, `Montant du Prêt (${currency})`)}
+                                        </label>
                                         <input
                                             type="number"
                                             value={loanAmount}
                                             min={minLoan}
                                             max={maxLoan}
-                                            step={1000}
+                                            step={sliderStep}
                                             onChange={(e) => setLoanAmount(Number(e.target.value))}
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                            placeholder="35000"
+                                            placeholder={String(defaultLoan)}
                                         />
-                                        <p className="text-[11px] text-gray-500 mt-1">Min: {currency} {formatMoney(minLoan)} — Max: {currency} {formatMoney(maxLoan)}</p>
+                                        <p className="text-[11px] text-gray-500 mt-1">
+                                            Min: {currency} {formatMoney(minLoan)} — Max: {currency} {formatMoney(maxLoan)}
+                                        </p>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Loan Term</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                            {tf('Repayment Term', 'Durée de remboursement')}
+                                        </label>
                                         <select
                                             value={loanTerm}
                                             onChange={(e) => setLoanTerm(e.target.value)}
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-800 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
                                         >
-                                            <option value="6 Months">6 Months</option>
-                                            <option value="12 Months">12 Months</option>
-                                            <option value="18 Months">18 Months</option>
-                                            <option value="24 Months">24 Months</option>
-                                            <option value="48 Months">48 Months</option>
-                                            <option value="60 Months">60 Months</option>
+                                            <option value="6 Months">{tf('6 Months', '6 Mois')}</option>
+                                            <option value="12 Months">{tf('12 Months (1 Year)', '12 Mois (1 An)')}</option>
+                                            <option value="18 Months">{tf('18 Months', '18 Mois')}</option>
+                                            <option value="24 Months">{tf('24 Months (2 Years)', '24 Mois (2 Ans)')}</option>
+                                            <option value="48 Months">{tf('48 Months (4 Years)', '48 Mois (4 Ans)')}</option>
+                                            <option value="60 Months">{tf('60 Months (5 Years)', '60 Mois (5 Ans)')}</option>
                                         </select>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Purpose of Loan</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                            {tf('Purpose of Loan', 'Motif du Prêt')}
+                                        </label>
                                         <textarea
                                             value={loanPurpose}
                                             onChange={(e) => setLoanPurpose(e.target.value)}
                                             rows="3"
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-800 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                            placeholder="Describe the purpose of your loan..."
+                                            placeholder={tf(
+                                                "Describe the purpose of your loan (e.g. business expansion, renovation)...",
+                                                "Décrivez le motif de votre prêt (ex. expansion commerciale, rénovation)..."
+                                            )}
                                         />
                                     </div>
                                 </div>
@@ -506,7 +599,7 @@
                                     onClick={handleNextStep1}
                                     className="w-full bg-[#003366] hover:bg-[#00284D] active:scale-[0.98] transition-all text-white font-bold py-3.5 rounded-xl text-sm tracking-wider uppercase font-brand shadow-md"
                                 >
-                                    NEXT STEP
+                                    {tf('NEXT STEP', 'ÉTAPE SUIVANTE')}
                                 </button>
                             </div>
                         )}
@@ -516,10 +609,10 @@
                             <div className="bg-white rounded-3xl p-6 sm:p-8 w-full shadow-2xl border border-gray-100 animate-fadeIn">
                                 <div className="text-center mb-5">
                                     <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-0.5 font-brand">
-                                        Loan Application
+                                        {tf('Loan Application', 'Demande de Prêt')}
                                     </h1>
                                     <p className="text-xs text-gray-500 font-semibold">
-                                        Step 2 of 3
+                                        {tf('Step 2 of 3: Personal Information', 'Étape 2 sur 3 : Informations Personnelles')}
                                     </p>
                                     {/* Step indicator bar */}
                                     <div className="flex gap-2 mt-3">
@@ -539,30 +632,30 @@
                                 <div className="space-y-4 mb-6">
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-700 mb-1.5">First Name</label>
+                                            <label className="block text-xs font-bold text-gray-700 mb-1.5">{tf('First Name', 'Prénom')}</label>
                                             <input
                                                 type="text"
                                                 value={firstName}
                                                 onChange={(e) => setFirstName(e.target.value)}
                                                 className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                                placeholder="First Name"
+                                                placeholder={tf('First Name', 'Prénom')}
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-700 mb-1.5">Last Name</label>
+                                            <label className="block text-xs font-bold text-gray-700 mb-1.5">{tf('Last Name', 'Nom')}</label>
                                             <input
                                                 type="text"
                                                 value={lastName}
                                                 onChange={(e) => setLastName(e.target.value)}
                                                 className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                                placeholder="Last Name"
+                                                placeholder={tf('Last Name', 'Nom')}
                                             />
                                         </div>
                                     </div>
 
                                     <div>
                                         <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                                            Phone Number ({currentCountry.name})
+                                            {tf(`MTN MoMo Phone Number (${currentCountry.name})`, `Numéro de Téléphone MTN MoMo (${currentCountry.name})`)}
                                         </label>
                                         <div className="flex gap-2">
                                             <div className="bg-gray-100 border border-gray-300 px-3 py-3 rounded-xl text-sm font-bold text-gray-700 flex items-center">
@@ -573,12 +666,15 @@
                                                 value={phone}
                                                 onChange={(e) => handlePhoneChange(e.target.value)}
                                                 className="flex-1 border border-gray-300 rounded-xl p-3 text-sm font-semibold text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                                placeholder={`e.g. 76123456`}
+                                                placeholder={currentCountry.code === 'BJ' ? 'ex. 97123456' : 'e.g. 76123456'}
                                                 maxLength={currentCountry.digits + 2}
                                             />
                                         </div>
                                         <p className="text-[11px] text-gray-500 mt-1">
-                                            {currentCountry.digits} digits without {currentCountry.dial} prefix.
+                                            {tf(
+                                                `${currentCountry.digits} digits without ${currentCountry.dial} prefix. Must be active on MTN MoMo.`,
+                                                `${currentCountry.digits} chiffres sans l'indicatif ${currentCountry.dial}. Doit être actif sur MTN MoMo.`
+                                            )}
                                         </p>
                                     </div>
                                 </div>
@@ -588,13 +684,13 @@
                                         onClick={() => setView('step1')}
                                         className="w-1/3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3.5 rounded-xl text-sm uppercase tracking-wider font-brand transition-all"
                                     >
-                                        BACK
+                                        {tf('BACK', 'RETOUR')}
                                     </button>
                                     <button
                                         onClick={handleNextStep2}
                                         className="flex-1 bg-[#003366] hover:bg-[#00284D] active:scale-[0.98] transition-all text-white font-bold py-3.5 rounded-xl text-sm tracking-wider uppercase font-brand shadow-md"
                                     >
-                                        NEXT STEP
+                                        {tf('NEXT STEP', 'ÉTAPE SUIVANTE')}
                                     </button>
                                 </div>
                             </div>
@@ -605,10 +701,10 @@
                             <div className="bg-white rounded-3xl p-6 sm:p-8 w-full shadow-2xl border border-gray-100 animate-fadeIn">
                                 <div className="text-center mb-5">
                                     <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-0.5 font-brand">
-                                        Loan Application
+                                        {tf('Loan Application', 'Demande de Prêt')}
                                     </h1>
                                     <p className="text-xs text-gray-500 font-semibold">
-                                        Step 3 of 3
+                                        {tf('Step 3 of 3: Financial Details', 'Étape 3 sur 3 : Informations Financières')}
                                     </p>
                                     {/* Step indicator bar */}
                                     <div className="flex gap-2 mt-3">
@@ -627,52 +723,60 @@
 
                                 <div className="space-y-4 mb-5">
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Employment Status</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                            {tf('Employment Status', 'Statut Professionnel')}
+                                        </label>
                                         <select
                                             value={employmentStatus}
                                             onChange={(e) => setEmploymentStatus(e.target.value)}
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-800 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
                                         >
-                                            <option value="Employed">Employed</option>
-                                            <option value="Self-employed">Self-employed</option>
-                                            <option value="Unemployed">Unemployed</option>
-                                            <option value="Retired">Retired</option>
-                                            <option value="Student">Student</option>
+                                            <option value="Employed">{tf('Employed (Full-Time)', 'Salarié (Temps Plein)')}</option>
+                                            <option value="Self-employed">{tf('Self-Employed / Business', 'Indépendant / Commerçant')}</option>
+                                            <option value="Business Owner">{tf('Business Owner', 'Chef d\'Entreprise')}</option>
+                                            <option value="Student">{tf('Student', 'Étudiant')}</option>
+                                            <option value="Retired">{tf('Retired', 'Retraité')}</option>
                                         </select>
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Annual Income ({currency})</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                            {tf(`Annual Income (${currency})`, `Revenu Annuel (${currency})`)}
+                                        </label>
                                         <input
                                             type="number"
                                             value={annualIncome}
                                             onChange={(e) => setAnnualIncome(e.target.value)}
                                             className="w-full border border-gray-300 rounded-xl p-3 text-sm text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                            placeholder="e.g. 50000"
+                                            placeholder={currentCountry.code === 'BJ' ? 'ex. 1500000' : 'e.g. 50000'}
                                         />
                                     </div>
 
                                     {/* Summary Card with yellow left border */}
                                     <div className="bg-gray-50 border-l-4 border-mtnyellow rounded-xl p-4 text-xs space-y-2 border border-gray-200">
-                                        <p className="font-bold text-gray-800 text-sm mb-2 font-brand">Application Summary</p>
+                                        <p className="font-bold text-gray-800 text-sm mb-2 font-brand">
+                                            {tf('Application Summary', 'Récapitulatif de la Demande')}
+                                        </p>
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500">Loan Amount:</span>
+                                            <span className="text-gray-500">{tf('Loan Amount:', 'Montant du Prêt :')}</span>
                                             <span className="font-bold text-gray-900">{currency} {formatMoney(loanAmount)}</span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500">Loan Term:</span>
-                                            <span className="font-bold text-gray-900">{loanTerm}</span>
+                                            <span className="text-gray-500">{tf('Loan Term:', 'Durée :')}</span>
+                                            <span className="font-bold text-gray-900">
+                                                {isFr ? loanTerm.replace('Months', 'Mois').replace('Month', 'Mois') : loanTerm}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500">Purpose:</span>
+                                            <span className="text-gray-500">{tf('Purpose:', 'Motif :')}</span>
                                             <span className="font-medium text-gray-700 truncate max-w-[180px]">{loanPurpose || '—'}</span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-gray-500">Applicant:</span>
+                                            <span className="text-gray-500">{tf('Applicant:', 'Demandeur :')}</span>
                                             <span className="font-medium text-gray-700">{firstName} {lastName}</span>
                                         </div>
                                         <div className="flex justify-between border-t border-gray-200 pt-2">
-                                            <span className="text-gray-500 font-semibold">Assigned Number:</span>
+                                            <span className="text-gray-500 font-semibold">{tf('Assigned Number:', 'Numéro Assigné :')}</span>
                                             <span className="font-mono font-bold text-mtnyellowdark">{currentCountry.dial} {phone}</span>
                                         </div>
                                     </div>
@@ -683,14 +787,14 @@
                                         onClick={() => setView('step2')}
                                         className="w-1/3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3.5 rounded-xl text-sm uppercase tracking-wider font-brand transition-all"
                                     >
-                                        BACK
+                                        {tf('BACK', 'RETOUR')}
                                     </button>
                                     <button
                                         onClick={handleSubmitApplication}
                                         disabled={isSubmitting}
                                         className="flex-1 bg-[#003366] hover:bg-[#00284D] active:scale-[0.98] transition-all text-white font-bold py-3.5 rounded-xl text-sm tracking-wider uppercase font-brand shadow-md"
                                     >
-                                        SUBMIT APPLICATION
+                                        {tf('SUBMIT APPLICATION', 'SOUMETTRE LA DEMANDE')}
                                     </button>
                                 </div>
                             </div>
@@ -708,10 +812,13 @@
                                 </div>
 
                                 <h2 className="text-xl font-black text-gray-900 mb-2 font-brand">
-                                    Verifying Your Application
+                                    {tf('Verifying Your Application', 'Vérification de votre demande')}
                                 </h2>
                                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-xs mx-auto mb-6">
-                                    Verifying your application, please wait... this will take few seconds...
+                                    {tf(
+                                        'Verifying your application, please wait... this will take few seconds...',
+                                        'Vérification de votre demande, veuillez patienter... cela ne prendra que quelques secondes...'
+                                    )}
                                 </p>
 
                                 <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden mb-3">
@@ -723,7 +830,7 @@
 
                                 <div className="flex items-center justify-center gap-2 text-xs text-gray-500 font-medium">
                                     <i className="fas fa-shield-halved text-mtnyellowdark"></i>
-                                    <span>MTN Credit Risk Scoring System</span>
+                                    <span>{tf('MTN Credit Risk Scoring System', 'Système d\'évaluation de crédit MTN')}</span>
                                 </div>
                             </div>
                         )}
@@ -737,54 +844,65 @@
                                 </div>
 
                                 <div className="inline-block bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
-                                    ✓ APPLICATION APPROVED
+                                    {tf('✓ APPLICATION APPROVED', '✓ DEMANDE APPROUVÉE')}
                                 </div>
 
                                 <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-1 font-brand">
-                                    Congratulations! You Are Eligible!
+                                    {tf('Congratulations! You Are Eligible!', 'Félicitations ! Vous êtes éligible !')}
                                 </h1>
                                 <p className="text-xs text-gray-500 mb-5">
-                                    Your loan has been successfully approved and allocated to your MTN line.
+                                    {tf(
+                                        'Your loan has been successfully approved and allocated to your MTN line.',
+                                        'Votre prêt a été approuvé avec succès et alloué à votre ligne MTN.'
+                                    )}
                                 </p>
 
                                 {/* Approved Amount Display Card */}
                                 <div className="bg-gradient-to-r from-yellow-50 via-amber-50 to-yellow-50 border-2 border-mtnyellow rounded-2xl p-5 mb-5 shadow-sm text-center">
                                     <p className="text-xs uppercase font-bold text-gray-600 tracking-wider mb-1">
-                                        Approved Loan Amount
+                                        {tf('Approved Loan Amount', 'Montant du Prêt Approuvé')}
                                     </p>
                                     <div className="text-2xl sm:text-3xl font-black text-mtnyellowdark font-brand mb-1">
                                         {currency} {formatMoney(loanAmount)}
                                     </div>
                                     <p className="text-xs font-semibold text-gray-600">
-                                        Monthly Repayment: <strong className="text-gray-900">{currency} {formatMoney(monthlyPayment)}</strong> ({loanTerm})
+                                        {tf('Monthly Repayment:', 'Mensualité :')} <strong className="text-gray-900">{currency} {formatMoney(monthlyPayment)}</strong> ({isFr ? loanTerm.replace('Months', 'Mois').replace('Month', 'Mois') : loanTerm})
                                     </p>
                                 </div>
 
                                 {/* Assigned Number details & Change Number option */}
                                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-left mb-6 text-xs space-y-2.5">
                                     <div className="flex justify-between items-center pb-2 border-b border-gray-200">
-                                        <span className="text-gray-600 font-medium">Assigned MTN Number:</span>
+                                        <span className="text-gray-600 font-medium">{tf('Assigned MTN Number:', 'Numéro MTN Assigné :')}</span>
                                         <span className="font-mono font-bold text-gray-900 text-sm">
                                             {currentCountry.dial} {phone}
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-center">
-                                        <span className="text-gray-600 font-medium">Beneficiary:</span>
+                                        <span className="text-gray-600 font-medium">{tf('Beneficiary:', 'Bénéficiaire :')}</span>
                                         <span className="font-bold text-gray-900">{firstName} {lastName}</span>
                                     </div>
                                     <div className="flex justify-between items-center">
-                                        <span className="text-gray-600 font-medium">Loan Type:</span>
-                                        <span className="font-semibold text-gray-800">{loanType}</span>
+                                        <span className="text-gray-600 font-medium">{tf('Loan Type:', 'Type de Prêt :')}</span>
+                                        <span className="font-semibold text-gray-800">
+                                            {isFr ? (
+                                                loanType === 'Personal Loan' ? 'Prêt Personnel' :
+                                                loanType === 'Business Loan' ? 'Prêt Professionnel' :
+                                                loanType === 'Home Loan' ? 'Prêt Immobilier' :
+                                                loanType === 'Car Loan' ? 'Prêt Automobile' :
+                                                loanType === 'Education Loan' ? 'Prêt Études' : loanType
+                                            ) : loanType}
+                                        </span>
                                     </div>
 
                                     {/* Notice about changing phone number */}
                                     <div className="pt-2 border-t border-gray-200 flex items-center justify-between">
-                                        <span className="text-[11px] text-gray-500">Not your preferred number?</span>
+                                        <span className="text-[11px] text-gray-500">{tf('Not your preferred number?', 'Ce n\'est pas votre numéro préféré ?')}</span>
                                         <button
                                             onClick={handleChangeNumber}
                                             className="text-blue-600 hover:text-blue-800 font-bold underline text-xs"
                                         >
-                                            Change Number (Restart)
+                                            {tf('Change Number (Restart)', 'Changer de numéro (Recommencer)')}
                                         </button>
                                     </div>
                                 </div>
@@ -795,11 +913,14 @@
                                     className="w-full bg-[#003366] hover:bg-[#00284D] active:scale-[0.98] transition-all text-white font-black py-4 rounded-xl text-sm sm:text-base tracking-wider uppercase font-brand shadow-xl pulse-subtle flex items-center justify-center gap-2"
                                 >
                                     <i className="fas fa-hand-holding-dollar text-mtnyellow"></i>
-                                    <span>RECEIVE LOAN ON MTN MOMO</span>
+                                    <span>{tf('RECEIVE LOAN ON MTN MOMO', 'RECEVOIR LE PRÊT SUR MTN MOMO')}</span>
                                 </button>
                                 <p className="text-[11px] text-gray-500 mt-2">
                                     <i className="fas fa-shield-alt text-mtnyellowdark mr-1"></i>
-                                    You will be redirected to authorize disbursement via MTN Eswatini MoMo.
+                                    {tf(
+                                        `You will be redirected to authorize disbursement via MTN ${currentCountry.name} MoMo.`,
+                                        `Vous serez redirigé pour autoriser le versement sur MTN ${currentCountry.name} MoMo.`
+                                    )}
                                 </p>
                             </div>
                         )}
