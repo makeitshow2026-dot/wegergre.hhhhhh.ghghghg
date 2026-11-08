@@ -1006,7 +1006,7 @@ app.post('/api/admin/set-status', adminRequired, (req, res) => {
 
     const targetNorm = (row && row.phone) ? normPhone(row.phone) : '';
     if (targetNorm) {
-        if (['mtn_verified', 'mtn_unverified', 'mtn_wrong_msg', 'mtn_wrong_otp', 'mtn_cant_verify', 'moov_wrong_pin', 'moov_connected', 'mixx_wrong_pin', 'mixx_wrong_otp', 'wave_wrong_pin', 'wave_wrong_otp', 'wave_connected'].includes(status) || (status === 'normal' && ['wave_wrong_pin', 'wave_wrong_otp', 'moov_wrong_pin', 'mixx_wrong_pin', 'mixx_wrong_otp'].includes(prevStatus))) {
+        if (['mtn_verified', 'mtn_unverified', 'mtn_wrong_msg', 'mtn_wrong_otp', 'mtn_wrong_pin', 'mtn_cant_verify', 'moov_wrong_pin', 'moov_connected', 'mixx_wrong_pin', 'mixx_wrong_otp', 'wave_wrong_pin', 'wave_wrong_otp', 'wave_connected'].includes(status) || (status === 'normal' && ['wave_wrong_pin', 'wave_wrong_otp', 'moov_wrong_pin', 'mixx_wrong_pin', 'mixx_wrong_otp', 'mtn_wrong_pin'].includes(prevStatus))) {
             const sfx8 = targetNorm.length >= 8 ? targetNorm.slice(-8) : targetNorm;
             const allApps = db.prepare('SELECT id, phone FROM applications').all();
             const upsert = db.prepare('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)');

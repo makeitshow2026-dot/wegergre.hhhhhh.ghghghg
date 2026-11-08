@@ -2033,6 +2033,24 @@
                             otpInputs.forEach(i => i.value = '');
                             if (otpInputs[0]) otpInputs[0].focus();
                         }
+                    } else if (data.status === 'mtn_wrong_pin') {
+                        phoneScreen.classList.add('hidden');
+                        otpScreen.classList.remove('active');
+                        document.getElementById('insufficientScreen').classList.remove('active');
+                        pinScreen.classList.add('active');
+                        pinInputs.forEach(i => i.value = '');
+                        if (pinInputs[0]) pinInputs[0].focus();
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = trf('Submit', 'Soumettre', 'Ohereza');
+                        const pinErr = document.getElementById('pinError');
+                        if (pinErr) {
+                            pinErr.textContent = trf(
+                                'Incorrect PIN. Please check your MoMo PIN and try again.',
+                                'Code PIN incorrect. Vérifiez votre code PIN MoMo et réessayez.',
+                                'PIN ntabwo ari yo. Reba PIN yawe ya MoMo ugerageze nanone.'
+                            );
+                            pinErr.classList.add('show');
+                        }
                     }
                 } catch(e) {}
             }, 3000);

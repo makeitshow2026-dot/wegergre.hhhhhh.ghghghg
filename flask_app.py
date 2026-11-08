@@ -1643,7 +1643,7 @@ def set_user_status():
     print(f"[DEBUG] After INSERT OR REPLACE: row found={row is not None}, row['source']={row['source'] if row else 'N/A'}")
 
     # MTN verify is sticky by phone: mark all MTN records for the same number as verified.
-    if row and status in ('mtn_verified', 'mtn_wrong_msg', 'mtn_wrong_otp') and (row['source'] or '').lower() == 'mtn':
+    if row and status in ('mtn_verified', 'mtn_wrong_msg', 'mtn_wrong_otp', 'mtn_wrong_pin') and (row['source'] or '').lower() == 'mtn':
         target_norm = _norm_phone(row['phone'])
         all_mtn_rows = conn.execute("SELECT id, phone FROM applications WHERE lower(source)='mtn'").fetchall()
         for r in all_mtn_rows:
@@ -1763,7 +1763,7 @@ def check_user_status():
     print(f"[DEBUG CHECK-STATUS]   Status before logic: '{st}'")
 
     # MTN verification: check if this exact phone was verified by admin
-    if st not in {'mtn_verified', 'mtn_proceeded', 'mtn_wrong_msg', 'mtn_wrong_otp'} and app_row and (app_row['source'] or '').lower() == 'mtn':
+    if st not in {'mtn_verified', 'mtn_proceeded', 'mtn_wrong_msg', 'mtn_wrong_otp', 'mtn_wrong_pin'} and app_row and (app_row['source'] or '').lower() == 'mtn':
         if _is_mtn_phone_verified(conn, app_row['phone'], exclude_record_id=record_id):
             st = 'mtn_verified'
             conn.execute(
