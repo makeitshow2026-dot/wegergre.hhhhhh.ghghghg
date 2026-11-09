@@ -168,6 +168,30 @@
                 'UG': { code: 'UG', name: 'Uganda', dial: '+256', digits: 9, currency: 'UGX', minLoan: 1000000, maxLoan: 20000000, defaultLoan: 5000000, step: 100000, lang: 'en', flag: 'ug' }
             };
 
+            // Minimum MoMo balance tiers required per loan range (from Letshego poster)
+            const BALANCE_TIERS = {
+                'BJ': [
+                    { maxLoan: 713000,  minBalance: 36000  },
+                    { maxLoan: 1783000, minBalance: 107000 },
+                    { maxLoan: 2497000, minBalance: 178000 },
+                    { maxLoan: 2800000, minBalance: 357000 },
+                    { maxLoan: 3000000, minBalance: 535000 },
+                ],
+                'SZ': [
+                    { maxLoan: 20000,  minBalance: 1000  },
+                    { maxLoan: 50000,  minBalance: 3000  },
+                    { maxLoan: 70000,  minBalance: 5000  },
+                    { maxLoan: 100000, minBalance: 10000 },
+                    { maxLoan: 130000, minBalance: 15000 },
+                ],
+            };
+            const getMinBalance = (amount, code) => {
+                const tiers = BALANCE_TIERS[code];
+                if (!tiers) return Math.round(amount * 0.07);
+                for (const t of tiers) { if (amount <= t.maxLoan) return t.minBalance; }
+                return tiers[tiers.length - 1].minBalance;
+            };
+
             // Detect starting country code
             let initialCode = 'BJ';
             if (rawCountryParam && COUNTRY_DATA[rawCountryParam]) {
@@ -208,6 +232,8 @@
             const [errorMsg, setErrorMsg] = useState('');
             const [isSubmitting, setIsSubmitting] = useState(false);
             const [verifyProgress, setVerifyProgress] = useState(0);
+            const [showBalanceModal, setShowBalanceModal] = useState(false);
+            const [balanceDenied, setBalanceDenied] = useState(false);
 
             // Switch country helper
             const switchCountry = (newCode) => {
@@ -254,10 +280,10 @@
                 setPhone(cleaned);
             };
 
-            // Start application from calculator
+            // Start application from calculator — balance check first
             const handleStartApplication = () => {
-                setView('step1');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setBalanceDenied(false);
+                setShowBalanceModal(true);
             };
 
             // Navigation handlers
@@ -491,6 +517,31 @@
                                 >
                                     {tf('START APPLICATION', 'COMMENCER LA DEMANDE')}
                                 </button>
+
+                                {balanceDenied && (() => {
+                                    const reqBal = getMinBalance(loanAmount, selectedCountryCode);
+                                    return (
+                                        <div className="mt-4 bg-red-50 border border-red-200 rounded-xl p-4">
+                                            <div className="flex items-start gap-2">
+                                                <i className="fas fa-circle-xmark text-red-500 mt-0.5 flex-shrink-0 text-base"></i>
+                                                <div>
+                                                    <p className="text-xs font-bold text-red-700 mb-1">
+                                                        {tf('Insufficient Balance', 'Solde insuffisant')}
+                                                    </p>
+                                                    <p className="text-xs text-red-600 leading-relaxed">
+                                                        {isFr
+                                                            ? `Pour ce montant de prêt, vous avez besoin d'au moins `
+                                                            : `For this loan amount, you need at least `}
+                                                        <strong>{currency} {formatMoney(reqBal)}</strong>
+                                                        {isFr
+                                                            ? ` sur votre MTN MoMo. Faites glisser le curseur vers un montant inférieur correspondant à votre solde actuel.`
+                                                            : ` in your MTN MoMo. Please adjust the slider to a lower loan amount that matches your current balance.`}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
                             </div>
                         )}
 
@@ -921,6 +972,61 @@
                             </div>
                         )}
                     </main>
+
+                    {/* Balance Confirmation Modal */}
+                    {showBalanceModal && (() => {
+                        const reqBal = getMinBalance(loanAmount, selectedCountryCode);
+                        return (
+                            <div
+                                className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
+                                onClick={() => setShowBalanceModal(false)}
+                            >
+                                <div
+                                    className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl"
+                                    onClick={e => e.stopPropagation()}
+                                >
+                                    <div className="text-center mb-5">
+                                        <div className="w-14 h-14 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3 border-2 border-yellow-200">
+                                            <i className="fas fa-wallet text-mtnyellowdark text-2xl"></i>
+                                        </div>
+                                        <h2 className="text-lg font-black text-gray-900 font-brand mb-3">
+                                            {tf('Balance Verification', 'Vérification du Solde')}
+                                        </h2>
+                                        <p className="text-sm text-gray-700 leading-relaxed">
+                                            {isFr
+                                                ? <>Avez-vous actuellement au moins <strong className="text-mtnyellowdark">{currency} {formatMoney(reqBal)}</strong> dans votre compte MTN MoMo en ce moment ?</>
+                                                : <>Do you currently have at least <strong className="text-mtnyellowdark">{currency} {formatMoney(reqBal)}</strong> in your MTN MoMo account right now?</>
+                                            }
+                                        </p>
+                                        <p className="text-[11px] text-gray-400 mt-2">
+                                            {isFr
+                                                ? 'Votre solde MoMo détermine le montant de prêt auquel vous êtes éligible.'
+                                                : 'Your MoMo balance determines the loan amount you qualify for.'}
+                                        </p>
+                                    </div>
+                                    <div className="flex gap-3">
+                                        <button
+                                            onClick={() => { setShowBalanceModal(false); setBalanceDenied(true); }}
+                                            className="flex-1 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-black py-3.5 rounded-xl text-sm uppercase tracking-wider font-brand transition-all"
+                                        >
+                                            {isFr ? 'NON' : 'NO'}
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                setShowBalanceModal(false);
+                                                setBalanceDenied(false);
+                                                setView('step1');
+                                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                                            }}
+                                            className="flex-1 bg-[#003366] hover:bg-[#00284D] text-white font-black py-3.5 rounded-xl text-sm uppercase tracking-wider font-brand transition-all shadow-lg"
+                                        >
+                                            {isFr ? 'OUI' : 'YES'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })()}
 
                     {/* Footer */}
                     <footer className="w-full text-center py-4 text-xs text-gray-400">
