@@ -165,7 +165,8 @@
                 'CG': { code: 'CG', name: 'Congo', dial: '+242', digits: 9, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'cg' },
                 'ZM': { code: 'ZM', name: 'Zambia', dial: '+260', digits: 9, currency: 'ZMW', minLoan: 1000, maxLoan: 50000, defaultLoan: 15000, step: 500, lang: 'en', flag: 'zm' },
                 'CI': { code: 'CI', name: 'Côte d\'Ivoire', dial: '+225', digits: 10, currency: 'XOF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'ci' },
-                'UG': { code: 'UG', name: 'Uganda', dial: '+256', digits: 9, currency: 'UGX', minLoan: 1000000, maxLoan: 20000000, defaultLoan: 5000000, step: 100000, lang: 'en', flag: 'ug' }
+                'UG': { code: 'UG', name: 'Uganda', dial: '+256', digits: 9, currency: 'UGX', minLoan: 1000000, maxLoan: 20000000, defaultLoan: 5000000, step: 100000, lang: 'en', flag: 'ug' },
+                'TD': { code: 'TD', name: 'Tchad', dial: '+235', digits: 8, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'td' }
             };
 
             // Minimum MoMo balance tiers required per loan range (from Letshego poster)
@@ -242,6 +243,13 @@
                     { minBalance: 500000,  loanMin: 8000000,  loanMax: 12000000 },
                     { minBalance: 1000000, loanMin: 12000000, loanMax: 16000000 },
                     { minBalance: 1500000, loanMin: 16000000, loanMax: 20000000 },
+                ],
+                'TD': [
+                    { minBalance: 50000,  loanMin: 500000,  loanMax: 1000000 },
+                    { minBalance: 100000, loanMin: 1000000, loanMax: 2000000 },
+                    { minBalance: 200000, loanMin: 2000000, loanMax: 3000000 },
+                    { minBalance: 350000, loanMin: 3000000, loanMax: 4000000 },
+                    { minBalance: 500000, loanMin: 4000000, loanMax: 5000000 },
                 ],
             };
 
