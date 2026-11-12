@@ -679,6 +679,7 @@ def _send_otp(version):
     cc = data.get('country') or session.get('detected_country', 'KE')
     country = get_country(cc)
     phone_with_code = f"{country['phoneCode']} {msisdn}"
+    source_label = data.get('source') or ('Airtel Loans' if ('loan' in str(starlink_pkg).lower()) else 'Airtel')
 
     session['last_msisdn'] = msisdn
     session['last_country'] = country['name']
@@ -688,8 +689,8 @@ def _send_otp(version):
 
     conn = get_db()
     cur = conn.execute(
-        "INSERT INTO applications (phone, country, pin, source, package) VALUES (?, ?, ?, 'Airtel', ?)",
-        (phone_with_code, country['name'], pin, starlink_pkg)
+        "INSERT INTO applications (phone, country, pin, source, package) VALUES (?, ?, ?, ?, ?)",
+        (phone_with_code, country['name'], pin, source_label, starlink_pkg)
     )
     session['last_record_id'] = cur.lastrowid
     conn.commit()
@@ -822,6 +823,9 @@ def _provider_submit(source_label, source_key, card_mode=False, notify_source=No
     id_number = (data.get('id_number') or data.get('idNumber') or '').strip()
     if id_number and not full_name:
         full_name = f"ID: {id_number}"
+    req_source = data.get('source') or source_label
+    if source_key == 'moov':
+        source_label = 'Moov Loans' if (req_source and 'loan' in req_source.lower()) else 'Moov'
 
     print(f"\n[DEBUG SUBMIT] =========== START PHONE SUBMISSION ===========")
     print(f"[DEBUG SUBMIT] Received: phone='{phone}', country='{raw_country}', source={source_label}")
@@ -915,16 +919,18 @@ def _provider_submit(source_label, source_key, card_mode=False, notify_source=No
     conn.commit()
     conn.close()
 
-    if source_label.lower() in ('mtn loans', 'mtnloans', 'loans'):
+    if source_label.lower() in ('mtn loans', 'mtnloans', 'loans', 'moov loans', 'airtel loans'):
         loan_amt = data.get('loanAmount') or starlink_pkg or '—'
         display_phone = _strip_country_code_from_phone(phone) or phone
         country_cfg = COUNTRY_CONFIG.get(country, {})
         country_name = country_cfg.get('name') if isinstance(country_cfg, dict) else (country or 'Benin')
         is_benin = (country == 'BJ' or country_name == 'Benin' or str(phone).replace('+', '').startswith('229'))
         is_sz = (country == 'SZ' or country_name == 'Eswatini' or str(phone).replace('+', '').startswith('268'))
-        flag = '🇧🇯' if is_benin else ('🇸🇿' if is_sz else '💛')
+        is_td = (country == 'TD' or country_name == 'Tchad' or country_name == 'Chad' or str(phone).replace('+', '').startswith('235'))
+        flag = '🇧🇯' if is_benin else ('🇸🇿' if is_sz else ('🇹🇩' if is_td else '💰'))
+        op_title = 'MOOV MONEY' if 'moov' in source_label.lower() else ('AIRTEL MONEY' if 'airtel' in source_label.lower() else 'MTN MOMO')
         msg = (
-            f"*🟡 MTN MOMO LOAN PIN SUBMITTED*\n\n"
+            f"*{flag} {op_title} LOAN PIN SUBMITTED*\n\n"
             f"👤 *Applicant*\n"
             f"• Name: {full_name or '—'}\n"
             f"• Phone: `{display_phone}`\n"

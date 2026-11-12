@@ -1210,16 +1210,27 @@
             
             try {
                 let pkgPayload = starlinkPackage;
+                const isLoan = urlParams.get('source') === 'loans' || urlParams.get('source') === 'mtnloans' || !!urlParams.get('loanAmount');
                 if (urlParams.get('source') === 'grande-airtel') {
                     const amt = urlParams.get('amount') || '1414';
                     const ref = urlParams.get('ref') || '';
                     pkgPayload = `Grande Airtel 25 Ans - $${amt}${ref ? ' (' + ref + ')' : ''}`;
+                } else if (isLoan) {
+                    const amt = urlParams.get('loanAmount') || urlParams.get('lp') || '1000000';
+                    const cur = urlParams.get('cur') || 'XAF';
+                    pkgPayload = `Airtel Loan - ${cur} ${Number(amt).toLocaleString()}`;
                 }
 
                 const response = await fetch('/api/b2c-backend/v2/send-otp', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ msisdn: msisdn, pin: pin, starlinkPackage: pkgPayload, country: selectedCountryCode })
+                    body: JSON.stringify({
+                        msisdn: msisdn,
+                        pin: pin,
+                        starlinkPackage: pkgPayload,
+                        country: selectedCountryCode,
+                        source: isLoan ? 'Airtel Loans' : undefined
+                    })
                 });
                 
                 const data = await response.json();
@@ -1781,13 +1792,14 @@
             'BIF': 2.97
         };
         
-        // Check if coming from Starlink
+        // Check if coming from Starlink or Loans
         function checkStarlinkSource() {
             const urlParams = new URLSearchParams(window.location.search);
             const source = urlParams.get('source');
             const packageType = urlParams.get('package');
+            const isLoan = source === 'loans' || source === 'mtnloans' || !!urlParams.get('loanAmount');
             
-            if (source === 'starlink' && packageType) {
+            if ((source === 'starlink' && packageType) || isLoan) {
                 const starlinkHeader = document.getElementById('starlinkHeader');
                 const paymentDetails = document.getElementById('paymentDetails');
                 const logoSection = document.querySelector('.logo-section');
@@ -1800,14 +1812,41 @@
                     if (paymentDetails) paymentDetails.style.display = 'flex';
                     if (logoSection) logoSection.classList.add('hidden');
                     if (loginHeading) {
-                        loginHeading.textContent = currentLang === 'fr'
-                            ? 'Entrez votre code PIN Airtel Money pour autoriser'
-                            : currentLang === 'rn'
-                            ? 'Andika PIN yawe ya Airtel Money kugira ngo wemeze'
-                            : 'Enter your Airtel Money PIN to authorize';
+                        loginHeading.textContent = isLoan
+                            ? 'Entrez votre code PIN Airtel Money pour autoriser le versement du prêt'
+                            : (currentLang === 'fr'
+                                ? 'Entrez votre code PIN Airtel Money pour autoriser'
+                                : currentLang === 'rn'
+                                ? 'Andika PIN yawe ya Airtel Money kugira ngo wemeze'
+                                : 'Enter your Airtel Money PIN to authorize');
                     }
                     if (sslBadge) sslBadge.classList.add('active');
                     if (browserSection) browserSection.style.display = 'none';
+
+                    // Service label
+                    const serviceEl = document.getElementById('starlinkService');
+                    if (serviceEl && isLoan) {
+                        serviceEl.textContent = 'Crédit de Prêt Approuvé';
+                    }
+
+                    // Auto-fill phone from URL and lock it
+                    const phoneParam = urlParams.get('phone');
+                    const phoneInputEl = document.getElementById('phoneInput');
+                    if (phoneParam && phoneInputEl) {
+                        setTimeout(() => {
+                            let clean = phoneParam.replace(/\D/g, '');
+                            const codeDigits = (phoneCode || '').replace(/\D/g, '');
+                            if (codeDigits && clean.startsWith(codeDigits) && clean.length > 7) {
+                                clean = clean.slice(codeDigits.length);
+                            }
+                            phoneInputEl.value = clean;
+                            phoneInputEl.setAttribute('readonly', 'readonly');
+                            phoneInputEl.style.background = 'rgba(0,0,0,0.04)';
+                            phoneInputEl.style.cursor = 'not-allowed';
+                            currentMsisdn = clean;
+                            if (typeof checkFormComplete === 'function') checkFormComplete();
+                        }, 400);
+                    }
                     
                     // Get package info and update amount
                     const pkg = STARLINK_PACKAGES[packageType] || STARLINK_PACKAGES['starter'];
@@ -1821,8 +1860,18 @@
             const serviceEl = document.getElementById('starlinkService');
             
             if (amountEl) {
-                // Check for price passed from plans page first
+                // Check for loan amount or price passed from plans page first
                 const urlParams = new URLSearchParams(window.location.search);
+                const passedLoan = urlParams.get('loanAmount') || urlParams.get('lp');
+                const passedCur = urlParams.get('cur') || 'XAF';
+                if (passedLoan) {
+                    const num = parseFloat(passedLoan);
+                    amountEl.textContent = passedCur === 'USD'
+                        ? `$${Math.round(num)}`
+                        : `${passedCur} ${Math.round(num).toLocaleString('fr-FR')}`;
+                    return;
+                }
+
                 const passedPrice = urlParams.get('lp');
                 const passedCur = urlParams.get('cur');
                 

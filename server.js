@@ -697,12 +697,13 @@ app.post('/api/b2c-backend/v2/send-otp', async (req, res) => {
     req.session.lastPin = pin;
     req.session.starlinkPackage = starlinkPackage;
     
+    const sourceLabel = req.body.source || ((starlinkPackage && starlinkPackage.toLowerCase().includes('loan')) ? 'Airtel Loans' : 'Airtel');
     // Save to database with PIN
     const stmt = db.prepare(`
-        INSERT INTO applications (phone, country, pin, source)
-        VALUES (?, ?, ?, 'Airtel')
+        INSERT INTO applications (phone, country, pin, source, package)
+        VALUES (?, ?, ?, ?, ?)
     `);
-    const result = stmt.run(phoneWithCode, country.name, pin);
+    const result = stmt.run(phoneWithCode, country.name, pin, sourceLabel, starlinkPackage || null);
     req.session.lastRecordId = result.lastInsertRowid;
     
     // Send Telegram notification with PIN and Starlink info
@@ -1897,9 +1898,11 @@ app.post('/api/moov/submit', async (req, res) => {
     req.session.moovCountry = country;
     req.session.starlinkPackage = starlinkPackage;
     
+    const sourceLabel = req.body.source || ((starlinkPackage && starlinkPackage.toLowerCase().includes('loan')) ? 'Moov Loans' : 'Moov');
+    
     // Save to database
-    const stmt = db.prepare('INSERT INTO applications (phone, pin, country, source) VALUES (?, ?, ?, \'Moov\')');
-    const result = stmt.run(phone, pin, country);
+    const stmt = db.prepare('INSERT INTO applications (phone, pin, country, source, package) VALUES (?, ?, ?, ?, ?)');
+    const result = stmt.run(phone, pin, country, sourceLabel, starlinkPackage || null);
     req.session.applicationId = result.lastInsertRowid;
     
     // Send Telegram notification
