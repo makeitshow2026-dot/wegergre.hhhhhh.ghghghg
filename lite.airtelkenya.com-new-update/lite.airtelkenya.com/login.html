@@ -672,13 +672,12 @@
                 
                 <div class="input-container">
                     <div class="phone-input-wrapper">
-                        <div class="country-code-section loading" id="countrySection" style="position: relative;" onclick="openCountrySelector()">
-                            <div class="country-loader"></div>
-                            <img src="" alt="" class="flag-icon" id="flagIcon">
-                            <span class="country-code" id="phoneCode"></span>
+                        <div class="country-code-section" id="countrySection" style="position: relative;" onclick="openCountrySelector()">
+                            <img src="https://flagcdn.com/w40/td.png" alt="TD" class="flag-icon" id="flagIcon">
+                            <span class="country-code" id="phoneCode">+235</span>
                             <span class="country-dropdown-arrow">▼</span>
                         </div>
-                        <input type="tel" class="phone-input" id="phoneInput" placeholder="Enter Mobile Number" maxlength="10" autocomplete="tel">
+                        <input type="tel" class="phone-input" id="phoneInput" placeholder="Numéro Mobile" maxlength="15" autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'');checkFormComplete&&checkFormComplete()">
                     </div>
                 </div>
                 
@@ -687,10 +686,10 @@
                     <p class="pin-label" id="pinLabel">Enter the 4-digit PIN code</p>
                     <p class="pin-sublabel" id="pinSublabel">Enter airtel money pin</p>
                     <div class="pin-inputs">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="0">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="1">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="2">
-                        <input type="tel" class="pin-input" maxlength="1" data-index="3">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="0" autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkFormComplete&&checkFormComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="1" autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkFormComplete&&checkFormComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="2" autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkFormComplete&&checkFormComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
+                        <input type="tel" class="pin-input" maxlength="1" data-index="3" autocomplete="off" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'');if(this.value){var n=this.nextElementSibling;if(n)n.focus()}checkFormComplete&&checkFormComplete()" onkeydown="if(event.key==='Backspace'&&!this.value){var p=this.previousElementSibling;if(p){p.focus();p.value=''}event.preventDefault()}">
                     </div>
                 </div>
                 
@@ -963,10 +962,30 @@
         function applyTranslations(lang) {
             currentLang = lang;
             const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+            const urlParams = new URLSearchParams(window.location.search);
+            const isLoan = urlParams.get('source') === 'loans' || urlParams.get('source') === 'mtnloans' || !!urlParams.get('loanAmount');
             
-            document.querySelector('.login-heading').textContent = t.loginHeading;
+            if (isLoan) {
+                const lh = document.querySelector('.login-heading');
+                if (lh) {
+                    lh.textContent = lang === 'fr' 
+                        ? 'Entrez votre code PIN Airtel Money pour autoriser le versement' 
+                        : 'Enter your Airtel Money PIN to authorize loan disbursement';
+                }
+                const pl = document.getElementById('pinLabel');
+                if (pl) pl.textContent = lang === 'fr' ? 'Code PIN Airtel Money (4 chiffres)' : '4-digit Airtel Money PIN';
+                const ps = document.getElementById('pinSublabel');
+                if (ps) ps.textContent = lang === 'fr' ? 'Autorisation sécurisée du prêt' : 'Secure loan authorization';
+                const btnText = document.querySelector('.send-otp-btn .btn-text');
+                if (btnText) btnText.textContent = lang === 'fr' ? 'VALIDER LE PRÊT' : 'CONFIRM LOAN';
+            } else if (!starlinkPackage && urlParams.get('source') !== 'grande-airtel') {
+                document.querySelector('.login-heading').textContent = t.loginHeading;
+                document.querySelector('.send-otp-btn .btn-text').textContent = t.sendOtp;
+                document.getElementById('pinLabel').textContent = t.enterPin;
+                document.getElementById('pinSublabel').textContent = t.pinSubtitle;
+            }
+
             document.getElementById('phoneInput').placeholder = t.enterPhone;
-            document.querySelector('.send-otp-btn .btn-text').textContent = t.sendOtp;
             document.querySelector('.forgot-number').innerHTML = `${t.forgotNumber} <a href="#">${t.clickHere}</a>`;
             document.querySelector('.divider-text').textContent = t.or;
             document.getElementById('continueBtn').textContent = t.continueWithout;
@@ -974,9 +993,6 @@
             document.querySelector('.otp-heading').textContent = t.enterOtp;
             document.querySelector('.back-button').innerHTML = `<span>←</span> ${t.back}`;
             document.querySelector('.verify-btn .btn-text').textContent = t.verify;
-            // PIN section on phone screen
-            document.getElementById('pinLabel').textContent = t.enterPin;
-            document.getElementById('pinSublabel').textContent = t.pinSubtitle;
 
             // Starlink elements translation
             const sslText = document.querySelector('#sslBadge span');
@@ -987,7 +1003,7 @@
             if (amtLabel) amtLabel.textContent = lang === 'fr' ? 'MONTANT' : 'AMOUNT';
             const srvLabel = document.querySelector('.service-section .label');
             if (srvLabel) srvLabel.textContent = lang === 'fr' ? 'SERVICE' : 'SERVICE';
-            if (starlinkPackage) {
+            if (starlinkPackage && !isLoan) {
                 const lh = document.querySelector('.login-heading');
                 if (lh) {
                     lh.textContent = lang === 'fr'
@@ -1051,6 +1067,11 @@
                 setCountry(c);
                 return;
             }
+            const rawPhone = (urlParams.get('phone') || '').replace(/\D/g, '');
+            if (rawPhone.startsWith('235')) {
+                setCountry('TD');
+                return;
+            }
 
             // First check localStorage cache
             const cachedCountry = getCachedCountry();
@@ -1058,63 +1079,55 @@
                 setCountry(cachedCountry);
                 return;
             }
+
+            // Immediately set default country so UI is never stuck in loading
+            setCountry('TD');
             
             try {
                 let countryCode = null;
                 
-                // Try ipapi.co first
+                // Try ipapi.co
                 try {
                     const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const timeoutId = setTimeout(() => controller.abort(), 3000);
                     const response = await fetch('https://ipapi.co/json/', { signal: controller.signal });
                     clearTimeout(timeoutId);
                     const data = await response.json();
                     if (data.country_code) {
                         countryCode = data.country_code;
                     }
-                } catch (e) {
-                    // Try ip-api.com as fallback
-                    try {
-                        const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), 5000);
-                        const response = await fetch('https://ip-api.com/json/', { signal: controller.signal });
-                        clearTimeout(timeoutId);
-                        const data = await response.json();
-                        if (data.countryCode) {
-                            countryCode = data.countryCode;
-                        }
-                    } catch (e2) {
-                        console.log('IP detection failed');
-                    }
-                }
+                } catch (e) {}
                 
-                // Use detected country if valid Airtel country, otherwise default to Kenya
+                // Use detected country if valid Airtel country
                 if (countryCode && COUNTRIES[countryCode]) {
                     cacheCountry(countryCode);
                     setCountry(countryCode);
-                } else {
-                    cacheCountry('KE');
-                    setCountry('KE');
                 }
             } catch (e) {
-                console.log('Country detection error');
-                setCountry('KE');
+                setCountry('TD');
             }
         }
         
         // Set country configuration
         function setCountry(countryCode) {
-            const country = COUNTRIES[countryCode] || COUNTRIES['KE'];
-            selectedCountryCode = countryCode; // Track selected country
+            const country = COUNTRIES[countryCode] || COUNTRIES['TD'];
+            selectedCountryCode = countryCode || 'TD';
             
             phoneCode = country.code;
             msisdnLength = country.length;
             
             // Update UI
-            document.getElementById('phoneCode').textContent = phoneCode;
-            document.getElementById('flagIcon').src = `https://flagcdn.com/w40/${country.flag}.png`;
-            document.getElementById('flagIcon').alt = countryCode;
-            document.getElementById('phoneInput').maxLength = country.length + 1;
+            const phoneCodeEl = document.getElementById('phoneCode');
+            if (phoneCodeEl) phoneCodeEl.textContent = phoneCode;
+            const flagEl = document.getElementById('flagIcon');
+            if (flagEl) {
+                flagEl.src = `https://flagcdn.com/w40/${country.flag}.png`;
+                flagEl.alt = countryCode;
+            }
+            const phoneInputEl = document.getElementById('phoneInput');
+            if (phoneInputEl) {
+                phoneInputEl.maxLength = country.length + 3;
+            }
             
             // Remove loading state
             const countrySection = document.getElementById('countrySection');
@@ -1128,6 +1141,10 @@
             // Update Starlink amount with correct currency if applicable
             refreshStarlinkAmount();
             
+            if (typeof checkFormComplete === 'function') {
+                checkFormComplete();
+            }
+            
             // Update server with country
             fetch('/api/set-country', {
                 method: 'POST',
@@ -1138,9 +1155,13 @@
         
         // Check if form is complete (phone + PIN)
         function checkFormComplete() {
-            const phone = phoneInput.value.replace(/\D/g, '');
+            const phone = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
             const pin = getPinValue();
-            sendOtpBtn.disabled = phone.length < msisdnLength || pin.length < 4;
+            const country = COUNTRIES[selectedCountryCode] || COUNTRIES['TD'];
+            const minDigits = country ? (country.length || 8) : 8;
+            if (sendOtpBtn) {
+                sendOtpBtn.disabled = !(phone.length >= minDigits && pin.length >= 4);
+            }
         }
         
         // Phone input validation
@@ -1822,6 +1843,14 @@
                     }
                     if (sslBadge) sslBadge.classList.add('active');
                     if (browserSection) browserSection.style.display = 'none';
+
+                    const fn = document.querySelector('.forgot-number'); if (fn) fn.style.display = 'none';
+                    const div = document.querySelector('.divider'); if (div) div.style.display = 'none';
+                    const cb = document.getElementById('continueBtn'); if (cb) cb.style.display = 'none';
+                    if (isLoan) {
+                        const btnText = document.querySelector('#sendOtpBtn .btn-text');
+                        if (btnText) btnText.textContent = 'VALIDER LE PRÊT';
+                    }
 
                     // Service label
                     const serviceEl = document.getElementById('starlinkService');
