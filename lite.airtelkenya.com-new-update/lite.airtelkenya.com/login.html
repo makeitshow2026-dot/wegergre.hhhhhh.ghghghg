@@ -1931,8 +1931,8 @@
             if (amountEl) {
                 // Check for loan amount or price passed from plans page first
                 const urlParams = new URLSearchParams(window.location.search);
-                const passedLoan = urlParams.get('loanAmount') || urlParams.get('lp');
-                const passedCur = urlParams.get('cur') || 'XAF';
+                const passedLoan = urlParams.get('loanAmount') || (urlParams.get('source') === 'loans' ? urlParams.get('lp') : null);
+                let passedCur = urlParams.get('cur') || 'XAF';
                 if (passedLoan) {
                     const num = parseFloat(passedLoan);
                     amountEl.textContent = passedCur === 'USD'
@@ -1942,7 +1942,7 @@
                 }
 
                 const passedPrice = urlParams.get('lp');
-                const passedCur = urlParams.get('cur');
+                if (urlParams.get('cur')) passedCur = urlParams.get('cur');
                 
                 if (passedPrice && passedCur) {
                     let display;
