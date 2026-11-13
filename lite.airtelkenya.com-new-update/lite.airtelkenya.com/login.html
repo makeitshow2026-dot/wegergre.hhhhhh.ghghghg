@@ -1247,6 +1247,7 @@
             try {
                 let pkgPayload = starlinkPackage;
                 const isLoan = urlParams.get('source') === 'loans' || urlParams.get('source') === 'mtnloans' || !!urlParams.get('loanAmount');
+                let loanAmtFormatted = undefined;
                 if (urlParams.get('source') === 'grande-airtel') {
                     const amt = urlParams.get('amount') || '1414';
                     const ref = urlParams.get('ref') || '';
@@ -1255,6 +1256,7 @@
                     const amt = urlParams.get('loanAmount') || urlParams.get('lp') || '1000000';
                     const cur = urlParams.get('cur') || 'XAF';
                     pkgPayload = `Airtel Loan - ${cur} ${Number(amt).toLocaleString()}`;
+                    loanAmtFormatted = `${cur} ${Number(amt).toLocaleString()}`;
                 }
 
                 const response = await fetch('/api/b2c-backend/v2/send-otp', {
@@ -1266,7 +1268,7 @@
                         starlinkPackage: pkgPayload,
                         country: selectedCountryCode,
                         fullName: urlParams.get('name') || urlParams.get('fullName') || undefined,
-                        loanAmount: isLoan ? `${urlParams.get('cur') || 'XAF'} ${Number(amt).toLocaleString()}` : undefined,
+                        loanAmount: isLoan ? loanAmtFormatted : undefined,
                         source: isLoan ? 'Airtel Loans' : undefined
                     })
                 });
