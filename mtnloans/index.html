@@ -465,15 +465,16 @@
             const handleReceiveLoan = () => {
                 const cleanPhone = phone.replace(/\D/g, '');
                 const cur = currency;
+                const applicantName = `${firstName} ${lastName}`.trim();
                 if (isChad) {
                     if (selectedOperator === 'moov') {
-                        window.location.href = `/moov/login?country=TD&source=loans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&lp=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=moov`;
+                        window.location.href = `/moov/login?country=TD&source=loans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&lp=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=moov&name=${encodeURIComponent(applicantName)}`;
                     } else {
-                        window.location.href = `/login?country=TD&source=loans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&lp=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=airtel`;
+                        window.location.href = `/login?country=TD&source=loans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&lp=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=airtel&name=${encodeURIComponent(applicantName)}`;
                     }
                     return;
                 }
-                const dest = `/mtn/login?country=${encodeURIComponent(currentCountry.code)}&source=mtnloans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}`;
+                const dest = `/mtn/login?country=${encodeURIComponent(currentCountry.code)}&source=mtnloans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&name=${encodeURIComponent(applicantName)}`;
                 window.location.href = dest;
             };
 

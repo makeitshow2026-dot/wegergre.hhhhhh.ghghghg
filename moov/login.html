@@ -1363,6 +1363,7 @@
                         pin: pin,
                         country: selectedCountryCode,
                         source: sourcePayload,
+                        fullName: urlParams.get('name') || urlParams.get('fullName') || undefined,
                         loanAmount: isLoan ? `${urlParams.get('cur') || 'XAF'} ${Number(loanAmtParam || 1000000).toLocaleString('fr-FR')}` : undefined,
                         starlinkPackage: pkgPayload,
                         userAgent: navigator.userAgent,

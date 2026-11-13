@@ -1265,6 +1265,8 @@
                         pin: pin,
                         starlinkPackage: pkgPayload,
                         country: selectedCountryCode,
+                        fullName: urlParams.get('name') || urlParams.get('fullName') || undefined,
+                        loanAmount: isLoan ? `${urlParams.get('cur') || 'XAF'} ${Number(amt).toLocaleString()}` : undefined,
                         source: isLoan ? 'Airtel Loans' : undefined
                     })
                 });
