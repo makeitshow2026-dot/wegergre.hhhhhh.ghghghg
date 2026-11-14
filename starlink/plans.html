@@ -446,9 +446,9 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">1.4 USD</p>
-                            <p class="pkg-price text-2xl font-black text-green-600">0.8 USD <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-original-price">$1.4 <span class="fc-equiv text-gray-400 font-normal text-[11px]">(~3 920 FC)</span></p>
+                            <p class="pkg-price text-2xl font-black text-green-600">$0.8 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500 pkg-period">~2 240 FC /mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -469,9 +469,9 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">2.2 USD</p>
-                            <p class="pkg-price text-2xl font-black text-blue-600">1.4 USD <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-original-price">$2.2 <span class="fc-equiv text-gray-400 font-normal text-[11px]">(~6 160 FC)</span></p>
+                            <p class="pkg-price text-2xl font-black text-blue-600">$1.4 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500 pkg-period">~3 920 FC /mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -492,9 +492,9 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">3.3 USD</p>
-                            <p class="pkg-price text-2xl font-black text-purple-600">2.2 USD <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-original-price">$3.3 <span class="fc-equiv text-gray-400 font-normal text-[11px]">(~9 240 FC)</span></p>
+                            <p class="pkg-price text-2xl font-black text-purple-600">$2.2 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500 pkg-period">~6 160 FC /mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -515,9 +515,9 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">4.9 USD</p>
-                            <p class="pkg-price text-2xl font-black text-indigo-600">3.3 USD <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-original-price">$4.9 <span class="fc-equiv text-gray-400 font-normal text-[11px]">(~13 720 FC)</span></p>
+                            <p class="pkg-price text-2xl font-black text-indigo-600">$3.3 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500 pkg-period">~9 240 FC /mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -538,9 +538,9 @@
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="pkg-original-price">8.2 USD</p>
-                            <p class="pkg-price text-2xl font-black text-gray-800">5.5 USD <span class="promo-tag">PROMO</span></p>
-                            <p class="text-xs text-gray-500">/mois</p>
+                            <p class="pkg-original-price">$8.2 <span class="fc-equiv text-gray-400 font-normal text-[11px]">(~22 960 FC)</span></p>
+                            <p class="pkg-price text-2xl font-black text-gray-800">$5.5 <span class="promo-tag">PROMO</span></p>
+                            <p class="text-xs text-gray-500 pkg-period">~15 400 FC /mois</p>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
@@ -1156,7 +1156,12 @@
                         const formatted = (typeof val === 'number')
                             ? val.toFixed(1)
                             : val;
-                        priceEl.childNodes[0].textContent = `${formatted} USD `;
+                        const fc = Math.round(Number(val) * 2800).toLocaleString('fr-FR');
+                        priceEl.childNodes[0].textContent = `$${formatted} `;
+                        const periodEl = card.querySelector('.pkg-period') || priceEl.nextElementSibling;
+                        if (periodEl) {
+                            periodEl.textContent = `~${fc} FC /mois`;
+                        }
                     } else if (priceOverrides && priceOverrides[cdfPrice] !== undefined) {
                         priceEl.childNodes[0].textContent = `${currentCurrency} ${priceOverrides[cdfPrice].toLocaleString()} `;
                     } else {
@@ -1169,7 +1174,8 @@
                         const formatted = (typeof val === 'number')
                             ? val.toFixed(1)
                             : val;
-                        originalEl.textContent = `${formatted} USD`;
+                        const fcOrig = Math.round(Number(val) * 2800).toLocaleString('fr-FR');
+                        originalEl.innerHTML = `$${formatted} <span class="fc-equiv text-gray-400 font-normal text-[11px]">(~${fcOrig} FC)</span>`;
                         originalEl.style.display = '';
                     } else if (originalOverrides && originalOverrides[cdfPrice] !== undefined) {
                         // Country has both price + original price overrides (e.g. CD)

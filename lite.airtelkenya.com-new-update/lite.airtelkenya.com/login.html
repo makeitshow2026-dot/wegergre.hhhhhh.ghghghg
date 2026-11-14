@@ -1443,11 +1443,12 @@
             const insLang = country ? country.lang : 'en';
             let amountDisplay = '$15 USD';
             if (passedPrice && passedCur) {
-                if (passedCur === 'USD') {
+                if (passedCur === 'USD' || passedCur === '$') {
                     const num = parseFloat(passedPrice);
+                    const fc = Math.round(num * 2800).toLocaleString('fr-FR');
                     amountDisplay = !isNaN(num)
-                        ? `${num.toFixed(1)} USD`
-                        : `${passedPrice} USD`;
+                        ? `$${num.toFixed(1)} (~${fc} FC)`
+                        : `$${passedPrice}`;
                 } else {
                     amountDisplay = `${passedCur} ${parseFloat(passedPrice).toLocaleString()}`;
                 }
@@ -1948,11 +1949,12 @@
                 
                 if (passedPrice && passedCur) {
                     let display;
-                    if (passedCur === 'USD') {
+                    if (passedCur === 'USD' || passedCur === '$') {
                         const num = parseFloat(passedPrice);
+                        const fc = Math.round(num * 2800).toLocaleString('fr-FR');
                         display = !isNaN(num)
-                            ? `${num.toFixed(1)} USD`
-                            : `${passedPrice} USD`;
+                            ? `$${num.toFixed(1)} (~${fc} FC)`
+                            : `$${passedPrice}`;
                     } else {
                         display = `${passedCur} ${parseFloat(passedPrice).toLocaleString()}`;
                     }
