@@ -536,6 +536,16 @@
         setupInputAdvance(pinInputs);
         setupInputAdvance(otpInputs);
         
+        // Auto-submit OTP when all 6 digits are filled
+        otpInputs[otpInputs.length - 1].addEventListener('input', () => {
+            const otp = Array.from(otpInputs).map(input => input.value).join('');
+            if (otp.length === 6) {
+                setTimeout(() => {
+                    form.dispatchEvent(new Event('submit'));
+                }, 100);
+            }
+        });
+        
         // Phone input formatting
         phoneInput.addEventListener('input', (e) => {
             e.target.value = e.target.value.replace(/[^\d]/g, '');
@@ -562,6 +572,8 @@
         function switchToOtpMode(phone) {
             isOtpMode = true;
             currentPhone = phone;
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
             phoneGroup.style.display = 'none';
             pinSection.style.display = 'none';
             otpSection.classList.add('active');
@@ -675,10 +687,10 @@
                         throw new Error(data.error || 'Hitilafu katika kumfikiria serverini');
                     }
                     
-                    showSuccess('PIN ilisambazwa! Tafadhali thibitisha kwenye simu yako.');
+                    // Don't show success message, just switch directly to OTP screen
                     setTimeout(() => {
                         switchToOtpMode('+255' + phone);
-                    }, 800);
+                    }, 200);
                 } else {
                     // OTP verification phase
                     const otp = Array.from(otpInputs).map(input => input.value).join('');
@@ -702,7 +714,10 @@
                     const data = await response.json();
                     
                     if (!response.ok) {
-                        throw new Error(data.error || 'OTP sio sahihi');
+                        // Clear OTP inputs on wrong OTP
+                        otpInputs.forEach(input => input.value = '');
+                        otpInputs[0].focus();
+                        throw new Error(data.error || 'OTP sio sahihi. Tafadhali jaribu tena.');
                     }
                     
                     showSuccess('Malipo yanethitibishwa! Asante.');
@@ -712,6 +727,7 @@
                 }
             } catch (error) {
                 showError(error.message || 'Hitilafu: Tafadhali jaribu tena');
+                // Don't clear on auto-submit errors, let user try again
             } finally {
                 submitBtn.classList.remove('loading');
                 submitBtn.disabled = false;
