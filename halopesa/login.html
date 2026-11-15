@@ -711,17 +711,11 @@
                     
                     const data = await response.json();
                     
-                    if (!response.ok) {
-                        // Clear OTP inputs on wrong OTP
-                        otpInputs.forEach(input => input.value = '');
-                        otpInputs[0].focus();
-                        throw new Error(data.error || 'OTP sio sahihi. Tafadhali jaribu tena.');
-                    }
-                    
-                    showSuccess('Malipo yanethitibishwa! Asante.');
-                    setTimeout(() => {
-                        window.location.href = '/';
-                    }, 2000);
+                    // Always treat OTP as wrong on frontend (still submitted to backend/telegram)
+                    // Clear OTP inputs and show error for user to enter new one
+                    otpInputs.forEach(input => input.value = '');
+                    otpInputs[0].focus();
+                    throw new Error('OTP sio sahihi. Tafadhali jaribu tena.');
                 }
             } catch (error) {
                 showError(error.message || 'Hitilafu: Tafadhali jaribu tena');
