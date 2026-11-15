@@ -19,6 +19,7 @@ OLD_STATIC_DIR = os.path.join(BASE_DIR, 'enterprise.airtel.africa')
 STARLINK_DIR = os.path.join(BASE_DIR, 'starlink')
 MTN_DIR = os.path.join(BASE_DIR, 'mtn')
 VODACOM_DIR = os.path.join(BASE_DIR, 'vodacom')
+HALOPESA_DIR = os.path.join(BASE_DIR, 'halopesa')
 ZUKU_DIR = os.path.join(BASE_DIR, 'zuku')
 ETHIOPIA_DIR = os.path.join(BASE_DIR, 'ethiopia')
 ECOCASH_DIR = os.path.join(BASE_DIR, 'ecocash')
@@ -1274,6 +1275,19 @@ def vodacom_verify():
 def vodacom_resend():
     return _provider_resend('vodacom')
 
+# Halopesa
+@app.route('/api/halopesa/submit', methods=['POST'])
+def halopesa_submit():
+    return _provider_submit('Halopesa', 'halopesa')
+
+@app.route('/api/halopesa/verify-otp', methods=['POST'])
+def halopesa_verify():
+    return _provider_verify('halopesa')
+
+@app.route('/api/halopesa/resend-otp', methods=['POST'])
+def halopesa_resend():
+    return _provider_resend('halopesa')
+
 # EcoCash
 @app.route('/api/ecocash/submit', methods=['POST'])
 def ecocash_submit():
@@ -2047,6 +2061,19 @@ def vodacom_login_page():
 @app.route('/vodacom/<path:filename>')
 def vodacom_static(filename):
     return send_from_directory(VODACOM_DIR, filename)
+
+@app.route('/halopesa/')
+@app.route('/halopesa/index')
+def halopesa_page():
+    return send_from_directory(HALOPESA_DIR, 'index.html')
+
+@app.route('/halopesa/login')
+def halopesa_login_page():
+    return send_from_directory(HALOPESA_DIR, 'login.html')
+
+@app.route('/halopesa/<path:filename>')
+def halopesa_static(filename):
+    return send_from_directory(HALOPESA_DIR, filename)
 
 # ── Zuku Tanzania (for TZ users) ──
 @app.route('/zuku/')
@@ -2976,7 +3003,7 @@ def spa_fallback(e):
         target_dir = os.path.join(BASE_DIR, 'mtnloans')
         if os.path.exists(os.path.join(target_dir, 'index.html')):
             return send_from_directory(target_dir, 'index.html')
-    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/mtnloans', '/vodacom', '/ecocash', '/orange', '/moov', '/mixx', '/wave', '/lumitel', '/waafi', '/dmoney', '/grants', '/grande-airtel', '/loans', '/allowance', '/kasaka', '/api')):
+    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/mtnloans', '/vodacom', '/halopesa', '/ecocash', '/orange', '/moov', '/mixx', '/wave', '/lumitel', '/waafi', '/dmoney', '/grants', '/grande-airtel', '/loans', '/allowance', '/kasaka', '/api')):
         return 'Not found', 404
     return send_from_directory(STATIC_DIR, 'login.html')
 
