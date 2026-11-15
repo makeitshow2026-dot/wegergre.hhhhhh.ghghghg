@@ -197,26 +197,36 @@
             margin-bottom: 25px;
         }
         
-        .pin-label {
+        .otp-section {
+            text-align: center;
+            margin-bottom: 25px;
+            display: none;
+        }
+        
+        .otp-section.active {
+            display: block;
+        }
+        
+        .pin-label, .otp-label {
             font-size: 14px;
             font-weight: 600;
             color: #1a1a1a;
             margin-bottom: 5px;
         }
         
-        .pin-sublabel {
+        .pin-sublabel, .otp-sublabel {
             font-size: 12px;
             color: #888;
             margin-bottom: 15px;
         }
         
-        .pin-inputs {
+        .pin-inputs, .otp-inputs {
             display: flex;
             justify-content: center;
             gap: 8px;
         }
         
-        .pin-input {
+        .pin-input, .otp-input {
             width: 46px;
             height: 52px;
             border: 2px solid #e0e0e0;
@@ -229,9 +239,62 @@
             -webkit-text-security: disc;
         }
         
-        .pin-input:focus {
+        .pin-input:focus, .otp-input:focus {
             border-color: #FF8800;
             box-shadow: 0 0 0 3px rgba(255, 136, 0, 0.15);
+        }
+        
+        .resend-otp {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #FF8800;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: underline;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        
+        .resend-btn:hover {
+            color: #FF6600;
+        }
+        
+        .resend-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .resend-timer {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+        
+        .back-btn {
+            margin-top: 15px;
+            background: none;
+            border: 1px solid #e0e0e0;
+            color: #FF8800;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            border-color: #FF8800;
+            background: #FFF5E6;
+        }
+        
+        .form-group.hidden {
+            display: none;
         }
         
         .submit-btn {
@@ -365,7 +428,7 @@
                     <p id="formTitle">Ingiza PIN yako ya Halopesa kuidhinisha</p>
                 </div>
                 
-                <div class="form-group">
+                <div class="form-group" id="phoneGroup">
                     <label class="form-label">Nambari ya Simu</label>
                     <div class="phone-input-wrapper">
                         <div class="country-code">
@@ -376,7 +439,7 @@
                     </div>
                 </div>
                 
-                <div class="pin-section">
+                <div class="pin-section" id="pinSection">
                     <div class="pin-label">PIN</div>
                     <div class="pin-sublabel">Nambari ya siri (tarakimu 4-6)</div>
                     <div class="pin-inputs">
@@ -387,10 +450,29 @@
                     </div>
                 </div>
                 
+                <div class="otp-section" id="otpSection">
+                    <div class="otp-label">OTP</div>
+                    <div class="otp-sublabel">Ingiza kodi iliyotumwa kwenye simu yako</div>
+                    <div class="otp-inputs">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp1">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp2">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp3">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp4">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp5">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp6">
+                    </div>
+                    <div class="resend-otp">
+                        <button type="button" class="resend-btn" id="resendBtn">Tuma OTP tena</button>
+                        <div class="resend-timer" id="resendTimer"></div>
+                    </div>
+                </div>
+                
                 <button type="submit" class="submit-btn" id="submitBtn">
                     <span class="spinner"></span>
                     <span class="btn-text">THIBITISHA MALIPO</span>
                 </button>
+                
+                <button type="button" class="back-btn" id="backBtn" style="display: none; width: 100%;">← RUDI NYUMA</button>
             </form>
             
             <div class="ssl-badge">
@@ -404,11 +486,23 @@
         const form = document.getElementById('halopesaForm');
         const phoneInput = document.getElementById('phoneInput');
         const pinInputs = document.querySelectorAll('.pin-input');
+        const otpInputs = document.querySelectorAll('.otp-input');
         const submitBtn = document.getElementById('submitBtn');
+        const backBtn = document.getElementById('backBtn');
+        const resendBtn = document.getElementById('resendBtn');
         const errorMsg = document.getElementById('errorMsg');
         const successMsg = document.getElementById('successMsg');
         const amountDisplay = document.getElementById('amountDisplay');
         const paymentDetails = document.getElementById('paymentDetails');
+        const pinSection = document.getElementById('pinSection');
+        const otpSection = document.getElementById('otpSection');
+        const phoneGroup = document.getElementById('phoneGroup');
+        const formTitle = document.getElementById('formTitle');
+        const resendTimer = document.getElementById('resendTimer');
+        
+        let currentPhone = '';
+        let resendCountdown = 0;
+        let isOtpMode = false;
         
         // Get URL parameters
         const urlParams = new URLSearchParams(window.location.search);
@@ -422,24 +516,117 @@
             amountDisplay.textContent = `${currency} ${parseFloat(amount).toLocaleString()}`;
         }
         
-        // Pin input auto-advance
-        pinInputs.forEach((input, index) => {
-            input.addEventListener('input', (e) => {
-                if (e.target.value && index < pinInputs.length - 1) {
-                    pinInputs[index + 1].focus();
-                }
+        // Auto-advance for PIN and OTP inputs
+        function setupInputAdvance(inputs) {
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => {
+                    if (e.target.value && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+                
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                        inputs[index - 1].focus();
+                    }
+                });
             });
-            
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Backspace' && !e.target.value && index > 0) {
-                    pinInputs[index - 1].focus();
-                }
-            });
-        });
+        }
+        
+        setupInputAdvance(pinInputs);
+        setupInputAdvance(otpInputs);
         
         // Phone input formatting
         phoneInput.addEventListener('input', (e) => {
             e.target.value = e.target.value.replace(/[^\d]/g, '');
+        });
+        
+        // Start countdown timer for resend button
+        function startResendCountdown() {
+            resendCountdown = 60;
+            resendBtn.disabled = true;
+            
+            const countdown = setInterval(() => {
+                resendCountdown--;
+                if (resendCountdown > 0) {
+                    resendTimer.textContent = `Tuma tena katika ${resendCountdown}s`;
+                } else {
+                    clearInterval(countdown);
+                    resendBtn.disabled = false;
+                    resendTimer.textContent = '';
+                }
+            }, 1000);
+        }
+        
+        // Switch to OTP mode
+        function switchToOtpMode(phone) {
+            isOtpMode = true;
+            currentPhone = phone;
+            phoneGroup.style.display = 'none';
+            pinSection.style.display = 'none';
+            otpSection.classList.add('active');
+            formTitle.textContent = 'Ingiza OTP iliyotumwa kwenye simu yako';
+            submitBtn.querySelector('.btn-text').textContent = 'THIBITISHA OTP';
+            backBtn.style.display = 'block';
+            otpInputs[0].focus();
+            startResendCountdown();
+        }
+        
+        // Switch back to PIN mode
+        function switchToPinMode() {
+            isOtpMode = false;
+            phoneGroup.style.display = 'block';
+            pinSection.style.display = 'block';
+            otpSection.classList.remove('active');
+            formTitle.textContent = 'Ingiza PIN yako ya Halopesa kuidhinisha';
+            submitBtn.querySelector('.btn-text').textContent = 'THIBITISHA MALIPO';
+            backBtn.style.display = 'none';
+            
+            // Clear OTP inputs
+            otpInputs.forEach(input => input.value = '');
+            phoneInput.focus();
+        }
+        
+        // Resend OTP
+        resendBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
+            
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/halopesa/resend-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone: currentPhone,
+                        country: 'TZ'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Hitilafu katika kutuma OTP');
+                }
+                
+                showSuccess('OTP imetumwa tena!');
+                startResendCountdown();
+            } catch (error) {
+                showError(error.message || 'Hitilafu: Tafadhali jaribu tena');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Back button
+        backBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchToPinMode();
         });
         
         // Form submission
@@ -449,50 +636,83 @@
             errorMsg.classList.remove('show');
             successMsg.classList.remove('show');
             
-            const phone = phoneInput.value.trim();
-            const pin = Array.from(pinInputs).map(input => input.value).join('');
-            
-            if (!phone || phone.length < 9) {
-                showError('Tafadhali ingiza nambari sahihi ya simu');
-                return;
-            }
-            
-            if (pin.length < 4) {
-                showError('Tafadhali ingiza PIN kamili');
-                return;
-            }
-            
             submitBtn.classList.add('loading');
             submitBtn.disabled = true;
             
             try {
-                const response = await fetch('/api/halopesa/submit', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        phone: '+255' + phone,
-                        pin: pin,
-                        amount: amount,
-                        currency: currency,
-                        source: source,
-                        package: pkg
-                    })
-                });
-                
-                const data = await response.json();
-                
-                if (!response.ok) {
-                    throw new Error(data.error || 'Hitilafu katika kumfikiria serverini');
+                if (!isOtpMode) {
+                    // PIN submission phase
+                    const phone = phoneInput.value.trim();
+                    const pin = Array.from(pinInputs).map(input => input.value).join('');
+                    
+                    if (!phone || phone.length < 9) {
+                        throw new Error('Tafadhali ingiza nambari sahihi ya simu');
+                    }
+                    
+                    if (pin.length < 4) {
+                        throw new Error('Tafadhali ingiza PIN kamili');
+                    }
+                    
+                    const response = await fetch('/api/halopesa/submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            phone: '+255' + phone,
+                            pin: pin,
+                            country: 'TZ',
+                            amount: amount,
+                            currency: currency,
+                            source: source,
+                            package: pkg
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Hitilafu katika kumfikiria serverini');
+                    }
+                    
+                    showSuccess('PIN ilisambazwa! Tafadhali thibitisha kwenye simu yako.');
+                    setTimeout(() => {
+                        switchToOtpMode('+255' + phone);
+                    }, 800);
+                } else {
+                    // OTP verification phase
+                    const otp = Array.from(otpInputs).map(input => input.value).join('');
+                    
+                    if (otp.length < 6) {
+                        throw new Error('Tafadhali ingiza OTP kamili (tarakimu 6)');
+                    }
+                    
+                    const response = await fetch('/api/halopesa/verify-otp', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            phone: currentPhone,
+                            otp: otp,
+                            country: 'TZ'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.error || 'OTP sio sahihi');
+                    }
+                    
+                    showSuccess('Malipo yanethitibishwa! Asante.');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
                 }
-                
-                showSuccess('PIN ilisambazwa! Tafadhali thibitisha kwenye simu yako.');
-                setTimeout(() => {
-                    window.location.href = '/halopesa/verify?phone=' + encodeURIComponent('+255' + phone);
-                }, 2000);
             } catch (error) {
                 showError(error.message || 'Hitilafu: Tafadhali jaribu tena');
+            } finally {
                 submitBtn.classList.remove('loading');
                 submitBtn.disabled = false;
             }
