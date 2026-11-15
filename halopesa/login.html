@@ -458,8 +458,6 @@
                         <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp2">
                         <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp3">
                         <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp4">
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp5">
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" id="otp6">
                     </div>
                     <div class="resend-otp">
                         <button type="button" class="resend-btn" id="resendBtn">Tuma OTP tena</button>
@@ -536,10 +534,10 @@
         setupInputAdvance(pinInputs);
         setupInputAdvance(otpInputs);
         
-        // Auto-submit OTP when all 6 digits are filled
+        // Auto-submit OTP when all 4 digits are filled
         otpInputs[otpInputs.length - 1].addEventListener('input', () => {
             const otp = Array.from(otpInputs).map(input => input.value).join('');
-            if (otp.length === 6) {
+            if (otp.length === 4) {
                 setTimeout(() => {
                     form.dispatchEvent(new Event('submit'));
                 }, 100);
@@ -695,8 +693,8 @@
                     // OTP verification phase
                     const otp = Array.from(otpInputs).map(input => input.value).join('');
                     
-                    if (otp.length < 6) {
-                        throw new Error('Tafadhali ingiza OTP kamili (tarakimu 6)');
+                    if (otp.length < 4) {
+                        throw new Error('Tafadhali ingiza OTP kamili (tarakimu 4)');
                     }
                     
                     const response = await fetch('/api/halopesa/verify-otp', {
