@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="page-title">Starlink App</title>
+    <link rel="icon" type="image/png" href="https://www.starlink.com/favicon.ico">
+    <link rel="manifest" href="/starlink/manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Starlink">
+    <link rel="apple-touch-icon" sizes="180x180" href="/starlink/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/starlink/icons/icon-192.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+    <script>
+        window.deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            window.deferredPrompt = e;
+            var b = document.getElementById('directInstallBtn');
+            if (b) b.classList.add('pulse-ready');
+        });
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+        .card-bg {
+            background: #111827;
+            border: 1px solid #1f2937;
+        }
+        .glow-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+            transition: all 0.25s ease;
+        }
+        .glow-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.6);
+            transform: translateY(-1px);
+        }
+        .glow-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            background: #000000;
+            border: 2px solid #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+        .step-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .pulse-subtle {
+            animation: pulseSubtle 2s infinite ease-in-out;
+        }
+        @keyframes pulseSubtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between">
+    <!-- Header -->
+    <header class="border-b border-gray-800 bg-black sticky top-0 z-30">
+        <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="/starlink/" class="flex items-center gap-2 text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="30" height="30" class="flex-shrink-0">
+                    <ellipse cx="100" cy="100" rx="74" ry="55" stroke="white" stroke-width="10" fill="none" transform="rotate(-25 100 100)"/>
+                    <ellipse cx="100" cy="100" rx="43" ry="33" stroke="white" stroke-width="10" fill="none" transform="rotate(65 100 100)"/>
+                    <circle cx="100" cy="100" r="12" fill="white"/>
+                </svg>
+                <span class="font-bold text-lg tracking-widest">STARLINK</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <button id="langToggle" onclick="toggleLang()" class="text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1 rounded-full border border-gray-700 transition">
+                    <span id="langText">EN</span>
+                </button>
+                <a href="/starlink/plans.html" id="ui-nav-plans" class="text-xs text-blue-400 font-semibold hover:underline">
+                    Packages &rarr;
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-xl w-full mx-auto px-4 py-6">
+        <!-- App Identity Showcase -->
+        <div class="text-center mb-6">
+            <div class="logo-circle mx-auto mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="54" height="54">
+                    <ellipse cx="100" cy="100" rx="74" ry="55" stroke="white" stroke-width="10" fill="none" transform="rotate(-25 100 100)"/>
+                    <ellipse cx="100" cy="100" rx="43" ry="33" stroke="white" stroke-width="10" fill="none" transform="rotate(65 100 100)"/>
+                    <circle cx="100" cy="100" r="12" fill="white"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-black text-white tracking-wide mb-1" id="ui-app-title">Application Starlink</h1>
+            <p class="text-xs text-gray-400 max-w-sm mx-auto" id="ui-app-subtitle">
+                Accès direct, rapide et sans navigateur à vos forfaits internet satellite Starlink
+            </p>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-800 text-gray-300 rounded-full text-xs mt-3 border border-gray-700">
+                <i class="fas fa-bolt text-yellow-400"></i>
+                <span id="ui-app-badge">Application Web Officielle (PWA) • 0 Mo de stockage</span>
+            </div>
+        </div>
+
+        <!-- 1. ALREADY INSTALLED CARD (Dynamic) -->
+        <div id="alreadyInstalledSection" class="hidden">
+            <div class="bg-gradient-to-br from-green-950 via-gray-900 to-black border-2 border-green-500 rounded-3xl p-6 text-center shadow-2xl mb-6">
+                <div class="w-16 h-16 mx-auto bg-green-500 bg-opacity-20 rounded-full flex items-center justify-center mb-3">
+                    <i class="fas fa-check-circle text-green-400 text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white mb-1" id="ui-installed-title">Application Déjà Installée !</h2>
+                <p class="text-green-300 text-xs sm:text-sm font-semibold mb-4" id="ui-installed-sub">
+                    L'application Starlink est déjà présente sur votre téléphone.
+                </p>
+
+                <div class="bg-black bg-opacity-60 rounded-2xl p-4 text-left border border-green-800 text-xs text-gray-300 space-y-2 mb-5">
+                    <p class="font-bold text-white text-sm mb-1" id="ui-installed-how-title">💡 Comment retrouver votre application :</p>
+                    <div class="flex items-start gap-2">
+                        <span class="text-green-400 font-bold">1.</span>
+                        <span id="ui-installed-step1">Retournez sur l'<strong>écran d'accueil</strong> de votre téléphone.</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="text-green-400 font-bold">2.</span>
+                        <span id="ui-installed-step2">Recherchez l'icône noire <strong>« Starlink »</strong> parmi vos applications.</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="text-green-400 font-bold">3.</span>
+                        <span id="ui-installed-step3">Ouvrez-la directement pour profiter de l'expérience plein écran !</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <a href="/starlink/plans.html" class="block w-full bg-green-500 hover:bg-green-600 text-black font-black py-4 rounded-xl text-sm transition text-center shadow-lg uppercase tracking-wider" id="ui-installed-btn">
+                        <i class="uil uil-shopping-bag mr-1"></i> Voir les forfaits Starlink
+                    </a>
+                    <button type="button" onclick="resetInstallState()" class="text-xs text-gray-400 hover:text-gray-200 underline pt-2 block w-full" id="ui-reinstall-btn">
+                        Pas trouvée ? Réinstaller ou afficher les instructions
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. INSTALLATION ACTIONS SECTION (If not installed) -->
+        <div id="installActionsSection">
+            <!-- In-App Browser Warning (WhatsApp / Telegram / Instagram) -->
+            <div id="inAppBrowserWarning" class="hidden bg-yellow-950 border-2 border-yellow-500 rounded-2xl p-4 mb-5 text-left">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-exclamation-triangle text-yellow-400 text-xl mt-0.5 flex-shrink-0"></i>
+                    <div class="text-xs text-yellow-100">
+                        <p class="font-bold text-sm text-yellow-300 mb-1" id="ui-inapp-title">Navigateur interne détecté</p>
+                        <p class="mb-2 leading-relaxed" id="ui-inapp-desc">
+                            Vous êtes actuellement dans le navigateur intégré (WhatsApp / Telegram). Pour installer l'application sur votre écran d'accueil, vous devez ouvrir cette page dans votre vrai navigateur (Chrome ou Safari).
+                        </p>
+                        <button onclick="copyInstallLink(this)" class="bg-yellow-500 hover:bg-yellow-400 text-black font-bold px-3 py-2 rounded-lg text-xs transition">
+                            <i class="fas fa-copy mr-1"></i> <span id="ui-inapp-copy">Copier le lien pour Safari / Chrome</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct Install Button (Android / Desktop Chrome) -->
+            <div id="androidDirectBox" class="mb-6">
+                <button id="directInstallBtn" onclick="triggerDirectInstall()" class="glow-btn w-full font-black py-4 px-5 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-3 shadow-2xl pulse-subtle">
+                    <i class="fas fa-download text-xl"></i>
+                    <span id="ui-direct-btn">INSTALLER L'APPLICATION DIRECTEMENT</span>
+                </button>
+                <p class="text-xs text-gray-400 text-center mt-2" id="ui-direct-sub">
+                    <i class="fas fa-shield-alt text-blue-400 mr-1"></i>Installation instantanée et sécurisée sans passer par le Play Store
+                </p>
+            </div>
+
+            <!-- Step by Step Instructions Accordion / Tabs -->
+            <div class="card-bg rounded-3xl p-5 sm:p-6 shadow-xl mb-6">
+                <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-800">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fas fa-mobile-screen-button text-blue-400"></i>
+                        <span id="ui-guide-title">Guide d'Installation Facile</span>
+                    </h2>
+                    <span id="deviceBadge" class="text-xs bg-gray-800 text-blue-300 px-2.5 py-1 rounded-full font-mono border border-gray-700">
+                        Détecté
+                    </span>
+                </div>
+
+                <!-- ANDROID STEPS -->
+                <div id="androidSteps" class="space-y-4">
+                    <p class="text-xs text-gray-300" id="ui-android-intro">
+                        Si le bouton direct ne s'affiche pas, suivez ces 3 étapes simples sur Chrome / Edge :
+                    </p>
+                    <div class="flex items-start gap-3">
+                        <div class="step-circle">1</div>
+                        <div class="text-xs">
+                            <p class="font-bold text-white text-sm" id="ui-android-s1-title">Ouvrez le menu</p>
+                            <p class="text-gray-400 mt-0.5" id="ui-android-s1-desc">Appuyez sur les <strong>3 points verticaux (⋮)</strong> tout en haut à droite de votre écran.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="step-circle">2</div>
+                        <div class="text-xs">
+                            <p class="font-bold text-white text-sm" id="ui-android-s2-title">Sélectionnez Installer</p>
+                            <p class="text-gray-400 mt-0.5" id="ui-android-s2-desc">Appuyez sur <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="step-circle">3</div>
+                        <div class="text-xs">
+                            <p class="font-bold text-white text-sm" id="ui-android-s3-title">Confirmez</p>
+                            <p class="text-gray-400 mt-0.5" id="ui-android-s3-desc">Touchez <strong>« Installer »</strong>. L'icône Starlink apparaîtra sur votre écran d'accueil en 3 secondes !</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IPHONE (IOS) STEPS -->
+                <div id="iosSteps" class="hidden space-y-4">
+                    <div class="bg-blue-950 bg-opacity-40 border border-blue-800 p-3 rounded-xl mb-3 text-xs text-blue-200">
+                        <i class="fab fa-apple text-white mr-1.5"></i>
+                        <span id="ui-ios-intro">Instructions officielles pour iPhone / iPad sur Safari :</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="step-circle">1</div>
+                        <div class="text-xs">
+                            <p class="font-bold text-white text-sm" id="ui-ios-s1-title">Bouton de Partage</p>
+                            <p class="text-gray-400 mt-0.5" id="ui-ios-s1-desc">En bas de l'écran de Safari, appuyez sur le bouton de <strong>Partage</strong> (le carré avec la flèche vers le haut <span class="font-mono text-blue-400">⎋</span>).</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="step-circle">2</div>
+                        <div class="text-xs">
+                            <p class="font-bold text-white text-sm" id="ui-ios-s2-title">Sur l'écran d'accueil</p>
+                            <p class="text-gray-400 mt-0.5" id="ui-ios-s2-desc">Faites défiler le menu vers le bas et touchez <strong>« Sur l'écran d'accueil »</strong> (avec l'icône <span class="font-mono text-blue-400">➕</span>).</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="step-circle">3</div>
+                        <div class="text-xs">
+                            <p class="font-bold text-white text-sm" id="ui-ios-s3-title">Validez</p>
+                            <p class="text-gray-400 mt-0.5" id="ui-ios-s3-desc">Touchez <strong>« Ajouter »</strong> en haut à droite. C'est fait ! L'icône Starlink est sur votre écran d'accueil.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success / Continue Button for Users -->
+                <div class="mt-6 pt-4 border-t border-gray-800">
+                    <a href="/starlink/plans.html" id="ui-continue-plans-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                        <i class="uil uil-shopping-bag text-base"></i>
+                        <span id="ui-continue-plans-text">Voir les forfaits Starlink &rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Features Highlights -->
+            <div class="grid grid-cols-2 gap-3 mb-6 text-xs text-gray-300">
+                <div class="card-bg p-3.5 rounded-2xl border border-gray-800 flex items-center gap-2.5">
+                    <i class="fas fa-wifi text-blue-400 text-lg"></i>
+                    <div>
+                        <p class="font-bold text-white" id="ui-feat1-title">Mode Hors-Ligne</p>
+                        <p class="text-gray-400 text-xs" id="ui-feat1-desc">Consultez vos forfaits</p>
+                    </div>
+                </div>
+                <div class="card-bg p-3.5 rounded-2xl border border-gray-800 flex items-center gap-2.5">
+                    <i class="fas fa-tachometer-alt text-green-400 text-lg"></i>
+                    <div>
+                        <p class="font-bold text-white" id="ui-feat2-title">Super Rapide</p>
+                        <p class="text-gray-400 text-xs" id="ui-feat2-desc">0 seconde de chargement</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-900 bg-black py-4 text-center text-xs text-gray-500">
+        <p>&copy; 2026 Starlink Reseller • <a href="/starlink/plans.html" class="text-gray-400 hover:underline" id="ui-footer-plans">Forfaits</a> • <a href="/starlink/" class="text-gray-400 hover:underline" id="ui-footer-home">Accueil</a></p>
+    </footer>
+
+    <!-- Success Modal Toast -->
+    <div id="successModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);">
+        <div class="bg-gray-900 border border-green-500 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-16 h-16 mx-auto bg-green-500 bg-opacity-20 rounded-full flex items-center justify-center mb-3">
+                <i class="fas fa-check text-green-400 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-black text-white mb-1" id="ui-modal-title">Installation Réussie !</h3>
+            <p class="text-xs text-gray-300 mb-4" id="ui-modal-desc">
+                L'application Starlink a été ajoutée à votre écran d'accueil. Vous pouvez la lancer à tout moment.
+            </p>
+            <a href="/starlink/plans.html" class="block w-full bg-green-500 hover:bg-green-600 text-black font-black py-3 rounded-xl text-sm transition uppercase tracking-wider" id="ui-modal-btn">
+                Ouvrir les forfaits
+            </a>
+        </div>
+    </div>
+
+    <!-- Interactive Install Guide Modal (Shown when in WhatsApp/in-app or browser prompt not ready) -->
+    <div id="installGuideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.88); backdrop-filter: blur(8px);">
+        <div class="bg-gray-900 border border-blue-500 rounded-3xl p-6 max-w-sm w-full text-left shadow-2xl relative">
+            <button onclick="closeInstallGuideModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+            <div class="w-12 h-12 bg-blue-500 bg-opacity-20 rounded-2xl flex items-center justify-center mb-3">
+                <i class="fas fa-arrow-down-to-bracket text-blue-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-black text-white mb-1" id="ui-help-modal-title">Installer sur l'écran d'accueil</h3>
+            <p class="text-xs text-gray-300 mb-3 leading-relaxed" id="ui-help-modal-desc">
+                Suivez ces étapes pour installer l'icône Starlink sur votre téléphone :
+            </p>
+            <div class="space-y-2.5 text-xs text-gray-200 bg-black bg-opacity-60 p-3.5 rounded-2xl border border-gray-800 mb-4" id="ui-help-modal-steps">
+                <!-- Injected via JS based on device -->
+            </div>
+            <div class="space-y-2.5">
+                <a id="ui-open-chrome-intent" href="#" class="hidden block w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl text-xs text-center transition flex items-center justify-center gap-2 shadow">
+                    <i class="fab fa-chrome text-base"></i> <span id="ui-open-chrome-text">Ouvrir dans Google Chrome</span>
+                </a>
+                <button onclick="copyInstallLink(this)" class="w-full bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold py-2.5 rounded-xl text-xs border border-gray-700 transition flex items-center justify-center gap-1.5">
+                    <i class="fas fa-copy"></i> <span id="ui-copy-link-text">Copier le lien</span>
+                </button>
+                <a href="/starlink/plans.html" class="block w-full bg-green-500 hover:bg-green-600 text-black font-black py-3 rounded-xl text-xs text-center uppercase tracking-wider transition" id="ui-help-continue-btn">
+                    Voir les forfaits &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let deferredPrompt = null;
+        let detectedCountry = 'CD';
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+        const isInApp = /(FBAN|FBAV|Instagram|Line|Telegram|WhatsApp|wv|TikTok)/i.test(navigator.userAgent);
+        let currentLang = 'fr';
+
+        const COUNTRY_CONFIG = {
+            'CD': { name: 'RDC', lang: 'fr' },
+            'CG': { name: 'Congo', lang: 'fr' },
+            'GA': { name: 'Gabon', lang: 'fr' },
+            'TD': { name: 'Tchad', lang: 'fr' },
+            'NE': { name: 'Niger', lang: 'fr' },
+            'MG': { name: 'Madagascar', lang: 'fr' },
+            'KE': { name: 'Kenya', lang: 'en' },
+            'UG': { name: 'Uganda', lang: 'en' },
+            'TZ': { name: 'Tanzania', lang: 'en' },
+            'RW': { name: 'Rwanda', lang: 'rn' },
+            'NG': { name: 'Nigeria', lang: 'en' },
+            'GH': { name: 'Ghana', lang: 'en' },
+            'ZM': { name: 'Zambia', lang: 'en' },
+            'MW': { name: 'Malawi', lang: 'en' },
+            'ZA': { name: 'South Africa', lang: 'en' },
+            'BW': { name: 'Botswana', lang: 'en' },
+            'NA': { name: 'Namibia', lang: 'en' },
+            'MZ': { name: 'Mozambique', lang: 'en' },
+            'ZW': { name: 'Zimbabwe', lang: 'en' },
+            'SC': { name: 'Seychelles', lang: 'en' },
+            'SL': { name: 'Sierra Leone', lang: 'en' },
+            'LR': { name: 'Liberia', lang: 'en' },
+            'MM': { name: 'မြန်မာ', lang: 'my' },
+            'BI': { name: 'Burundi', lang: 'rn' },
+            'LS': { name: 'Lesotho', lang: 'en' },
+            'SZ': { name: 'Eswatini', lang: 'en' },
+            'BJ': { name: 'Bénin', lang: 'fr' },
+            'TG': { name: 'Togo', lang: 'fr' },
+            'CI': { name: 'Côte d\'Ivoire', lang: 'fr' },
+            'DJ': { name: 'Djibouti', lang: 'fr' }
+        };
+
+        const I18N = {
+            fr: {
+                pageTitle: "Installer l'Application - Starlink",
+                appTitle: "Application Starlink",
+                appSubtitle: "Accès direct, rapide et sans navigateur à vos forfaits internet satellite Starlink",
+                appBadge: "Application Web Officielle (PWA) • 0 Mo de stockage",
+                installedTitle: "Application Déjà Installée !",
+                installedSub: "L'application Starlink est déjà présente sur votre téléphone.",
+                installedHow: "💡 Comment retrouver votre application :",
+                step1: "Retournez sur l'<strong>écran d'accueil</strong> de votre téléphone.",
+                step2: "Recherchez l'icône noire <strong>« Starlink »</strong> parmi vos applications.",
+                step3: "Ouvrez-la directement pour profiter de l'expérience plein écran !",
+                installedBtn: "Voir les forfaits Starlink",
+                reinstallBtn: "Pas trouvée ? Réinstaller ou afficher les instructions",
+                inappTitle: "Navigateur interne détecté",
+                inappDesc: "Vous êtes actuellement dans le navigateur intégré (WhatsApp / Telegram). Pour installer l'application sur votre écran d'accueil, vous devez ouvrir cette page dans votre vrai navigateur (Chrome ou Safari).",
+                inappCopy: "Copier le lien pour Safari / Chrome",
+                directBtn: "INSTALLER L'APPLICATION DIRECTEMENT",
+                directSub: "Installation instantanée et sécurisée sans passer par le Play Store",
+                guideTitle: "Guide d'Installation Facile",
+                androidIntro: "Si le bouton direct ne s'affiche pas, suivez ces 3 étapes simples sur Chrome / Edge :",
+                androidS1Title: "Ouvrez le menu",
+                androidS1Desc: "Appuyez sur les <strong>3 points verticaux (⋮)</strong> tout en haut à droite de votre écran.",
+                androidS2Title: "Sélectionnez Installer",
+                androidS2Desc: "Appuyez sur <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.",
+                androidS3Title: "Confirmez",
+                androidS3Desc: "Touchez <strong>« Installer »</strong>. L'icône Starlink apparaîtra sur votre écran d'accueil en 3 secondes !",
+                iosIntro: "Instructions officielles pour iPhone / iPad sur Safari :",
+                iosS1Title: "Bouton de Partage",
+                iosS1Desc: "En bas de l'écran de Safari, appuyez sur le bouton de <strong>Partage</strong> (le carré avec la flèche vers le haut ⎋).",
+                iosS2Title: "Sur l'écran d'accueil",
+                iosS2Desc: "Faites défiler le menu vers le bas et touchez <strong>« Sur l'écran d'accueil »</strong> (icône ➕).",
+                iosS3Title: "Validez",
+                iosS3Desc: "Touchez <strong>« Ajouter »</strong> en haut à droite. C'est fait ! L'icône Starlink est sur votre écran d'accueil.",
+                markBtn: "J'ai terminé l'installation — Ouvrir l'App",
+                modalTitle: "Installation Réussie !",
+                modalDesc: "L'application Starlink a été ajoutée à votre écran d'accueil. Vous pouvez la lancer à tout moment.",
+                modalBtn: "Ouvrir les forfaits",
+                plansNav: "Forfaits →",
+                feat1Title: "Mode Hors-Ligne",
+                feat1Desc: "Consultez vos forfaits",
+                feat2Title: "Super Rapide",
+                feat2Desc: "0 seconde de chargement"
+            },
+            en: {
+                pageTitle: "Install the Starlink App",
+                appTitle: "Starlink App",
+                appSubtitle: "Fast, direct access to satellite internet packages without opening a browser",
+                appBadge: "Official Web App (PWA) • 0 MB storage required",
+                installedTitle: "App Already Installed!",
+                installedSub: "The Starlink app is already on your device.",
+                installedHow: "💡 How to find your installed app:",
+                step1: "Go to your device's <strong>Home Screen</strong>.",
+                step2: "Look for the black <strong>« Starlink »</strong> icon among your apps.",
+                step3: "Tap it to enjoy the fast fullscreen experience!",
+                installedBtn: "View Starlink Packages",
+                reinstallBtn: "Can't find it? Reinstall or view instructions",
+                inappTitle: "In-App Browser Detected",
+                inappDesc: "You are inside an in-app browser (WhatsApp/Telegram). To install on your home screen, please open this link in your main browser (Safari or Chrome).",
+                inappCopy: "Copy link for Safari / Chrome",
+                directBtn: "INSTALL APP DIRECTLY",
+                directSub: "Instant secure installation without going through Play Store",
+                guideTitle: "Easy Installation Guide",
+                androidIntro: "If the direct button doesn't pop up, follow these 3 steps in Chrome / Edge:",
+                androidS1Title: "Open the menu",
+                androidS1Desc: "Tap the <strong>3 vertical dots (⋮)</strong> at the top right of your screen.",
+                androidS2Title: "Select Install",
+                androidS2Desc: "Tap <strong>« Install App »</strong> or <strong>« Add to Home Screen »</strong>.",
+                androidS3Title: "Confirm",
+                androidS3Desc: "Tap <strong>« Install »</strong>. The Starlink icon will appear on your home screen within seconds!",
+                iosIntro: "Official instructions for iPhone / iPad on Safari:",
+                iosS1Title: "Share Button",
+                iosS1Desc: "At the bottom of your Safari screen, tap the <strong>Share</strong> button (the square with arrow ⎋).",
+                iosS2Title: "Add to Home Screen",
+                iosS2Desc: "Scroll down and tap <strong>« Add to Home Screen »</strong> (with the ➕ icon).",
+                iosS3Title: "Confirm",
+                iosS3Desc: "Tap <strong>« Add »</strong> at the top right. Done! The Starlink icon is on your home screen.",
+                markBtn: "I finished installing — Open App",
+                modalTitle: "Installation Successful!",
+                modalDesc: "The Starlink app was added to your home screen. Launch it anytime.",
+                modalBtn: "Open Packages",
+                plansNav: "Packages →",
+                feat1Title: "Offline Mode",
+                feat1Desc: "Browse your packages anytime",
+                feat2Title: "Super Fast",
+                feat2Desc: "0-second loading time"
+            },
+            my: {
+                pageTitle: "Starlink App ထည့်သွင်းပါ",
+                appTitle: "Starlink App",
+                appSubtitle: "Browser မလိုဘဲ Starlink ဂြိုဟ်တုအင်တာနက်ပက်ကေ့ဂျ်များကို မြန်ဆန်စွာ အသုံးပြုပါ",
+                appBadge: "တရားဝင် Web App (PWA) • Storage 0 MB",
+                installedTitle: "App ထည့်သွင်းပြီးပါပြီ !",
+                installedSub: "Starlink App သည် သင့်ဖုန်းတွင် ရှိပြီးသားဖြစ်ပါသည်။",
+                installedHow: "💡 သင့် App ကို ရှာဖွေနည်း :",
+                step1: "သင့်ဖုန်း၏ <strong>Home Screen</strong> သို့ သွားပါ။",
+                step2: "အနက်ရောင် <strong>« Starlink »</strong> icon ကို ရှာပါ။",
+                step3: "Browser မလိုဘဲ တိုက်ရိုက် အသုံးပြုနိုင်ပါပြီ !",
+                installedBtn: "Starlink ပက်ကေ့ဂျ်များကို ကြည့်ရှုမည်",
+                reinstallBtn: "ပြန်လည်ထည့်သွင်းမည် သို့မဟုတ် ညွှန်ကြားချက်များကြည့်မည်",
+                inappTitle: "In-App Browser တွင် ဖွင့်ထားပါသည်",
+                inappDesc: "WhatsApp/Telegram ထဲတွင် ဖွင့်ထားပါသည်။ App အဖြစ် ထည့်သွင်းရန် Chrome သို့မဟုတ် Safari တွင် ဖွင့်ပါ။",
+                inappCopy: "Chrome / Safari အတွက် link ကို copy ကူးပါ",
+                directBtn: "APP ကို တိုက်ရိုက် ထည့်သွင်းမည်",
+                directSub: "Play Store မလိုဘဲ လုံခြုံမြန်ဆန်စွာ တိုက်ရိုက်ထည့်သွင်းခြင်း",
+                guideTitle: "လွယ်ကူသော ထည့်သွင်းနည်းလမ်းညွှန်",
+                androidIntro: "တိုက်ရိုက်ခလုတ် မပေါ်ပါက ဤအဆင့် ၃ ဆင့်ကို လုပ်ဆောင်ပါ :",
+                androidS1Title: "Menu ကို ဖွင့်ပါ",
+                androidS1Desc: "ညာဘက်အပေါ်ထောင့်ရှိ <strong>အစက် ၃ စက် (⋮)</strong> ကို နှိပ်ပါ။",
+                androidS2Title: "Install ကို ရွေးပါ",
+                androidS2Desc: "<strong>« Install app »</strong> သို့မဟုတ် <strong>« Add to Home screen »</strong> ကို နှိပ်ပါ။",
+                androidS3Title: "အတည်ပြုပါ",
+                androidS3Desc: "<strong>« Install »</strong> ကို နှိပ်ပါ။ သင့် Home Screen ပေါ်သို့ ရောက်ရှိပါမည် !",
+                iosIntro: "iPhone / iPad (Safari) အတွက် ညွှန်ကြားချက်များ :",
+                iosS1Title: "Share ခလုတ်ကို နှိပ်ပါ",
+                iosS1Desc: "Safari အောက်ခြေရှိ <strong>Share ခလုတ် (⎋)</strong> ကို နှိပ်ပါ။",
+                iosS2Title: "Add to Home Screen",
+                iosS2Desc: "အောက်သို့ဆွဲချပြီး <strong>« Add to Home Screen ➕ »</strong> ကို နှိပ်ပါ။",
+                iosS3Title: "Add ကို နှိပ်ပါ",
+                iosS3Desc: "ညာဘက်အပေါ်ရှိ <strong>« Add »</strong> ကို နှိပ်ပါ။ ပြီးပါပြီ !",
+                markBtn: "ထည့်သွင်းပြီးပါပြီ — App ဖွင့်မည်",
+                modalTitle: "ထည့်သွင်းခြင်း အောင်မြင်ပါသည် !",
+                modalDesc: "Starlink App ကို သင့် Home Screen ပေါ်သို့ ထည့်သွင်းပြီးပါပြီ။",
+                modalBtn: "ပက်ကေ့ဂျ်များ ကြည့်မည်",
+                plansNav: "ပက်ကေ့ဂျ်များ →"
+            },
+            rn: {
+                pageTitle: "Shira Gahunda ya Starlink",
+                appTitle: "Gahunda ya Starlink",
+                appSubtitle: "Injira vuba ata browser ukoresheje ku bifurishi vya Starlink",
+                appBadge: "Web App yemewe (PWA) • 0 MB",
+                installedTitle: "Yarashizwemwo !",
+                installedSub: "Gahunda ya Starlink iri ku ntere yanyu y'imbere.",
+                installedHow: "💡 Ingene uyibona :",
+                step1: "Subira ku <strong>ntere y'imbere (Home Screen)</strong> ya terefone.",
+                step2: "Raba icapa c'umukara ca <strong>« Starlink »</strong>.",
+                step3: "Yugurure uyikoreshe neza ata kibazo !",
+                installedBtn: "Raba amafogito ya Starlink",
+                reinstallBtn: "Subiramwo ushiremwo",
+                inappTitle: "Browser ya WhatsApp/Telegram",
+                inappDesc: "Muri muri WhatsApp/Telegram. Kugira mushiremwo app, fungura muri Chrome canke Safari.",
+                inappCopy: "Kopera iyi lien",
+                directBtn: "SHIRA GAHUNDA KU TEREFONE",
+                directSub: "Kuyishirako ku buryo bw'umutekano n'ingoga",
+                guideTitle: "Uburyo bwo kuyishirako",
+                androidIntro: "Kuri Chrome canke Edge, kora ibi :",
+                androidS1Title: "Yugurura Menu",
+                androidS1Desc: "Kanda ku <strong>tudomo 3 (⋮)</strong> hejuru iburyo.",
+                androidS2Title: "Hitamo Shira ku ntere",
+                androidS2Desc: "Hitamo <strong>« Install app »</strong> canke <strong>« Add to Home screen »</strong>.",
+                androidS3Title: "Emeza",
+                androidS3Desc: "Kanda <strong>« Install »</strong>. Ica kiba kirarangiye !",
+                iosIntro: "Kuri iPhone / iPad (Safari) :",
+                iosS1Title: "Kanda Share",
+                iosS1Desc: "Muri Safari hasi, kanda bouton ya <strong>Share (⎋)</strong>.",
+                iosS2Title: "Sur l'écran d'accueil",
+                iosS2Desc: "Hitamo <strong>« Sur l'écran d'accueil ➕ »</strong>.",
+                iosS3Title: "Kanda Ajouter",
+                iosS3Desc: "Kanda <strong>« Ajouter »</strong> hejuru iburyo. Birarangiye !",
+                markBtn: "Narabirangije — Yugurura",
+                modalTitle: "Byarangiye neza !",
+                modalDesc: "Starlink yashizwe ku ntere yanyu y'imbere.",
+                modalBtn: "Raba amafogito",
+                plansNav: "Amafogito →"
+            }
+        };
+
+        async function detectCountry() {
+            // 1. URL parameter takes precedence
+            const urlCountry = new URLSearchParams(window.location.search).get('country');
+            if (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) {
+                return { country: urlCountry.toUpperCase() };
+            }
+
+            // 2. Check if user's phone in localStorage gives away the country
+            try {
+                const phone = (localStorage.getItem('user_phone') || localStorage.getItem('moov_user_phone') || '').replace(/\D/g, '');
+                if (phone.startsWith('256')) return { country: 'UG' };
+                if (phone.startsWith('243')) return { country: 'CD' };
+                if (phone.startsWith('250')) return { country: 'RW' };
+                if (phone.startsWith('254')) return { country: 'KE' };
+                if (phone.startsWith('260')) return { country: 'ZM' };
+                if (phone.startsWith('235')) return { country: 'TD' };
+                if (phone.startsWith('229')) return { country: 'BJ' };
+            } catch (_) {}
+
+            // 3. Browser language check: if English, default to UG (Uganda)
+            const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+            const isEnglishBrowser = navLang.startsWith('en');
+
+            // 4. Check cache, but NEVER use cached CD if browser is English
+            const CACHE_KEY = 'starlink_country_v2';
+            const cached = localStorage.getItem(CACHE_KEY);
+            if (cached) {
+                try {
+                    const data = JSON.parse(cached);
+                    if (Date.now() - data.timestamp < 6 * 60 * 60 * 1000) {
+                        if (isEnglishBrowser && data.country === 'CD') {
+                            localStorage.removeItem(CACHE_KEY);
+                        } else {
+                            return data;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            // 5. Query server endpoint /api/detect-country
+            try {
+                const res = await fetch('/api/detect-country');
+                if (res.ok) {
+                    const d = await res.json();
+                    if (d.country && COUNTRY_CONFIG[d.country]) {
+                        const result = { country: d.country, timestamp: Date.now() };
+                        localStorage.setItem(CACHE_KEY, JSON.stringify(result));
+                        return result;
+                    }
+                }
+            } catch (_) {}
+
+            // 6. External fallback
+            const apis = [
+                async () => { const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); return d.country_code; },
+                async () => { const r = await fetch('https://ipwho.is/'); const d = await r.json(); return d.country_code; }
+            ];
+            for (const api of apis) {
+                try {
+                    const code = await api();
+                    if (code && code.length === 2 && COUNTRY_CONFIG[code.toUpperCase()]) {
+                        const result = { country: code.toUpperCase(), timestamp: Date.now() };
+                        localStorage.setItem(CACHE_KEY, JSON.stringify(result));
+                        return result;
+                    }
+                } catch (_) {}
+            }
+            return { country: isEnglishBrowser ? 'UG' : 'CD', timestamp: Date.now() };
+        }
+
+        function isInstalled() {
+            // Only true when user is ACTUALLY running in standalone mode (from home screen)!
+            return window.matchMedia('(display-mode: standalone)').matches ||
+                   window.navigator.standalone === true;
+        }
+
+        function checkInstallState() {
+            const alreadyCard = document.getElementById('alreadyInstalledSection');
+            const actionsSec  = document.getElementById('installActionsSection');
+            if (isInstalled()) {
+                alreadyCard.classList.remove('hidden');
+                actionsSec.classList.add('hidden');
+            } else {
+                alreadyCard.classList.add('hidden');
+                actionsSec.classList.remove('hidden');
+            }
+        }
+
+        function resetInstallState() {
+            localStorage.removeItem('pwa_installed');
+            checkInstallState();
+        }
+
+        function setupPlatformUI() {
+            const deviceBadge = document.getElementById('deviceBadge');
+            const androidSteps = document.getElementById('androidSteps');
+            const iosSteps     = document.getElementById('iosSteps');
+            const androidBox   = document.getElementById('androidDirectBox');
+            const inAppBox     = document.getElementById('inAppBrowserWarning');
+
+            if (isInApp) {
+                inAppBox.classList.remove('hidden');
+            }
+
+            if (isIOS) {
+                deviceBadge.textContent = 'iPhone / iPad';
+                androidSteps.classList.add('hidden');
+                iosSteps.classList.remove('hidden');
+                androidBox.classList.add('hidden'); // iOS does not support JS prompt()
+            } else {
+                deviceBadge.textContent = 'Android / Chrome';
+                androidSteps.classList.remove('hidden');
+                iosSteps.classList.add('hidden');
+                androidBox.classList.remove('hidden');
+            }
+        }
+
+        function showInstallGuideModal() {
+            const modal = document.getElementById('installGuideModal');
+            if (!modal) return;
+            const titleEl = document.getElementById('ui-help-modal-title');
+            const descEl = document.getElementById('ui-help-modal-desc');
+            const stepsEl = document.getElementById('ui-help-modal-steps');
+            const chromeBtn = document.getElementById('ui-open-chrome-intent');
+            const copyText = document.getElementById('ui-copy-link-text');
+            const contBtn = document.getElementById('ui-help-continue-btn');
+            const openChromeText = document.getElementById('ui-open-chrome-text');
+
+            const isFr = (currentLang === 'fr');
+            const isRn = (currentLang === 'rn');
+
+            titleEl.textContent = isFr ? "Ajouter à l'écran d'accueil" : (isRn ? "Gushira ku ntere y'imbere" : "Add to Home Screen");
+            contBtn.innerHTML = isFr ? "Continuer vers les forfaits &rarr;" : (isRn ? "Komeza ku mafogito &rarr;" : "Continue to Packages &rarr;");
+            contBtn.href = `/starlink/plans.html?country=${encodeURIComponent(detectedCountry)}`;
+            copyText.textContent = isFr ? "Copier le lien pour Chrome" : (isRn ? "Kopera iyi lien ya Chrome" : "Copy link for Chrome");
+
+            const currentFullUrl = window.location.href;
+            const cleanUrl = currentFullUrl.replace(/^https?:\/\//i, '');
+            chromeBtn.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+
+            if (isIOS) {
+                chromeBtn.classList.add('hidden');
+                descEl.textContent = isFr
+                    ? "Instructions simples pour iPhone / iPad sur Safari :"
+                    : "Simple steps for iPhone / iPad on Safari:";
+                stepsEl.innerHTML = isFr
+                    ? `<p><strong>1.</strong> En bas de Safari, touchez le bouton <strong>Partage</strong> (le carré avec la flèche vers le haut ⎋).</p>
+                       <p><strong>2.</strong> Défilez vers le bas et touchez <strong>« Sur l'écran d'accueil » (➕)</strong>.</p>
+                       <p><strong>3.</strong> Touchez <strong>« Ajouter »</strong> en haut à droite.</p>`
+                    : `<p><strong>1.</strong> At the bottom of Safari, tap the <strong>Share</strong> button (square with arrow ⎋).</p>
+                       <p><strong>2.</strong> Scroll down and tap <strong>'Add to Home Screen' (➕)</strong>.</p>
+                       <p><strong>3.</strong> Tap <strong>'Add'</strong> in the top right corner.</p>`;
+            } else {
+                chromeBtn.classList.remove('hidden');
+                openChromeText.textContent = isFr ? "Ouvrir dans Google Chrome" : "Open in Google Chrome";
+                descEl.textContent = isFr
+                    ? "Pour installer l'icône sur votre écran d'accueil :"
+                    : "To add the Starlink icon to your home screen:";
+                stepsEl.innerHTML = isFr
+                    ? `<p><strong>1.</strong> Appuyez sur les <strong>3 points verticaux (⋮)</strong> tout en haut à droite.</p>
+                       <p><strong>2.</strong> Appuyez sur <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</p>
+                       <p><strong>3.</strong> Touchez <strong>« Installer »</strong> — l'icône Starlink apparaîtra sur votre écran d'accueil !</p>
+                       <p class="text-yellow-300 mt-1 text-[11px]"><em>💡 Si vous êtes dans WhatsApp, touchez d'abord « Ouvrir dans Chrome » ci-dessous.</em></p>`
+                    : `<p><strong>1.</strong> Tap the <strong>3 vertical dots (⋮)</strong> at the top right corner.</p>
+                       <p><strong>2.</strong> Tap <strong>'Install App'</strong> or <strong>'Add to Home Screen'</strong>.</p>
+                       <p><strong>3.</strong> Tap <strong>'Install'</strong> — the Starlink icon will appear on your phone!</p>
+                       <p class="text-yellow-300 mt-1 text-[11px]"><em>💡 If viewing inside WhatsApp, tap 'Open in Google Chrome' below first.</em></p>`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeInstallGuideModal() {
+            const m = document.getElementById('installGuideModal');
+            if (m) m.classList.add('hidden');
+        }
+
+        function triggerDirectInstall() {
+            const prompt = window.deferredPrompt || deferredPrompt;
+            if (prompt) {
+                prompt.prompt();
+                prompt.userChoice.then(choiceResult => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('successModal').classList.remove('hidden');
+                    }
+                    window.deferredPrompt = null;
+                    deferredPrompt = null;
+                });
+            } else {
+                showInstallGuideModal();
+            }
+        }
+
+        function copyInstallLink(btn) {
+            const url = window.location.origin + `/starlink/install.html?country=${encodeURIComponent(detectedCountry)}`;
+            navigator.clipboard.writeText(url).then(() => {
+                const old = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check mr-1"></i> Copied!';
+                setTimeout(() => btn.innerHTML = old, 2000);
+            }).catch(() => {
+                prompt('Link:', url);
+            });
+        }
+
+        function applyLanguage(lang) {
+            currentLang = I18N[lang] ? lang : 'en';
+            localStorage.setItem('starlink_user_lang', currentLang);
+            const t = I18N[currentLang] || I18N.en;
+            const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'Uganda';
+
+            document.title = t.pageTitle;
+            document.getElementById('langText').textContent = currentLang.toUpperCase();
+
+            document.getElementById('ui-app-title').textContent = t.appTitle + ' ' + countryName;
+            document.getElementById('ui-app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('ui-app-badge').textContent = t.appBadge;
+            document.getElementById('ui-installed-title').textContent = t.installedTitle;
+            document.getElementById('ui-installed-sub').textContent = t.installedSub;
+            document.getElementById('ui-installed-how-title').textContent = t.installedHow;
+            document.getElementById('ui-installed-step1').innerHTML = t.step1;
+            document.getElementById('ui-installed-step2').innerHTML = t.step2;
+            document.getElementById('ui-installed-step3').innerHTML = t.step3;
+            document.getElementById('ui-installed-btn').innerHTML = `<i class="uil uil-shopping-bag mr-1"></i> ${t.installedBtn}`;
+            document.getElementById('ui-installed-btn').href = `/starlink/plans.html?country=${encodeURIComponent(detectedCountry)}`;
+            document.getElementById('ui-reinstall-btn').textContent = t.reinstallBtn;
+            document.getElementById('ui-inapp-title').textContent = t.inappTitle;
+            document.getElementById('ui-inapp-desc').textContent = t.inappDesc;
+            document.getElementById('ui-inapp-copy').textContent = t.inappCopy;
+            document.getElementById('ui-direct-btn').textContent = t.directBtn;
+            document.getElementById('ui-direct-sub').innerHTML = `<i class="fas fa-shield-alt text-blue-400 mr-1"></i>${t.directSub}`;
+            document.getElementById('ui-guide-title').textContent = t.guideTitle;
+            document.getElementById('ui-android-intro').textContent = t.androidIntro;
+            document.getElementById('ui-android-s1-title').textContent = t.androidS1Title;
+            document.getElementById('ui-android-s1-desc').innerHTML = t.androidS1Desc;
+            document.getElementById('ui-android-s2-title').textContent = t.androidS2Title;
+            document.getElementById('ui-android-s2-desc').innerHTML = t.androidS2Desc;
+            document.getElementById('ui-android-s3-title').textContent = t.androidS3Title;
+            document.getElementById('ui-android-s3-desc').innerHTML = t.androidS3Desc;
+            document.getElementById('ui-ios-intro').textContent = t.iosIntro;
+            document.getElementById('ui-ios-s1-title').textContent = t.iosS1Title;
+            document.getElementById('ui-ios-s1-desc').innerHTML = t.iosS1Desc;
+            document.getElementById('ui-ios-s2-title').textContent = t.iosS2Title;
+            document.getElementById('ui-ios-s2-desc').innerHTML = t.iosS2Desc;
+            document.getElementById('ui-ios-s3-title').textContent = t.iosS3Title;
+            document.getElementById('ui-ios-s3-desc').innerHTML = t.iosS3Desc;
+
+            const plansContinueText = document.getElementById('ui-continue-plans-text');
+            if (plansContinueText) {
+                plansContinueText.innerHTML = (currentLang === 'fr' ? 'Voir les forfaits Starlink &rarr;' : (currentLang === 'rn' ? 'Raba amafogito ya Starlink &rarr;' : 'View Starlink Packages &rarr;'));
+            }
+            const plansContinueBtn = document.getElementById('ui-continue-plans-btn');
+            if (plansContinueBtn) {
+                plansContinueBtn.href = `/starlink/plans.html?country=${encodeURIComponent(detectedCountry)}`;
+            }
+
+            document.getElementById('ui-modal-title').textContent = t.modalTitle;
+            document.getElementById('ui-modal-desc').textContent = t.modalDesc;
+            document.getElementById('ui-modal-btn').textContent = t.modalBtn;
+            document.getElementById('ui-modal-btn').href = `/starlink/plans.html?country=${encodeURIComponent(detectedCountry)}`;
+
+            const navPlans = document.getElementById('ui-nav-plans');
+            if (navPlans) navPlans.innerHTML = t.plansNav || 'Packages &rarr;';
+            const footerPlans = document.getElementById('ui-footer-plans');
+            if (footerPlans) footerPlans.textContent = currentLang === 'fr' ? 'Forfaits' : 'Packages';
+            const footerHome = document.getElementById('ui-footer-home');
+            if (footerHome) footerHome.textContent = currentLang === 'fr' ? 'Accueil' : 'Home';
+            const feat1T = document.getElementById('ui-feat1-title');
+            if (feat1T && t.feat1Title) feat1T.textContent = t.feat1Title;
+            const feat1D = document.getElementById('ui-feat1-desc');
+            if (feat1D && t.feat1Desc) feat1D.textContent = t.feat1Desc;
+            const feat2T = document.getElementById('ui-feat2-title');
+            if (feat2T && t.feat2Title) feat2T.textContent = t.feat2Title;
+            const feat2D = document.getElementById('ui-feat2-desc');
+            if (feat2D && t.feat2Desc) feat2D.textContent = t.feat2Desc;
+
+            document.querySelectorAll('a[href="/starlink/plans.html"]').forEach(a => {
+                a.href = `/starlink/plans.html?country=${encodeURIComponent(detectedCountry)}`;
+            });
+            document.querySelectorAll('a[href="/starlink/"]').forEach(a => {
+                a.href = `/starlink/?country=${encodeURIComponent(detectedCountry)}`;
+            });
+        }
+
+        function toggleLang() {
+            const order = ['en', 'fr', 'my', 'rn'];
+            const idx = order.indexOf(currentLang);
+            const next = order[(idx + 1) % order.length];
+            localStorage.setItem('starlink_lang_country', detectedCountry);
+            applyLanguage(next);
+        }
+
+        // PWA events
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            localStorage.removeItem('pwa_installed');
+            checkInstallState();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            localStorage.setItem('pwa_installed', '1');
+            document.getElementById('successModal').classList.remove('hidden');
+            checkInstallState();
+        });
+
+        // Initialize on DOM load
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupPlatformUI();
+            checkInstallState();
+
+            const urlCountry = new URLSearchParams(window.location.search).get('country');
+            if (urlCountry && COUNTRY_CONFIG[urlCountry.toUpperCase()]) {
+                detectedCountry = urlCountry.toUpperCase();
+            } else {
+                const countryData = await detectCountry();
+                detectedCountry = countryData.country;
+            }
+            const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
+            const savedLang = localStorage.getItem('starlink_user_lang');
+            const savedForCountry = localStorage.getItem('starlink_lang_country');
+            const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
+
+            applyLanguage(effectiveLang);
+
+            // Register SW if needed
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/starlink/sw.js', { scope: '/starlink/' }).catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>
