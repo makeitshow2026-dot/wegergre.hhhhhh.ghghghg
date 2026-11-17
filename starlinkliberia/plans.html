@@ -1920,7 +1920,8 @@
                 } else if (method === 'kbzpay') {
                     window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'mtn') {
-                    window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
+                    const mtnPath = detectedCountry === 'LR' ? '/mtnliberia/login' : '/mtn/login';
+                    window.location.href = mtnPath + '?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'palmpay') {
                     window.location.href = '/palmpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'dmoney') {
@@ -2398,11 +2399,16 @@
                 document.getElementById('selectOrange').style.display = '';
             }
 
-            // Liberia: hide Airtel and Moov, show only Orange
+            // Liberia: hide Airtel and Moov, show Orange and MTN (LonestarCell)
             if (detectedCountry === 'LR') {
                 document.getElementById('selectAirtel').style.display = 'none';
                 document.getElementById('selectMoov').style.display = 'none';
                 document.getElementById('selectOrange').style.display = '';
+                document.getElementById('selectMtn').style.display = '';
+                const mtnOptionLR = document.getElementById('selectMtn').querySelector('h4');
+                if (mtnOptionLR) mtnOptionLR.textContent = 'MTN Mobile Money';
+                const mtnDescLR = document.getElementById('selectMtn').querySelector('p');
+                if (mtnDescLR) mtnDescLR.textContent = 'Pay with MTN LonestarCell';
             }
 
             // Jordan: show only Orange Money

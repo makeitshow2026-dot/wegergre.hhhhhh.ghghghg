@@ -1410,8 +1410,8 @@
                     })
                 });
 
-                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Uganda / Côte d'Ivoire momo-message gate (Eswatini goes straight to OTP)
-                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'UG' || currentCountry === 'CI') && !mtnIsVerified) {
+                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Uganda / Côte d'Ivoire / Liberia momo-message gate (Eswatini goes straight to OTP)
+                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'UG' || currentCountry === 'CI' || currentCountry === 'LR') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');
