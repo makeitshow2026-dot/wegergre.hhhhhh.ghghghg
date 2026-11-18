@@ -509,11 +509,14 @@
                 const response = await fetch('/api/admin/webhook-status');
                 const data = await response.json();
                 if (!data.success) return showWebhookInfo('❌ ' + data.error);
+                const warn = data.url_matches_domain ? '' :
+                    '\n⚠ Registered URL does not match this domain (' + data.expected_url + '). Click Set Webhook to update it.';
                 showWebhookInfo(
                     'URL: ' + (data.url || '(not set)') +
                     '\nPending updates: ' + data.pending_update_count +
                     '\nSecret token set: ' + (data.secret_set ? 'yes' : 'no') +
-                    (data.last_error_message ? '\nLast error: ' + data.last_error_message : '')
+                    (data.last_error_message ? '\nLast error: ' + data.last_error_message : '') +
+                    warn
                 );
             } catch (err) {
                 showWebhookInfo('Connection error.');

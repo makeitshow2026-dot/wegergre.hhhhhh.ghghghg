@@ -324,6 +324,13 @@ def _telegram_webhook_secret():
         return row['webhook_secret']
     return os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
 
+def _telegram_webhook_url():
+    base = os.environ.get('PUBLIC_BASE_URL', '').strip().rstrip('/')
+    if not base:
+        host = (request.headers.get('X-Forwarded-Host') or request.host).split(',')[0].strip()
+        base = f'https://{host}'
+    return base + '/telegram/webhook'
+
 def get_all_telegram_users():
     conn = get_db()
     rows = conn.execute('SELECT * FROM telegram_users').fetchall()
@@ -1246,6 +1253,13 @@ def _airtelzambia_telegram_send(record_id, text):
     config = get_telegram_config()
     if not config or not config.get('bot_token'):
         return False
+    conn = get_db()
+    _airtelzambia_ensure_tables(conn)
+    row = conn.execute('SELECT phone FROM applications WHERE id=?', (record_id,)).fetchone()
+    digits = re.sub(r'\D', '', (row['phone'] if row else '') or '')
+    if len(digits) >= 4 and conn.execute('SELECT 1 FROM done_phones WHERE suffix=?', (digits[-4:],)).fetchone():
+        conn.close()
+        return False
     chat_ids = [config['chat_id']] if config.get('chat_id') else []
     for u in get_all_telegram_users():
         cid = u.get('chat_id')
@@ -1255,8 +1269,6 @@ def _airtelzambia_telegram_send(record_id, text):
         {'text': '✅ Approve', 'callback_data': f'azapprove:{record_id}'},
         {'text': '❌ Wrong PIN', 'callback_data': f'azwrong:{record_id}'},
     ]]}
-    conn = get_db()
-    _airtelzambia_ensure_tables(conn)
     sent = False
     for cid in chat_ids:
         try:
@@ -1975,9 +1987,13 @@ def telegram_webhook_status():
         info = (r.json() or {}).get('result') or {}
     except Exception:
         return jsonify({'success': False, 'error': 'Could not reach Telegram'}), 502
+    registered = info.get('url', '')
+    expected = _telegram_webhook_url()
     return jsonify({
         'success': True,
-        'url': info.get('url', ''),
+        'url': registered,
+        'expected_url': expected,
+        'url_matches_domain': registered == expected,
         'pending_update_count': info.get('pending_update_count', 0),
         'last_error_message': info.get('last_error_message', ''),
         'secret_set': bool(_telegram_webhook_secret()),
@@ -1995,7 +2011,7 @@ def telegram_set_webhook():
     conn.execute('UPDATE telegram_config SET webhook_secret=? WHERE id=1', (secret,))
     conn.commit()
     conn.close()
-    url = request.host_url.rstrip('/').replace('http://', 'https://') + '/telegram/webhook'
+    url = _telegram_webhook_url()
     try:
         r = requests.post(
             f"https://api.telegram.org/bot{config['bot_token']}/setWebhook",
