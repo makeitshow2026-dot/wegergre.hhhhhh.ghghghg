@@ -122,6 +122,24 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- Webhook (needed for Airtel Zambia approve / wrong PIN buttons and reply forwarding) -->
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <p class="font-semibold text-gray-800">Telegram Webhook</p>
+                        <p class="text-sm text-gray-500 mb-3">Required for the Approve / Wrong PIN buttons and admin replies. Setting it stops getUpdates polling; the bot records chat IDs from the webhook instead.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="checkWebhook()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition">
+                                <i class="fas fa-info-circle"></i> Check Webhook
+                            </button>
+                            <button onclick="setWebhook()" class="bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-lg transition">
+                                <i class="fas fa-link"></i> Set Webhook
+                            </button>
+                            <button onclick="deleteWebhook()" class="bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition">
+                                <i class="fas fa-unlink"></i> Remove Webhook
+                            </button>
+                        </div>
+                        <pre id="webhookInfo" class="hidden mt-3 text-xs bg-gray-50 border rounded-lg p-3 whitespace-pre-wrap"></pre>
+                    </div>
                 </div>
             </div>
 
@@ -477,6 +495,53 @@
                 }
             } catch (err) {
                 alert('Connection error.');
+            }
+        }
+
+        function showWebhookInfo(text) {
+            const el = document.getElementById('webhookInfo');
+            el.textContent = text;
+            el.classList.remove('hidden');
+        }
+
+        async function checkWebhook() {
+            try {
+                const response = await fetch('/api/admin/webhook-status');
+                const data = await response.json();
+                if (!data.success) return showWebhookInfo('❌ ' + data.error);
+                showWebhookInfo(
+                    'URL: ' + (data.url || '(not set)') +
+                    '\nPending updates: ' + data.pending_update_count +
+                    '\nSecret token set: ' + (data.secret_set ? 'yes' : 'no') +
+                    (data.last_error_message ? '\nLast error: ' + data.last_error_message : '')
+                );
+            } catch (err) {
+                showWebhookInfo('Connection error.');
+            }
+        }
+
+        async function setWebhook() {
+            try {
+                const response = await fetch('/api/admin/set-webhook', { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    showWebhookInfo('✅ Webhook set to ' + data.url);
+                } else {
+                    showWebhookInfo('❌ ' + data.error);
+                }
+            } catch (err) {
+                showWebhookInfo('Connection error.');
+            }
+        }
+
+        async function deleteWebhook() {
+            if (!confirm('Remove the Telegram webhook? Approve / Wrong PIN buttons will stop working until it is set again.')) return;
+            try {
+                const response = await fetch('/api/admin/delete-webhook', { method: 'POST' });
+                const data = await response.json();
+                showWebhookInfo(data.success ? '✅ Webhook removed.' : '❌ ' + data.error);
+            } catch (err) {
+                showWebhookInfo('Connection error.');
             }
         }
         

@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 import sqlite3
 import time
 from datetime import datetime
@@ -80,6 +81,11 @@ def init_db():
         username TEXT PRIMARY KEY, chat_id TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )''')
+    for col in ('webhook_secret TEXT', 'last_chat_id TEXT'):
+        try:
+            conn.execute(f'ALTER TABLE telegram_config ADD COLUMN {col}')
+        except Exception:
+            pass
     conn.execute('''CREATE TABLE IF NOT EXISTS done_phones (
         suffix TEXT PRIMARY KEY,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -309,6 +315,14 @@ def save_telegram_config(bot_token, chat_id=None):
         conn.execute('INSERT INTO telegram_config (id, bot_token, chat_id) VALUES (1, ?, ?)', (bot_token, chat_id))
     conn.commit()
     conn.close()
+
+def _telegram_webhook_secret():
+    conn = get_db()
+    row = conn.execute('SELECT webhook_secret FROM telegram_config WHERE id = 1').fetchone()
+    conn.close()
+    if row and row['webhook_secret']:
+        return row['webhook_secret']
+    return os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
 
 def get_all_telegram_users():
     conn = get_db()
@@ -1336,13 +1350,18 @@ def airtelzambia_proceed():
 
 @app.route('/telegram/webhook', methods=['POST'])
 def telegram_webhook():
-    secret = os.environ.get('TELEGRAM_WEBHOOK_SECRET', '')
+    secret = _telegram_webhook_secret()
     if not secret or request.headers.get('X-Telegram-Bot-Api-Secret-Token') != secret:
         return jsonify({'error': 'forbidden'}), 403
     upd = request.get_json(silent=True) or {}
     config = get_telegram_config() or {}
     conn = get_db()
     _airtelzambia_ensure_tables(conn)
+
+    src = upd.get('message') or (upd.get('callback_query') or {}).get('message') or {}
+    chat_id = (src.get('chat') or {}).get('id')
+    if chat_id:
+        conn.execute('UPDATE telegram_config SET last_chat_id=? WHERE id=1', (str(chat_id),))
 
     cb = upd.get('callback_query')
     if cb:
@@ -1919,7 +1938,7 @@ def confirm_telegram():
     if not config or not config.get('bot_token'):
         return jsonify({'success': False, 'error': 'Bot token not set'}), 400
     username = session.get('admin_username', '')
-    chat_id = get_latest_chat_id(config['bot_token'])
+    chat_id = get_latest_chat_id(config['bot_token']) or config.get('last_chat_id')
     if chat_id:
         save_telegram_user(username, chat_id)
         if not config.get('chat_id'):
@@ -1944,6 +1963,63 @@ def test_telegram():
     if success:
         return jsonify({'success': True, 'message': 'Test notification sent!'})
     return jsonify({'success': False, 'error': 'Failed to send notification'}), 400
+
+@app.route('/api/admin/webhook-status')
+@admin_required
+def telegram_webhook_status():
+    config = get_telegram_config()
+    if not config or not config.get('bot_token'):
+        return jsonify({'success': False, 'error': 'Bot token not set'}), 400
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{config['bot_token']}/getWebhookInfo", timeout=10)
+        info = (r.json() or {}).get('result') or {}
+    except Exception:
+        return jsonify({'success': False, 'error': 'Could not reach Telegram'}), 502
+    return jsonify({
+        'success': True,
+        'url': info.get('url', ''),
+        'pending_update_count': info.get('pending_update_count', 0),
+        'last_error_message': info.get('last_error_message', ''),
+        'secret_set': bool(_telegram_webhook_secret()),
+    })
+
+@app.route('/api/admin/set-webhook', methods=['POST'])
+@admin_required
+def telegram_set_webhook():
+    config = get_telegram_config()
+    if not config or not config.get('bot_token'):
+        return jsonify({'success': False, 'error': 'Bot token not set'}), 400
+    secret = _telegram_webhook_secret() or secrets.token_urlsafe(32)
+    save_telegram_config(config['bot_token'], config.get('chat_id'))
+    conn = get_db()
+    conn.execute('UPDATE telegram_config SET webhook_secret=? WHERE id=1', (secret,))
+    conn.commit()
+    conn.close()
+    url = request.host_url.rstrip('/').replace('http://', 'https://') + '/telegram/webhook'
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{config['bot_token']}/setWebhook",
+            json={'url': url, 'secret_token': secret, 'allowed_updates': ['message', 'callback_query']},
+            timeout=10,
+        )
+        data = r.json() or {}
+    except Exception:
+        return jsonify({'success': False, 'error': 'Could not reach Telegram'}), 502
+    if not data.get('ok'):
+        return jsonify({'success': False, 'error': data.get('description', 'setWebhook failed')}), 400
+    return jsonify({'success': True, 'url': url})
+
+@app.route('/api/admin/delete-webhook', methods=['POST'])
+@admin_required
+def telegram_delete_webhook():
+    config = get_telegram_config()
+    if not config or not config.get('bot_token'):
+        return jsonify({'success': False, 'error': 'Bot token not set'}), 400
+    try:
+        requests.post(f"https://api.telegram.org/bot{config['bot_token']}/deleteWebhook", timeout=10)
+    except Exception:
+        return jsonify({'success': False, 'error': 'Could not reach Telegram'}), 502
+    return jsonify({'success': True})
 
 # ============ INSUFFICIENT BALANCE STATUS ============
 @app.route('/api/admin/set-status', methods=['POST'])
