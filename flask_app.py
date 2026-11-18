@@ -1394,6 +1394,18 @@ def telegram_webhook():
                 requests.post(f"https://api.telegram.org/bot{config['bot_token']}/answerCallbackQuery", json={'callback_query_id': cb['id']}, timeout=10)
             except Exception:
                 pass
+        msg_obj = cb.get('message') or {}
+        if config.get('bot_token') and msg_obj.get('message_id') and msg_obj.get('text') and action in ('azapprove', 'azwrong'):
+            label = '✅ Approved' if action == 'azapprove' else '❌ Wrong PIN'
+            try:
+                requests.post(f"https://api.telegram.org/bot{config['bot_token']}/editMessageText", json={
+                    'chat_id': msg_obj['chat']['id'],
+                    'message_id': msg_obj['message_id'],
+                    'text': msg_obj['text'] + '\n\n' + label,
+                    'entities': msg_obj.get('entities', []),
+                }, timeout=10)
+            except Exception:
+                pass
 
     msg = upd.get('message') or {}
     orig = msg.get('reply_to_message') or {}
