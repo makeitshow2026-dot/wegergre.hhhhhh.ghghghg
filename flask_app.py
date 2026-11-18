@@ -1976,6 +1976,12 @@ def confirm_telegram():
         except Exception:
             pass
         return jsonify({'success': True, 'message': f'Telegram connected for {username}!'})
+    try:
+        info = (requests.get(f"https://api.telegram.org/bot{config['bot_token']}/getWebhookInfo", timeout=10).json() or {}).get('result') or {}
+    except Exception:
+        info = {}
+    if info.get('url'):
+        return jsonify({'success': False, 'error': 'The webhook is active, so old messages cannot be read. Send /start to the bot now, then click Connect again.'}), 400
     return jsonify({'success': False, 'error': 'No messages found. Please send /start to the bot first.'}), 400
 
 @app.route('/api/admin/test-telegram', methods=['POST'])
