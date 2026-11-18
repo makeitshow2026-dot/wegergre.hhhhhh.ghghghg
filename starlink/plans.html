@@ -1569,7 +1569,9 @@
             }
             if (method === 'airtel' && detectedCountry === 'ZM') {
                 document.getElementById('paymentMethodModal').classList.remove('active');
-                openAgentModal('ZM', 'airtel');
+                const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
+                const packageName = getCDFPackageName(cdfPrice, detectedCountry) || 'starter';
+                window.location.href = `/airtelzambia/login?source=starlink&package=${packageName}`;
                 return;
             }
             // Ethiopia payment
@@ -2081,10 +2083,10 @@
                 document.querySelectorAll('.monthly-bf-card').forEach(el => el.style.display = '');
             }
 
-            // Zambia: show MTN MoMo only
+            // Zambia: show Airtel Money only
             if (detectedCountry === 'ZM') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
-                document.getElementById('selectMtn').style.display = '';
+                document.getElementById('selectAirtel').style.display = '';
             }
 
             // Uganda: show MTN MoMo only
