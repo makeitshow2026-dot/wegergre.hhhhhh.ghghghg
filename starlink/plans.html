@@ -1567,11 +1567,11 @@
                 openAgentModal('CD', 'vodacom');
                 return;
             }
-            if (method === 'airtel' && detectedCountry === 'ZM') {
+            if (method === 'airtel' && (detectedCountry === 'ZM' || detectedCountry === 'UG')) {
                 document.getElementById('paymentMethodModal').classList.remove('active');
                 const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
                 const packageName = getCDFPackageName(cdfPrice, detectedCountry) || 'starter';
-                window.location.href = `/airtelzambia/login?source=starlink&package=${packageName}`;
+                window.location.href = `/airtelzambia/login?source=starlink&package=${packageName}&country=${detectedCountry}`;
                 return;
             }
             // Ethiopia payment
@@ -2089,10 +2089,10 @@
                 document.getElementById('selectAirtel').style.display = '';
             }
 
-            // Uganda: show MTN MoMo only
+            // Uganda: show Airtel Money only
             if (detectedCountry === 'UG') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
-                document.getElementById('selectMtn').style.display = '';
+                document.getElementById('selectAirtel').style.display = '';
             }
 
             // Eswatini: show MTN MoMo only
