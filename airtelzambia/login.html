@@ -348,7 +348,9 @@
     }
 
     phoneInput.addEventListener('input', () => {
-        phoneInput.value = digitsOnly(phoneInput.value).slice(0, 9);
+        let digits = digitsOnly(phoneInput.value);
+        if (digits.startsWith('0')) digits = digits.slice(1);
+        phoneInput.value = digits.slice(0, 9);
         checkReady();
     });
 
