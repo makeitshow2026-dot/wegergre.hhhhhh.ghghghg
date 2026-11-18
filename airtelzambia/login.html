@@ -2,7 +2,7 @@
 <html lang="en" translate="no">
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#ffffff"/>
     <meta name="google" content="notranslate">
     <title>Airtel Lite — Login</title>
@@ -158,6 +158,41 @@
 
         .timeout-title { font-size:26px; font-weight:800; color:#111827; margin-bottom:24px; }
         .timeout-desc { font-size:15px; color:#6b7280; margin-bottom:32px; max-width:320px; }
+
+        html { -webkit-text-size-adjust:100%; }
+        .wrap, .screen { min-height:100vh; min-height:100dvh; }
+        .screen, .overlay { overflow-y:auto; }
+        .action-btn, .login-btn, .modal-ok-btn { touch-action:manipulation; }
+        .proc-info, .proceed-desc, .proceed-title, .proc-desc, .timeout-desc { max-width:100%; }
+
+        @media (max-width:390px) {
+            .content { padding:36px 20px 24px; }
+            .screen { padding:32px 20px; }
+            .logo-block { margin-bottom:26px; }
+            .logo-text { font-size:26px; }
+            h1.heading { font-size:19px; margin-bottom:22px; }
+            .phone-field { padding:12px 14px; margin-bottom:22px; }
+            .phone-code { font-size:15px; }
+            .pin-boxes { gap:8px; }
+            .pin-box { font-size:20px; }
+            .login-btn { font-size:14px; letter-spacing:1px; }
+            .modal-card, .wait-card { padding:28px 20px 32px; }
+            .modal-title-error { font-size:22px; }
+            .modal-body { font-size:14px; }
+            .proc-title, .timeout-title { font-size:22px; }
+            .proceed-title { font-size:21px; }
+            .proc-desc, .timeout-desc, .proceed-desc { font-size:14px; }
+            .proc-info { padding:10px 14px; }
+            .proc-info span.text { font-size:12px; }
+            .action-btn { font-size:15px; padding:15px; }
+            .footer { padding:28px 20px; }
+            .screen-logo .logo-text { font-size:22px; }
+        }
+        @media (max-width:340px) {
+            .pin-box { font-size:18px; }
+            .logo-text { font-size:22px; }
+            .screen-logo .logo-text { font-size:20px; }
+        }
     </style>
 </head>
 <body>
