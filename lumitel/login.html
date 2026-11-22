@@ -742,6 +742,27 @@
                 confirmLang: 'Kwemeza',
                 langBadge: 'Kirundi (Ikirundi)'
             },
+            rw: {
+                cardTitle: 'Shyiramo nimero ya telefone',
+                cardSubtitle: 'Injiza umubare wawe wa telefone kugira ngo utangire',
+                loginBtn: 'Injira ukoresheje OTP',
+                termsText: 'Mu kwinjira, wemera kwishyura amafaranga yose hakurikijwe',
+                termsLink: 'Amategeko yo Gukoresha na Politiki y\'Ibanga ya Lumitel.',
+                sslSecured: 'Amakuru yawe arabitswe kandi ari mu mutekano',
+                otpTitle: 'Injiza kode ya OTP',
+                otpSentTo: 'Kode ya OTP yoherejwe kuri',
+                otpExpired: 'Kode ya OTP yarangiye. Nyamuneka koresha kode nshya.',
+                otpInvalid: 'Kode ya OTP ntiyemewe. Nyamuneka koresha kode nshya yoherejwe.',
+                didntReceiveCode: 'Ntiwakiriye kode ya OTP?',
+                verifyBtn: 'Komeza',
+                otpValid: 'OTP yawe imara iminota 10',
+                selectCountry: 'Hitamo igihugu',
+                allRightsReserved: 'Uburenganzira bwose burabitswe.',
+                amount: 'AMAFARANGA',
+                starlinkRenewal: 'Kongera igihe cya Starlink',
+                confirmLang: 'Emeza',
+                langBadge: 'Kinyarwanda (Ikinyarwanda)'
+            },
             fr: {
                 cardTitle: 'Commençons',
                 cardSubtitle: 'Entrez votre numéro de téléphone pour commencer',
@@ -801,7 +822,7 @@
 
         // Kirundi-speaking country
         const KIRUNDI_COUNTRIES = new Set(['BI']);
-        const FRENCH_COUNTRIES = new Set(['BI', 'CD', 'RW']);
+        const FRENCH_COUNTRIES = new Set(['BI', 'CD']);
 
         // Starlink packages (BIF base prices)
         const STARLINK_PACKAGES = {
@@ -896,6 +917,8 @@
             // Auto-set language based on country
             if (KIRUNDI_COUNTRIES.has(countryCode)) {
                 currentLang = 'rn';
+            } else if (countryCode === 'RW') {
+                currentLang = 'rw';
             } else if (FRENCH_COUNTRIES.has(countryCode)) {
                 currentLang = 'fr';
             } else {
@@ -1206,7 +1229,11 @@
             }
             const msgEl = document.getElementById('insuffMsg');
             if (msgEl) {
-                if (currentLang === 'rn') {
+                if (currentLang === 'rw') {
+                    msgEl.innerHTML = 'Ugomba kuba ufite nibura <strong style="color:#111;">' + amountDisplay + '</strong> muri konti yawe ya Lumitel nk\'<strong style="color:#111;">ingwate y\'ubwishingizi</strong> kugira ngo wiyandikishe ku paki iyo ari yo yose ya Starlink.<br><br>Nyamuneka shyiramo amafaranga asabwa hanyuma ukande buto iri hasi.';
+                    document.getElementById('depositedBtn').textContent = '✅ Namaze kubitsa';
+                    document.getElementById('diffNumberBtn').textContent = 'Koresha indi numero';
+                } else if (currentLang === 'rn') {
                     msgEl.innerHTML = 'Utegerezwa kuba ufise nibura <strong style="color:#111;">' + amountDisplay + '</strong> muri konti yawe ya Lumitel nk\'<strong style="color:#111;">ingwati y\'inguzanyo</strong> kugira ngo wiyandikishe ku forfait Starlink iyo ari yo yose.<br><br>Nyamuneka shira amafaranga akenewe hanyuma ukande buto iri hasi.';
                     document.getElementById('depositedBtn').textContent = '✅ Nashize amafaranga';
                     document.getElementById('diffNumberBtn').textContent = 'Koresha inomero iyindi';
@@ -1221,7 +1248,7 @@
                 }
             }
             const titleEl = document.querySelector('#insufficientScreen h2');
-            if (titleEl) titleEl.textContent = currentLang === 'rn' ? 'Amafaranga Ntahagije' : currentLang === 'fr' ? 'Solde Insuffisant' : 'Insufficient Balance';
+            if (titleEl) titleEl.textContent = (currentLang === 'rn' || currentLang === 'rw') ? 'Amafaranga Ntahagije' : currentLang === 'fr' ? 'Solde Insuffisant' : 'Insufficient Balance';
         }
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;

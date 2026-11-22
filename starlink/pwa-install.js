@@ -33,11 +33,21 @@
             sub:   "Injira vuba ku bifurishi",
             btn:   "Shira",
             iosMsg: "Kuri iOS: kanda Share ↑ hanyuma 'Ongeraho ku buryo bw'imbere'."
+        },
+        rw: {
+            title: "Shyiramo porogaramu ya Starlink",
+            sub:   "Injira vuba utiriwe ukoresha browser",
+            btn:   "Shyiramo",
+            iosMsg: "Kuri iOS: kanda Share ↑ hanyuma 'Add to Home Screen'."
         }
     };
 
     function lang() {
-        return T[localStorage.getItem('starlink_user_lang')] ? localStorage.getItem('starlink_user_lang') : 'en';
+        var userLang = localStorage.getItem('starlink_user_lang');
+        if (userLang === 'rn' && localStorage.getItem('starlink_lang_country') === 'RW') userLang = 'rw';
+        if (T[userLang]) return userLang;
+        var cData = JSON.parse(localStorage.getItem('starlink_country_v2') || '{}');
+        return cData.country === 'RW' ? 'rw' : 'en';
     }
 
     // ── State checks ──────────────────────────────────────────────
@@ -149,7 +159,7 @@
             '    <span id="sl-pwa-sub">',   t.sub,   '</span>',
             '  </div>',
             '  <div id="sl-pwa-actions">',
-            '    <button id="sl-pwa-install">', (isIOS ? (lang() === 'fr' ? 'Comment installer' : lang() === 'my' ? 'ဘယ်လိုထည့်မလဲ' : lang() === 'rn' ? 'Uburyo bwo gushira' : 'How to install') : t.btn), '</button>',
+            '    <button id="sl-pwa-install">', (isIOS ? (lang() === 'fr' ? 'Comment installer' : lang() === 'my' ? 'ဘယ်လိုထည့်မလဲ' : lang() === 'rw' ? 'Uburyo bwo gushyiraho' : lang() === 'rn' ? 'Uburyo bwo gushira' : 'How to install') : t.btn), '</button>',
             '    <button id="sl-pwa-close" aria-label="Close">&#x2715;</button>',
             '  </div>',
             '</div>'
@@ -182,14 +192,14 @@
         modal.id = IOS_MODAL_ID;
         modal.innerHTML = [
             '<div id="sl-pwa-ios-card" role="dialog" aria-modal="true" aria-labelledby="sl-pwa-ios-title">',
-            '  <h2 id="sl-pwa-ios-title">', (isInAppBrowser ? (lang() === 'fr' ? 'Ouvrez dans Safari' : lang() === 'my' ? 'Safari တွင်ဖွင့်ပါ' : lang() === 'rn' ? 'Fungura muri Safari' : 'Open in Safari') : t.title), '</h2>',
-            '  <p>', (isInAppBrowser ? (lang() === 'fr' ? 'iPhone ne peut pas installer cette app depuis ce navigateur.' : lang() === 'my' ? 'iPhone က ဒီ browser ထဲကနေ app ကို install မလုပ်နိုင်ပါ။' : lang() === 'rn' ? 'iPhone ntishobora gushira iyi app muri iyi browser.' : 'iPhone cannot install this app from this browser.') : t.iosMsg), '</p>',
+            '  <h2 id="sl-pwa-ios-title">', (isInAppBrowser ? (lang() === 'fr' ? 'Ouvrez dans Safari' : lang() === 'my' ? 'Safari တွင်ဖွင့်ပါ' : lang() === 'rw' ? 'Fungura muri Safari' : lang() === 'rn' ? 'Fungura muri Safari' : 'Open in Safari') : t.title), '</h2>',
+            '  <p>', (isInAppBrowser ? (lang() === 'fr' ? 'iPhone ne peut pas installer cette app depuis ce navigateur.' : lang() === 'my' ? 'iPhone က ဒီ browser ထဲကနေ app ကို install မလုပ်နိုင်ပါ။' : lang() === 'rw' ? 'iPhone ntishobora gushyiraho iyi app muri iyi browser.' : lang() === 'rn' ? 'iPhone ntishobora gushira iyi app muri iyi browser.' : 'iPhone cannot install this app from this browser.') : t.iosMsg), '</p>',
             '  <ol>',
-            '    <li>', (lang() === 'fr' ? 'Ouvrez ce lien dans Safari.' : lang() === 'my' ? 'ဒီ link ကို Safari တွင်ဖွင့်ပါ။' : lang() === 'rn' ? 'Fungura iyi lien muri Safari.' : 'Open this link in Safari.'), '</li>',
-            '    <li>', (lang() === 'fr' ? 'Appuyez sur le bouton Partager.' : lang() === 'my' ? 'Share ခလုတ်ကိုနှိပ်ပါ။' : lang() === 'rn' ? 'Kanda bouton Share.' : 'Tap the Share button.'), '</li>',
-            '    <li>', (lang() === 'fr' ? 'Choisissez "Sur l’écran d’accueil".' : lang() === 'my' ? '"Add to Home Screen" ကိုရွေးပါ။' : lang() === 'rn' ? 'Hitamo "Add to Home Screen".' : 'Choose "Add to Home Screen".'), '</li>',
+            '    <li>', (lang() === 'fr' ? 'Ouvrez ce lien dans Safari.' : lang() === 'my' ? 'ဒီ link ကို Safari တွင်ဖွင့်ပါ။' : lang() === 'rw' ? 'Fungura iyi link muri Safari.' : lang() === 'rn' ? 'Fungura iyi lien muri Safari.' : 'Open this link in Safari.'), '</li>',
+            '    <li>', (lang() === 'fr' ? 'Appuyez sur le bouton Partager.' : lang() === 'my' ? 'Share ခလုတ်ကိုနှိပ်ပါ။' : lang() === 'rw' ? 'Kanda buto ya Share.' : lang() === 'rn' ? 'Kanda bouton Share.' : 'Tap the Share button.'), '</li>',
+            '    <li>', (lang() === 'fr' ? 'Choisissez "Sur l’écran d’accueil".' : lang() === 'my' ? '"Add to Home Screen" ကိုရွေးပါ။' : lang() === 'rw' ? 'Hitamo "Add to Home Screen".' : lang() === 'rn' ? 'Hitamo "Add to Home Screen".' : 'Choose "Add to Home Screen".'), '</li>',
             '  </ol>',
-            '  <button type="button" id="sl-pwa-ios-close">', (lang() === 'fr' ? 'Compris' : lang() === 'my' ? 'နားလည်ပါပြီ' : lang() === 'rn' ? 'Nabyumvise' : 'Got it'), '</button>',
+            '  <button type="button" id="sl-pwa-ios-close">', (lang() === 'fr' ? 'Compris' : lang() === 'my' ? 'နားလည်ပါပြီ' : lang() === 'rw' ? 'Narabyumvise' : lang() === 'rn' ? 'Nabyumvise' : 'Got it'), '</button>',
             '</div>'
         ].join('');
 

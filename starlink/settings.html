@@ -194,7 +194,7 @@
             'CD': { name: 'RDC', lang: 'fr' }, 'CG': { name: 'Congo', lang: 'fr' }, 'GA': { name: 'Gabon', lang: 'fr' },
             'TD': { name: 'Tchad', lang: 'fr' }, 'NE': { name: 'Niger', lang: 'fr' }, 'MG': { name: 'Madagascar', lang: 'fr' },
             'KE': { name: 'Kenya', lang: 'en' }, 'UG': { name: 'Uganda', lang: 'en' }, 'TZ': { name: 'Tanzania', lang: 'en' },
-            'RW': { name: 'Rwanda', lang: 'en' }, 'NG': { name: 'Nigeria', lang: 'en' }, 'GH': { name: 'Ghana', lang: 'en' },
+            'RW': { name: 'Rwanda', lang: 'rw' }, 'NG': { name: 'Nigeria', lang: 'en' }, 'GH': { name: 'Ghana', lang: 'en' },
             'ZM': { name: 'Zambia', lang: 'en' }, 'MW': { name: 'Malawi', lang: 'en' },
             'ZW': { name: 'Zimbabwe', lang: 'en' },
             'SZ': { name: 'Eswatini', lang: 'en' },
@@ -252,6 +252,17 @@
                 support: 'Ubufasha', help: 'Ubufasha & FAQ', contact: 'Tuandikire', terms: 'Amategeko y\'ikoreshwa',
                 footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink.',
                 footerSupport: 'Amasaha 24/24, imisi 7/7.', footerPayment: 'Ishure mu mutekano biciye kuri Lumitel.',
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'
+            },
+            rw: {
+                pageTitle: 'Igenamiterere - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
+                navOrders: 'Amasabwa', navSettings: 'Igenamiterere', settingsSubtitle: 'Ibyo wahisemo', settingsTitle: 'Igenamiterere',
+                settingsDesc: 'Genzura ibyo ukunda n\'igenamiterere ry\'konti yawe.',
+                account: 'Konti', profile: 'Umwirondoro', security: 'Umutekano', preferences: 'Ibyo ukunda',
+                notifications: 'Amakuru', language: 'Ururimi', currentLang: 'Ikinyarwanda',
+                support: 'Ubufasha', help: 'Ubufasha & FAQ', contact: 'Twandikire', terms: 'Amategeko y\'ikoreshwa',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink.',
+                footerSupport: 'Amasaha 24/24, iminsi 7/7.', footerPayment: 'Kwishyura mu mutekano ukoresheje Airtel Money cyangwa MTN MoMo.',
                 footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'
             }
         };
@@ -329,12 +340,12 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? (detectedCountry === 'RW' ? 'RW' : 'RN') : 'FR';
             document.documentElement.lang = lang;
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? (detectedCountry === 'RW' ? 'rw' : 'rn') : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
             localStorage.setItem('starlink_lang_country', detectedCountry);
@@ -352,7 +363,7 @@
             const config = COUNTRY_CONFIG[detectedCountry] || COUNTRY_CONFIG['CD'];
             const savedLang = localStorage.getItem('starlink_user_lang');
             const savedForCountry = localStorage.getItem('starlink_lang_country');
-            const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
+            const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? (detectedCountry === 'RW' && savedLang === 'rn' ? 'rw' : savedLang) : config.lang;
             applyTranslations(effectiveLang);
         });
     </script>

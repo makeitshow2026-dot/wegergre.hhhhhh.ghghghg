@@ -889,7 +889,7 @@
             'KE': { name: 'Kenya', lang: 'en', currency: 'KES', rate: 0.046 },
             'UG': { name: 'Uganda', lang: 'en', currency: 'UGX', rate: 0.333333, prices: UGX_PRICES, originalPrices: UGX_ORIGINAL_PRICES },
             'TZ': { name: 'Tanzania', lang: 'en', currency: 'TZS', rate: 0.893 },
-            'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF', rate: 0.429, prices: RWF_PRICES, originalPrices: RWF_ORIGINAL_PRICES },
+            'RW': { name: 'Rwanda', lang: 'rw', currency: 'RWF', rate: 0.429, prices: RWF_PRICES, originalPrices: RWF_ORIGINAL_PRICES },
             'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN', rate: 0.554, prices: NGN_PRICES, originalPrices: NGN_ORIGINAL_PRICES },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS', rate: 0.00536 },
             'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW', rate: 0.027, prices: ZMW_PRICES, originalPrices: ZMW_ORIGINAL_PRICES },
@@ -1046,6 +1046,28 @@
                 footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.',
                 configureBtn: 'Shiraho', configureTitle: 'Nta fogito ufise',
                 configureMsg: "Nta fogito ufise muri iki gihe kuri iyi serivisi. Iyandikishe none kugira ukorere.",
+                subscribeNow: 'Iyandikishe none', closeBtn: 'Funga'
+            },
+            rw: {
+                pageTitle: 'Amafogito - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
+                navLogin: 'Kwinjira', navLogout: 'Sohoka',
+                navOrders: 'Amasabwa', navSettings: 'Igenamiterere', plansSubtitle: 'Amafogito ya Internet',
+                plansTitle: 'Hitamo Ifogito Ryawe', plansDesc: 'Hitamo ifogito hanyuma wishyure binyuze kuri Airtel Money cyangwa MTN MoMo kugira ritangire ako kanya.',
+                pkgStarter: 'Ifogito Starter', pkgStandard: 'Ifogito Standard', pkgPremium: 'Ifogito Premium',
+                pkgPro: 'Ifogito Pro', pkgBusiness: 'Ifogito Business', pkgUnlimited: 'Ifogito Unlimited',
+                days: 'iminsi', twoMonths: '/amezi 2', threeMonths: '/amezi 3', unlimitedData: 'Amakuru atagira imipaka', popular: 'Ikunzwe',
+                budget: 'Igiciro gito', bestValue: 'Agaciro keza', streamingHD: 'Streaming HD',
+                heavyUsage: 'Ikoreshwa ryinshi', enterprise: 'Ikigo', prioritySupport: 'Ubufasha bwihutirwa',
+                unlimited247: '24/7 nta mipaka', vipSupport: 'Ubufasha VIP', staticIP: 'IP ihamye',
+                paymentTitle: 'Kwishyura ukoresheje Airtel Money', paymentDesc: 'Banza ukande ku fogito, hanyuma uhitemo Airtel Money kugira urangize kwishyura.',
+                payMethodTitle: 'Hitamo uburyo bwo kwishyura', payMethodSubtitle: 'Wifuza kwishyura gute?', payMethodAirtel: 'Ishyura ukoresheje Airtel Money', payMethodMtn: 'Ishyura ukoresheje MTN MoMo', payMethodMoov: 'Ishyura ukoresheje Moov Money', payMethodLumitel: 'Ishyura ukoresheje Lumitel', payMethodVodacom: 'Ishyura ukoresheje Vodacom M-Pesa', payMethodEcocash: 'Ishyura ukoresheje EcoCash', payMethodOrange: 'Ishyura ukoresheje Orange Money', payMethodWafi: 'Ishyura ukoresheje WAAFI', cancelBtn: 'Hagarika',
+                modalTitle: 'Biri gukorwa...', modalSubtitle: 'Kohererezwa mu buryo bwizewe kuri Airtel Money cyangwa MTN MoMo', modalWarning: 'Ntugasubiremo cyangwa ngo ufunge urupapuro',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishyura byihuse, byemewe kandi bifite umutekano binyuze kuri Airtel Money cyangwa MTN MoMo.',
+                footerSupport: 'Biboneka amasaha 24 kuri 24, iminsi 7 mu cyumweru, ku bufasha bwa tekiniki.',
+                footerPayment: 'Kwishyura bifite umutekano binyuze kuri Airtel Money cyangwa MTN MoMo. Menya neza ko ufite amafaranga ahagije ku fogito wahisemo.',
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.',
+                configureBtn: 'Tegura', configureTitle: 'Nta fogito ufite',
+                configureMsg: 'Nta fogito ufite muri iki gihe kuri iyi serivisi. Iyandikishe none kugira ngo ukoreshe.',
                 subscribeNow: 'Iyandikishe none', closeBtn: 'Funga'
             },
             st: {
@@ -1207,6 +1229,8 @@
                     hint.textContent = '1) Cliquez sur un forfait  2) Choisissez un opérateur Mobile Money';
                 } else if (currentLang === 'my') {
                     hint.textContent = '1) ပက်ကေ့ဂျ်ကို နှိပ်ပါ  2) သင့် Mobile Money အော်ပရေတာကို ရွေးချယ်ပါ';
+                } else if (currentLang === 'rw') {
+                    hint.textContent = '1) Kanda ku fogito  2) Hitamo ikigo cya Mobile Money';
                 } else if (currentLang === 'rn') {
                     hint.textContent = '1) Kanda ku fogito  2) Hitamwo umucuruzi wa Mobile Money';
                 } else {
@@ -1518,7 +1542,7 @@
             document.getElementById('cancelPayment').textContent = t.cancelBtn;
             document.querySelectorAll('.js-unlimited-badge').forEach(function(el) { el.textContent = t.unlimitedData; });
             document.querySelectorAll('.js-unlimited-247').forEach(function(el) { el.textContent = t.unlimited247; });
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : lang === 'rn' ? 'AR' : lang === 'ar' ? 'AM' : lang === 'am' ? 'FR' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? (detectedCountry === 'RW' ? 'RW' : 'RN') : lang === 'rn' || lang === 'rw' ? 'AR' : lang === 'ar' ? 'AM' : lang === 'am' ? 'FR' : 'FR';
             document.documentElement.lang = lang;
         }
 
@@ -1654,6 +1678,8 @@
                 loadingLogo.style.color = '#000';
                 if (currentLang === 'fr') {
                     modalSubtitle.textContent = 'Redirection sécurisée vers la passerelle de paiement MTN MoMo';
+                } else if (currentLang === 'rw') {
+                    modalSubtitle.textContent = 'Kohererezwa mu buryo bwizewe kuri MTN MoMo';
                 } else if (currentLang === 'rn') {
                     modalSubtitle.textContent = 'Kuzeneza muburyo bwizewe kuri MTN MoMo';
                 } else {
@@ -2019,7 +2045,7 @@
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : currentLang === 'rn' ? 'ar' : currentLang === 'ar' ? 'am' : currentLang === 'am' ? 'fr' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? (detectedCountry === 'RW' ? 'rw' : 'rn') : currentLang === 'rn' || currentLang === 'rw' ? 'ar' : currentLang === 'ar' ? 'am' : currentLang === 'am' ? 'fr' : 'fr';
             applyTranslations(newLang);
             updatePackageHints();
             localStorage.setItem('starlink_user_lang', newLang);
@@ -2047,7 +2073,7 @@
             // Use saved language preference only if it was set for the same country
             const savedLang = localStorage.getItem('starlink_user_lang');
             const savedForCountry = localStorage.getItem('starlink_lang_country');
-            const lang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
+            const lang = (savedLang && savedForCountry === detectedCountry) ? (detectedCountry === 'RW' && savedLang === 'rn' ? 'rw' : savedLang) : config.lang;
             
             console.log(`[Starlink DEBUG] Language Detection:`, { savedLang, savedForCountry, configLang: config.lang, finalLang: lang, configCurrency: config.currency });
             
@@ -2106,16 +2132,16 @@
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectMtn').style.display = '';
-                // Update payment option text to Kinyarwanda if lang is 'rn'
-                if (lang === 'rn') {
+                // Update payment option text to Kinyarwanda if lang is 'rw'
+                if (lang === 'rw') {
                     const airtelOption = document.getElementById('selectAirtel').querySelector('h4');
                     if (airtelOption) airtelOption.textContent = 'Airtel Money';
                     const airtelDesc = document.getElementById('selectAirtel').querySelector('p');
-                    if (airtelDesc) airtelDesc.textContent = 'Kwishura hakoresheje Airtel Money';
+                    if (airtelDesc) airtelDesc.textContent = 'Kwishyura ukoresheje Airtel Money';
                     const mtnOption = document.getElementById('selectMtn').querySelector('h4');
                     if (mtnOption) mtnOption.textContent = 'MTN Mobile Money';
                     const mtnDesc = document.getElementById('selectMtn').querySelector('p');
-                    if (mtnDesc) mtnDesc.textContent = 'Kwishura hakoresheje MTN MoMo';
+                    if (mtnDesc) mtnDesc.textContent = 'Kwishyura ukoresheje MTN MoMo';
                 }
             }
 

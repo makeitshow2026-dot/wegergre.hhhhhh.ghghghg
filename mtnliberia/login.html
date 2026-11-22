@@ -941,6 +941,44 @@
                 contactSupport: 'Vugana n\'ubufasha ubu',
                 checkVerify: 'Reba uko kwemezwa kugeze',
                 useDifferent: 'Koresha indi nimero'
+            },
+            rw: {
+                welcome: 'Murakaza neza kuri MoMo',
+                enterNumber: 'Injiza umubare wawe wa MoMo',
+                terms: 'Ukoresheje iyi porogaramu, wemeye <a href="#">Amabwiriza yo Gukoresha</a> na <a href="#">Politiki y\'Ibanga</a>',
+                next: 'KOMEZA',
+                back: 'Subira inyuma',
+                enterPin: 'Injiza PIN yawe ya MoMo',
+                enterPinSub: 'Injiza PIN yawe ya MoMo igizwe n\'imibare 4 cyangwa 5 kugira ngo wemeze iki gikorwa.',
+                submit: 'Emeza',
+                otpVerification: 'Kwemeza OTP',
+                otpSub: 'Injiza kode ya OTP yoherejwe kuri telefone yawe. Ntugasangize undi muntu kode.',
+                resendIn: 'Ongera wohereze OTP nyuma ya',
+                seconds: 'amasegonda',
+                resend: 'Ongera wohereze OTP',
+                verifying: 'Biri gusuzumwa...',
+                processing: 'Biri gutunganywa...',
+                ssl: 'BIRINZWE NA SSL',
+                selectCountry: 'Hitamo Igihugu',
+                starlinkPayment: '⭐ Kwishyura Starlink',
+                service: 'Serivisi',
+                amount: 'Amafaranga',
+                starlinkRenewal: 'Kongera igihe cya Starlink',
+                txProcessing: 'Ubwishyu buri gutunganywa. Nyamuneka tegereza...',
+                verifyFailed: 'Kwemeza byanze. Nyamuneka ongera ugerageze.',
+                otpExpired: 'Kode ya OTP yarangiye. Nyamuneka saba indi kode hanyuma urebe ubutumwa bwa SMS kuri telefone yawe{phone}.',
+                somethingWrong: 'Habaye ikosa. Nyamuneka ongera ugerageze.',
+                sending: 'Biri koherezwa...',
+                notVerifiedTitle: 'Konti ntiyemejwe',
+                notVerifiedMsg: 'Konti yawe ya MTN MoMo isaba kwemezwa n\'umuyobozi mbere y\'uko OTP yemererwa. Vugana n\'ubufasha hanyuma utegereze kwemezwa n\'umuyobozi.',
+                verifiedTitle: 'Konti yemejwe',
+                verifiedMsg: 'Konti yawe ya MTN MoMo yemejwe. Ubu ushobora gukomeza ku kwemeza OTP.',
+                proceedOtp: 'Komeza kuri OTP',
+                waitingVerify: '⏳ Biri gutegereza kwemezwa n\'umuyobozi...',
+                verifiedReady: '✅ Byemejwe! Ushobora gukomeza kuri OTP ubu.',
+                contactSupport: 'Vugana n\'ubufasha ubu',
+                checkVerify: 'Reba uko kwemezwa bigenda',
+                useDifferent: 'Koresha indi numero'
             }
         };
 
@@ -952,7 +990,7 @@
 
         // 3-way text helper: (English, French, Kinyarwanda) — falls back to French text if Kinyarwanda not given
         function trf(enText, frText, rnText) {
-            if (currentLang === 'rn') return rnText !== undefined ? rnText : frText;
+            if (currentLang === 'rn' || currentLang === 'rw') return rnText !== undefined ? rnText : frText;
             if (currentLang === 'fr') return frText;
             return enText;
         }
@@ -1184,7 +1222,7 @@
             msisdnLength = country.length;
             
             // Detect language based on country (Rwanda uses Kinyarwanda, not French)
-            currentLang = code === 'RW' ? 'rn' : (FRENCH_COUNTRIES.has(code) ? 'fr' : 'en');
+            currentLang = code === 'RW' ? 'rw' : code === 'BI' ? 'rn' : (FRENCH_COUNTRIES.has(code) ? 'fr' : 'en');
             applyLanguage();
             
             // Update flag - try detected country first, fallback to Ghana
@@ -2087,7 +2125,7 @@
                     msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#fff;">' + amountDisplay + '</strong> dans votre portefeuille MTN Mobile Money comme <strong style="color:#fff;">dépôt de garantie</strong> pour souscrire à un forfait Starlink.<br><br>Veuillez déposer le montant requis et cliquer sur le bouton ci-dessous.';
                     document.getElementById('depositedBtn').textContent = '✅ J\'ai déposé';
                     document.getElementById('diffNumberBtn').textContent = 'Utiliser un autre numéro';
-                } else if (currentLang === 'rn') {
+                } else if (currentLang === 'rn' || currentLang === 'rw') {
                     msgEl.innerHTML = 'Ugomba kugira nibura <strong style="color:#fff;">' + amountDisplay + '</strong> muri konte yawe ya MTN Mobile Money nk\'<strong style="color:#fff;">ingwate y\'ubwishingizi</strong> kugira ngo wiyandikishe muri paki iyo ari yo yose ya Starlink.<br><br>Nyamuneka shyiramo umubare usabwa hanyuma ukande buto iri hasi.';
                     document.getElementById('depositedBtn').textContent = '✅ Nashyizemo';
                     document.getElementById('diffNumberBtn').textContent = 'Koresha indi nimero';

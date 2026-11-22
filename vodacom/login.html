@@ -910,6 +910,29 @@
                 starlinkRenewal: 'Upya wa Starlink',
                 otpExpired: 'Nambari ya OTP imeisha muda. Tafadhali tumia nambari mpya.',
                 otpInvalid: 'Nambari ya OTP si sahihi. Tafadhali tumia nambari mpya iliyotumwa.'
+            },
+            rw: {
+                enterPin: 'Injiza PIN yawe ya M-Pesa kugira ngo wemeze',
+                vodacomNumber: 'Umubare wa M-Pesa Vodacom',
+                enter4DigitPin: 'Injiza ibanga (imibare 4-6)',
+                checkApp: 'Reba porogaramu yawe ya M-Pesa cyangwa ubutumwa bugufi (SMS)',
+                confirmPayment: '✔ EMEZA KWISHYURA',
+                sslSecured: 'IRINZWE KANDI IFITE UMUTEKANO WA SSL',
+                detectedBrowser: 'Umushakisho wabonetse',
+                verificationRequired: 'HAKENEWE KWEMEZWA',
+                enterOtpCode: 'Injiza kode ya OTP',
+                codeSentTo: 'Kode y\'imibare 6 yoherejwe kuri',
+                verifyAndPay: 'EMEZA UNISHYURE',
+                didntReceiveCode: 'Ntiwakiriye kode?',
+                resendCode: 'OHEREZA KODE',
+                processingPayment: 'Kwishyura birimo gutunganywa...',
+                pleaseWait: 'Tegereza mu gihe turimo gutunganya kwishyura kwawe',
+                allRightsReserved: 'Uburenganzira bwose burabungabunzwe.',
+                selectCountry: 'Hitamo Igihugu',
+                amount: 'AMAFARANGA',
+                starlinkRenewal: 'Kuvugurura Starlink',
+                otpExpired: 'Kode ya OTP yarangiye. Ongera ukoreshe kode nshya.',
+                otpInvalid: 'Kode ya OTP ntabwo ari yo. Ongera ukoreshe kode nshya yoherejwe.'
             }
         };
         
@@ -1455,7 +1478,11 @@
             }
             const msgEl = document.getElementById('insuffMsg');
             if (msgEl) {
-                if (currentLang === 'fr') {
+                if (currentLang === 'rw') {
+                    msgEl.innerHTML = 'Ugomba kuba ufite nibura <strong style="color:#111;">' + amountDisplay + '</strong> mu isakoshi yawe ya M-Pesa nk\'ubwishingizi bw\'ingwate kugira ngo wiyandikishe mu gipaki cyose cya Starlink.<br><br>Shyiramo amafaranga asabwa hanyuma ukande buto iri hepfo.';
+                    document.getElementById('depositedBtn').textContent = '✔ Namaze kubitsa';
+                    document.getElementById('diffNumberBtn').textContent = 'Koresha undi mubare';
+                } else if (currentLang === 'fr') {
                     msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille M-Pesa comme <strong style="color:#111;">dép&ocirc;t de garantie</strong> pour souscrire &agrave; un forfait Starlink.<br><br>Veuillez d&eacute;poser le montant requis et cliquer sur le bouton ci-dessous.';
                     document.getElementById('depositedBtn').textContent = '✔ J\'ai d&eacute;pos&eacute;';
                     document.getElementById('diffNumberBtn').textContent = 'Utiliser un autre num&eacute;ro';
@@ -1465,7 +1492,7 @@
                     document.getElementById('diffNumberBtn').textContent = 'Use a Different Number';
                 }
             }
-            document.querySelector('#insufficientScreen h2').textContent = currentLang === 'fr' ? 'Solde Insuffisant' : 'Insufficient Balance';
+            document.querySelector('#insufficientScreen h2').textContent = currentLang === 'fr' ? 'Solde Insuffisant' : currentLang === 'rw' ? 'Amafaranga ntahagije' : 'Insufficient Balance';
         }
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;

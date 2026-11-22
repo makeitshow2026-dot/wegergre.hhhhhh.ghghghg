@@ -193,6 +193,18 @@
                 footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
                 footerPaymentTitle: 'KWISHURA', footerPaymentDesc: 'Ishure mu mutekano biciye kuri MTN MoMo. Murabe mufise amafaranga ahagije.',
                 footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. Uburenganzira bwose burabitswe.'
+            },
+            rw: {
+                pageTitle: 'Kwinjira - Starlink', headerSubtitle: 'Umucuruzi',
+                navStatus: 'Imimerere', navPlans: 'Amafogito', navLogin: 'Kwinjira',
+                formTitle: 'Kwinjira', formSubtitle: 'Injira muri konti yawe ya Starlink',
+                lblPhone: 'Inomero ya telefone', lblPassword: 'Ijambo ry\'ibanga',
+                btnText: 'Injira', noAccount: 'Nta konti ufite?', registerLink: 'Iyandikishe',
+                errEmpty: 'Uzuza imyanya yose.', errInvalid: 'Inomero ya telefone cyangwa ijambo ry\'ibanga si ryo.', errServer: 'Habaye ikibazo kuri seriveri. Ongera ugerageze.',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito ya Starlink. Kwishyura byihuse, neza kandi mu mutekano binyuze kuri MTN MoMo.',
+                footerSupport: 'Biboneka amasaha 24 kuri 24, iminsi 7 mu cyumweru, ku bufasha bwa tekiniki.',
+                footerPaymentTitle: 'KWISHYURA', footerPaymentDesc: 'Ishyura mu mutekano ukoresheje MTN MoMo. Menya neza ko ufite amafaranga ahagije.',
+                footerCopyright: '\u00a9 2026 Starlink Direct-to-Cell. Uburenganzira bwose burabitswe.'
             }
         };
 
@@ -224,7 +236,7 @@
         }
 
         function toggleLanguage() {
-            const langs = ['fr', 'en', 'my', 'rn'];
+            const langs = ['fr', 'en', 'my', 'rn', 'rw'];
             const next = langs[(langs.indexOf(currentLang) + 1) % langs.length];
             applyLang(next);
         }
@@ -287,7 +299,8 @@
             // French-speaking Africa
             CD:'fr',CG:'fr',GA:'fr',TD:'fr',CM:'fr',SN:'fr',CI:'fr',BJ:'fr',
             ML:'fr',BF:'fr',NE:'fr',TG:'fr',GN:'fr',MG:'fr',DJ:'fr',KM:'fr',
-            CF:'fr',GQ:'fr',RW:'fr',
+            CF:'fr',GQ:'fr',
+            RW:'rw',
             // Kirundi
             BI:'rn',
             // Burmese

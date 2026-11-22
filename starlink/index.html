@@ -199,7 +199,7 @@
             'KE': { name: 'Kenya', lang: 'en', currency: 'KES' },
             'UG': { name: 'Uganda', lang: 'en', currency: 'UGX' },
             'TZ': { name: 'Tanzania', lang: 'en', currency: 'TZS' },
-            'RW': { name: 'Rwanda', lang: 'en', currency: 'RWF' },
+            'RW': { name: 'Rwanda', lang: 'rw', currency: 'RWF' },
             'NG': { name: 'Nigeria', lang: 'en', currency: 'NGN' },
             'GH': { name: 'Ghana', lang: 'en', currency: 'GHS' },
             'ZM': { name: 'Zambia', lang: 'en', currency: 'ZMW' },
@@ -305,6 +305,27 @@
                 footerSupport: 'Amasaha 24 kuri 24, imisi 7 kuri 7 ku bufasha bwa tekinike.',
                 footerPayment: 'Ishure mu mutekano biciye kuri Lumitel. Murabe mufise amafaranga ahagije ku fogito mwahisemwo.',
                 footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'            },
+            rw: {
+                pageTitle: 'Imiterere y\'Umuyoboro - Starlink',
+                headerSubtitle: 'Umucuruzi',
+                navStatus: 'Imimerere',
+                navPlans: 'Amafogito',
+                navSignup: 'Iyandikishe', navLogout: 'Sohoka',
+                navOrders: 'Amasabwa',
+                navSettings: 'Igenamiterere',
+                choosePackage: 'Hitamo Ifogito Ryawe',
+                serviceInfo: 'Amakuru ya Serivisi',
+                serviceDesc: 'Hitamo ifogito kugira ngo ukoreshe internet ya satelite yihuse.',
+                download: 'Gukurura',
+                upload: 'Kohereza',
+                dataUsage: 'Ikoreshwa ry\'amakuru',
+                launchDiagnostic: 'Tangira Igenzura',
+                analyzing: 'Birasesengurwa...',
+                footerDesc: 'Umucuruzi wemewe w\'amafogito y\'amakuru ya Starlink. Kwishyura byihuse, neza kandi mu mutekano binyuze kuri Airtel Money cyangwa MTN MoMo.',
+                footerSupport: 'Biboneka amasaha 24 kuri 24, iminsi 7 mu cyumweru, ku bufasha bwa tekiniki.',
+                footerPayment: 'Ishyura mu mutekano ukoresheje Airtel Money cyangwa MTN MoMo. Menya neza ko ufite amafaranga ahagije ku fogito wahisemo.',
+                footerCopyright: '© 2026 Starlink Reseller. Uburenganzira bwose burabitswe.'
+            },
             st: {
                 pageTitle: 'Boemo ba Marang-rang - Starlink',
                 headerSubtitle: 'Morekisi',
@@ -405,12 +426,12 @@
             document.getElementById('footer-support-desc').textContent = t.footerSupport;
             document.getElementById('footer-payment-desc').textContent = t.footerPayment;
             document.getElementById('footer-copyright').textContent = t.footerCopyright;
-            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? 'RN' : 'FR';
+            document.getElementById('langLabel').textContent = lang === 'fr' ? 'EN' : lang === 'en' ? 'MY' : lang === 'my' ? (detectedCountry === 'RW' ? 'RW' : 'RN') : 'FR';
             document.documentElement.lang = lang;
         }
 
         function toggleLanguage() {
-            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? 'rn' : 'fr';
+            const newLang = currentLang === 'fr' ? 'en' : currentLang === 'en' ? 'my' : currentLang === 'my' ? (detectedCountry === 'RW' ? 'rw' : 'rn') : 'fr';
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
             localStorage.setItem('starlink_lang_country', detectedCountry);
@@ -469,7 +490,7 @@
             const savedLang = localStorage.getItem('starlink_user_lang');
             const savedForCountry = localStorage.getItem('starlink_lang_country');
             // Only use savedLang if it was set while in the same country, else use country default
-            const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? savedLang : config.lang;
+            const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? (detectedCountry === 'RW' && savedLang === 'rn' ? 'rw' : savedLang) : config.lang;
             applyTranslations(effectiveLang);
 
             if (detectedCountry) {

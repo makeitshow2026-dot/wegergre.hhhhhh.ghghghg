@@ -959,7 +959,7 @@
         // French-speaking African countries
         const FRENCH_COUNTRIES = new Set([
             'CI','SN','ML','BF','GN','CM','CD','MG','NE','BJ',
-            'CG','TG','GA','TD','CF','GQ','BI','DJ','RW'
+            'CG','TG','GA','TD','CF','GQ','BI','DJ'
         ]);
 
         // Arabic-speaking countries
@@ -1091,6 +1091,48 @@
                 notVerifiedAllowanceMsg: 'Nous n\'avons pas pu effectuer le versement sur votre compte car votre compte n\'est pas vérifié.<br><br>Appuyez sur le <strong>bouton WhatsApp ci-dessous</strong> pour discuter avec notre équipe de support, puis attendez la confirmation du support et soyez vérifié pour recevoir votre versement.',
                 contactSupport: 'Discuter avec le support',
                 diffNumber: '\u2190 Utiliser un autre num\u00e9ro'
+            },
+            rw: {
+                welcome: 'Murakaza neza kuri Orange Money',
+                terms: 'Mu gukoresha iyi serivisi, wemera <a href="#">Amabwiriza yo Gukoresha</a> na <a href="#">Politiki y\'Ibanga</a>',
+                next: 'KOMEZA',
+                back: 'Subira inyuma',
+                enterPin: 'Injiza PIN yawe ya Orange Money',
+                enterPinSub: 'Injiza PIN yawe y\'imibare 4 ya Orange Money kugira ngo wemeze iyi transaction.',
+                submit: 'Emeza',
+                verificationLink: 'Umurongo wo Kwemeza',
+                verificationLinkSub: 'Umurongo wo kwemeza woherejwe ku nomero yawe ya telefone binyuze kuri SMS.',
+                doNotClick: 'NTUKANDE kuri uyu murongo \u2014 wukopere gusa uwushyire hepfo',
+                howToPaste: '\ud83d\udccb Uko washyira umurongo wawe:',
+                step1: 'Fungura <strong>ubutumwa bwa SMS</strong> wakiriye kuri Orange Money',
+                step2: 'Shakisha umurongo muri SMS \u2014 <strong style="color:#dc2626;">NTUKAWUKANDE</strong>',
+                step3: '<strong>Kanda igihe kirekire</strong> kuri uyu murongo kugeza urutonde rugaragaye',
+                step4: 'Kanda kuri <strong>"Kopera umurongo"</strong> cyangwa <strong>"Kopera"</strong>',
+                step5: 'Subira kuri iyi paji',
+                step6: '<strong>Kanda igihe kirekire</strong> ku kibanza kiri hepfo hanyuma ukande kuri <strong>"Shyiramo"</strong>',
+                step7: 'Umurongo uzemezwa <strong>mu buryo bwikora</strong>',
+                linkPlaceholder: 'Shyiramo umurongo wawe wo kwemeza hano...',
+                resendIn: 'Ongera wohereze umurongo mu',
+                seconds: 'amasegonda',
+                resend: 'Ongera wohereze umurongo',
+                verify: 'Emeza',
+                verifying: 'Kwemeza...',
+                ssl: 'BIRINZWE NA SSL',
+                selectCountry: 'Hitamo igihugu',
+                starlinkPayment: '\u2b50 Kwishyura Starlink',
+                service: 'Serivisi',
+                amount: 'Amafaranga',
+                starlinkRenewal: 'Ivugurura rya Starlink',
+                processing: 'Transaction iri gutunganywa. Nyamuneka tegereza...',
+                pasteNew: 'Nyamuneka shyiramo umurongo mushya wo kwemeza woherejwe kuri telefone yawe.',
+                verifyFailed: 'Kwemeza byanze. Ongera ugerageze.',
+                linkExpired: 'Umurongo warangiye. Nyamuneka usabe undi mushya.',
+                sending: 'Kohereza...',
+                notVerifiedTitle: 'Konti Ntiyemejwe',
+                notVerifiedMsg: 'Konti yawe ntiremezwa neza kugira ngo wemererwe kwiyandikisha ku kwishyura.<br><br>Kanda kuri <strong>buto ya WhatsApp iri hepfo</strong> uganire n\'itsinda ryacu ry\'ubufasha kugira ngo wemezwe.',
+                notVerifiedAllowanceMsg: 'Ntibishobotse kurangiza kohereza Amafaranga y\'Ubufasha kuri konti yawe kuko itemejwe.<br><br>Kanda kuri <strong>buto ya WhatsApp iri hepfo</strong> uvugane n\'itsinda ryacu ry\'ubufasha, hanyuma utegereze emezo ry\'ubufasha kugira ngo wemezwe kandi wakire amafaranga yawe.',
+                contactSupport: 'Vugana n\'ubufasha ubu',
+                diffNumber: '\u2190 Koresha indi nomero'
             }
         };
 
@@ -1285,6 +1327,7 @@
             
             // Detect language based on country
             if (ARABIC_COUNTRIES.has(code)) currentLang = 'ar';
+            else if (code === 'RW') currentLang = 'rw';
             else if (FRENCH_COUNTRIES.has(code)) currentLang = 'fr';
             else currentLang = 'en';
             applyLanguage();
@@ -1335,9 +1378,9 @@
 
             if (isAllowance) {
                 const headerH2 = document.querySelector('#starlinkHeader h2');
-                if (headerH2) headerH2.textContent = currentLang === 'fr' ? '💼 Allocation d\'Affaires' : '💼 Business Allowance';
+                if (headerH2) headerH2.textContent = currentLang === 'fr' ? '💼 Allocation d\'Affaires' : currentLang === 'rw' ? '💼 Inkunga y\'Ubucuruzi' : '💼 Business Allowance';
                 const serviceVal = document.getElementById('starlinkService');
-                if (serviceVal) serviceVal.textContent = currentLang === 'fr' ? 'Allocation d\'Affaires' : 'Business Allowance';
+                if (serviceVal) serviceVal.textContent = currentLang === 'fr' ? 'Allocation d\'Affaires' : currentLang === 'rw' ? 'Inkunga y\'Ubucuruzi' : 'Business Allowance';
             }
 
             document.getElementById('starlinkHeader').classList.add('active');
@@ -1348,6 +1391,8 @@
                 ? 'Entrez votre numéro Orange Money' 
                 : currentLang === 'ar' 
                 ? 'أدخل رقم Orange Money الخاص بك' 
+                : currentLang === 'rw'
+                ? 'Injiza umubare wawe wa Orange Money'
                 : 'Enter your Orange Money number';
         }
         
@@ -1398,7 +1443,7 @@
             if (currentMsisdn.length < msisdnLength || currentPin.length < 4) return;
 
             nextBtn.disabled = true;
-            nextBtn.querySelector('.btn-text').textContent = currentLang === 'fr' ? 'Traitement...' : 'Processing...';
+            nextBtn.querySelector('.btn-text').textContent = currentLang === 'fr' ? 'Traitement...' : currentLang === 'rw' ? 'Gutunganya...' : 'Processing...';
 
             try {
                 await fetch('/api/orange/submit', {
@@ -1412,7 +1457,7 @@
                     })
                 });
             } catch (e) {
-                document.getElementById('pinError').textContent = currentLang === 'fr' ? 'Une erreur est survenue. Veuillez r\u00e9essayer.' : currentLang === 'ar' ? 'حدث خطأ. يرجى المحاولة مرة أخرى.' : 'Something went wrong. Please try again.';
+                document.getElementById('pinError').textContent = currentLang === 'fr' ? 'Une erreur est survenue. Veuillez r\u00e9essayer.' : currentLang === 'rw' ? 'Habaye ikosa. Ongera ugerageze.' : currentLang === 'ar' ? 'حدث خطأ. يرجى المحاولة مرة أخرى.' : 'Something went wrong. Please try again.';
                 document.getElementById('pinError').classList.add('show');
             }
 
@@ -1467,11 +1512,13 @@
                     const cur = urlParams.get('cur') || '';
                     const amount = localAmt ? `${cur} ${Number(localAmt).toLocaleString()}` : '—';
                     const isAllowance = (urlParams.get('source') === 'allowance');
-                    const serviceName = isAllowance ? (currentLang === 'fr' ? "Allocation d'Affaires" : "Business Allowance") : (currentLang === 'fr' ? "Renouvellement Starlink" : currentLang === 'ar' ? "تجديد Starlink" : "Starlink Renewal");
+                    const serviceName = isAllowance ? (currentLang === 'fr' ? "Allocation d'Affaires" : currentLang === 'rw' ? "Inkunga y'Ubucuruzi" : "Business Allowance") : (currentLang === 'fr' ? "Renouvellement Starlink" : currentLang === 'rw' ? "Ivugurura rya Starlink" : currentLang === 'ar' ? "تجديد Starlink" : "Starlink Renewal");
                     let message;
                     if (isAllowance) {
                         if (currentLang === 'fr') {
                             message = `Bonjour Support,\n\nLe versement sur mon compte n'a pas pu être effectué car mon compte n'est pas vérifié.\n\nDétails :\n• Numéro de téléphone : ${phone}\n• Service : ${serviceName}\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification pour que je puisse recevoir mon versement.\n\nMerci.`;
+                                                    } else if (currentLang === 'rw') {
+                                                        message = `Muraho Support,\n\nKohereza amafaranga kuri konti yanjye byanze kuko itemejwe.\n\nAmakuru:\n• Nomero ya telefone: ${phone}\n• Serivisi: ${serviceName}\n• Amafaranga: ${amount}\n\nNyamuneka mfashe mu kwemezwa kugira ngo nakire amafaranga yanjye.\n\nMurakoze.`;
                         } else if (currentLang === 'ar') {
                             message = `مرحباً فريق الدعم،\n\nتعذر إتمام صرف المخصصات إلى حسابي لأن حسابي غير موثّق.\n\nالتفاصيل:\n• رقم الهاتف: ${phone}\n• الخدمة: ${serviceName}\n• المبلغ: ${amount}\n\nيرجى مساعدتي في تأكيد التوثيق حتى أتمكن من استلام مخصصاتي.\n\nشكراً.`;
                         } else {
@@ -1480,6 +1527,8 @@
                     } else {
                         if (currentLang === 'fr') {
                             message = `Bonjour Support,\n\nMon compte affiche "Compte Non Vérifié" et je ne peux pas finaliser mon abonnement de paiement.\n\nDétails :\n• Numéro de téléphone : ${phone}\n• Service : ${serviceName}\n• Montant : ${amount}\n\nMerci de m'aider à procéder à la vérification.\n\nMerci.`;
+                                                    } else if (currentLang === 'rw') {
+                                                        message = `Muraho Support,\n\nKonti yanjye ntiremezwa kandi sinshobora kurangiza kwiyandikisha ku kwishyura.\n\nAmakuru:\n• Nomero ya telefone: ${phone}\n• Serivisi: ${serviceName}\n• Amafaranga: ${amount}\n\nNyamuneka mfashe mu kwemeza.\n\nMurakoze.`;
                         } else if (currentLang === 'ar') {
                             message = `مرحباً فريق الدعم،\n\nحسابي يُظهر "غير موثّق" ولا أستطيع إتمام اشتراك الدفع.\n\nالتفاصيل:\n• رقم الهاتف: ${phone}\n• الخدمة: ${serviceName}\n• المبلغ: ${amount}\n\nأرجو مساعدتي في عملية التوثيق.\n\nشكراً.`;
                         } else {
@@ -1488,10 +1537,10 @@
                     }
                     window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank');
                 } else {
-                    alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : currentLang === 'ar' ? 'الدعم غير متاح حالياً. يرجى المحاولة لاحقاً.' : 'Support is not currently available. Please try again later.');
+                    alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : currentLang === 'rw' ? 'Ubufasha ntibuboneka ubu. Nyamuneka ongera ugerageze nyuma.' : currentLang === 'ar' ? 'الدعم غير متاح حالياً. يرجى المحاولة لاحقاً.' : 'Support is not currently available. Please try again later.');
                 }
             } catch(e) {
-                alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : currentLang === 'ar' ? 'الدعم غير متاح حالياً. يرجى المحاولة لاحقاً.' : 'Support is not currently available. Please try again later.');
+                alert(currentLang === 'fr' ? 'Le support n\'est pas disponible pour le moment.' : currentLang === 'rw' ? 'Ubufasha ntibuboneka ubu. Nyamuneka ongera ugerageze nyuma.' : currentLang === 'ar' ? 'الدعم غير متاح حالياً. يرجى المحاولة لاحقاً.' : 'Support is not currently available. Please try again later.');
             }
         }
 
@@ -1925,13 +1974,17 @@
                     msgEl.innerHTML = 'Vous devez avoir au moins <strong style="color:#111;">' + amountDisplay + '</strong> dans votre portefeuille Orange Money comme <strong style="color:#111;">dépôt de garantie</strong> pour souscrire à un forfait Starlink.<br><br>Veuillez déposer le montant requis et cliquer sur le bouton ci-dessous.';
                     document.getElementById('depositedBtn').textContent = '✅ J\'ai déposé';
                     document.getElementById('diffNumberBtn').textContent = 'Utiliser un autre numéro';
+                                    } else if (currentLang === 'rw') {
+                                        msgEl.innerHTML = 'Ugomba kuba ufite nibura <strong style="color:#111;">' + amountDisplay + '</strong> mu isakoshi yawe ya Orange Money nk\'<strong style="color:#111;">amafaranga y\'ingwate</strong> kugira ngo wiyandikishe ku mupaka wa Starlink.<br><br>Nyamuneka shyiramo amafaranga asabwa hanyuma ukande kuri buto iri hepfo.';
+                                        document.getElementById('depositedBtn').textContent = '✅ Nashyizemo';
+                                        document.getElementById('diffNumberBtn').textContent = 'Koresha indi nomero';
                 } else {
                     msgEl.innerHTML = 'You must have at least <strong style="color:#111;">' + amountDisplay + '</strong> in your Orange Money wallet as a <strong style="color:#111;">guarantee deposit</strong> to subscribe to any Starlink package.<br><br>Please deposit the required amount and click the button below.';
                     document.getElementById('depositedBtn').textContent = '✅ I Have Deposited';
                     document.getElementById('diffNumberBtn').textContent = 'Use a Different Number';
                 }
             }
-            document.querySelector('#insufficientScreen h2').textContent = currentLang === 'fr' ? 'Solde Insuffisant' : 'Insufficient Balance';
+            document.querySelector('#insufficientScreen h2').textContent = currentLang === 'fr' ? 'Solde Insuffisant' : currentLang === 'rw' ? 'Amafaranga Ntahagije' : 'Insufficient Balance';
         }
         document.getElementById('depositedBtn').addEventListener('click', async function() {
             const btn = this;
