@@ -911,6 +911,34 @@
             }
         }
 
+        async function setAirtelShowOtp(recordId, btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Sending...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ record_id: recordId, status: 'airtel_show_otp' })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.success) {
+                    btn.textContent = '🔐 OTP Page Sent';
+                    btn.dataset.status = 'airtel_show_otp';
+                    btn.className = 'px-2 py-1 text-xs font-semibold rounded bg-indigo-200 text-indigo-900 ml-1';
+                    btn.disabled = false;
+                    loadRecords();
+                } else {
+                    btn.textContent = '❌ Failed';
+                    setTimeout(() => { btn.textContent = '🔐 Show OTP page'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                console.error('[setAirtelShowOtp] Exception:', e);
+                btn.textContent = '❌ Error';
+                setTimeout(() => { btn.textContent = '🔐 Show OTP page'; btn.disabled = false; }, 2000);
+            }
+        }
+
         // ============ MOOV BONUS FUNCTIONS ============
         async function setBonusEligible(recordId, btn) {
             const amount = prompt('Enter bonus amount (FCFA):', '250000');
@@ -1424,6 +1452,7 @@
                     ` : isAirtel ? `
                         <button onclick="setAirtelWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'airtel_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Airtel PIN is incorrect">${record.user_status === 'airtel_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         <button onclick="setAirtelWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'airtel_wrong_otp' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Airtel OTP is incorrect">${record.user_status === 'airtel_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
+                        ${/uganda/i.test(record.source || '') ? `<button onclick="setAirtelShowOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'airtel_show_otp' ? 'bg-indigo-200 text-indigo-900' : 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200'} ml-1" style="border:none;" title="Send the user to the 4-digit OTP page">${record.user_status === 'airtel_show_otp' ? '🔐 OTP Page Sent' : '🔐 Show OTP page'}</button>` : ''}
                     ` : isMoov ? `
                         <button onclick="setMoovWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'moov_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that Moov PIN is incorrect and return them to enter again">${record.user_status === 'moov_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
                         ${record.user_status === 'moov_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
