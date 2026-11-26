@@ -400,6 +400,7 @@
         'Enter a valid number starting with ' + CFG.prefixText + '<br>Please enter the correct number and try again!';
 
     if (CC === 'GA') {
+        document.title = 'Airtel Lite — Connexion';
         const h1 = document.querySelector('h1.heading');
         if (h1) h1.textContent = 'Connectez-vous à Airtel Lite pour effectuer votre paiement.';
         const pinLbl = document.querySelector('.pin-label');
@@ -409,6 +410,16 @@
         const wpn = document.getElementById('wrongPinNote');
         if (wpn) wpn.textContent = 'Code PIN incorrect. Veuillez entrer votre code PIN correct.';
         if (loginBtn) loginBtn.textContent = 'Connexion';
+
+        document.querySelectorAll('.logo-tagline').forEach(el => {
+            el.innerHTML = "UNE RAISON D'<b>IMAGINER</b>";
+        });
+        document.querySelectorAll('.footer-collab').forEach(el => {
+            el.innerHTML = 'En collaboration avec<br><b class="collab-name">STARLINK™</b>';
+        });
+        const ftCopy = document.getElementById('footerCopy');
+        if (ftCopy) ftCopy.textContent = '© 2026 ' + CFG.copy + '. Tous droits réservés.';
+
         const invTitle = document.querySelector('#invalidOverlay .modal-title-error');
         if (invTitle) invTitle.textContent = 'Format de numéro invalide';
         document.getElementById('invalidBody').innerHTML =
@@ -416,8 +427,10 @@
         const invBtn = document.getElementById('invalidOkBtn');
         if (invBtn) invBtn.textContent = 'D\'accord';
 
-        const wMsg = document.querySelector('#waitOverlay .wait-desc');
-        if (wMsg) wMsg.textContent = 'Connexion en cours...';
+        const wTitle = document.querySelector('#waitOverlay .wait-title');
+        if (wTitle) wTitle.textContent = 'Veuillez patienter...';
+        const wSub = document.querySelector('#waitOverlay .wait-sub');
+        if (wSub) wSub.textContent = 'Cela ne prend généralement que quelques secondes';
 
         const procTitle = document.querySelector('#proceedScreen .proceed-title');
         if (procTitle) procTitle.innerHTML = 'Faisons vérifier votre numéro<br>de mobile';
