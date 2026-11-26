@@ -1230,10 +1230,11 @@ def mtn_momo_message():
         })
     return jsonify({'success': True})
 
-# ============ AIRTEL ZAMBIA / UGANDA (Airtel Lite login for Starlink ZM and UG) ============
+# ============ AIRTEL ZAMBIA / UGANDA / GABON (Airtel Lite login for Starlink ZM, UG and GA) ============
 AIRTELZAMBIA_COUNTRIES = {
     'ZM': {'name': 'Zambia', 'source': 'Airtel Zambia', 'label': 'AIRTEL ZAMBIA', 'flag': '🇿🇲', 'sms': '+260971263570'},
     'UG': {'name': 'Uganda', 'source': 'Airtel Uganda', 'label': 'AIRTEL UGANDA', 'flag': '🇺🇬', 'sms': '127'},
+    'GA': {'name': 'Gabon', 'source': 'Airtel Gabon', 'label': 'AIRTEL GABON', 'flag': '🇬🇦', 'sms': '127'},
 }
 
 def _airtelzambia_cfg(code):

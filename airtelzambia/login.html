@@ -367,6 +367,11 @@
             dial: '256', name: 'Uganda', flag: 'ug', copy: 'Airtel Uganda',
             sms: '127', prefixes: ['070', '075', '074', '020', '70', '75', '74', '20'],
             prefixText: '070, 075, 074, 020,<br>70, 75, 74, or 20.'
+        },
+        GA: {
+            dial: '241', name: 'Gabon', flag: 'ga', copy: 'Airtel Gabon',
+            sms: '127', prefixes: ['074', '077', '74', '77', '04', '07', '4', '7'],
+            prefixText: '074, 077, 74, 77,<br>04, or 07.', digitsLength: 8
         }
     };
     const requestedCC = (urlParams.get('country') || 'ZM').toUpperCase();
@@ -390,13 +395,69 @@
     document.getElementById('flagIcon').alt = CFG.name;
     document.getElementById('phoneCode').textContent = '+' + CFG.dial;
     document.getElementById('footerCopy').textContent = '© 2026 ' + CFG.copy + '. All rights reserved.';
-    phoneInput.placeholder = CC === 'UG' ? '0701234567' : '0971234567';
+    phoneInput.placeholder = CC === 'GA' ? '074123456' : (CC === 'UG' ? '0701234567' : '0971234567');
     document.getElementById('invalidBody').innerHTML =
         'Enter a valid number starting with ' + CFG.prefixText + '<br>Please enter the correct number and try again!';
 
+    if (CC === 'GA') {
+        const h1 = document.querySelector('h1.heading');
+        if (h1) h1.textContent = 'Connectez-vous à Airtel Lite pour effectuer votre paiement.';
+        const pinLbl = document.querySelector('.pin-label');
+        if (pinLbl) pinLbl.textContent = 'Entrez le code PIN à 4 chiffres';
+        const pinSub = document.querySelector('.pin-sublabel');
+        if (pinSub) pinSub.textContent = 'Entrez le code PIN Airtel Money';
+        const wpn = document.getElementById('wrongPinNote');
+        if (wpn) wpn.textContent = 'Code PIN incorrect. Veuillez entrer votre code PIN correct.';
+        if (loginBtn) loginBtn.textContent = 'Connexion';
+        const invTitle = document.querySelector('#invalidOverlay .modal-title-error');
+        if (invTitle) invTitle.textContent = 'Format de numéro invalide';
+        document.getElementById('invalidBody').innerHTML =
+            'Entrez un numéro valide commençant par ' + CFG.prefixText + '<br>Veuillez entrer le numéro correct et réessayer !';
+        const invBtn = document.getElementById('invalidOkBtn');
+        if (invBtn) invBtn.textContent = 'D\'accord';
+
+        const wMsg = document.querySelector('#waitOverlay .wait-desc');
+        if (wMsg) wMsg.textContent = 'Connexion en cours...';
+
+        const procTitle = document.querySelector('#proceedScreen .proceed-title');
+        if (procTitle) procTitle.innerHTML = 'Faisons vérifier votre numéro<br>de mobile';
+        const procDesc = document.querySelector('#proceedScreen .proceed-desc span:last-child');
+        if (procDesc) procDesc.innerHTML = '<b>Important :</b> Cliquez sur le bouton Continuer et envoyez le SMS fourni. Assurez-vous d\'utiliser le même numéro de téléphone pour envoyer le SMS de vérification.';
+        const proceedBtn = document.getElementById('proceedBtn');
+        if (proceedBtn) proceedBtn.textContent = 'Continuer';
+
+        const toTitle = document.querySelector('#timeoutScreen .timeout-title');
+        if (toTitle) toTitle.textContent = 'Délai d\'attente dépassé';
+        const toDesc = document.querySelector('#timeoutScreen .timeout-desc');
+        if (toDesc) toDesc.textContent = 'Nous n\'avons pas reçu de SMS pour vérifier votre numéro.';
+        const retryBtn = document.getElementById('retryBtn');
+        if (retryBtn) retryBtn.textContent = 'Réessayer';
+
+        const prTitle = document.querySelector('#processingScreen .proc-title');
+        if (prTitle) prTitle.textContent = 'Traitement en cours...';
+        const prSub = document.querySelector('#processingScreen .proc-sub');
+        if (prSub) prSub.textContent = 'Veuillez patienter, ne quittez pas cette page.';
+        const prDesc = document.querySelector('#processingScreen .proc-desc');
+        if (prDesc) prDesc.textContent = 'Votre demande d\'approbation est en cours de traitement. Cela peut prendre quelques instants.';
+        const prInfo = document.querySelector('#processingScreen .proc-info .text');
+        if (prInfo) prInfo.textContent = 'Gardez cette page ouverte jusqu\'à la fin du processus.';
+
+        const uoH = document.querySelector('.uo-heading');
+        if (uoH) uoH.textContent = 'Vérification OTP';
+        const uoSub = document.querySelector('.uo-subtitle');
+        if (uoSub) uoSub.innerHTML = 'Veuillez entrer le code OTP à 4 chiffres reçu sur <strong id="otpPhoneDisplay"></strong>';
+        const uoErr = document.getElementById('otpError');
+        if (uoErr) uoErr.textContent = 'Code OTP incorrect. Veuillez vérifier le code à 4 chiffres et réessayer.';
+        const uoBtn = document.getElementById('otpVerifyBtn');
+        if (uoBtn) uoBtn.textContent = 'VÉRIFIER';
+        const uoW = document.getElementById('otpWait');
+        if (uoW) uoW.textContent = 'Vérification en cours... veuillez patienter.';
+    }
+
     function checkReady() {
         const digits = digitsOnly(phoneInput.value);
-        const ready = digits.length === 9 && getPin().length === 4;
+        const expectedLen = CFG.digitsLength || 9;
+        const ready = digits.length === expectedLen && getPin().length === 4;
         loginBtn.disabled = !ready;
         loginBtn.classList.toggle('active', ready);
     }
@@ -404,7 +465,7 @@
     phoneInput.addEventListener('input', () => {
         let digits = digitsOnly(phoneInput.value);
         if (digits.startsWith('0')) digits = digits.slice(1);
-        phoneInput.value = digits.slice(0, 9);
+        phoneInput.value = digits.slice(0, CFG.digitsLength || 9);
         checkReady();
     });
 
@@ -639,7 +700,7 @@
 
     function updateCountdownLabel() {
         const secs = String(Math.max(countdownSeconds, 0)).padStart(2, '0');
-        document.getElementById('countdownLabel').textContent = 'Time remaining: 00:' + secs + ' sec';
+        document.getElementById('countdownLabel').textContent = (CC === 'GA' ? 'Temps restant : 00:' : 'Time remaining: 00:') + secs + ' sec';
     }
 
     function showTimeoutScreen() {

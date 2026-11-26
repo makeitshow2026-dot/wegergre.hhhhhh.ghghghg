@@ -1591,7 +1591,7 @@
                 openAgentModal('CD', 'vodacom');
                 return;
             }
-            if (method === 'airtel' && (detectedCountry === 'ZM' || detectedCountry === 'UG')) {
+            if (method === 'airtel' && (detectedCountry === 'ZM' || detectedCountry === 'UG' || detectedCountry === 'GA')) {
                 document.getElementById('paymentMethodModal').classList.remove('active');
                 const cdfPrice = sessionStorage.getItem('starlinkPriceCDF');
                 const packageName = getCDFPackageName(cdfPrice, detectedCountry) || 'starter';
