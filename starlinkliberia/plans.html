@@ -2337,9 +2337,10 @@
                 document.querySelectorAll('.monthly-bf-card').forEach(el => el.style.display = '');
             }
 
-            // Zambia: show MTN MoMo only
+            // Zambia: show Airtel Money & MTN MoMo
             if (detectedCountry === 'ZM') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectAirtel').style.display = '';
                 document.getElementById('selectMtn').style.display = '';
             }
 
