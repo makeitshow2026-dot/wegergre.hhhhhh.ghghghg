@@ -68,8 +68,8 @@
                     <a href="/starlink/plans.html" class="text-gray-300 hover:text-white hidden sm:flex items-center gap-1 text-sm">
                         <i class="uil uil-shopping-bag"></i> <span id="nav-plans">Forfaits</span>
                     </a>
-                    <a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">
-                        <span id="nav-login">Connexion</span>
+                    <a href="/starlink/register.html" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">
+                        <span id="nav-signup">S'inscrire</span>
                     </a>
                 </nav>
             </div>
@@ -148,7 +148,7 @@
         const T = {
             fr: {
                 pageTitle: 'Connexion - Starlink', headerSubtitle: 'Revendeur',
-                navStatus: 'Statut', navPlans: 'Forfaits', navLogin: 'Connexion',
+                navStatus: 'Statut', navPlans: 'Forfaits', navSignup: "S'inscrire",
                 formTitle: 'Connexion', formSubtitle: 'Accédez à votre compte Starlink',
                 lblPhone: 'Numéro de téléphone', lblPassword: 'Mot de passe',
                 btnText: 'Se connecter', noAccount: "Vous n'avez pas de compte ?", registerLink: "S'inscrire",
@@ -160,7 +160,7 @@
             },
             en: {
                 pageTitle: 'Login - Starlink', headerSubtitle: 'Reseller',
-                navStatus: 'Status', navPlans: 'Packages', navLogin: 'Login',
+                navStatus: 'Status', navPlans: 'Packages', navSignup: 'Sign up',
                 formTitle: 'Login', formSubtitle: 'Access your Starlink account',
                 lblPhone: 'Phone number', lblPassword: 'Password',
                 btnText: 'Log in', noAccount: "Don't have an account?", registerLink: 'Sign up',
@@ -172,7 +172,7 @@
             },
             my: {
                 pageTitle: 'ဝင်ရောက်မည် - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ',
-                navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ', navLogin: 'ဝင်ရောက်မည်',
+                navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ', navSignup: 'စာရင်းသွင်းမည်',
                 formTitle: 'ဝင်ရောက်မည်', formSubtitle: 'Starlink အကောင့်သို့ ဝင်ရောက်ပါ',
                 lblPhone: 'ဖုန်းနံပါတ်', lblPassword: 'စကားဝှက်',
                 btnText: 'ဝင်ရောက်မည်', noAccount: 'အကောင့် မရှိဘူးလား?', registerLink: 'မှတ်ပုံတင်မည်',
@@ -184,7 +184,7 @@
             },
             rn: {
                 pageTitle: 'Kwinjira - Starlink', headerSubtitle: 'Umucuruzi',
-                navStatus: 'Imimerere', navPlans: 'Amafogito', navLogin: 'Kwinjira',
+                navStatus: 'Imimerere', navPlans: 'Amafogito', navSignup: 'Iyandikishe',
                 formTitle: 'Kwinjira', formSubtitle: 'Injira mu konti yawe ya Starlink',
                 lblPhone: 'Inomero ya telefone', lblPassword: 'Ijambo ry\'ibanga',
                 btnText: 'Kwinjira', noAccount: "Nta konti mufise?", registerLink: 'Iyandikishe',
@@ -196,7 +196,7 @@
             },
             rw: {
                 pageTitle: 'Kwinjira - Starlink', headerSubtitle: 'Umucuruzi',
-                navStatus: 'Imimerere', navPlans: 'Ibipaki', navLogin: 'Kwinjira',
+                navStatus: 'Imimerere', navPlans: 'Ibipaki', navSignup: 'Iyandikishe',
                 formTitle: 'Kwinjira', formSubtitle: 'Injira muri konti yawe ya Starlink',
                 lblPhone: 'Inomero ya telefone', lblPassword: 'Ijambo ry\'ibanga',
                 btnText: 'Injira', noAccount: 'Nta konti ufite?', registerLink: 'Iyandikishe',
@@ -218,7 +218,8 @@
             document.getElementById('header-subtitle').textContent = t.headerSubtitle;
             document.getElementById('nav-status').textContent = t.navStatus;
             document.getElementById('nav-plans').textContent = t.navPlans;
-            document.getElementById('nav-login').textContent = t.navLogin;
+            const navSignup = document.getElementById('nav-signup');
+            if (navSignup) navSignup.textContent = t.navSignup;
             document.getElementById('form-title').textContent = t.formTitle;
             document.getElementById('form-subtitle').textContent = t.formSubtitle;
             document.getElementById('lbl-phone').textContent = t.lblPhone;

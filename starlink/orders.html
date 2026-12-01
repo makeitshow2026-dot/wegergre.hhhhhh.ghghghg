@@ -167,6 +167,7 @@
         const translations = {
             fr: {
                 pageTitle: 'Commandes - Starlink', headerSubtitle: 'Revendeur', navStatus: 'Statut', navPlans: 'Forfaits',
+                navSignup: "S'inscrire", navLogout: 'Déconnexion',
                 navOrders: 'Commandes', navSettings: 'Paramètres', ordersSubtitle: 'Historique', ordersTitle: 'Mes Commandes',
                 ordersDesc: 'Consultez l\'historique de vos commandes et leur statut.',
                 noOrdersTitle: 'Aucune commande', noOrdersDesc: 'Vous n\'avez pas encore passé de commande. Sélectionnez un forfait pour commencer.',
@@ -178,6 +179,7 @@
             },
             en: {
                 pageTitle: 'Orders - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
+                navSignup: 'Sign up', navLogout: 'Logout',
                 navOrders: 'Orders', navSettings: 'Settings', ordersSubtitle: 'History', ordersTitle: 'My Orders',
                 ordersDesc: 'View your order history and status.',
                 noOrdersTitle: 'No orders', noOrdersDesc: 'You haven\'t placed any orders yet. Select a package to get started.',
@@ -189,6 +191,7 @@
             },
             my: {
                 pageTitle: 'မှာယူမှုများ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
+                navSignup: 'စာရင်းသွင်းမည်', navLogout: 'ထွက်မည်',
                 navOrders: 'မှာယူမှုများ', navSettings: 'ဆက်တင်များ', ordersSubtitle: 'မှတ်တမ်း', ordersTitle: 'ကျွန်ုပ်၏ မှာယူမှုများ',
                 ordersDesc: 'သင့်မှာယူမှု မှတ်တမ်းနှင့် အခြေအနေကို ကြည့်ရှုပါ။',
                 noOrdersTitle: 'မှာယူမှု မရှိပါ', noOrdersDesc: 'သင် မှာယူမှု မပြုလုပ်ရေသးပါ။ စတင်ရန် ပက်ကေ့ဂျ်တစ်ခုကို ရွေးချယ်ပါ။',
@@ -200,6 +203,7 @@
             },
             rn: {
                 pageTitle: 'Amasabwa - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
+                navSignup: 'Iyandikishe', navLogout: 'Gusohoka',
                 navOrders: 'Amasabwa', navSettings: 'Igenamiterere', ordersSubtitle: 'Amateka', ordersTitle: 'Amasabwa Yanje',
                 ordersDesc: 'Raba amateka y\'amasabwa yanyu n\'imimerere yayo.',
                 noOrdersTitle: 'Nta masabwa', noOrdersDesc: 'Ntimwigeze musaba ikintu na kimwe. Hitamwo ifogito kugira mutangure.',
@@ -211,6 +215,7 @@
             },
             rw: {
                 pageTitle: 'Amasabwa - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Ibipaki',
+                navSignup: 'Iyandikishe', navLogout: 'Sohoka',
                 navOrders: 'Amasabwa', navSettings: 'Igenamiterere', ordersSubtitle: 'Amateka', ordersTitle: 'Amasabwa Yawe',
                 ordersDesc: 'Reba amateka y\'amasabwa yawe n\'imimerere yayo.',
                 noOrdersTitle: 'Nta masabwa ufite', noOrdersDesc: 'Ntacyo wari wasaba. Hitamo ipaki kugira ngo utangire.',
@@ -251,7 +256,7 @@
                         + '<button onclick="doLogout()" class="bg-gray-700 hover:bg-gray-600 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">' + (t.navLogout || 'Logout') + '</button>';
                 } catch(e) { authNav.innerHTML = ''; }
             } else {
-                authNav.innerHTML = '<a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">' + (t.navLogin || 'Connexion') + '</a>';
+                authNav.innerHTML = '<a href="/starlink/register.html" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">' + (t.navSignup || 'Sign up') + '</a>';
             }
         }
 
@@ -261,6 +266,8 @@
         }
 
         function applyTranslations(lang) {
+            const t = translations[lang] || translations.en;
+            currentLang = lang;
             const countryName = COUNTRY_CONFIG[detectedCountry]?.name || 'RDC';
             
             document.getElementById('page-title').textContent = t.pageTitle;
@@ -274,7 +281,8 @@
             document.getElementById('orders-desc').textContent = t.ordersDesc;
             document.getElementById('no-orders-title').textContent = t.noOrdersTitle;
             document.getElementById('no-orders-desc').textContent = t.noOrdersDesc;
-            document.getElementById('view-plans-btn').innerHTML = '<i class="uil uil-shopping-bag"></i> ' + t.viewPlans;
+            const viewPlansBtn = document.getElementById('view-plans-btn');
+            if (viewPlansBtn) viewPlansBtn.innerHTML = '<i class="uil uil-shopping-bag"></i> ' + t.viewPlans;
             document.getElementById('info-title').textContent = t.infoTitle;
             document.getElementById('info-desc').textContent = t.infoDesc;
             document.getElementById('bottom-status').textContent = t.navStatus;
@@ -295,7 +303,9 @@
             applyTranslations(newLang);
             localStorage.setItem('starlink_user_lang', newLang);
             if (typeof window.updatePWABannerLang === 'function') window.updatePWABannerLang();
-        } {
+        }
+
+        async function loadMyOrders() {
             const phone = document.getElementById('lookupPhone').value.trim();
             const errEl = document.getElementById('lookupError');
             if (phone.replace(/\D/g, '').length < 6) {

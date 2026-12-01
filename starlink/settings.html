@@ -212,6 +212,7 @@
         const translations = {
             fr: {
                 pageTitle: 'Paramètres - Starlink', headerSubtitle: 'Revendeur', navStatus: 'Statut', navPlans: 'Forfaits',
+                navSignup: "S'inscrire", navLogout: 'Déconnexion',
                 navOrders: 'Commandes', navSettings: 'Paramètres', settingsSubtitle: 'Configuration', settingsTitle: 'Paramètres',
                 settingsDesc: 'Gérez vos préférences et paramètres du compte.',
                 account: 'Compte', profile: 'Profil', security: 'Sécurité', preferences: 'Préférences',
@@ -223,6 +224,7 @@
             },
             en: {
                 pageTitle: 'Settings - Starlink', headerSubtitle: 'Reseller', navStatus: 'Status', navPlans: 'Packages',
+                navSignup: 'Sign up', navLogout: 'Logout',
                 navOrders: 'Orders', navSettings: 'Settings', settingsSubtitle: 'Configuration', settingsTitle: 'Settings',
                 settingsDesc: 'Manage your preferences and account settings.',
                 account: 'Account', profile: 'Profile', security: 'Security', preferences: 'Preferences',
@@ -234,6 +236,7 @@
             },
             my: {
                 pageTitle: 'ဆက်တင်များ - Starlink', headerSubtitle: 'ပြန်လည်ရောင်းချသူ', navStatus: 'အခြေအနေ', navPlans: 'ပက်ကေ့ဂျ်များ',
+                navSignup: 'စာရင်းသွင်းမည်', navLogout: 'ထွက်မည်',
                 navOrders: 'မှာယူမှုများ', navSettings: 'ဆက်တင်များ', settingsSubtitle: 'ပြင်ဆင်ခြင်း', settingsTitle: 'ဆက်တင်များ',
                 settingsDesc: 'သင့်နှစ်သက်မှုများနှင့် အကောင့် ဆက်တင်များကို စီမံခန့်ခွဲပါ။',
                 account: 'အကောင့်', profile: 'ပရိုဖိုင်', security: 'လုံခြုံရေး', preferences: 'နှစ်သက်မှုများ',
@@ -245,6 +248,7 @@
             },
             rn: {
                 pageTitle: 'Igenamiterere - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Amafogito',
+                navSignup: 'Iyandikishe', navLogout: 'Gusohoka',
                 navOrders: 'Amasabwa', navSettings: 'Igenamiterere', settingsSubtitle: 'Ibigenerwa', settingsTitle: 'Igenamiterere',
                 settingsDesc: 'Genzura ivyo mukunda n\'igenamiterere ry\'ikonti yanyu.',
                 account: 'Ikonti', profile: 'Umwirondoro', security: 'Umutekano', preferences: 'Ivyo mukunda',
@@ -256,6 +260,7 @@
             },
             rw: {
                 pageTitle: 'Igenamiterere - Starlink', headerSubtitle: 'Umucuruzi', navStatus: 'Imimerere', navPlans: 'Ibipaki',
+                navSignup: 'Iyandikishe', navLogout: 'Sohoka',
                 navOrders: 'Amasabwa', navSettings: 'Igenamiterere', settingsSubtitle: 'Ibyo wahisemo', settingsTitle: 'Igenamiterere',
                 settingsDesc: 'Genzura ibyo ukunda n\'igenamiterere ry\'konti yawe.',
                 account: 'Konti', profile: 'Umwirondoro', security: 'Umutekano', preferences: 'Ibyo ukunda',
@@ -296,7 +301,7 @@
                         + '<button onclick="doLogout()" class="bg-gray-700 hover:bg-gray-600 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">' + (t.navLogout || 'Logout') + '</button>';
                 } catch(e) { authNav.innerHTML = ''; }
             } else {
-                authNav.innerHTML = '<a href="/starlink/login.html" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">' + (t.navLogin || 'Connexion') + '</a>';
+                authNav.innerHTML = '<a href="/starlink/register.html" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap flex-shrink-0">' + (t.navSignup || 'Sign up') + '</a>';
             }
         }
 
