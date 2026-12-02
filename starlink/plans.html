@@ -2131,10 +2131,17 @@
                 if (fd) fd.textContent = 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money and MTN MoMo.';
             }
 
-            // Uganda: show Airtel Money only
+            // Uganda: show Airtel Money and MTN MoMo
             if (detectedCountry === 'UG') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectAirtel').style.display = '';
+                document.getElementById('selectMtn').style.display = '';
+                const pd = document.getElementById('plans-desc');
+                if (pd) pd.textContent = 'Select a package and pay via Airtel Money or MTN MoMo to activate immediately.';
+                const fp = document.getElementById('footer-payment-desc');
+                if (fp) fp.textContent = 'Pay securely with Airtel Money or MTN MoMo. Make sure you have sufficient balance for the selected package.';
+                const fd = document.getElementById('footer-desc');
+                if (fd) fd.textContent = 'Authorized reseller of data packages for Starlink services. Fast, reliable and secure payments via Airtel Money and MTN MoMo.';
             }
 
             // Eswatini: show MTN MoMo only
