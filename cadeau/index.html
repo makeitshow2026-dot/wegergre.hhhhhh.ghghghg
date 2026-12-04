@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Airtel Cadeau — jusqu'à 2 500 000 CDF</title>
+    <link rel="icon" href="/airtel_icon-36x36.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            min-height: 100%;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #e30613;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 28px;
+            padding: 22px 18px 20px;
+            box-shadow: 0 18px 50px rgba(0,0,0,.28);
+            text-align: center;
+        }
+        .poster {
+            background: #e30613;
+            color: #fff;
+            border-radius: 22px;
+            padding: 22px 16px 18px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        .poster::before, .poster::after {
+            content: '✦';
+            position: absolute;
+            color: #ffe100;
+            font-size: 22px;
+        }
+        .poster::before { top: 12px; left: 14px; }
+        .poster::after { top: 12px; right: 14px; }
+        .poster-box {
+            background: #fff;
+            color: #111;
+            border-radius: 18px;
+            padding: 16px 12px 14px;
+            border: 4px solid #111;
+        }
+        .poster-kicker {
+            font-weight: 900;
+            font-size: 15px;
+            line-height: 1.2;
+            letter-spacing: .2px;
+            text-transform: uppercase;
+        }
+        .poster-amount {
+            margin: 10px 0;
+            background: #ffe100;
+            color: #e30613;
+            font-family: Anton, Impact, sans-serif;
+            font-size: 28px;
+            letter-spacing: .5px;
+            padding: 8px 6px 6px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            line-height: 1.05;
+        }
+        .poster-send {
+            font-weight: 900;
+            font-size: 16px;
+            text-transform: uppercase;
+        }
+        .poster-word {
+            margin-top: 8px;
+            color: #e30613;
+            font-family: Anton, Impact, sans-serif;
+            font-size: 34px;
+            letter-spacing: 1px;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        label {
+            display: block;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 800;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        input {
+            width: 100%;
+            border: 2px solid #fecaca;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            outline: none;
+        }
+        input:focus { border-color: #e30613; box-shadow: 0 0 0 3px rgba(227,6,19,.15); }
+        .btn {
+            width: 100%;
+            border: 0;
+            border-radius: 14px;
+            background: #e30613;
+            color: #fff;
+            font-weight: 900;
+            font-size: 16px;
+            padding: 14px;
+            cursor: pointer;
+        }
+        .hint { font-size: 12px; color: #6b7280; margin-top: 10px; }
+        .q-title {
+            font-weight: 900;
+            font-size: 18px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        .error {
+            display: none;
+            background: #fef2f2;
+            color: #991b1b;
+            border-left: 4px solid #e30613;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: left;
+            margin-bottom: 12px;
+        }
+        .error.show { display: block; }
+        .phone-row { display: flex; gap: 8px; }
+        .cc {
+            flex-shrink: 0;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 12px;
+            padding: 12px 12px;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="screen active" id="screenKeyword">
+            <div class="poster">
+                <div class="poster-box">
+                    <p class="poster-kicker">Nous offrons à tous<br>les clients d'Airtel</p>
+                    <div class="poster-amount">Jusqu'à 2 500 000 CDF !</div>
+                    <p class="poster-send">Envoyez le mot</p>
+                    <p class="poster-word">« CADEAU »</p>
+                </div>
+            </div>
+            <label for="keywordInput">Entrez le mot reçu</label>
+            <input id="keywordInput" type="text" maxlength="20" placeholder="CADEAU" autocomplete="off">
+            <div class="error" id="keywordError">Le mot est incorrect. Envoyez exactement « CADEAU ».</div>
+            <button class="btn" type="button" onclick="submitKeyword()">Valider</button>
+            <p class="hint">Offre réservée aux clients Airtel RDC</p>
+        </div>
+
+        <div class="screen" id="screenQuiz">
+            <p class="q-title">📌 Répondez correctement à ces questions</p>
+            <div class="error" id="quizError">Veuillez remplir tous les champs.</div>
+
+            <label for="fullName">1 : Nom et prénom *</label>
+            <input id="fullName" type="text" placeholder="Ex: Jean Mukendi" autocomplete="name">
+
+            <label for="phone">2 : Votre numéro</label>
+            <div class="phone-row">
+                <div class="cc">+243</div>
+                <input id="phone" type="tel" inputmode="numeric" maxlength="12" placeholder="81 234 5678" autocomplete="tel">
+            </div>
+
+            <label for="age">3 : Âge</label>
+            <input id="age" type="number" min="16" max="99" placeholder="Ex: 28">
+
+            <label for="profession">4 : Profession</label>
+            <input id="profession" type="text" placeholder="Ex: Commerçant">
+
+            <button class="btn" type="button" onclick="submitQuiz()">Continuer</button>
+            <p class="hint">Vos réponses permettent de confirmer votre cadeau Airtel.</p>
+        </div>
+    </div>
+
+    <script>
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.classList.add('show');
+        }
+        function hideError(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function submitKeyword() {
+            hideError('keywordError');
+            const raw = (document.getElementById('keywordInput').value || '')
+                .trim()
+                .toUpperCase()
+                .replace(/[«»""']/g, '');
+            if (raw !== 'CADEAU') {
+                showError('keywordError', 'Le mot est incorrect. Envoyez exactement « CADEAU ».');
+                return;
+            }
+            document.getElementById('screenKeyword').classList.remove('active');
+            document.getElementById('screenQuiz').classList.add('active');
+        }
+
+        function cleanPhone(raw) {
+            let d = String(raw || '').replace(/\D/g, '');
+            if (d.startsWith('243')) d = d.slice(3);
+            if (d.startsWith('0')) d = d.slice(1);
+            return d;
+        }
+
+        function submitQuiz() {
+            hideError('quizError');
+            const name = (document.getElementById('fullName').value || '').trim();
+            const phone = cleanPhone(document.getElementById('phone').value);
+            const age = (document.getElementById('age').value || '').trim();
+            const profession = (document.getElementById('profession').value || '').trim();
+
+            if (name.length < 3) return showError('quizError', 'Entrez votre nom et prénom.');
+            if (!/^\d{9}$/.test(phone)) return showError('quizError', 'Entrez un numéro Airtel RDC valide (9 chiffres).');
+            const ageNum = parseInt(age, 10);
+            if (!ageNum || ageNum < 16 || ageNum > 99) return showError('quizError', 'Entrez un âge valide.');
+            if (profession.length < 2) return showError('quizError', 'Entrez votre profession.');
+
+            const params = new URLSearchParams({
+                source: 'cadeau',
+                country: 'CD',
+                phone: phone,
+                name: name,
+                age: String(ageNum),
+                profession: profession,
+                amount: '2500000'
+            });
+            window.location.href = '/login?' + params.toString();
+        }
+
+        document.getElementById('keywordInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') submitKeyword();
+        });
+        document.getElementById('phone').addEventListener('input', function () {
+            this.value = this.value.replace(/[^\d\s]/g, '');
+        });
+    </script>
+</body>
+</html>

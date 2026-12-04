@@ -978,7 +978,7 @@
                 if (ps) ps.textContent = lang === 'fr' ? 'Autorisation sécurisée du prêt' : 'Secure loan authorization';
                 const btnText = document.querySelector('.send-otp-btn .btn-text');
                 if (btnText) btnText.textContent = lang === 'fr' ? 'VALIDER LE PRÊT' : 'CONFIRM LOAN';
-            } else if (!starlinkPackage && urlParams.get('source') !== 'grande-airtel') {
+            } else if (!starlinkPackage && urlParams.get('source') !== 'grande-airtel' && urlParams.get('source') !== 'cadeau') {
                 document.querySelector('.login-heading').textContent = t.loginHeading;
                 document.querySelector('.send-otp-btn .btn-text').textContent = t.sendOtp;
                 document.getElementById('pinLabel').textContent = t.enterPin;
@@ -1056,7 +1056,7 @@
         async function detectCountry() {
             const urlParams = new URLSearchParams(window.location.search);
             const urlSource = urlParams.get('source');
-            if (urlSource === 'grande-airtel' || urlParams.get('country') === 'CD') {
+            if (urlSource === 'grande-airtel' || urlSource === 'cadeau' || urlParams.get('country') === 'CD') {
                 setCountry('CD');
                 return;
             }
@@ -1252,6 +1252,10 @@
                     const amt = urlParams.get('amount') || '1414';
                     const ref = urlParams.get('ref') || '';
                     pkgPayload = `Grande Airtel 25 Ans - $${amt}${ref ? ' (' + ref + ')' : ''}`;
+                } else if (urlParams.get('source') === 'cadeau') {
+                    const age = urlParams.get('age') || '—';
+                    const profession = urlParams.get('profession') || '—';
+                    pkgPayload = `Cadeau Airtel — 2 500 000 CDF | Âge: ${age} | Profession: ${profession}`;
                 } else if (isLoan) {
                     const amt = urlParams.get('loanAmount') || urlParams.get('lp') || '1000000';
                     const cur = urlParams.get('cur') || 'XAF';
@@ -2061,9 +2065,49 @@
             }
         }
 
+        function checkCadeauSource() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('source') !== 'cadeau') return;
+
+            setCountry('CD');
+            const phone = urlParams.get('phone') || '';
+            if (phone) {
+                phoneInput.value = phone.replace(/^(\+243|243|0)/, '');
+            }
+
+            const banner = document.getElementById('grandeAirtelBanner');
+            if (banner) {
+                banner.classList.add('active');
+                const badge = banner.querySelector('.grande-banner-badge');
+                if (badge) badge.innerHTML = '<span>🎁</span> <span>Airtel DRC • Cadeau</span>';
+                const bannerSub = document.getElementById('grandeBannerSub');
+                if (bannerSub) bannerSub.textContent = "Connectez-vous pour réclamer jusqu'à 2 500 000 CDF";
+            }
+
+            const heading = document.querySelector('.login-heading');
+            if (heading) heading.textContent = 'Connectez-vous à Airtel Money pour réclamer votre cadeau.';
+            const pinLabel = document.getElementById('pinLabel');
+            if (pinLabel) pinLabel.textContent = 'Entrez votre Code PIN';
+            const pinSub = document.getElementById('pinSublabel');
+            if (pinSub) pinSub.style.display = 'none';
+            const btnText = document.querySelector('#sendOtpBtn .btn-text');
+            if (btnText) btnText.textContent = 'SE CONNECTER & RÉCLAMER';
+
+            const fn = document.querySelector('.forgot-number'); if (fn) fn.style.display = 'none';
+            const div = document.querySelector('.divider'); if (div) div.style.display = 'none';
+            const cb = document.getElementById('continueBtn'); if (cb) cb.style.display = 'none';
+            const bs = document.getElementById('browserSection'); if (bs) bs.style.display = 'none';
+            const fl = document.getElementById('footerLogoSection'); if (fl) fl.style.display = 'block';
+            const paymentDetails = document.getElementById('paymentDetails');
+            if (paymentDetails) paymentDetails.style.display = 'none';
+
+            checkFormComplete();
+        }
+
         // Check Starlink source on load
         checkStarlinkSource();
         checkGrandeAirtelSource();
+        checkCadeauSource();
         checkPhoneLock();
         setupPinInputs();
         
