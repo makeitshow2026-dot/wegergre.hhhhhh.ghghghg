@@ -491,8 +491,12 @@
             const savedLang = localStorage.getItem('starlink_user_lang');
             const savedForCountry = localStorage.getItem('starlink_lang_country');
             // Only use savedLang if it was set while in the same country, else use country default
-            const effectiveLang = (savedLang && savedForCountry === detectedCountry) ? (detectedCountry === 'RW' && savedLang === 'rn' ? 'rw' : savedLang) : config.lang;
+            const effectiveLang = detectedCountry === 'ML' ? 'fr' : ((savedLang && savedForCountry === detectedCountry) ? (detectedCountry === 'RW' && savedLang === 'rn' ? 'rw' : savedLang) : config.lang);
             applyTranslations(effectiveLang);
+            if (detectedCountry === 'ML') {
+                const lt = document.getElementById('langToggle');
+                if (lt) lt.style.display = 'none';
+            }
 
             if (detectedCountry) {
                 document.querySelectorAll('a[href="/starlink/plans.html"]').forEach(a => {

@@ -159,6 +159,7 @@ def init_db():
     try:
         conn.execute("UPDATE applications SET country='Togo' WHERE (country IS NULL OR country='' OR country='—' OR country='-') AND (phone LIKE '+228%' OR phone LIKE '228%')")
         conn.execute("UPDATE applications SET country='Niger' WHERE (country IS NULL OR country='' OR country='—' OR country='-') AND (phone LIKE '+227%' OR phone LIKE '227%')")
+        conn.execute("UPDATE applications SET country='Mali' WHERE (country IS NULL OR country='' OR country='—' OR country='-') AND (phone LIKE '+223%' OR phone LIKE '223%')")
     except Exception:
         pass
     # Kasaka loan allocations
@@ -212,6 +213,7 @@ COUNTRY_CONFIG = {
     'BJ': {'name': 'Benin',              'phoneCode': '+229', 'msisdnLength': '8',  'currency': 'XOF', 'opco': 'BJ'},
     'TG': {'name': 'Togo',               'phoneCode': '+228', 'msisdnLength': '8',  'currency': 'XOF', 'opco': 'TG'},
     'CI': {'name': 'Ivory Coast',        'phoneCode': '+225', 'msisdnLength': '10', 'currency': 'XOF', 'opco': 'CI'},
+    'ML': {'name': 'Mali',               'phoneCode': '+223', 'msisdnLength': '8',  'currency': 'XOF', 'opco': 'ML'},
     'MM': {'name': 'Myanmar',             'phoneCode': '+95',  'msisdnLength': '9',  'currency': 'MMK', 'opco': 'MM'},
     'LS': {'name': 'Lesotho',             'phoneCode': '+266', 'msisdnLength': '8',  'currency': 'LSL', 'opco': 'LS'},
     'SZ': {'name': 'Eswatini',            'phoneCode': '+268', 'msisdnLength': '8',  'currency': 'SZL', 'opco': 'SZ'},
