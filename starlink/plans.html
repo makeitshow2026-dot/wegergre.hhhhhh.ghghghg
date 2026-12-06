@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">Forfaits - Starlink</title>
-    <meta name="cache-version" content="v12-ethiopia">
+    <meta name="cache-version" content="v13-mali">
     <link rel="icon" type="image/png" href="https://www.starlink.com/favicon.ico">
     <link rel="manifest" href="/starlink/manifest.json">
     <meta name="theme-color" content="#000000">
@@ -2299,6 +2299,15 @@
                 document.getElementById('selectWave').style.display = '';
                 document.getElementById('selectMtn').style.display = '';
                 document.getElementById('selectMoov').style.display = '';
+            }
+
+            // Mali: show Orange Money and Moov Money only
+            if (detectedCountry === 'ML') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectOrange').style.display = '';
+                document.getElementById('selectMoov').style.display = '';
+                const pd = document.getElementById('plans-desc');
+                if (pd) pd.textContent = 'Sélectionnez un forfait et payez via Orange Money ou Moov Money pour activer immédiatement.';
             }
 
             // Add click event listeners to all package cards
