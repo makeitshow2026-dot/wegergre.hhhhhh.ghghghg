@@ -157,6 +157,18 @@
                         <path d="M9 18l6-6-6-6"/>
                     </svg>
                 </div>
+
+                <!-- Bankily Option (hidden, Mauritania) -->
+                <div class="payment-option bankily" id="selectBankily" onclick="selectPaymentMethod('bankily')" style="display:none;">
+                    <div class="payment-logo bankily" style="background:#0E7C7B;color:#F2A900;font-weight:900;font-size:13px;">B</div>
+                    <div class="payment-info">
+                        <h4>بنكيلي Bankily</h4>
+                        <p id="bankilyPayDesc">ادفع عبر بنكيلي</p>
+                    </div>
+                    <svg class="payment-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
                 
                 <!-- My Lumitel Option (hidden) -->
                 <div class="payment-option lumitel" id="selectLumitel" onclick="selectPaymentMethod('lumitel')" style="display:none;">
@@ -850,6 +862,8 @@
         const BWP_ORIGINAL_PRICES = { 30000: 69,    50000: 110,   75000: 169,   100000: 219,   150000: 335,    250000: 560   };
         const JOD_PRICES          = { 30000: 0.50,  50000: 0.75,  75000: 1.00,  100000: 1.50,  150000: 2.00,   250000: 3.00  };
         const JOD_ORIGINAL_PRICES = { 30000: 0.75,  50000: 1.00,  75000: 1.50,  100000: 2.00,  150000: 3.00,   250000: 5.00  };
+        const MRU_PRICES          = { 30000: 100,   50000: 165,   75000: 250,   100000: 330,   150000: 500,    250000: 830   };
+        const MRU_ORIGINAL_PRICES = { 30000: 140,   50000: 230,   75000: 350,   100000: 465,   150000: 700,    250000: 1165  };
         const ETB_PRICES          = { 30000: 500,   50000: 800,   75000: 1200,  100000: 1800,  150000: 3000,   250000: 5000  };
         const ETB_ORIGINAL_PRICES = { 30000: 700,   50000: 1100,  75000: 1700,  100000: 2500,  150000: 4200,   250000: 7000  };
         const NGN_PRICES          = { 30000: 500,   50000: 800,   75000: 1200,  100000: 1800,  150000: 2800,   250000: 4500  };
@@ -912,7 +926,8 @@
             'LS': { name: 'Lesotho', lang: 'st', currency: 'LSL', rate: 0.054, prices: LSL_PRICES, originalPrices: LSL_ORIGINAL_PRICES },
             'SZ': { name: 'Eswatini', lang: 'en', currency: 'SZL', rate: 0.00643, prices: SZL_PRICES, originalPrices: SZL_ORIGINAL_PRICES },
             'MM': { name: 'မြန်မာ', lang: 'my', currency: 'MMK', rate: 0.75 },
-            'JO': { name: 'الأردن', lang: 'ar', currency: 'JOD', rate: 0.000253, prices: JOD_PRICES, originalPrices: JOD_ORIGINAL_PRICES }
+            'JO': { name: 'الأردن', lang: 'ar', currency: 'JOD', rate: 0.000253, prices: JOD_PRICES, originalPrices: JOD_ORIGINAL_PRICES },
+            'MR': { name: 'موريتانيا', lang: 'ar', currency: 'MRU', rate: 0.00677, prices: MRU_PRICES, originalPrices: MRU_ORIGINAL_PRICES }
         };
 
         const translations = {
@@ -1703,6 +1718,10 @@
                 loadingLogo.innerHTML = '<span style="font-size:12px;font-weight:900;letter-spacing:0.5px;">wave</span>';
                 loadingLogo.style.background = '#1DC8FF';
                 modalSubtitle.textContent = 'Redirection sécurisée vers la passerelle de paiement Wave';
+            } else if (method === 'bankily') {
+                loadingLogo.innerHTML = '<span style="font-size:14px;font-weight:900;color:#F2A900;">B</span>';
+                loadingLogo.style.background = '#0E7C7B';
+                modalSubtitle.textContent = 'تحويل آمن إلى بوابة دفع بنكيلي';
             } else if (method === 'mtn') {
                 loadingLogo.innerHTML = '<span style="font-size:9px;font-weight:800;">MTN</span>';
                 loadingLogo.style.background = '#ffcc00';
@@ -1748,6 +1767,8 @@
                     window.location.href = '/mixx/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'wave') {
                     window.location.href = '/wave/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
+                } else if (method === 'bankily') {
+                    window.location.href = '/bankily/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'lumitel') {
                     window.location.href = '/lumitel/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'ecocash') {
@@ -2237,6 +2258,15 @@
             if (detectedCountry === 'JO') {
                 document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
                 document.getElementById('selectOrange').style.display = '';
+            }
+
+            // Mauritania: show Bankily and Moov Money only
+            if (detectedCountry === 'MR') {
+                document.querySelectorAll('.payment-option').forEach(el => el.style.display = 'none');
+                document.getElementById('selectBankily').style.display = '';
+                document.getElementById('selectMoov').style.display = '';
+                const pd = document.getElementById('plans-desc');
+                if (pd) pd.textContent = 'اختر باقة وادفع عبر بنكيلي أو مووف موني.';
             }
 
             // Ethiopia: show only Ethiopian Banks

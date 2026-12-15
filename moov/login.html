@@ -157,6 +157,7 @@
         
         .phone-input-wrapper {
             display: flex;
+            direction: ltr;
             border: 2px solid #e0e0e0;
             border-radius: 12px;
             overflow: hidden;
@@ -323,6 +324,7 @@
         
         .pin-inputs {
             display: flex;
+            direction: ltr;
             justify-content: center;
             gap: 10px;
         }
@@ -474,6 +476,7 @@
         
         .otp-inputs {
             display: flex;
+            direction: ltr;
             justify-content: center;
             gap: 10px;
             margin-bottom: 25px;
@@ -841,6 +844,28 @@
                 selectCountry: 'Hitamo igihugu',
                 amount: 'AMAFARANGA',
                 starlinkRenewal: 'Kuvugurura Starlink'
+            },
+            ar: {
+                stepIndicator: 'الخطوة 2 من 3: التحقق',
+                enterDetails: 'أدخل معلومات حساب مووف موني الخاص بك لتفويض الدفع',
+                moovNumber: 'رقم مووف موني',
+                enterPin: 'أدخل رمزك السري (4 أرقام)',
+                checkApp: 'تحقق من تطبيق مووف موني أو رسائلك القصيرة',
+                verifyPin: 'تحقق من الرمز السري',
+                sslSecured: 'معلوماتك مشفرة وآمنة',
+                otpVerification: 'التحقق من الرمز',
+                stepFinal: 'الخطوة 3 من 3: التحقق النهائي',
+                codeSentTo: 'تم إرسال رمز مكون من 6 أرقام إلى',
+                otpExpired: 'انتهت صلاحية الرمز. يرجى استخدام الرمز الجديد.',
+                otpInvalid: 'رمز غير صحيح. يرجى استخدام الرمز الجديد المرسل.',
+                verifyOtp: 'تحقق من الرمز',
+                didntReceiveCode: 'لم تستلم الرمز؟',
+                resendCode: 'إعادة إرسال الرمز',
+                otpValid: 'الرمز صالح لمدة 10 دقائق',
+                allRightsReserved: 'جميع الحقوق محفوظة.',
+                selectCountry: 'اختر الدولة',
+                amount: 'المبلغ',
+                starlinkRenewal: 'تجديد ستارلينك'
             }
         };
 
@@ -870,7 +895,8 @@
             'SN': { code: '+221', length: 9, flag: 'sn', name: 'Sénégal', currency: 'XOF' },
             'GH': { code: '+233', length: 9, flag: 'gh', name: 'Ghana', currency: 'GHS' },
             'NG': { code: '+234', length: 10, flag: 'ng', name: 'Nigeria', currency: 'NGN' },
-            'KE': { code: '+254', length: 9, flag: 'ke', name: 'Kenya', currency: 'KES' }
+            'KE': { code: '+254', length: 9, flag: 'ke', name: 'Kenya', currency: 'KES' },
+            'MR': { code: '+222', length: 8, flag: 'mr', name: 'موريتانيا', currency: 'MRU' }
         };
         
         let selectedCountryCode = 'TD'; // Default to Chad
@@ -963,7 +989,8 @@
 
                 applyOtpLength();
                 
-                currentLang = FRENCH_COUNTRIES.has(countryCode) ? 'fr' : 'en';
+                currentLang = countryCode === 'MR' ? 'ar' : (FRENCH_COUNTRIES.has(countryCode) ? 'fr' : 'en');
+                document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
                 applyTranslations();
                 checkPinComplete();
             }
