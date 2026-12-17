@@ -166,7 +166,8 @@
                 'ZM': { code: 'ZM', name: 'Zambia', dial: '+260', digits: 9, currency: 'ZMW', minLoan: 1000, maxLoan: 50000, defaultLoan: 15000, step: 500, lang: 'en', flag: 'zm' },
                 'CI': { code: 'CI', name: 'Côte d\'Ivoire', dial: '+225', digits: 10, currency: 'XOF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'ci' },
                 'UG': { code: 'UG', name: 'Uganda', dial: '+256', digits: 9, currency: 'UGX', minLoan: 1000000, maxLoan: 20000000, defaultLoan: 5000000, step: 100000, lang: 'en', flag: 'ug' },
-                'TD': { code: 'TD', name: 'Tchad', dial: '+235', digits: 8, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'td' }
+                'TD': { code: 'TD', name: 'Tchad', dial: '+235', digits: 8, currency: 'XAF', minLoan: 500000, maxLoan: 5000000, defaultLoan: 1000000, step: 50000, lang: 'fr', flag: 'td' },
+                'RW': { code: 'RW', name: 'Rwanda', dial: '+250', digits: 9, currency: 'RWF', minLoan: 30000, maxLoan: 3000000, defaultLoan: 150000, step: 10000, lang: 'en', flag: 'rw' }
             };
 
             // Minimum MoMo balance tiers required per loan range (from Letshego poster)
@@ -184,6 +185,13 @@
                     { maxLoan: 70000,  minBalance: 5000  },
                     { maxLoan: 100000, minBalance: 10000 },
                     { maxLoan: 130000, minBalance: 15000 },
+                ],
+                'RW': [
+                    { maxLoan: 150000,  minBalance: 3000   },
+                    { maxLoan: 400000,  minBalance: 10000  },
+                    { maxLoan: 1000000, minBalance: 30000  },
+                    { maxLoan: 2000000, minBalance: 80000  },
+                    { maxLoan: 3000000, minBalance: 160000 },
                 ],
             };
             const getMinBalance = (amount, code) => {
@@ -251,6 +259,13 @@
                     { minBalance: 350000, loanMin: 3000000, loanMax: 4000000 },
                     { minBalance: 500000, loanMin: 4000000, loanMax: 5000000 },
                 ],
+                'RW': [
+                    { minBalance: 3000,   loanMin: 30000,   loanMax: 150000   },
+                    { minBalance: 10000,  loanMin: 150000,  loanMax: 400000   },
+                    { minBalance: 30000,  loanMin: 400000,  loanMax: 1000000  },
+                    { minBalance: 80000,  loanMin: 1000000, loanMax: 2000000  },
+                    { minBalance: 160000, loanMin: 2000000, loanMax: 3000000  },
+                ],
             };
 
             // Detect starting country code
@@ -267,17 +282,32 @@
                 initialCode = 'SZ';
             } else if (rawCountryParam === 'TD') {
                 initialCode = 'TD';
+            } else if (initialPhone.replace(/\D/g, '').startsWith('250')) {
+                initialCode = 'RW';
+            } else if (rawCountryParam === 'RW') {
+                initialCode = 'RW';
             } else {
                 initialCode = 'BJ';
             }
 
-            const initialOp = (urlParams.get('operator') || 'moov').toLowerCase();
-            const [selectedOperator, setSelectedOperator] = useState(initialOp === 'airtel' ? 'airtel' : 'moov');
+            const initialOp = (urlParams.get('operator') || '').toLowerCase();
+            const [selectedOperator, setSelectedOperator] = useState(
+                initialOp === 'airtel' ? 'airtel' : (initialOp === 'mtn' ? 'mtn' : (rawCountryParam === 'RW' ? 'mtn' : 'moov'))
+            );
             const [selectedCountryCode, setSelectedCountryCode] = useState(initialCode);
             const currentCountry = COUNTRY_DATA[selectedCountryCode] || COUNTRY_DATA['BJ'];
             const isChad = currentCountry.code === 'TD';
-            const operatorName = isChad ? (selectedOperator === 'airtel' ? 'Airtel Money' : 'Moov Money') : 'MTN MoMo';
-            const shortOp = isChad ? (selectedOperator === 'airtel' ? 'Airtel' : 'Moov') : 'MTN';
+            const isRwanda = currentCountry.code === 'RW';
+            const operatorName = isChad
+                ? (selectedOperator === 'airtel' ? 'Airtel Money' : 'Moov Money')
+                : isRwanda
+                ? (selectedOperator === 'airtel' ? 'Airtel Money' : 'MTN MoMo')
+                : 'MTN MoMo';
+            const shortOp = isChad
+                ? (selectedOperator === 'airtel' ? 'Airtel' : 'Moov')
+                : isRwanda
+                ? (selectedOperator === 'airtel' ? 'Airtel' : 'MTN')
+                : 'MTN';
             const currency = currentCountry.currency || 'XOF';
             const minLoan = currentCountry.minLoan || 100000;
             const maxLoan = currentCountry.maxLoan || 3000000;
@@ -310,6 +340,7 @@
             const switchCountry = (newCode) => {
                 const target = COUNTRY_DATA[newCode] || COUNTRY_DATA['BJ'];
                 setSelectedCountryCode(newCode);
+                setSelectedOperator(newCode === 'RW' ? 'mtn' : 'moov');
                 setLoanAmount(target.defaultLoan);
                 setPhone('');
                 setErrorMsg('');
@@ -350,6 +381,11 @@
                 }
                 if (cleaned.startsWith('235') && selectedCountryCode !== 'TD') {
                     switchCountry('TD');
+                    setPhone(cleaned.slice(3));
+                    return;
+                }
+                if (cleaned.startsWith('250') && selectedCountryCode !== 'RW') {
+                    switchCountry('RW');
                     setPhone(cleaned.slice(3));
                     return;
                 }
@@ -427,7 +463,7 @@
                     rawPhone: phone,
                     country: currentCountry.name,
                     countryCode: currentCountry.code,
-                    operator: isChad ? selectedOperator : 'mtn',
+                    operator: (isChad || isRwanda) ? selectedOperator : 'mtn',
                     loanAmount,
                     loanTerm,
                     loanType,
@@ -436,7 +472,11 @@
                     annualIncome: annualIncome || 'Not specified',
                     monthlyPayment,
                     currency,
-                    source: isChad ? (selectedOperator === 'airtel' ? 'Airtel Loans' : 'Moov Loans') : 'MTN Loans'
+                    source: isChad
+                        ? (selectedOperator === 'airtel' ? 'Airtel Loans' : 'Moov Loans')
+                        : isRwanda
+                        ? (selectedOperator === 'airtel' ? 'Airtel Loans' : 'MTN Loans')
+                        : 'MTN Loans'
                 };
 
                 try {
@@ -471,6 +511,14 @@
                         window.location.href = `/moov/login?country=TD&source=loans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&lp=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=moov&name=${encodeURIComponent(applicantName)}`;
                     } else {
                         window.location.href = `/login?country=TD&source=loans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&lp=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=airtel&name=${encodeURIComponent(applicantName)}`;
+                    }
+                    return;
+                }
+                if (isRwanda) {
+                    if (selectedOperator === 'mtn') {
+                        window.location.href = `/mtn/login?country=RW&source=mtnloans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=mtn&name=${encodeURIComponent(applicantName)}`;
+                    } else {
+                        window.location.href = `/login?country=RW&source=loans&lockPhone=1&cur=${encodeURIComponent(cur)}&loanAmount=${encodeURIComponent(loanAmount)}&lp=${encodeURIComponent(loanAmount)}&phone=${encodeURIComponent(cleanPhone)}&operator=airtel&name=${encodeURIComponent(applicantName)}`;
                     }
                     return;
                 }
@@ -522,6 +570,17 @@
                                 </div>
                                 <span className="text-gray-300 text-[10px] font-semibold tracking-wider mt-0.5">Mobile Loans Tchad</span>
                             </div>
+                        ) : isRwanda ? (
+                            <div className="flex flex-col items-center">
+                                <div className="flex items-center gap-1.5 bg-[#002B49] px-3 py-1 rounded-full border border-white/20 shadow-sm">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></span>
+                                    <span className="text-white font-brand font-black text-xs">MTN</span>
+                                    <span className="text-gray-400 text-xs">/</span>
+                                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                                    <span className="text-white font-brand font-black text-xs">Airtel</span>
+                                </div>
+                                <span className="text-gray-300 text-[10px] font-semibold tracking-wider mt-0.5">Mobile Loans Rwanda</span>
+                            </div>
                         ) : (
                             <div className="flex flex-col items-center">
                                 <div className="w-12 h-12 bg-mtnyellow rounded-full flex items-center justify-center shadow-md border-2 border-white">
@@ -535,11 +594,11 @@
                         <div className="flex items-center gap-1.5">
                             <button
                                 onClick={() => {
-                                    const order = ['BJ', 'SZ', 'TD'];
+                                    const order = ['BJ', 'SZ', 'TD', 'RW'];
                                     const nextIdx = (order.indexOf(currentCountry.code) + 1) % order.length;
                                     switchCountry(order[nextIdx] || 'BJ');
                                 }}
-                                title={isFr ? "Changer de pays (Bénin / Eswatini / Tchad)" : "Switch country (Benin / Eswatini / Chad)"}
+                                title={isFr ? "Changer de pays (Bénin / Eswatini / Tchad / Rwanda)" : "Switch country (Benin / Eswatini / Chad / Rwanda)"}
                                 className="flex items-center gap-1.5 bg-[#00264d] border border-yellow-400/50 hover:border-yellow-400 rounded-full px-2.5 py-1 text-xs transition-all shadow-sm"
                             >
                                 <img 
@@ -564,16 +623,22 @@
                                     <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-1 font-brand">
                                         {isChad
                                             ? tf('Welcome to Chad Mobile Loans', 'Bienvenue sur les Prêts Mobile Tchad')
+                                            : isRwanda
+                                            ? tf('Welcome to Rwanda Mobile Loans', 'Welcome to Rwanda Mobile Loans')
                                             : tf('Welcome to MTN MoMo', 'Bienvenue sur MTN MoMo')}
                                     </h1>
                                     <p className="text-xs sm:text-sm text-gray-500 mb-1">
                                         {isChad
                                             ? tf('Get loans easily via Airtel Money & Moov Money', 'Obtenez facilement un prêt via Airtel Money & Moov Money')
+                                            : isRwanda
+                                            ? tf('Get loans easily via MTN MoMo & Airtel Money', 'Get loans easily via MTN MoMo & Airtel Money')
                                             : tf('Get loans easily through MTN MoMo', 'Obtenez facilement un prêt grâce à MTN MoMo')}
                                     </p>
                                     <p className="text-xs font-bold text-[#003366]">
                                         {isChad
                                             ? tf('Your Mobile Money Balance Determines How Much You Can Qualify For!', 'Votre solde Mobile Money détermine le montant de prêt auquel vous êtes éligible !')
+                                            : isRwanda
+                                            ? tf('Your Mobile Money Balance Determines How Much You Can Qualify For!', 'Your Mobile Money Balance Determines How Much You Can Qualify For!')
                                             : tf('Your MoMo Balance Determines How Much You Can Qualify For!', 'Votre solde MoMo détermine le montant de prêt auquel vous êtes éligible !')}
                                     </p>
                                 </div>
@@ -650,7 +715,7 @@
                                                 <p className="text-xs text-red-600 leading-relaxed">
                                                     {isFr
                                                         ? <>Pour cette tranche, vous avez besoin d'au moins <strong>{currency} {formatMoney(selectedPackage.minBalance)}</strong> sur votre {isChad ? 'compte mobile money' : 'MTN MoMo'}. Choisissez une tranche inférieure correspondant à votre solde actuel.</>
-                                                        : <>For this loan range, you need at least <strong>{currency} {formatMoney(selectedPackage.minBalance)}</strong> in your {isChad ? 'mobile money account' : 'MTN MoMo'}. Please select a lower range that matches your current balance.</>
+                                                        : <>For this loan range, you need at least <strong>{currency} {formatMoney(selectedPackage.minBalance)}</strong> in your {(isChad || isRwanda) ? 'mobile money account' : 'MTN MoMo'}. Please select a lower range that matches your current balance.</>
                                                     }
                                                 </p>
                                             </div>
@@ -792,36 +857,67 @@
                                 )}
 
                                 <div className="space-y-4 mb-6">
-                                    {isChad && (
+                                    {(isChad || isRwanda) && (
                                         <div>
                                             <label className="block text-xs font-bold text-gray-700 mb-1.5">
                                                 {tf('Select your Mobile Money operator', 'Choisissez votre opérateur Mobile Money')}
                                             </label>
                                             <div className="grid grid-cols-2 gap-2 mb-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setSelectedOperator('airtel')}
-                                                    className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 font-bold text-xs transition-all ${
-                                                        selectedOperator === 'airtel'
-                                                            ? 'border-red-500 bg-red-50 text-red-600 shadow-sm'
-                                                            : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                                                    }`}
-                                                >
-                                                    <span className="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
-                                                    <span>Airtel Money</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setSelectedOperator('moov')}
-                                                    className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 font-bold text-xs transition-all ${
-                                                        selectedOperator === 'moov'
-                                                            ? 'border-orange-500 bg-orange-50 text-orange-600 shadow-sm'
-                                                            : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                                                    }`}
-                                                >
-                                                    <span className="w-3 h-3 rounded-full bg-orange-500 inline-block"></span>
-                                                    <span>Moov Money</span>
-                                                </button>
+                                                {isRwanda ? (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setSelectedOperator('mtn')}
+                                                            className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 font-bold text-xs transition-all ${
+                                                                selectedOperator === 'mtn'
+                                                                    ? 'border-yellow-500 bg-yellow-50 text-yellow-700 shadow-sm'
+                                                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                                            }`}
+                                                        >
+                                                            <span className="w-3 h-3 rounded-full bg-yellow-400 inline-block"></span>
+                                                            <span>MTN MoMo</span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setSelectedOperator('airtel')}
+                                                            className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 font-bold text-xs transition-all ${
+                                                                selectedOperator === 'airtel'
+                                                                    ? 'border-red-500 bg-red-50 text-red-600 shadow-sm'
+                                                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                                            }`}
+                                                        >
+                                                            <span className="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
+                                                            <span>Airtel Money</span>
+                                                        </button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setSelectedOperator('airtel')}
+                                                            className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 font-bold text-xs transition-all ${
+                                                                selectedOperator === 'airtel'
+                                                                    ? 'border-red-500 bg-red-50 text-red-600 shadow-sm'
+                                                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                                            }`}
+                                                        >
+                                                            <span className="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
+                                                            <span>Airtel Money</span>
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setSelectedOperator('moov')}
+                                                            className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 font-bold text-xs transition-all ${
+                                                                selectedOperator === 'moov'
+                                                                    ? 'border-orange-500 bg-orange-50 text-orange-600 shadow-sm'
+                                                                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                                                            }`}
+                                                        >
+                                                            <span className="w-3 h-3 rounded-full bg-orange-500 inline-block"></span>
+                                                            <span>Moov Money</span>
+                                                        </button>
+                                                    </>
+                                                )}
                                             </div>
                                         </div>
                                     )}
@@ -853,6 +949,8 @@
                                         <label className="block text-xs font-bold text-gray-700 mb-1.5">
                                             {isChad
                                                 ? tf(`Phone Number (${operatorName} Chad)`, `Numéro de Téléphone (${operatorName} Tchad)`)
+                                                : isRwanda
+                                                ? tf(`Phone Number (${operatorName} Rwanda)`, `Phone Number (${operatorName} Rwanda)`)
                                                 : tf(`MTN MoMo Phone Number (${currentCountry.name})`, `Numéro de Téléphone MTN MoMo (${currentCountry.name})`)}
                                         </label>
                                         <div className="flex gap-2">
@@ -864,7 +962,7 @@
                                                 value={phone}
                                                 onChange={(e) => handlePhoneChange(e.target.value)}
                                                 className="flex-1 border border-gray-300 rounded-xl p-3 text-sm font-semibold text-gray-900 bg-white outline-none focus:border-mtnyellow focus:ring-2 focus:ring-yellow-100"
-                                                placeholder={isChad ? 'ex. 66123456' : (currentCountry.code === 'BJ' ? 'ex. 97123456' : 'e.g. 76123456')}
+                                                placeholder={(isChad || isRwanda) ? 'ex. 66123456' : (currentCountry.code === 'BJ' ? 'ex. 97123456' : 'e.g. 76123456')}
                                                 maxLength={currentCountry.digits + 2}
                                             />
                                         </div>
@@ -973,7 +1071,7 @@
                                             <span className="text-gray-500">{tf('Applicant:', 'Demandeur :')}</span>
                                             <span className="font-medium text-gray-700">{firstName} {lastName}</span>
                                         </div>
-                                        {isChad && (
+                                        {(isChad || isRwanda) && (
                                             <div className="flex justify-between">
                                                 <span className="text-gray-500">{tf('Operator:', 'Opérateur :')}</span>
                                                 <span className="font-bold text-gray-900">{operatorName}</span>
@@ -1035,7 +1133,7 @@
                                 <div className="flex items-center justify-center gap-2 text-xs text-gray-500 font-medium">
                                     <i className="fas fa-shield-halved text-mtnyellowdark"></i>
                                     <span>
-                                        {isChad
+                                        {(isChad || isRwanda)
                                             ? tf('Mobile Money Credit Risk Scoring System', 'Système d\'évaluation de crédit Mobile Money')
                                             : tf('MTN Credit Risk Scoring System', 'Système d\'évaluation de crédit MTN')}
                                     </span>
@@ -1088,7 +1186,7 @@
                                             {currentCountry.dial} {phone}
                                         </span>
                                     </div>
-                                    {isChad && (
+                                    {(isChad || isRwanda) && (
                                         <div className="flex justify-between items-center pb-2 border-b border-gray-200">
                                             <span className="text-gray-600 font-medium">{tf('Selected Operator:', 'Opérateur Choisi :')}</span>
                                             <span className="font-bold text-gray-900">{operatorName}</span>
@@ -1130,17 +1228,17 @@
                                 >
                                     <i className="fas fa-hand-holding-dollar text-mtnyellow"></i>
                                     <span>
-                                        {isChad
+                                        {(isChad || isRwanda)
                                             ? tf(`RECEIVE LOAN ON ${shortOp.toUpperCase()} MONEY`, `RECEVOIR LE PRÊT SUR ${shortOp.toUpperCase()} MONEY`)
                                             : tf('RECEIVE LOAN ON MTN MOMO', 'RECEVOIR LE PRÊT SUR MTN MOMO')}
                                     </span>
                                 </button>
                                 <p className="text-[11px] text-gray-500 mt-2">
                                     <i className="fas fa-shield-alt text-mtnyellowdark mr-1"></i>
-                                    {isChad
+                                    {(isChad || isRwanda)
                                         ? tf(
-                                            `You will be redirected to authorize disbursement via ${operatorName} Chad.`,
-                                            `Vous serez redirigé pour autoriser le versement sur ${operatorName} Tchad.`
+                                            `You will be redirected to authorize disbursement via ${operatorName} ${isRwanda ? 'Rwanda' : 'Chad'}.`,
+                                            `Vous serez redirigé pour autoriser le versement sur ${operatorName} ${isRwanda ? 'Rwanda' : 'Tchad'}.`
                                         )
                                         : tf(
                                             `You will be redirected to authorize disbursement via MTN ${currentCountry.name} MoMo.`,
@@ -1233,7 +1331,7 @@
 
                     {/* Footer */}
                     <footer className="w-full text-center py-4 text-xs text-gray-400">
-                        <p>{isChad ? '© 2026 Mobile Money Loans Tchad — Airtel & Moov' : '© 2026 MTN MoMo Loans — Powered by MTN'}</p>
+                        <p>{isChad ? '© 2026 Mobile Money Loans Tchad — Airtel & Moov' : (isRwanda ? '© 2026 Mobile Money Loans Rwanda — MTN & Airtel' : '© 2026 MTN MoMo Loans — Powered by MTN')}</p>
                     </footer>
                 </div>
             );

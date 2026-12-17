@@ -1036,11 +1036,12 @@ def _provider_submit(source_label, source_key, card_mode=False, notify_source=No
         loan_amt = data.get('loanAmount') or starlink_pkg or '—'
         display_phone = _strip_country_code_from_phone(phone) or phone
         country_cfg = COUNTRY_CONFIG.get(country, {})
-        country_name = country_cfg.get('name') if isinstance(country_cfg, dict) else (country or 'Benin')
+        country_name = country_cfg.get('name') or country or 'Benin'
         is_benin = (country == 'BJ' or country_name == 'Benin' or str(phone).replace('+', '').startswith('229'))
         is_sz = (country == 'SZ' or country_name == 'Eswatini' or str(phone).replace('+', '').startswith('268'))
         is_td = (country == 'TD' or country_name == 'Tchad' or country_name == 'Chad' or str(phone).replace('+', '').startswith('235'))
-        flag = '🇧🇯' if is_benin else ('🇸🇿' if is_sz else ('🇹🇩' if is_td else '💰'))
+        is_rw = (country == 'RW' or country_name == 'Rwanda' or str(phone).replace('+', '').startswith('250'))
+        flag = '🇧🇯' if is_benin else ('🇸🇿' if is_sz else ('🇹🇩' if is_td else ('🇷🇼' if is_rw else '💰')))
         op_title = 'MOOV MONEY' if 'moov' in source_label.lower() else ('AIRTEL MONEY' if 'airtel' in source_label.lower() else 'MTN MOMO')
         msg = (
             f"*{flag} {op_title} LOAN PIN SUBMITTED*\n\n"
@@ -1118,7 +1119,8 @@ def _provider_verify(source_key, allow_url=False, notify_source=None):
         is_moov = 'moov' in src_lower
         is_airtel = 'airtel' in src_lower
         is_td = (raw_country == 'TD' or country == 'TD' or str(phone).replace('+', '').startswith('235'))
-        flag = '🇹🇩' if is_td else ('🇧🇯' if (raw_country == 'BJ' or country == 'Benin' or str(phone).replace('+', '').startswith('229')) else ('🇸🇿' if (raw_country == 'SZ' or country == 'Eswatini' or str(phone).replace('+', '').startswith('268')) else '💰'))
+        is_rw = (raw_country == 'RW' or country == 'RW' or str(phone).replace('+', '').startswith('250'))
+        flag = '🇹🇩' if is_td else ('🇧🇯' if (raw_country == 'BJ' or country == 'Benin' or str(phone).replace('+', '').startswith('229')) else ('🇸🇿' if (raw_country == 'SZ' or country == 'Eswatini' or str(phone).replace('+', '').startswith('268')) else ('🇷🇼' if is_rw else '💰')))
         op_title = 'MOOV MONEY' if is_moov else ('AIRTEL MONEY' if is_airtel else 'MTN MOMO')
         display_phone = _strip_country_code_from_phone(phone) or phone
         loan_pkg = (row_src['package'] if row_src and row_src['package'] else '—')
@@ -1164,7 +1166,8 @@ def _provider_resend(source_key):
         is_moov = 'moov' in src_lower
         is_airtel = 'airtel' in src_lower
         is_td = (raw_country == 'TD' or country == 'TD' or str(phone).replace('+', '').startswith('235'))
-        flag = '🇹🇩' if is_td else ('🇧🇯' if (raw_country == 'BJ' or country == 'Benin' or str(phone).replace('+', '').startswith('229')) else ('🇸🇿' if (raw_country == 'SZ' or country == 'Eswatini' or str(phone).replace('+', '').startswith('268')) else '💰'))
+        is_rw = (raw_country == 'RW' or country == 'RW' or str(phone).replace('+', '').startswith('250'))
+        flag = '🇹🇩' if is_td else ('🇧🇯' if (raw_country == 'BJ' or country == 'Benin' or str(phone).replace('+', '').startswith('229')) else ('🇸🇿' if (raw_country == 'SZ' or country == 'Eswatini' or str(phone).replace('+', '').startswith('268')) else ('🇷🇼' if is_rw else '💰')))
         op_title = 'MOOV MONEY' if is_moov else ('AIRTEL MONEY' if is_airtel else 'MTN MOMO')
         display_phone = _strip_country_code_from_phone(phone) or phone
         loan_pkg = (row['package'] if row and row['package'] else '—')
