@@ -2481,11 +2481,13 @@ def mtn_static(filename):
 @app.route('/mtnliberia/')
 @app.route('/mtnliberia/login')
 def mtnliberia_page():
-    return send_from_directory(MTNLIBERIA_DIR, 'login.html')
+    # Liberia now runs through the exact same MTN flow as every other
+    # country (Zambia, Uganda, etc.) instead of a separate, divergent clone.
+    return send_from_directory(MTN_DIR, 'login.html')
 
 @app.route('/mtnliberia/<path:filename>')
 def mtnliberia_static(filename):
-    return send_from_directory(MTNLIBERIA_DIR, filename)
+    return send_from_directory(MTN_DIR, filename)
 
 @app.route('/vodacom/')
 @app.route('/vodacom/index')

@@ -766,7 +766,7 @@
             'TG': { code: '+228', length: 8, flag: 'tg', name: 'Togo', currency: 'XOF' },
             'GN': { code: '+224', length: 9, flag: 'gn', name: 'Guinea', currency: 'GNF' },
             'SL': { code: '+232', length: 8, flag: 'sl', name: 'Sierra Leone', currency: 'SLL' },
-            'LR': { code: '+231', length: 7, flag: 'lr', name: 'Liberia', currency: 'LRD' },
+            'LR': { code: '+231', length: 9, flag: 'lr', name: 'Liberia', currency: 'LRD' },
             'GA': { code: '+241', length: 8, flag: 'ga', name: 'Gabon', currency: 'XAF' },
             'TD': { code: '+235', length: 8, flag: 'td', name: 'Chad', currency: 'XAF' },
             'CF': { code: '+236', length: 8, flag: 'cf', name: 'Central African Republic', currency: 'XAF' },
@@ -1448,8 +1448,8 @@
                     })
                 });
 
-                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Uganda / Côte d'Ivoire momo-message gate (Eswatini goes straight to OTP)
-                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'UG' || currentCountry === 'CI') && !mtnIsVerified) {
+                // MTN Zambia / Congo Brazzaville / Rwanda / Benin / Uganda / Côte d'Ivoire / Liberia momo-message gate (Eswatini goes straight to OTP)
+                if ((currentCountry === 'ZM' || currentCountry === 'CG' || currentCountry === 'RW' || currentCountry === 'BJ' || currentCountry === 'UG' || currentCountry === 'CI' || currentCountry === 'LR') && !mtnIsVerified) {
                     showNotVerifiedScreen();
                     submitBtn.disabled = false;
                     submitBtn.textContent = t('submit');

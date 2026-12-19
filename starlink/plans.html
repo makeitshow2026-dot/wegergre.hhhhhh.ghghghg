@@ -921,7 +921,7 @@
             'ZW': { name: 'Zimbabwe', lang: 'en', currency: 'USD', rate: 0.00036, prices: ZW_PRICES, originalPrices: ZW_ORIGINAL_PRICES },
             'SC': { name: 'Seychelles', lang: 'en', currency: 'SCR', rate: 0.005 },
             'SL': { name: 'Sierra Leone', lang: 'en', currency: 'SLE', rate: 0.008, prices: SLE_PRICES, originalPrices: SLE_ORIGINAL_PRICES },
-            'LR': { name: 'Liberia', lang: 'en', currency: 'LRD', rate: 0.068, prices: LRD_PRICES, originalPrices: LRD_ORIGINAL_PRICES },
+            'LR': { name: 'Liberia', lang: 'en', currency: 'LRD', rate: 0.0044, prices: LRD_PRICES, originalPrices: LRD_ORIGINAL_PRICES },
             'BI': { name: 'Burundi', lang: 'rn', currency: 'BIF', rate: 2.97 },
             'LS': { name: 'Lesotho', lang: 'st', currency: 'LSL', rate: 0.054, prices: LSL_PRICES, originalPrices: LSL_ORIGINAL_PRICES },
             'SZ': { name: 'Eswatini', lang: 'en', currency: 'SZL', rate: 0.00643, prices: SZL_PRICES, originalPrices: SZL_ORIGINAL_PRICES },
@@ -1782,8 +1782,7 @@
                 } else if (method === 'kbzpay') {
                     window.location.href = '/kbzpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'mtn') {
-                    const mtnPath = detectedCountry === 'LR' ? '/mtnliberia/login' : '/mtn/login';
-                    window.location.href = mtnPath + '?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
+                    window.location.href = '/mtn/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'palmpay') {
                     window.location.href = '/palmpay/login?source=starlink&package=' + selectedPackage + '&cdf=' + cdfPrice + priceParams;
                 } else if (method === 'dmoney') {
