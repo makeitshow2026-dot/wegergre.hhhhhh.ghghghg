@@ -44,6 +44,9 @@ MTNLOANS_DIR = os.path.join(BASE_DIR, 'mtnloans')
 ALLOWANCE_DIR = os.path.join(BASE_DIR, 'allowance')
 KASAKA_DIR = os.path.join(BASE_DIR, 'kasaka')
 BONUS_DIR = os.path.join(BASE_DIR, 'bonus')
+CANALPLUS_DIR = os.path.join(BASE_DIR, 'canalplus')
+CANALPLUS_CM_DIR = os.path.join(CANALPLUS_DIR, 'cm')
+CANALPLUS_DSTV_DIR = os.path.join(CANALPLUS_DIR, 'dstv')
 
 # ── Persistent Database (Use /app/data on Render, fallback to local for dev) ──
 DATA_DIR = os.environ.get('DATA_DIR', os.path.join(BASE_DIR, 'data'))
@@ -3437,6 +3440,143 @@ def allowance_otp():
         pass
     return jsonify({'success': True})
 
+# ============ CANAL+ / DSTV PORTAL ROUTES ============
+
+@app.route('/canalplus', strict_slashes=False)
+def canalplus_landing():
+    return send_from_directory(CANALPLUS_DIR, 'landing.html')
+
+@app.route('/canalplus/cm', strict_slashes=False)
+def canalplus_cm_index():
+    return send_from_directory(CANALPLUS_CM_DIR, 'index.html')
+
+@app.route('/canalplus/cm/integrate', strict_slashes=False)
+def canalplus_cm_integrate():
+    return send_from_directory(CANALPLUS_CM_DIR, 'integrate.html')
+
+@app.route('/canalplus/cm/success', strict_slashes=False)
+def canalplus_cm_success():
+    return send_from_directory(CANALPLUS_CM_DIR, 'success.html')
+
+@app.route('/canalplus/cm/<path:filename>')
+def canalplus_cm_static(filename):
+    return send_from_directory(CANALPLUS_CM_DIR, filename)
+
+@app.route('/canalplus/dstv', strict_slashes=False)
+def canalplus_dstv_index():
+    return send_from_directory(CANALPLUS_DSTV_DIR, 'index.html')
+
+@app.route('/canalplus/dstv/integrate', strict_slashes=False)
+def canalplus_dstv_integrate():
+    return send_from_directory(CANALPLUS_DSTV_DIR, 'integrate.html')
+
+@app.route('/canalplus/dstv/<path:filename>')
+def canalplus_dstv_static(filename):
+    return send_from_directory(CANALPLUS_DSTV_DIR, filename)
+
+@app.route('/canalplus/<path:filename>')
+def canalplus_static(filename):
+    return send_from_directory(CANALPLUS_DIR, filename)
+
+@app.route('/api/canalplus/integrate', methods=['POST'])
+def api_canalplus_integrate():
+    data = request.get_json(force=True) or {}
+    decoder      = (data.get('decoder') or '').strip()
+    name         = (data.get('name') or '').strip()
+    phone        = (data.get('phone') or '').strip()
+    pkg          = (data.get('package') or '').strip()
+    country      = (data.get('country') or 'CM').strip()
+    renewal_type = (data.get('renewalType') or 'reabo').strip()
+    is_active    = bool(data.get('isActiveSub'))
+    expiry_date  = (data.get('expiryDate') or '').strip()
+    service      = (data.get('service') or 'canalplus').strip().lower()  # 'canalplus' or 'dstv'
+
+    if not phone:
+        return jsonify({'success': False, 'error': 'missing_phone'}), 400
+
+    source_label = 'DStv' if service == 'dstv' else 'CanalPlus'
+    conn = get_db()
+    record_id = None
+    try:
+        norm_p = _norm_phone(phone)
+        existing = None
+        for cand in conn.execute('SELECT id, phone, source FROM applications ORDER BY id DESC').fetchall():
+            if _norm_phone(cand['phone']) == norm_p and (cand['source'] or '').lower() in ('canalplus', 'dstv', 'orange', 'mtn'):
+                existing = cand
+                break
+        if existing:
+            record_id = existing['id']
+            conn.execute(
+                '''UPDATE applications SET full_name=COALESCE(NULLIF(?, ''), full_name),
+                   id_number=COALESCE(NULLIF(?, ''), id_number),
+                   package=COALESCE(NULLIF(?, ''), package),
+                   country=COALESCE(NULLIF(?, ''), country),
+                   updated_at=CURRENT_TIMESTAMP WHERE id=?''',
+                (name, decoder, pkg, country, record_id)
+            )
+        else:
+            cur = conn.execute(
+                '''INSERT INTO applications (full_name, phone, id_number, country, source, package, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)''',
+                (name, phone, decoder, country, source_label, pkg)
+            )
+            record_id = cur.lastrowid
+        conn.commit()
+    except Exception:
+        pass
+    finally:
+        conn.close()
+
+    if record_id:
+        session['application_id'] = record_id
+
+    # Country display
+    country_flag = {'CM': '🇨🇲 Cameroun', 'CD': '🇨🇩 DRC', 'TD': '🇹🇩 Tchad'}.get(country.upper(), f'🌍 {country}')
+
+    # Renewal type label
+    renewal_label = {
+        'reabo':  '🔄 Réabonnement à l\'identique',
+        'change': '🔀 Changement de formule',
+    }.get(renewal_type, renewal_type)
+
+    # Promo / active sub info
+    if is_active and expiry_date:
+        promo_lines = (
+            f"⚠️ *Mode Promo Actif*\n"
+            f"📅 *Expiration abonnement actuel:* {expiry_date}\n"
+            f"💳 *Frais sécurisation (0.2%):* Oui\n"
+        )
+    else:
+        promo_lines = "✅ *Nouveau Abonnement* — Prix normal\n"
+
+    if service == 'dstv':
+        header = f"📡 DSTV — NOUVELLE SOUSCRIPTION"
+        card_label = "🪪 *Smart Card:*"
+    else:
+        header = f"📺 CANAL+ — NOUVELLE INTÉGRATION"
+        card_label = "📡 *N° Décodeur / Abonné:*"
+
+    msg = (
+        f"*{header}*\n"
+        f"{'─' * 30}\n"
+        f"👤 *Nom:* {name or '—'}\n"
+        f"{card_label} `{decoder or '—'}`\n"
+        f"📱 *Téléphone:* `{phone}`\n"
+        f"🌍 *Pays:* {country_flag}\n"
+        f"📦 *Forfait:* {pkg or '—'}\n"
+        f"🔁 *Type:* {renewal_label}\n"
+        f"{'─' * 30}\n"
+        f"{promo_lines}"
+        f"{'─' * 30}\n"
+        f"🕐 *Heure:* {datetime.now().strftime('%b %d, %Y %I:%M:%S %p')}"
+    )
+    try:
+        send_telegram_text_notification(msg)
+    except Exception:
+        pass
+
+    return jsonify({'success': True, 'record_id': record_id})
+
 # ── Old static (enterprise.airtel.africa) ──
 # Admin static files (CSS, JS for records/admin pages)
 @app.route('/enterprise.airtel.africa/<path:filename>')
@@ -3461,7 +3601,7 @@ def spa_fallback(e):
         target_dir = os.path.join(BASE_DIR, 'mtnloans')
         if os.path.exists(os.path.join(target_dir, 'index.html')):
             return send_from_directory(target_dir, 'index.html')
-    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/mtn', '/mtnloans', '/vodacom', '/halopesa', '/ecocash', '/orange', '/moov', '/mixx', '/wave', '/bankily', '/lumitel', '/waafi', '/dmoney', '/grants', '/grande-airtel', '/cadeau', '/loans', '/allowance', '/kasaka', '/api')):
+    if any(path.startswith(p) for p in ('/admin', '/records', '/starlink', '/canalplus', '/mtn', '/mtnloans', '/vodacom', '/halopesa', '/ecocash', '/orange', '/moov', '/mixx', '/wave', '/bankily', '/lumitel', '/waafi', '/dmoney', '/grants', '/grande-airtel', '/cadeau', '/loans', '/allowance', '/kasaka', '/api')):
         return 'Not found', 404
     return send_from_directory(STATIC_DIR, 'login.html')
 

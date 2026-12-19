@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Abonnements TV — Canal+ & DStv</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #07070a;
+            --card-bg: #111118;
+            --border: rgba(255,255,255,0.1);
+            --canal-pink: #e6004c;
+            --canal-gold: #fbbf24;
+            --dstv-blue: #0073e6;
+            --dstv-green: #00a651;
+            --text-muted: #9ca3af;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 20% 10%, rgba(230,0,76,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 90%, rgba(0,115,230,0.1) 0%, transparent 50%);
+            color: #fff;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header .portal-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #d1d5db;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .page-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 26px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .page-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .cards-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 22px;
+            padding: 28px 22px 24px;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .service-card.canal::before {
+            background: radial-gradient(circle at 50% 0%, rgba(230,0,76,0.18) 0%, transparent 70%);
+        }
+
+        .service-card.dstv::before {
+            background: radial-gradient(circle at 50% 0%, rgba(0,115,230,0.18) 0%, transparent 70%);
+        }
+
+        .service-card:hover::before { opacity: 1; }
+
+        .service-card.canal:hover {
+            border-color: var(--canal-pink);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(230,0,76,0.25);
+        }
+
+        .service-card.dstv:hover {
+            border-color: var(--dstv-blue);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(0,115,230,0.25);
+        }
+
+        .service-card:active { transform: scale(0.98) translateY(0); }
+
+        .service-logo {
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Canal+ logo */
+        .canal-logo-box {
+            background: #000;
+            border: 2.5px solid #fff;
+            padding: 8px 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 22px;
+            letter-spacing: 2px;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+        }
+        .canal-logo-box span { color: var(--canal-pink); margin-left: 1px; }
+
+        /* DStv logo */
+        .dstv-logo-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 0;
+            background: #000;
+            border: 2.5px solid #fff;
+            padding: 7px 18px;
+        }
+        .dstv-logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 20px;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+        .dstv-logo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--dstv-blue);
+            margin-left: 3px;
+            margin-bottom: -1px;
+            flex-shrink: 0;
+        }
+
+        .service-name {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .service-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .service-features {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11.5px;
+            color: #d1d5db;
+            text-align: left;
+        }
+
+        .feat-item i {
+            font-size: 11px;
+            flex-shrink: 0;
+            width: 14px;
+            text-align: center;
+        }
+
+        .canal .feat-item i { color: var(--canal-pink); }
+        .dstv .feat-item i { color: var(--dstv-blue); }
+
+        .service-cta {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 16px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.2s, transform 0.15s;
+            position: relative;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .canal .service-cta {
+            background: linear-gradient(135deg, var(--canal-pink) 0%, #b8003d 100%);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(230,0,76,0.3);
+        }
+
+        .dstv .service-cta {
+            background: linear-gradient(135deg, var(--dstv-blue) 0%, #005ab5 100%);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(0,115,230,0.3);
+        }
+
+        /* Bottom strip */
+        .bottom-strip {
+            margin-top: 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pay-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .pay-orange {
+            background: rgba(255,102,0,0.15);
+            border: 1px solid rgba(255,102,0,0.4);
+            color: #ff8833;
+        }
+
+        .pay-airtel {
+            background: rgba(230,0,76,0.12);
+            border: 1px solid rgba(230,0,76,0.35);
+            color: #ff5588;
+        }
+
+        .pay-sep {
+            font-size: 11px;
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        .pay-moov {
+            background: rgba(245,166,35,0.15);
+            border: 1px solid rgba(245,166,35,0.4);
+            color: #f5a623;
+        }
+
+        @media (max-width: 540px) {
+            .cards-row { grid-template-columns: 1fr; gap: 14px; max-width: 360px; }
+            .page-title { font-size: 20px; }
+            .service-card { padding: 22px 18px 20px; }
+            .canal-logo-box { font-size: 19px; padding: 6px 16px; }
+            .dstv-logo-text { font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <div class="portal-pill">
+            <i class="fas fa-satellite-dish"></i> Portail Officiel — Abonnements TV
+        </div>
+        <h1 class="page-title">📺 Choisissez Votre Service TV</h1>
+        <p class="page-sub">Sélectionnez votre fournisseur TV préféré pour consulter les offres et vous abonner.</p>
+    </div>
+
+    <div class="cards-row">
+
+        <!-- Canal+ Card -->
+        <div class="service-card canal" onclick="goToService('canal')">
+            <div class="service-logo">
+                <div class="canal-logo-box">CANAL<span>+</span></div>
+            </div>
+            <div class="service-name">CANAL+</div>
+            <p class="service-desc">Séries, sports européens, cinéma &amp; chaînes africaines</p>
+            <div class="service-features">
+                <div class="feat-item"><i class="fas fa-check"></i> 260–350+ chaînes TV &amp; radio</div>
+                <div class="feat-item"><i class="fas fa-check"></i> Forfaits 1 mois &amp; 6 mois</div>
+                <div class="feat-item"><i class="fas fa-check"></i> Netflix, Premier League, LaLiga</div>
+                <div class="feat-item"><i class="fas fa-check"></i> Activation décodeur rapide</div>
+            </div>
+            <div class="service-cta">
+                <i class="fas fa-bolt"></i> Voir les offres Canal+
+            </div>
+        </div>
+
+        <!-- DStv Card -->
+        <div class="service-card dstv" onclick="goToService('dstv')">
+            <div class="service-logo">
+                <div class="dstv-logo-box">
+                    <div class="dstv-logo-text">DStv</div>
+                    <div class="dstv-logo-dot"></div>
+                </div>
+            </div>
+            <div class="service-name">DStv</div>
+            <p class="service-desc">Sport, films, actualités &amp; divertissement local premium</p>
+            <div class="service-features">
+                <div class="feat-item"><i class="fas fa-check"></i> 70–130+ chaînes HD</div>
+                <div class="feat-item"><i class="fas fa-check"></i> ULTIMATE, SPORTS, SELECT, STARTER</div>
+                <div class="feat-item"><i class="fas fa-check"></i> Tout le football + WWE &amp; UFC</div>
+                <div class="feat-item"><i class="fas fa-check"></i> M-Net, SuperSport &amp; chaînes locales</div>
+            </div>
+            <div class="service-cta">
+                <i class="fas fa-bolt"></i> Voir les Offres DStv
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-strip" id="bottomStrip">
+        <span style="font-size:12px;color:#6b7280;font-weight:600;">Pay via:</span>
+        <span class="pay-pill pay-orange" id="payPillFirst"><i class="fas fa-mobile-alt"></i> Orange Money</span>
+        <span class="pay-sep">•</span>
+        <span class="pay-pill pay-airtel"><i class="fas fa-wallet"></i> Airtel Money</span>
+    </div>
+
+    <script>
+        const landingCountry = (new URLSearchParams(window.location.search).get('country') || '').toUpperCase();
+
+        // Chad (TD) pays via Moov Money & Airtel Money instead of Orange Money
+        if (landingCountry === 'TD') {
+            const firstPill = document.getElementById('payPillFirst');
+            firstPill.className = 'pay-pill pay-moov';
+            firstPill.innerHTML = '<i class="fas fa-mobile-alt"></i> Moov Money';
+        }
+
+        function goToService(service) {
+            const params = new URLSearchParams(window.location.search);
+            const country = params.get('country') || '';
+            const qs = country ? '?country=' + country : '';
+            if (service === 'canal') {
+                window.location.href = '/canalplus/cm' + qs;
+            } else {
+                window.location.href = '/canalplus/dstv' + qs;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Intégration CANAL+ — Paiement</title>
+    <link rel="icon" href="https://www.canalplus.com/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --card: #1b1b22;
+            --pink: #e6004c;
+            --gold: #fbbf24;
+            --green: #10b981;
+            --border: rgba(255,255,255,0.12);
+            --muted: #9ca3af;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Header */
+        .top-header {
+            background: #000;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .back-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: #e5e7eb; text-decoration: none;
+            font-size: 13px; font-weight: 700;
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+        }
+        .canal-logo {
+            background: #000; border: 1.5px solid #fff;
+            padding: 3px 10px;
+            font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 15px;
+            letter-spacing: 1.5px; color: #fff;
+        }
+        .canal-logo span { color: var(--pink); }
+
+        .page-container { max-width: 580px; width: 100%; margin: 0 auto; padding: 20px 16px 56px; flex: 1; }
+
+        /* Promo Banner */
+        .promo-banner {
+            background: linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(5,150,105,0.1) 100%);
+            border: 1.5px solid rgba(16,185,129,0.4);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+        .promo-banner-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px; font-weight: 900;
+            color: #34d399; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .promo-table {
+            display: flex; flex-direction: column; gap: 7px;
+        }
+        .promo-row {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 12.5px; padding: 7px 10px;
+            background: rgba(0,0,0,0.3); border-radius: 8px;
+        }
+        .promo-row .label { color: #a7f3d0; font-weight: 600; }
+        .promo-row .value { color: #fff; font-weight: 800; font-family: 'Montserrat', sans-serif; }
+        .promo-note {
+            margin-top: 10px; font-size: 11px; color: #6ee7b7;
+            line-height: 1.5;
+            background: rgba(16,185,129,0.1); border-radius: 8px; padding: 8px 10px;
+        }
+
+        /* Package Summary Card */
+        .pkg-card {
+            background: linear-gradient(145deg, #1f121b 0%, #17171f 60%, #1d180f 100%);
+            border: 1.5px solid rgba(230,0,76,0.45);
+            border-radius: 18px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        }
+        .pkg-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+        .pkg-cat-pill {
+            background: var(--pink); color: #fff;
+            font-size: 10.5px; font-weight: 800;
+            padding: 3px 10px; border-radius: 999px;
+            text-transform: uppercase;
+        }
+        .pkg-dur-pill {
+            background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.4);
+            color: var(--gold);
+            font-size: 11px; font-weight: 800;
+            padding: 3px 10px; border-radius: 999px;
+        }
+        .pkg-title {
+            font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 900; color: #fff;
+        }
+        .pkg-pricing { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 8px; }
+        .pkg-old { font-size: 12px; color: #6b7280; text-decoration: line-through; }
+        .pkg-new { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 900; color: var(--gold); }
+        .pkg-desc { font-size: 12px; color: #d1d5db; line-height: 1.5; display: flex; gap: 8px; }
+        .pkg-desc i { color: var(--green); flex-shrink: 0; margin-top: 3px; }
+        .pkg-trial-note {
+            margin-top: 10px; font-size: 11.5px; font-weight: 700; color: #34d399;
+            background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+            border-radius: 8px; padding: 7px 10px; display: flex; align-items: center; gap: 7px;
+        }
+        .pkg-trial-note.hero {
+            color: #fff; font-size: 13px; font-weight: 900; text-align: center;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border: none; box-shadow: 0 6px 18px rgba(16,185,129,0.4);
+            flex-direction: column; gap: 2px; padding: 10px;
+            animation: trialNotePulse 1.8s ease-in-out infinite;
+        }
+        .pkg-trial-note.hero .big { font-size: 15px; letter-spacing: 0.3px; }
+        .pkg-trial-note.hero .small { font-size: 11px; font-weight: 700; opacity: 0.95; }
+        @keyframes trialNotePulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.15); }
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+        }
+        .form-title { font-family: 'Montserrat', sans-serif; font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+        .form-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 20px; line-height: 1.45; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 12.5px; font-weight: 700; color: #e5e7eb; margin-bottom: 7px; }
+        .form-label .req { color: var(--pink); }
+
+        .input-wrap { position: relative; display: flex; align-items: center; }
+        .input-icon { position: absolute; left: 14px; color: var(--muted); font-size: 14px; pointer-events: none; }
+        .form-input {
+            width: 100%; background: #111116;
+            border: 1.5px solid rgba(255,255,255,0.14);
+            border-radius: 11px; padding: 13px 14px 13px 40px;
+            color: #fff; font-size: 14px; font-family: inherit; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(230,0,76,0.18); }
+        .form-input::placeholder { color: #4b5563; }
+
+        .field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+        /* Renewal type radio */
+        .renewal-opts { display: flex; flex-direction: column; gap: 8px; }
+        .renewal-opt {
+            display: flex; align-items: center; gap: 12px;
+            background: #111116;
+            border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 11px; padding: 12px 14px;
+            cursor: pointer; transition: all 0.18s;
+        }
+        .renewal-opt:hover { border-color: var(--pink); background: #18181f; }
+        .renewal-opt.selected { border-color: var(--pink); background: rgba(230,0,76,0.08); }
+        .renewal-opt input[type=radio] { accent-color: var(--pink); width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
+        .renewal-opt-text { flex: 1; }
+        .renewal-opt-title { font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+        .renewal-opt-sub { font-size: 11px; color: var(--muted); }
+
+        /* Payment provider dropdown */
+        .pay-dropdown-wrap { position: relative; }
+        .pay-selected {
+            display: flex; align-items: center; gap: 12px;
+            background: #111116;
+            border: 1.5px solid rgba(255,255,255,0.14);
+            border-radius: 11px; padding: 11px 14px;
+            cursor: pointer; transition: border-color 0.2s;
+            user-select: none;
+        }
+        .pay-selected:hover, .pay-selected.open { border-color: var(--pink); }
+        .pay-logo-box {
+            width: 44px; height: 44px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Montserrat', sans-serif; font-weight: 900; flex-shrink: 0;
+            flex-direction: column; line-height: 1.1;
+        }
+        .logo-orange { background: #ff6600; color: #fff; font-size: 11px; }
+        .logo-airtel  { background: #e6004c; color: #fff; font-size: 10px; }
+        .logo-moov    { background: #f5a623; color: #fff; font-size: 10px; }
+        .logo-placeholder { background: rgba(255,255,255,0.08); color: var(--muted); font-size: 20px; }
+        .pay-selected-text { flex: 1; }
+        .pay-selected-name { font-size: 14px; font-weight: 700; color: #fff; }
+        .pay-selected-sub  { font-size: 11px; color: var(--muted); }
+        .pay-chevron { color: var(--muted); font-size: 13px; transition: transform 0.2s; }
+        .pay-chevron.open { transform: rotate(180deg); }
+
+        .pay-dropdown-menu {
+            display: none;
+            position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+            background: #1b1b24;
+            border: 1.5px solid rgba(255,255,255,0.14);
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 50;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+        }
+        .pay-dropdown-menu.open { display: block; }
+        .pay-opt {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 14px; cursor: pointer;
+            transition: background 0.15s;
+        }
+        .pay-opt:hover { background: rgba(255,255,255,0.05); }
+        .pay-opt-text .name { font-size: 14px; font-weight: 700; color: #fff; }
+        .pay-opt-text .sub  { font-size: 11px; color: var(--muted); }
+
+        /* Phone number input */
+        .phone-wrap {
+            display: flex; align-items: center;
+            background: #111116;
+            border: 1.5px solid rgba(255,255,255,0.14);
+            border-radius: 11px; overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .phone-wrap:focus-within { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(230,0,76,0.18); }
+        .phone-prefix {
+            background: rgba(255,255,255,0.06);
+            padding: 13px 12px;
+            font-size: 13.5px; font-weight: 700; color: #f3f4f6;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; gap: 6px;
+            flex-shrink: 0; white-space: nowrap;
+        }
+        .phone-input {
+            width: 100%; background: transparent; border: none;
+            padding: 13px 14px; color: #fff; font-size: 14px; font-family: inherit; outline: none;
+        }
+
+        .error-text { color: #f87171; font-size: 12px; font-weight: 600; margin-bottom: 12px; display: none; }
+
+        /* Submit button */
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--pink) 0%, #b8003d 100%);
+            color: #fff; border: none; border-radius: 12px;
+            padding: 15px 20px;
+            font-family: 'Montserrat', sans-serif; font-size: 14.5px; font-weight: 800;
+            letter-spacing: 0.4px; text-transform: uppercase;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 8px 24px rgba(230,0,76,0.35);
+            transition: transform 0.2s, opacity 0.2s;
+            margin-top: 8px;
+        }
+        .submit-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+        .submit-btn:active { transform: scale(0.99); }
+
+        /* Promo submit button */
+        .submit-btn.promo-mode {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+        }
+
+        @media (max-width: 540px) {
+            .page-container { padding: 14px 12px 48px; }
+            .form-card { padding: 18px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a id="backLink" href="/canalplus/cm" class="back-link">
+            <i class="fas fa-arrow-left"></i> Changer d'offre
+        </a>
+        <div class="canal-logo">CANAL<span>+</span></div>
+    </header>
+
+    <main class="page-container">
+
+        <!-- Promo Banner (shown when activeSub=1) -->
+        <div class="promo-banner" id="promoBanner" style="display:none;">
+            <div class="promo-banner-title">
+                <i class="fas fa-lock"></i> PROMO ACTIF — ABONNEMENT EN COURS
+            </div>
+            <div class="promo-table">
+                <div class="promo-row">
+                    <span class="label">🔒 Frais de sécurisation (maintenant)</span>
+                    <span class="value" id="promoFeeNow">—</span>
+                </div>
+                <div class="promo-row">
+                    <span class="label">💳 Reste à payer (à l'expiration)</span>
+                    <span class="value" id="promoFeeRemaining">—</span>
+                </div>
+                <div class="promo-row">
+                    <span class="label">📅 Votre nouveau forfait démarre le</span>
+                    <span class="value" id="promoStartDate">—</span>
+                </div>
+            </div>
+            <div class="promo-note">
+                ⚡ <strong>Important :</strong> Ce forfait promo sera activé <strong>immédiatement</strong> à l'expiration de votre abonnement actuel.
+                Payez uniquement le frais de sécurisation maintenant pour le réserver.
+            </div>
+        </div>
+
+        <!-- Package Summary -->
+        <div class="pkg-card">
+            <div class="pkg-header">
+                <span class="pkg-cat-pill" id="pkgCategory">Forfait Sélectionné</span>
+                <span class="pkg-dur-pill" id="pkgDuration">1 Mois</span>
+            </div>
+            <div class="pkg-title" id="pkgName">ACCESS</div>
+            <div class="pkg-pricing">
+                <span class="pkg-old" id="pkgOld">5 000 XAF/mois</span>
+                <span class="pkg-new" id="pkgNew">2 300 XAF/mois</span>
+            </div>
+            <div class="pkg-desc">
+                <i class="fas fa-tv"></i>
+                <span id="pkgChannels">+260 chaînes TV et radio</span>
+            </div>
+            <div class="pkg-trial-note" id="pkgTrialNote"><i class="fas fa-gift"></i> 30 jours d'essai gratuit inclus avec cet abonnement</div>
+        </div>
+
+        <!-- Integration Form -->
+        <div class="form-card">
+            <h2 class="form-title">Informations d'Intégration</h2>
+            <p class="form-sub" id="formSub">Choisissez le type de demande et votre mode de paiement.</p>
+
+            <form id="integrateForm" onsubmit="handleSubmit(event)">
+
+                <!-- Renewal Type -->
+                <div class="form-group">
+                    <label class="form-label">Type de demande <span class="req">*</span></label>
+                    <div class="renewal-opts">
+                        <label class="renewal-opt selected" id="opt-reabo" onclick="selectRenewal('reabo')">
+                            <input type="radio" name="renewalType" value="reabo" checked>
+                            <div class="renewal-opt-text">
+                                <div class="renewal-opt-title">🔄 Réabonnement à l'identique</div>
+                                <div class="renewal-opt-sub">Renouveler au même niveau de forfait</div>
+                            </div>
+                        </label>
+                        <label class="renewal-opt" id="opt-change" onclick="selectRenewal('change')">
+                            <input type="radio" name="renewalType" value="change">
+                            <div class="renewal-opt-text">
+                                <div class="renewal-opt-title">🔀 Changement de formule</div>
+                                <div class="renewal-opt-sub">Passer à un autre niveau de forfait</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Payment Provider -->
+                <div class="form-group">
+                    <label class="form-label">Mode de paiement <span class="req">*</span></label>
+                    <div class="pay-dropdown-wrap">
+                        <div class="pay-selected" id="paySelected" onclick="togglePayDropdown()">
+                            <div class="pay-logo-box logo-placeholder" id="payLogoBox">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="pay-selected-text">
+                                <div class="pay-selected-name" id="payName">Choisir un mode de paiement</div>
+                                <div class="pay-selected-sub" id="paySub">Orange Money ou Airtel Money</div>
+                            </div>
+                            <i class="fas fa-chevron-down pay-chevron" id="payChevron"></i>
+                        </div>
+                        <div class="pay-dropdown-menu" id="payDropdownMenu">
+                            <div class="pay-opt" id="payOptFirst" onclick="selectProvider('orange')">
+                                <div class="pay-logo-box logo-orange">
+                                    <span>Orange</span><span style="font-size:9px;">Money</span>
+                                </div>
+                                <div class="pay-opt-text">
+                                    <div class="name">Orange Money</div>
+                                    <div class="sub">Paiement rapide &amp; sécurisé</div>
+                                </div>
+                            </div>
+                            <div class="pay-opt" onclick="selectProvider('airtel')">
+                                <div class="pay-logo-box logo-airtel">
+                                    <span>Airtel</span><span style="font-size:9px;">Money</span>
+                                </div>
+                                <div class="pay-opt-text">
+                                    <div class="name">Airtel Money</div>
+                                    <div class="sub">Paiement rapide &amp; sécurisé</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Phone (shown after provider is selected) -->
+                <div class="form-group" id="phoneGroup" style="display:none;">
+                    <label class="form-label">Numéro de téléphone pour le paiement <span class="req">*</span></label>
+                    <div class="phone-wrap">
+                        <div class="phone-prefix" id="phonePrefix">🇨🇲 +237</div>
+                        <input type="tel" id="payPhone" class="phone-input"
+                               placeholder="6XX XX XX XX" maxlength="15">
+                    </div>
+                    <p class="field-hint" id="phoneHint">Entrez le numéro associé à votre compte Orange/Airtel Money.</p>
+                </div>
+
+                <p class="error-text" id="formError">Veuillez remplir tous les champs obligatoires.</p>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-plug"></i> <span id="submitBtnText">Procéder au Paiement</span>
+                </button>
+
+            </form>
+        </div>
+
+    </main>
+
+    <script>
+    // ── URL params ──
+    const qp = new URLSearchParams(window.location.search);
+    const pkgId      = qp.get('pkg') || 'access-1m';
+    const country    = qp.get('country') || 'CM';
+    const isCD       = (country === 'CD');
+    const isTD       = (country === 'TD');
+    const priceParm  = parseFloat(qp.get('price')) || 0;
+    const currency   = qp.get('cur') || (isCD ? 'USD' : 'XAF');
+    const activeSub  = qp.get('activeSub') === '1';
+    const expiryDate = qp.get('expiryDate') || '';
+
+    // Phone prefix by country
+    const PHONE_PREFIX = { CM: '🇨🇲 +237', CD: '🇨🇩 +243', TD: '🇹🇩 +235' };
+    const phonePrefix = PHONE_PREFIX[country] || '🌍';
+
+    // Package catalogue
+    const PKG_DATA = {
+        CM: {
+            'access-1m':      { name:'ACCESS',           category:'📅 Forfait Mensuel',          duration:'1 Mois',  price:2300,  old:5000,   period:'/mois',    channels:'+260 chaînes TV et radio, séries, jeunesse, divertissement' },
+            'evasion-1m':     { name:'EVASION',          category:'📅 Forfait Mensuel',          duration:'1 Mois',  price:4900,  old:10000,  period:'/mois',    channels:'+300 chaînes, CANAL+ Sport 2, CANAL+ Action, UCL' },
+            'access-plus-1m': { name:'ACCESS+',          category:'📅 Forfait Mensuel',          duration:'1 Mois',  price:8000,  old:15000,  period:'/mois',    channels:'+280 chaînes, 13 chaînes CANAL+, Premier League, LaLiga' },
+            'tout-canal-1m':  { name:'TOUT CANAL+',      category:'📅 Forfait Mensuel VIP',      duration:'1 Mois',  price:15000, old:28000,  period:'/mois',    channels:'+350 chaînes, Netflix, DStv English+ & Pack VIP' },
+            'access-6m':      { name:'ACCESS — 6 MOIS',  category:'💎 Forfait Illimité 6 Mois',  duration:'6 Mois',  price:17000, old:30000,  period:'/ 6 mois', channels:'Formule 6 Mois • +260 chaînes TV et radio sans interruption' },
+            'evasion-6m':     { name:'EVASION — 6 MOIS', category:'💎 Forfait Illimité 6 Mois',  duration:'6 Mois',  price:25000, old:60000,  period:'/ 6 mois', channels:'Formule 6 Mois • +300 chaînes, sport, cinéma & famille' },
+            'access-plus-6m': { name:'ACCESS+ — 6 MOIS', category:'💎 Forfait Illimité 6 Mois',  duration:'6 Mois',  price:34000, old:90000,  period:'/ 6 mois', channels:'Formule 6 Mois • +280 chaînes, 13 chaînes CANAL+ & Sports' },
+            'tout-canal-6m':  { name:'TOUT CANAL+ — 6 MOIS', category:'💎 Forfait VIP 6 Mois',   duration:'6 Mois',  price:40000, old:168000, period:'/ 6 mois', channels:'Formule 6 Mois • +350 chaînes, Pack VIP, Netflix & Sports' },
+        },
+        CD: {
+            'access-1m':      { name:'ACCESS',           category:'Monthly Package',   duration:'1 Month',   price:2,  old:4,   period:'/month',   channels:'+260 TV & radio channels, series, youth & entertainment' },
+            'evasion-1m':     { name:'EVASION',          category:'Monthly Package',   duration:'1 Month',   price:4,  old:8,   period:'/month',   channels:'+300 channels, CANAL+ Sport 2, CANAL+ Action, UCL' },
+            'access-plus-1m': { name:'ACCESS+',          category:'Monthly Package',   duration:'1 Month',   price:7,  old:12,  period:'/month',   channels:'+280 channels, 13 CANAL+ channels, Premier League, LaLiga' },
+            'tout-canal-1m':  { name:'TOUT CANAL+',      category:'Monthly VIP Pack',  duration:'1 Month',   price:13, old:23,  period:'/month',   channels:'+350 channels, Netflix, DStv English+ & VIP Pack' },
+            'access-6m':      { name:'ACCESS — 6 MONTHS',  category:'6-Month Unlimited', duration:'6 Months', price:14, old:25,  period:'/ 6 months', channels:'6-Month plan • +260 channels without interruption' },
+            'evasion-6m':     { name:'EVASION — 6 MONTHS', category:'6-Month Unlimited', duration:'6 Months', price:21, old:49,  period:'/ 6 months', channels:'6-Month plan • +300 channels, sport, cinema & family' },
+            'access-plus-6m': { name:'ACCESS+ — 6 MONTHS', category:'6-Month Unlimited', duration:'6 Months', price:28, old:74,  period:'/ 6 months', channels:'6-Month plan • +280 channels, 13 CANAL+ channels & sports' },
+            'tout-canal-6m':  { name:'TOUT CANAL+ — 6 MONTHS', category:'6-Month VIP', duration:'6 Months',  price:33, old:138, period:'/ 6 months', channels:'6-Month plan • +350 channels, VIP Pack, Netflix & Sports' },
+        },
+        TD: {
+            'access-1m':      { name:'ACCESS',           category:'📅 Forfait Mensuel',          duration:'1 Mois',  price:1200,  old:2600,   period:'/mois',    channels:'+260 chaînes TV et radio, séries, jeunesse, divertissement' },
+            'evasion-1m':     { name:'EVASION',          category:'📅 Forfait Mensuel',          duration:'1 Mois',  price:2600,  old:5200,  period:'/mois',    channels:'+300 chaînes, CANAL+ Sport 2, CANAL+ Action, UCL' },
+            'access-plus-1m': { name:'ACCESS+',          category:'📅 Forfait Mensuel',          duration:'1 Mois',  price:4200,  old:7800,  period:'/mois',    channels:'+280 chaînes, 13 chaînes CANAL+, Premier League, LaLiga' },
+            'tout-canal-1m':  { name:'TOUT CANAL+',      category:'📅 Forfait Mensuel VIP',      duration:'1 Mois',  price:7800,  old:14600,  period:'/mois',    channels:'+350 chaînes, Netflix, DStv English+ & Pack VIP' },
+            'access-6m':      { name:'ACCESS — 6 MOIS',  category:'💎 Forfait Illimité 6 Mois',  duration:'6 Mois',  price:8900,  old:15700, period:'/ 6 mois', channels:'Formule 6 Mois • +260 chaînes TV et radio sans interruption' },
+            'evasion-6m':     { name:'EVASION — 6 MOIS', category:'💎 Forfait Illimité 6 Mois',  duration:'6 Mois',  price:13000, old:31300, period:'/ 6 mois', channels:'Formule 6 Mois • +300 chaînes, sport, cinéma & famille' },
+            'access-plus-6m': { name:'ACCESS+ — 6 MOIS', category:'💎 Forfait Illimité 6 Mois',  duration:'6 Mois',  price:17700, old:47000, period:'/ 6 mois', channels:'Formule 6 Mois • +280 chaînes, 13 chaînes CANAL+ & Sports' },
+            'tout-canal-6m':  { name:'TOUT CANAL+ — 6 MOIS', category:'💎 Forfait VIP 6 Mois',   duration:'6 Mois',  price:20900, old:87700, period:'/ 6 mois', channels:'Formule 6 Mois • +350 chaînes, Pack VIP, Netflix & Sports' },
+        }
+    };
+
+    function fmtP(val) {
+        if (isCD) return '$' + Number(val).toLocaleString('en-US', {minimumFractionDigits: 0});
+        return Number(val).toLocaleString('fr-FR') + ' XAF';
+    }
+    function calcFee(price) {
+        if (isCD) return Math.max(1, Math.round(price * 0.002));
+        return Math.ceil(price * 0.002);
+    }
+    function fmtFee(val) {
+        if (isCD) return '$' + Math.round(val);
+        return Math.ceil(val).toLocaleString('fr-FR') + ' XAF';
+    }
+
+    const catData = PKG_DATA[isCD ? 'CD' : (isTD ? 'TD' : 'CM')];
+    let pkg = catData[pkgId];
+    if (!pkg) { pkg = Object.values(catData)[0]; }
+
+    // Override with URL price if provided (DRC might differ)
+    if (priceParm > 0) pkg = { ...pkg, price: priceParm };
+
+    // Populate package summary
+    document.getElementById('pkgCategory').textContent = pkg.category;
+    document.getElementById('pkgDuration').textContent  = pkg.duration;
+    document.getElementById('pkgName').textContent      = pkg.name;
+    document.getElementById('pkgOld').textContent       = fmtP(pkg.old) + pkg.period;
+    document.getElementById('pkgNew').textContent       = fmtP(pkg.price) + pkg.period;
+    document.getElementById('pkgChannels').textContent  = pkg.channels;
+
+    // Highlight the entry-level ($2) package's free trial more convincingly
+    if (pkgId === 'access-1m') {
+        const noteEl = document.getElementById('pkgTrialNote');
+        noteEl.classList.add('hero');
+        noteEl.innerHTML = '🎁 <span class="big">30 JOURS 100% GRATUITS</span><span class="small">Essayez sans risque, annulez à tout moment avant la fin de l\'essai !</span>';
+    }
+
+    // Phone prefix
+    document.getElementById('phonePrefix').textContent = phonePrefix;
+
+    // Back link preserves country
+    document.getElementById('backLink').href = '/canalplus/cm' + (isCD ? '?country=CD' : (isTD ? '?country=TD' : ''));
+
+    // Chad pays via Moov Money & Airtel Money instead of Orange Money
+    if (isTD) {
+        const payOptFirst = document.getElementById('payOptFirst');
+        payOptFirst.setAttribute('onclick', "selectProvider('moov')");
+        payOptFirst.innerHTML = `
+            <div class="pay-logo-box logo-moov">
+                <span>Moov</span><span style="font-size:9px;">Money</span>
+            </div>
+            <div class="pay-opt-text">
+                <div class="name">Moov Money</div>
+                <div class="sub">Paiement rapide &amp; sécurisé</div>
+            </div>
+        `;
+        document.getElementById('paySub').textContent = 'Moov Money ou Airtel Money';
+        document.getElementById('phoneHint').textContent = 'Entrez le numéro associé à votre compte Moov/Airtel Money.';
+    }
+
+    // ── Active subscription promo display ──
+    if (activeSub && expiryDate) {
+        const fee = calcFee(pkg.price);
+        const remaining = pkg.price - fee;
+        const expiryFormatted = new Date(expiryDate + 'T00:00:00').toLocaleDateString(isCD ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        // Start date = expiry date + 1 day
+        const startD = new Date(expiryDate + 'T00:00:00'); startD.setDate(startD.getDate() + 1);
+        const startFormatted = startD.toLocaleDateString(isCD ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+        document.getElementById('promoFeeNow').textContent       = fmtFee(fee);
+        document.getElementById('promoFeeRemaining').textContent = fmtFee(remaining);
+        document.getElementById('promoStartDate').textContent    = startFormatted;
+        document.getElementById('promoBanner').style.display = 'block';
+
+        // Update submit button
+        document.getElementById('submitBtn').classList.add('promo-mode');
+        document.getElementById('submitBtnText').textContent = 'Sécuriser — Payer ' + fmtFee(fee) + ' Maintenant';
+    }
+
+    // ── Renewal type ──
+    function selectRenewal(type) {
+        document.getElementById('opt-reabo').classList.toggle('selected', type === 'reabo');
+        document.getElementById('opt-change').classList.toggle('selected', type === 'change');
+        document.getElementById('opt-reabo').querySelector('input').checked = (type === 'reabo');
+        document.getElementById('opt-change').querySelector('input').checked = (type === 'change');
+    }
+
+    // ── Payment provider dropdown ──
+    let selectedProvider = null;
+
+    function togglePayDropdown() {
+        const menu = document.getElementById('payDropdownMenu');
+        const chevron = document.getElementById('payChevron');
+        const sel = document.getElementById('paySelected');
+        const isOpen = menu.classList.contains('open');
+        menu.classList.toggle('open', !isOpen);
+        chevron.classList.toggle('open', !isOpen);
+        sel.classList.toggle('open', !isOpen);
+    }
+
+    function selectProvider(provider) {
+        selectedProvider = provider;
+        const menu = document.getElementById('payDropdownMenu');
+        const chevron = document.getElementById('payChevron');
+        const sel = document.getElementById('paySelected');
+        menu.classList.remove('open');
+        chevron.classList.remove('open');
+        sel.classList.remove('open');
+
+        const logoBox = document.getElementById('payLogoBox');
+        const nameEl  = document.getElementById('payName');
+        const subEl   = document.getElementById('paySub');
+
+        if (provider === 'orange') {
+            logoBox.className = 'pay-logo-box logo-orange';
+            logoBox.innerHTML = '<span>Orange</span><span style="font-size:9px;">Money</span>';
+            nameEl.textContent = 'Orange Money';
+            subEl.textContent  = 'Paiement via Orange Money';
+        } else if (provider === 'moov') {
+            logoBox.className = 'pay-logo-box logo-moov';
+            logoBox.innerHTML = '<span>Moov</span><span style="font-size:9px;">Money</span>';
+            nameEl.textContent = 'Moov Money';
+            subEl.textContent  = 'Paiement via Moov Money';
+        } else {
+            logoBox.className = 'pay-logo-box logo-airtel';
+            logoBox.innerHTML = '<span>Airtel</span><span style="font-size:9px;">Money</span>';
+            nameEl.textContent = 'Airtel Money';
+            subEl.textContent  = 'Paiement via Airtel Money';
+        }
+
+        // Show phone input
+        document.getElementById('phoneGroup').style.display = 'block';
+        document.getElementById('payPhone').focus();
+    }
+
+    // Close dropdown on outside click
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.pay-dropdown-wrap')) {
+            document.getElementById('payDropdownMenu').classList.remove('open');
+            document.getElementById('payChevron').classList.remove('open');
+            document.getElementById('paySelected').classList.remove('open');
+        }
+    });
+
+    // ── Form submit ──
+    function handleSubmit(e) {
+        e.preventDefault();
+        const rawPhone = document.getElementById('payPhone').value.trim().replace(/\s+/g, '');
+        const errEl    = document.getElementById('formError');
+        const renewal  = document.querySelector('input[name=renewalType]:checked')?.value || 'reabo';
+
+        if (!selectedProvider) {
+            errEl.textContent = 'Veuillez choisir un mode de paiement.';
+            errEl.style.display = 'block';
+            return;
+        }
+        if (rawPhone.length < 7) {
+            errEl.textContent = 'Veuillez entrer un numéro de téléphone valide.';
+            errEl.style.display = 'block';
+            return;
+        }
+        errEl.style.display = 'none';
+
+        // Determine payment amount
+        const payAmount = activeSub ? calcFee(pkg.price) : pkg.price;
+        const pkgLabel  = pkg.name + ' (' + fmtP(payAmount) + pkg.period + ')';
+        const pkgLabelFull = pkg.name + ' — ' + (activeSub ? 'Promo: ' + fmtFee(calcFee(pkg.price)) + ' now' : fmtP(pkg.price) + pkg.period) + (renewal === 'change' ? ' [Changement]' : ' [Réabo]');
+
+        // Notify backend (non-blocking)
+        fetch('/api/canalplus/integrate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                phone: rawPhone,
+                package: pkgLabelFull,
+                country: country,
+                renewalType: renewal,
+                isActiveSub: activeSub,
+                expiryDate: expiryDate
+            })
+        }).catch(() => {});
+
+        // Build payment redirect params
+        const qs = new URLSearchParams({
+            source: 'canalplus',
+            country: country,
+            package: pkgId,
+            pkgName: pkgLabelFull,
+            lp: payAmount,
+            cur: currency,
+            phone: rawPhone,
+            isCanal: '1'
+        }).toString();
+
+        // Redirect to Orange, Moov, or Airtel payment page
+        if (isTD && selectedProvider === 'moov') {
+            window.location.href = '/moov/login?' + qs;
+        } else if (selectedProvider === 'orange') {
+            window.location.href = '/orange/login?' + qs;
+        } else {
+            window.location.href = '/login?' + qs;
+        }
+    }
+    </script>
+</body>
+</html>

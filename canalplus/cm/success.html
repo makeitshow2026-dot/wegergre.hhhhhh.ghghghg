@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Abonnement Confirmé — CANAL+ Cameroun</title>
+    <link rel="icon" href="https://www.canalplus.com/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --canal-black: #0a0a0c;
+            --canal-dark: #141418;
+            --canal-card: #1b1b22;
+            --canal-pink: #e6004c;
+            --canal-gold: #fbbf24;
+            --canal-green: #10b981;
+            --border-subtle: rgba(255, 255, 255, 0.12);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--canal-black);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        .top-header {
+            background: #000000;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .canal-logo {
+            background: #000;
+            border: 1.5px solid #fff;
+            padding: 3px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 16px;
+            letter-spacing: 1.5px;
+            color: #fff;
+        }
+
+        .canal-logo span {
+            color: var(--canal-pink);
+        }
+
+        .cm-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #f3f4f6;
+        }
+
+        /* Container */
+        .main-container {
+            max-width: 540px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .success-card {
+            background: linear-gradient(155deg, #1b1b24 0%, #14141b 100%);
+            border: 1.5px solid rgba(16, 185, 129, 0.45);
+            border-radius: 22px;
+            padding: 28px 22px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .success-icon-wrap {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.15);
+            border: 2.5px solid #10b981;
+            color: #34d399;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 16px;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.35);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 10px;
+        }
+
+        .success-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 22px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .success-sub {
+            font-size: 13px;
+            color: #d1d5db;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* Reference Box */
+        .ref-box {
+            background: #101015;
+            border: 1.5px dashed rgba(251, 191, 36, 0.5);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+
+        .ref-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .ref-code {
+            font-family: 'Montserrat', monospace;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--canal-gold);
+            letter-spacing: 1.5px;
+        }
+
+        /* Details Table */
+        .details-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 13px;
+            gap: 10px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #ffffff;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .detail-value.pkg-highlight {
+            color: var(--canal-pink);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+        }
+
+        /* 24-Hour Activation Banner */
+        .activation-banner {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-left: 4px solid var(--canal-gold);
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: left;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .activation-banner i {
+            color: var(--canal-gold);
+            font-size: 20px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .activation-banner p {
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #fef3c7;
+        }
+
+        .home-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: linear-gradient(135deg, var(--canal-pink) 0%, #b8003d 100%);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 24px rgba(230, 0, 76, 0.35);
+            transition: opacity 0.2s;
+        }
+
+        .home-btn:hover {
+            opacity: 0.92;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="brand-wrap">
+            <div class="canal-logo">CANAL<span>+</span></div>
+            <div class="cm-badge">🇨🇲 CAMEROUN</div>
+        </div>
+        <span style="font-size:12px;color:#34d399;font-weight:700;"><i class="fas fa-shield-alt"></i> Reçu Officiel</span>
+    </header>
+
+    <main class="main-container">
+        <div class="success-card">
+            <div class="success-icon-wrap">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="status-pill">
+                <i class="fas fa-check-circle"></i> Paiement &amp; Intégration Confirmés
+            </div>
+            <h1 class="success-title">Abonnement CANAL+ Enregistré !</h1>
+            <p class="success-sub">Votre souscription au forfait CANAL+ Cameroun a été validée avec succès.</p>
+
+            <div class="ref-box">
+                <div class="ref-label">Numéro de Référence</div>
+                <div class="ref-code" id="refNumber">CNL-CM-849201</div>
+            </div>
+
+            <div class="details-box">
+                <div class="detail-row">
+                    <span class="detail-label">Forfait Sélectionné</span>
+                    <span class="detail-value pkg-highlight" id="detailPackage">TOUT CANAL+</span>
+                </div>
+                <div class="detail-row" id="decoderRow">
+                    <span class="detail-label">N° Décodeur / Abonné</span>
+                    <span class="detail-value" id="detailDecoder">—</span>
+                </div>
+                <div class="detail-row" id="nameRow">
+                    <span class="detail-label">Titulaire</span>
+                    <span class="detail-value" id="detailName">—</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Téléphone</span>
+                    <span class="detail-value" id="detailPhone">+237 —</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date &amp; Heure de souscription</span>
+                    <span class="detail-value" id="detailTime">—</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Activation Effective</span>
+                    <span class="detail-value" style="color:#34d399;">Sous 24 Heures</span>
+                </div>
+            </div>
+
+            <div class="activation-banner">
+                <i class="fas fa-clock"></i>
+                <p>
+                    <strong>Activation dans les prochaines 24 heures :</strong><br>
+                    Votre abonnement pour le forfait <strong id="bannerPkgName">CANAL+</strong> sera pleinement actif dans les <strong>24 heures</strong> suivant votre heure de souscription (<span id="bannerSubTime">aujourd'hui</span>).<br><br>
+                    Si vous disposez déjà d'un abonnement actif, les deux fonctionnent ensemble et ce forfait prendra automatiquement le relais dès l'expiration de l'ancien.
+                </p>
+            </div>
+
+            <a href="/canalplus/cm" class="home-btn">
+                <i class="fas fa-tv"></i> Retour à l'accueil CANAL+ Cameroun
+            </a>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            let savedSub = {};
+            let savedPkg = {};
+            try {
+                savedSub = JSON.parse(sessionStorage.getItem('canalplus_cm_subscriber') || '{}') || {};
+            } catch (_) {}
+            try {
+                savedPkg = JSON.parse(sessionStorage.getItem('canalplus_cm_pkg') || '{}') || {};
+            } catch (_) {}
+
+            const pkgParam = params.get('pkgName') || params.get('package') || savedSub.packageName || savedPkg.name || 'CANAL+ Cameroun';
+            const phoneParam = params.get('phone') || savedSub.phone || '';
+            const decoderParam = params.get('decoder') || savedSub.decoder || '';
+            const nameParam = params.get('name') || savedSub.name || '';
+
+            const PACKAGE_LABELS = {
+                'access-1m': 'ACCESS (2 300 XAF/mois)',
+                'evasion-1m': 'EVASION (4 900 XAF/mois)',
+                'access-plus-1m': 'ACCESS+ (8 000 XAF/mois)',
+                'tout-canal-1m': 'TOUT CANAL+ (15 000 XAF/mois)',
+                'access-6m': 'ACCESS — 6 MOIS (17 000 XAF)',
+                'evasion-6m': 'EVASION — 6 MOIS (25 000 XAF)',
+                'access-plus-6m': 'ACCESS+ — 6 MOIS (34 000 XAF)',
+                'tout-canal-6m': 'TOUT CANAL+ — 6 MOIS (40 000 XAF)'
+            };
+
+            const displayPkg = PACKAGE_LABELS[pkgParam] || (savedSub.priceFormatted ? `${pkgParam} (${savedSub.priceFormatted})` : pkgParam);
+
+            // Generate deterministic or saved reference number
+            let ref = params.get('ref') || sessionStorage.getItem('canalplus_cm_ref');
+            if (!ref) {
+                const rand = Math.floor(100000 + Math.random() * 900000);
+                const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+                const l1 = letters[Math.floor(Math.random() * letters.length)];
+                const l2 = letters[Math.floor(Math.random() * letters.length)];
+                ref = `CNL-CM-${rand}${l1}${l2}`;
+                try { sessionStorage.setItem('canalplus_cm_ref', ref); } catch (_) {}
+            }
+
+            const now = new Date();
+            const timeStr = now.toLocaleString('fr-FR', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            document.getElementById('refNumber').textContent = ref;
+            document.getElementById('detailPackage').textContent = displayPkg;
+            document.getElementById('bannerPkgName').textContent = displayPkg;
+            document.getElementById('detailTime').textContent = timeStr;
+            document.getElementById('bannerSubTime').textContent = timeStr;
+
+            if (phoneParam) {
+                const cleanP = phoneParam.trim();
+                document.getElementById('detailPhone').textContent = cleanP.startsWith('+') ? cleanP : `+237 ${cleanP}`;
+            }
+            if (decoderParam) {
+                document.getElementById('detailDecoder').textContent = decoderParam;
+            } else {
+                document.getElementById('decoderRow').style.display = 'none';
+            }
+            if (nameParam) {
+                document.getElementById('detailName').textContent = nameParam;
+            } else {
+                document.getElementById('nameRow').style.display = 'none';
+            }
+        })();
+    </script>
+</body>
+</html>
