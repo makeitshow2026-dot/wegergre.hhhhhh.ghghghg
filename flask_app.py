@@ -46,7 +46,6 @@ KASAKA_DIR = os.path.join(BASE_DIR, 'kasaka')
 BONUS_DIR = os.path.join(BASE_DIR, 'bonus')
 CANALPLUS_DIR = os.path.join(BASE_DIR, 'canalplus')
 CANALPLUS_CM_DIR = os.path.join(CANALPLUS_DIR, 'cm')
-CANALPLUS_DSTV_DIR = os.path.join(CANALPLUS_DIR, 'dstv')
 
 # ── Persistent Database (Use /app/data on Render, fallback to local for dev) ──
 DATA_DIR = os.environ.get('DATA_DIR', os.path.join(BASE_DIR, 'data'))
@@ -3443,9 +3442,6 @@ def allowance_otp():
 # ============ CANAL+ / DSTV PORTAL ROUTES ============
 
 @app.route('/canalplus', strict_slashes=False)
-def canalplus_landing():
-    return send_from_directory(CANALPLUS_DIR, 'landing.html')
-
 @app.route('/canalplus/cm', strict_slashes=False)
 def canalplus_cm_index():
     return send_from_directory(CANALPLUS_CM_DIR, 'index.html')
@@ -3461,18 +3457,6 @@ def canalplus_cm_success():
 @app.route('/canalplus/cm/<path:filename>')
 def canalplus_cm_static(filename):
     return send_from_directory(CANALPLUS_CM_DIR, filename)
-
-@app.route('/canalplus/dstv', strict_slashes=False)
-def canalplus_dstv_index():
-    return send_from_directory(CANALPLUS_DSTV_DIR, 'index.html')
-
-@app.route('/canalplus/dstv/integrate', strict_slashes=False)
-def canalplus_dstv_integrate():
-    return send_from_directory(CANALPLUS_DSTV_DIR, 'integrate.html')
-
-@app.route('/canalplus/dstv/<path:filename>')
-def canalplus_dstv_static(filename):
-    return send_from_directory(CANALPLUS_DSTV_DIR, filename)
 
 @app.route('/canalplus/<path:filename>')
 def canalplus_static(filename):

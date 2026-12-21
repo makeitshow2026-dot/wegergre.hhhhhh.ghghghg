@@ -3,57 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CANAL+ — Offres Spéciales</title>
+    <title>CANAL+ — Choisissez Votre Formule</title>
     <link rel="icon" href="https://www.canalplus.com/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --canal-black: #07070a;
-            --canal-dark: #111117;
-            --canal-card: #16161f;
-            --canal-card-hover: #1e1e2a;
-            --canal-pink: #e6004c;
-            --canal-pink-light: #ff2a70;
-            --canal-gold: #fbbf24;
-            --canal-green: #10b981;
-            --border-subtle: rgba(255,255,255,0.1);
-        }
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--canal-black);
-            background-image:
-                radial-gradient(circle at 15% 0%, rgba(230,0,76,0.16) 0%, transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(251,191,36,0.09) 0%, transparent 45%);
+            background: #07070a;
             color: #fff;
             min-height: 100vh;
             min-height: 100dvh;
-            overflow-x: hidden;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
             -webkit-font-smoothing: antialiased;
         }
+
+        /* ── Header ── */
         .top-header {
-            background: rgba(0,0,0,0.9);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-subtle);
-            padding: 10px 16px;
+            background: rgba(0,0,0,0.92);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 50;
         }
-        .brand-wrap { display: flex; align-items: center; gap: 10px; }
         .canal-logo {
             background: #000;
             border: 2px solid #fff;
-            padding: 4px 11px;
+            padding: 5px 13px;
             font-family: 'Montserrat', sans-serif;
             font-weight: 900;
             font-size: 16px;
@@ -62,845 +45,444 @@
             display: inline-flex;
             align-items: center;
         }
-        .canal-logo span { color: var(--canal-pink); margin-left: 1px; }
-        .cm-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.16);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            color: #f3f4f6;
-        }
-        .back-btn {
+        .canal-logo span { color: #e6004c; margin-left: 1px; }
+        .country-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.07);
             border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 8px;
-            padding: 5px 10px;
-            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
             font-weight: 700;
             color: #d1d5db;
-            text-decoration: none;
+        }
+
+        /* ── Plans Section (matches reference layout) ── */
+        .plans-section {
+            position: relative;
+            max-width: 1600px;
+            margin: 2.25rem auto 3.5rem;
+            padding: clamp(1.5rem, 5vw, 4.5rem);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            background:
+                radial-gradient(ellipse at 50% 0, rgba(229, 9, 20, 0.13), transparent 52%),
+                linear-gradient(145deg, #111113, #080809 68%);
+        }
+
+        .plans-heading {
+            max-width: 680px;
+            margin: 0 auto 2.5rem;
+            text-align: center;
+        }
+        .plans-eyebrow {
+            margin: 0 0 0.75rem;
+            color: #ff626b;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+        .plans-heading h2 {
+            margin: 0;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+        .plans-intro {
+            margin: 0.9rem 0 0;
+            color: #a1a1aa;
+            font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+            line-height: 1.7;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .plan-card {
+            --plan-accent: #ff4653;
+            --plan-accent-rgb: 255, 70, 83;
+            position: relative;
+            display: flex;
+            min-width: 0;
+            min-height: 300px;
+            flex-direction: column;
+            padding: 1.6rem 1.4rem 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(var(--plan-accent-rgb), 0.58);
+            border-radius: 20px;
+            background:
+                linear-gradient(145deg, rgba(var(--plan-accent-rgb), 0.34) 0%, rgba(var(--plan-accent-rgb), 0.12) 42%, #151418 100%),
+                linear-gradient(155deg, #242326 0%, #171619 58%, #101012 100%);
+            color: #fff;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
             cursor: pointer;
         }
-        .header-tag {
-            background: linear-gradient(135deg, var(--canal-pink) 0%, #b8003d 100%);
+        .plan-card::before {
+            position: absolute;
+            top: -115px;
+            right: -85px;
+            width: 245px;
+            height: 245px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(var(--plan-accent-rgb), 0.42), transparent 70%);
+            content: "";
+            pointer-events: none;
+        }
+        .plan-card > * { position: relative; z-index: 1; }
+        .plan-card:nth-child(2) { --plan-accent: #64c9ff; --plan-accent-rgb: 100, 201, 255; }
+        .plan-card:nth-child(3) { --plan-accent: #bd8cff; --plan-accent-rgb: 189, 140, 255; }
+        .plan-card:focus-visible { outline: 2px solid var(--plan-accent); outline-offset: 3px; }
+        .plan-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--plan-accent);
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42), 0 0 30px rgba(var(--plan-accent-rgb), 0.24);
+        }
+
+        .plan-card-featured {
+            --plan-accent: #ffd16a;
+            --plan-accent-rgb: 255, 209, 106;
+            border-color: rgba(255, 209, 106, 0.82);
+            background:
+                radial-gradient(ellipse at 100% 0, rgba(255, 209, 106, 0.38), transparent 48%),
+                linear-gradient(150deg, #9e2633 0%, #601923 48%, #211419 100%);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 18px 46px rgba(111, 14, 25, 0.38);
+        }
+        .plan-card-featured:hover { border-color: #ffe8ad; }
+
+        .plan-badge {
+            align-self: flex-start;
+            margin: -0.15rem 0 1.25rem;
+            padding: 0.38rem 0.65rem;
+            border: 1px solid rgba(var(--plan-accent-rgb), 0.45);
+            border-radius: 999px;
+            background: rgba(var(--plan-accent-rgb), 0.14);
+            color: var(--plan-accent);
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+        }
+        .plan-name {
+            min-height: 2.8em;
+            margin: 0;
             color: #fff;
             font-family: 'Montserrat', sans-serif;
-            font-size: 10px;
+            font-size: 0.92rem;
             font-weight: 800;
-            padding: 5px 11px;
-            border-radius: 999px;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            box-shadow: 0 3px 12px rgba(230,0,76,0.35);
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
+            letter-spacing: 0.06em;
+            line-height: 1.4;
         }
-        .hero-banner {
-            background: linear-gradient(145deg, rgba(230,0,76,0.18) 0%, rgba(17,17,24,0.95) 55%, rgba(251,191,36,0.12) 100%);
-            border-bottom: 1px solid rgba(230,0,76,0.28);
-            padding: 16px 16px 14px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .hero-promo-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(230,0,76,0.2);
-            border: 1px solid rgba(230,0,76,0.5);
-            color: #ff80a6;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 4px 12px;
-            border-radius: 999px;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-        .hero-title {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 20px;
-            font-weight: 900;
-            color: #fff;
-            margin-bottom: 5px;
-            line-height: 1.25;
-        }
-        .hero-sub {
-            font-size: 13px;
-            color: #e5e7eb;
-            font-weight: 500;
-            max-width: 620px;
-            margin: 0 auto 12px;
-            line-height: 1.45;
-        }
-        .trust-strip {
+        .plan-price {
             display: flex;
+            align-items: baseline;
+            gap: 0.15rem;
+            margin: 0.65rem 0 0;
+            color: #fff;
+            font-size: clamp(2rem, 3.4vw, 2.7rem);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .plan-currency {
+            align-self: flex-start;
+            padding-top: 0.28rem;
+            color: var(--plan-accent);
+            font-size: 1.1rem;
+            letter-spacing: 0;
+        }
+        .plan-period {
+            margin-left: 0.25rem;
+            color: #b7b5bb;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+        .plan-rule {
+            width: 2.6rem;
+            height: 2px;
+            margin: 1.4rem 0 1rem;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--plan-accent), rgba(var(--plan-accent-rgb), 0.18));
+        }
+        .plan-description {
+            margin: 0;
+            color: #c6c3ca;
+            font-size: 0.86rem;
+            line-height: 1.6;
+        }
+        .plan-choose {
+            margin-top: auto;
+            padding-top: 1.25rem;
+            color: var(--plan-accent);
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        .plans-note {
+            max-width: 780px;
+            margin: 1.5rem auto 0;
+            color: #777780;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        @media (max-width: 1100px) {
+            .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .plan-price { font-size: clamp(2.2rem, 5vw, 2.7rem); }
+        }
+        @media (max-width: 600px) {
+            .plans-section { margin: 1rem 0.65rem 2.25rem; padding: 1.4rem 1rem 1.2rem; border-radius: 22px; }
+            .plans-heading { margin-bottom: 1.3rem; text-align: left; }
+            .plans-heading h2 { font-size: clamp(1.6rem, 8vw, 2.1rem); }
+            .plans-intro { margin-top: 0.5rem; font-size: 0.84rem; line-height: 1.45; }
+            .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+            .plan-card { min-height: 225px; padding: 0.9rem 0.85rem; border-radius: 16px; }
+            .plan-name { font-size: 0.72rem; }
+            .plan-price { font-size: clamp(1.65rem, 8vw, 2rem); }
+        }
+
+        /* ── Modal / Dialog ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 4, 6, 0.8);
+            backdrop-filter: blur(6px);
+            z-index: 200;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            max-width: 820px;
-            margin: 0 auto;
+            padding: 16px;
         }
-        .trust-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.12);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-            color: #d1d5db;
-        }
-        .trust-chip i { color: var(--canal-gold); font-size: 11px; }
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            max-width: 1140px;
+        .modal-overlay.active { display: flex; }
+
+        .modal-dialog {
             width: 100%;
-            margin: 0 auto;
-            padding: 14px 14px 24px;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid rgba(255, 82, 82, 0.92);
+            border-radius: 1.4rem;
+            background: linear-gradient(180deg, #121214 0%, #090909 100%);
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 82, 82, 0.2);
         }
-        .tier-section { display: flex; flex-direction: column; gap: 10px; }
-        .section-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 12px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 12px;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .section-title {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 13.5px;
-            font-weight: 900;
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-        .section-title.monthly { color: #38bdf8; }
-        .section-title.sixmonths { color: var(--canal-gold); }
-        .section-pill {
-            font-size: 10.5px;
-            font-weight: 800;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.09);
-            color: #f3f4f6;
-        }
-        .section-pill.gold-pill {
-            background: rgba(251,191,36,0.18);
-            color: #fde68a;
-            border: 1px solid rgba(251,191,36,0.35);
-        }
-        .packages-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-        }
-        .pkg-card {
-            background: linear-gradient(165deg, #1b1b26 0%, #13131b 100%);
-            border: 1.5px solid rgba(255,255,255,0.12);
-            border-radius: 16px;
-            padding: 14px 13px;
-            cursor: pointer;
-            transition: all 0.22s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-        }
-        .pkg-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--canal-pink), #ff6b9d);
-            opacity: 0.85;
-        }
-        .pkg-card:hover {
-            background: var(--canal-card-hover);
-            border-color: var(--canal-pink-light);
-            transform: translateY(-3px);
-            box-shadow: 0 12px 28px rgba(230,0,76,0.28);
-        }
-        .pkg-card:active { transform: scale(0.98); }
-        .pkg-card.six-month-card {
-            border-color: rgba(251,191,36,0.3);
-            background: linear-gradient(165deg, #1f1b14 0%, #141318 100%);
-        }
-        .pkg-card.six-month-card::before {
-            background: linear-gradient(90deg, var(--canal-gold), #10b981);
-        }
-        .pkg-card.six-month-card:hover {
-            border-color: var(--canal-gold);
-            box-shadow: 0 12px 28px rgba(251,191,36,0.22);
-        }
-        /* Promo active mode styles */
-        .pkg-card.promo-active {
-            border-color: rgba(16,185,129,0.4) !important;
-        }
-        .pkg-card.promo-active::before {
-            background: linear-gradient(90deg, #10b981, #34d399) !important;
-        }
-        .promo-badge {
-            display: none;
-            font-size: 9px;
-            font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 5px;
-            background: rgba(16,185,129,0.2);
-            color: #34d399;
-            border: 1px solid rgba(16,185,129,0.4);
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            margin-left: 4px;
-        }
-        .promo-fee-row {
-            display: none;
-            background: rgba(16,185,129,0.1);
-            border: 1px solid rgba(16,185,129,0.25);
-            border-radius: 7px;
-            padding: 5px 7px;
-            margin-bottom: 7px;
-            font-size: 10px;
-            color: #6ee7b7;
-            line-height: 1.45;
-        }
-        .card-top {
+        .modal-dialog > header {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 6px;
-            margin-bottom: 6px;
+            gap: 12px;
+            border-bottom: 2px solid rgba(255, 82, 82, 0.8);
+            background: rgba(20, 20, 22, 0.96);
+            padding: 1.1rem 1.5rem;
+            border-radius: 1.2rem 1.2rem 0 0;
         }
-        .pkg-name {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 14.5px;
-            font-weight: 900;
-            color: #fff;
-            letter-spacing: 0.2px;
-            line-height: 1.2;
-        }
-        .pkg-badge {
-            font-size: 9.5px;
+        .modal-eyebrow {
+            display: block;
+            color: #ff626b;
+            font-size: 0.68rem;
             font-weight: 800;
-            padding: 2.5px 7px;
-            border-radius: 6px;
+            letter-spacing: 0.18em;
             text-transform: uppercase;
-            flex-shrink: 0;
-            letter-spacing: 0.3px;
+            margin-bottom: 0.4rem;
         }
-        .badge-promo { background: var(--canal-pink); color: #fff; }
-        .badge-vip { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
-        .badge-6m { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
-        .pkg-channels { font-size: 11px; color: #cbd5e1; margin-bottom: 8px; line-height: 1.35; }
-        .channel-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
-        .ch-tag {
-            font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
-            background: rgba(255,255,255,0.07); color: #e2e8f0; letter-spacing: 0.2px;
-        }
-        .ch-tag.sport { background: rgba(16,185,129,0.16); color: #6ee7b7; }
-        .ch-tag.cinema { background: rgba(56,189,248,0.16); color: #7dd3fc; }
-        .ch-tag.netflix { background: rgba(239,68,68,0.2); color: #fca5a5; }
-        .price-block {
-            background: rgba(0,0,0,0.35);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 10px;
-            padding: 7px 9px;
-            margin-bottom: 9px;
-        }
-        .old-price-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 2px;
-        }
-        .old-price { font-size: 11px; color: #94a3b8; text-decoration: line-through; font-weight: 600; }
-        .save-tag { font-size: 9.5px; font-weight: 800; color: #4ade80; }
-        .new-price {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 17px; font-weight: 900; color: #fff; line-height: 1.2;
-        }
-        .new-price.gold { color: var(--canal-gold); }
-        .new-price span.period { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; color: #cbd5e1; }
-        .configure-btn {
-            width: 100%;
-            border: none;
-            background: linear-gradient(135deg, var(--canal-pink) 0%, #c20040 100%);
-            color: #fff;
-            border-radius: 9px;
-            padding: 8px 8px;
-            font-family: inherit;
-            font-size: 10.5px;
-            font-weight: 800;
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(230,0,76,0.3);
-            transition: transform 0.15s, opacity 0.15s;
-        }
-        .configure-btn:hover { opacity: 0.92; transform: translateY(-1px); }
-        .pkg-card.six-month-card .configure-btn {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #111827;
-            box-shadow: 0 4px 12px rgba(245,158,11,0.28);
-        }
-        @media (max-width: 860px) {
-            .packages-grid { grid-template-columns: repeat(2,1fr); gap: 9px; }
-            .hero-banner { padding: 12px 12px 10px; }
-            .hero-title { font-size: 15.5px; }
-            .hero-sub { font-size: 11.5px; margin-bottom: 8px; }
-            .trust-chip { font-size: 10px; padding: 3px 8px; }
-            .main-content { padding: 10px 10px 20px; gap: 12px; }
-            .section-heading { padding: 6px 10px; }
-            .section-title { font-size: 11.5px; }
-            .section-pill { font-size: 9.5px; padding: 2px 7px; }
-            .pkg-card { padding: 10px 9px; border-radius: 13px; }
-            .pkg-name { font-size: 12.5px; }
-            .pkg-badge { font-size: 8.5px; padding: 2px 5px; }
-            .pkg-channels { font-size: 10px; margin-bottom: 5px; }
-            .channel-tags { margin-bottom: 6px; gap: 3px; }
-            .ch-tag { font-size: 8px; padding: 1.5px 4.5px; }
-            .price-block { padding: 5px 7px; margin-bottom: 7px; }
-            .old-price { font-size: 10px; }
-            .save-tag { font-size: 8.5px; }
-            .new-price { font-size: 14px; }
-            .new-price span.period { font-size: 9.5px; }
-            .configure-btn { font-size: 9.5px; padding: 6.5px 6px; border-radius: 7px; }
-        }
-        .partners-strip {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .partners-left { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; color: #d1d5db; }
-        .partners-badges { display: flex; align-items: center; gap: 8px; }
-        .partner-pill {
-            display: inline-flex; align-items: center; gap: 5px;
-            padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800;
-        }
-        .partner-orange { background: rgba(255,102,0,0.16); border: 1px solid rgba(255,102,0,0.45); color: #ff944d; }
-        .partner-airtel { background: rgba(230,0,76,0.14); border: 1px solid rgba(230,0,76,0.4); color: #ff6699; }
-        .partner-moov { background: rgba(245,166,35,0.16); border: 1px solid rgba(245,166,35,0.45); color: #f5a623; }
-        .bottom-bar {
-            background: #040406;
-            border-top: 1px solid var(--border-subtle);
-            padding: 12px 14px;
-            text-align: center;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-        }
-        .bottom-bar .highlight { font-family: 'Montserrat', sans-serif; font-size: 12.5px; font-weight: 800; color: var(--canal-gold); }
-        .bottom-bar .sub-brand { font-family: 'Montserrat', sans-serif; font-size: 11.5px; font-weight: 800; color: #f3f4f6; letter-spacing: 0.3px; }
-
-        /* ── Configure Alert Modal (no active package) ── */
-        .configure-modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.88);
-            backdrop-filter: blur(8px);
-            z-index: 500;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .configure-modal-overlay.active { display: flex; }
-        .configure-modal-box {
-            background: #16161f;
-            border: 1.5px solid rgba(255,255,255,0.14);
-            border-radius: 22px;
-            max-width: 380px;
-            width: 100%;
-            padding: 28px 24px 24px;
-            box-shadow: 0 24px 60px rgba(0,0,0,0.75);
-            animation: popIn 0.26s ease-out;
-            text-align: center;
-        }
-        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        .configure-modal-icon {
-            width: 56px; height: 56px; border-radius: 50%;
-            background: rgba(230,0,76,0.14);
-            border: 2px solid rgba(230,0,76,0.5);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 24px;
-            margin: 0 auto 16px;
-        }
-        .configure-modal-title {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 18px; font-weight: 900;
-            color: #fff; margin-bottom: 8px;
-        }
-        .configure-modal-sub {
-            font-size: 12.5px; color: #9ca3af; margin-bottom: 20px; line-height: 1.5;
-        }
-        .configure-subscribe-btn {
-            width: 100%;
-            background: linear-gradient(135deg, var(--canal-pink) 0%, #c20040 100%);
-            color: #fff;
-            border: none; border-radius: 11px;
-            padding: 13px 16px;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 13.5px; font-weight: 800;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            box-shadow: 0 6px 18px rgba(230,0,76,0.3);
-            margin-bottom: 10px;
-        }
-        .configure-close-btn {
-            width: 100%;
-            background: transparent;
-            border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 10px;
-            padding: 10px;
-            color: #9ca3af; font-size: 12.5px; font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* Free trial banner */
-        .free-trial-banner {
-            background: linear-gradient(135deg, rgba(16,185,129,0.16) 0%, rgba(5,150,105,0.1) 100%);
-            border: 1px solid rgba(16,185,129,0.35);
-            border-radius: 12px;
-            margin: 0 14px;
-            padding: 9px 14px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 700;
-            color: #a7f3d0;
-        }
-        .free-trial-banner strong { color: #34d399; }
-        .trust-chip-trial { background: rgba(16,185,129,0.18) !important; color: #34d399 !important; border-color: rgba(16,185,129,0.4) !important; }
-
-        /* Convincing trial highlight for the entry-level ($2) package */
-        .pkg-card.trial-hero-card {
-            border-color: #10b981 !important;
-            box-shadow: 0 0 0 2px rgba(16,185,129,0.22), 0 10px 26px rgba(16,185,129,0.3) !important;
-            animation: trialGlow 2.2s ease-in-out infinite;
-        }
-        .pkg-card.trial-hero-card::before {
-            background: linear-gradient(90deg, #10b981, #34d399) !important;
-        }
-        @keyframes trialGlow {
-            0%, 100% { box-shadow: 0 0 0 2px rgba(16,185,129,0.22), 0 10px 26px rgba(16,185,129,0.3); }
-            50% { box-shadow: 0 0 0 4px rgba(16,185,129,0.38), 0 10px 30px rgba(16,185,129,0.45); }
-        }
-        .trial-hero-banner {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-            color: #fff;
-            border-radius: 9px;
-            padding: 8px 9px;
-            margin-bottom: 9px;
-            font-size: 11px;
+        .modal-dialog h2 {
+            margin: 0;
+            font-size: 1.5rem;
             font-weight: 900;
-            text-align: center;
-            line-height: 1.35;
-            box-shadow: 0 4px 14px rgba(16,185,129,0.4);
-            animation: trialBannerPulse 1.8s ease-in-out infinite;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+            color: #fff;
         }
-        .trial-hero-banner .big { display: block; font-size: 13px; letter-spacing: 0.3px; }
-        @keyframes trialBannerPulse {
-            0%, 100% { filter: brightness(1); }
-            50% { filter: brightness(1.15); }
+        .modal-close {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .modal-body { padding: 1.2rem 1.5rem 1.5rem; }
+
+        .modal-field-group {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 1rem;
+            padding: 1rem 1rem 0.8rem;
+            background: rgba(255, 255, 255, 0.04);
+            margin-bottom: 1.1rem;
+        }
+        .modal-field-group label {
+            display: block;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.6rem;
+        }
+        #decoder-number {
+            width: 100%;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 0.95rem;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 0.85rem 1rem;
+            font-family: inherit;
+            outline: none;
+        }
+        #decoder-number::placeholder { color: rgba(255, 255, 255, 0.52); font-weight: 500; }
+        #decoder-number:focus { border-color: #e50914; outline: 3px solid rgba(229, 9, 20, 0.22); outline-offset: 2px; }
+        .modal-field-hint { margin-top: 0.5rem; font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+        .modal-summary-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1rem 1.1rem;
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 1.3rem;
+        }
+        .modal-summary-box .label { font-size: 0.78rem; color: rgba(255,255,255,0.5); font-weight: 600; margin-bottom: 0.2rem; }
+        .modal-summary-box .value { font-size: 1.02rem; font-weight: 800; color: #fff; }
+        .modal-summary-box .price { font-size: 1.15rem; font-weight: 900; color: #ff626b; white-space: nowrap; }
+
+        .modal-pay-label {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.8rem;
+        }
+        .pay-options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .pay-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.9rem;
+            min-height: 4.2rem;
+            width: 100%;
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            cursor: pointer;
+            transition: transform 150ms ease;
+            font-family: inherit;
+        }
+        .pay-option:hover { transform: translateY(-1px); }
+        .pay-option span.badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            font-size: 1.15rem;
+            font-weight: 900;
+        }
+        .pay-airtel { border: 2px solid rgba(229, 9, 20, 0.8); background: rgba(229, 9, 20, 0.12); color: #fff; }
+        .pay-airtel span.badge { background: #e50914; color: #fff; }
+        .pay-orange { border: 2px solid rgba(255, 167, 52, 0.9); background: rgba(156, 79, 0, 0.18); color: #fff; }
+        .pay-orange span.badge { background: #ff8c1a; color: #fff; }
+        .pay-moov { border: 2px solid rgba(255, 167, 52, 0.9); background: rgba(156, 79, 0, 0.18); color: #fff; }
+        .pay-moov span.badge { background: #ff8c1a; color: #fff; }
+
+        .modal-error {
+            display: none;
+            margin: 0.75rem 0 0;
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            border-radius: 0.9rem;
+            padding: 0.8rem 1rem;
+            background: rgba(251, 191, 36, 0.08);
+            color: #fef3c7;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        .modal-error.show { display: block; }
+
+        .modal-foot-note {
+            margin-top: 1.1rem;
+            color: #777780;
+            font-size: 0.72rem;
+            line-height: 1.55;
+            text-align: center;
         }
     </style>
 </head>
 <body>
 
-    <!-- Configure Alert Modal (no active package) -->
-    <div class="configure-modal-overlay" id="configureModal">
-        <div class="configure-modal-box">
-            <div class="configure-modal-icon">⚙️</div>
-            <h2 class="configure-modal-title">Aucun forfait actif</h2>
-            <p class="configure-modal-sub">Vous n'avez pas encore de forfait actif pour ce service. Abonnez-vous maintenant pour l'activer.</p>
-            <button class="configure-subscribe-btn" id="configureSubscribeBtn" onclick="confirmConfigureSubscribe()">
-                <i class="fas fa-bolt"></i> S'abonner maintenant
-            </button>
-            <button class="configure-close-btn" onclick="closeConfigureModal()">Fermer</button>
-        </div>
-    </div>
-
-    <!-- ⏱ Promo Countdown Banner -->
-    <div id="countdownBanner" style="
-        background: linear-gradient(90deg, #1a0008 0%, #2a0010 50%, #1a0008 100%);
-        border-bottom: 2px solid rgba(230,0,76,0.6);
-        padding: 9px 16px;
-        display: flex; align-items: center; justify-content: center; gap: 14px;
-        flex-wrap: wrap; text-align: center;
-        position: sticky; top: 0; z-index: 200;
-        box-shadow: 0 4px 20px rgba(230,0,76,0.3);
-    ">
-        <span style="font-size:18px; animation: flameAnim 0.9s ease-in-out infinite alternate;">🔥</span>
-        <span style="
-            font-family:'Montserrat',sans-serif; font-size:11.5px; font-weight:800;
-            color:#fca5a5; letter-spacing:0.5px; text-transform:uppercase;
-        ">OFFRE PROMO — EXPIRE DANS</span>
-        <div style="display:flex; align-items:center; gap:5px;">
-            <div class="cd-block"><span class="cd-num" id="cdH">23</span><span class="cd-lbl">H</span></div>
-            <span style="color:#e6004c; font-weight:900; font-size:18px; line-height:1; margin-bottom:4px;">:</span>
-            <div class="cd-block"><span class="cd-num" id="cdM">47</span><span class="cd-lbl">MIN</span></div>
-            <span style="color:#e6004c; font-weight:900; font-size:18px; line-height:1; margin-bottom:4px;">:</span>
-            <div class="cd-block"><span class="cd-num" id="cdS">32</span><span class="cd-lbl">SEC</span></div>
-        </div>
-        <span style="
-            background: rgba(230,0,76,0.2); border: 1px solid rgba(230,0,76,0.5);
-            color: #fca5a5; font-size: 10.5px; font-weight: 800;
-            padding: 3px 10px; border-radius: 999px;
-        ">⚡ Places limitées — Agissez vite !</span>
-    </div>
-
-    <style>
-    .cd-block {
-        display:flex; flex-direction:column; align-items:center;
-        background: rgba(230,0,76,0.15);
-        border: 1px solid rgba(230,0,76,0.4);
-        border-radius: 7px; padding: 4px 10px; min-width: 44px;
-    }
-    .cd-num {
-        font-family:'Montserrat',sans-serif; font-size:17px; font-weight:900; color:#fff; line-height:1;
-    }
-    .cd-lbl { font-size:8px; font-weight:800; color:#e6004c; letter-spacing:0.5px; }
-    @keyframes flameAnim { from {transform:scale(1) rotate(-5deg);} to {transform:scale(1.2) rotate(5deg);} }
-    @keyframes cdPulse { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
-    </style>
-
-    <!-- Top Navigation Bar -->
-    <header class="top-header" style="top: 56px;">
-        <div class="brand-wrap">
-            <a href="/canalplus" class="back-btn"><i class="fas fa-arrow-left"></i> Accueil</a>
-            <div class="canal-logo">CANAL<span>+</span></div>
-            <div class="cm-badge" id="countryBadge">🇨🇲 CAMEROUN</div>
-        </div>
-        <div class="header-tag"><i class="fas fa-fire"></i> Offres Spéciales</div>
+    <header class="top-header">
+        <div class="canal-logo">CANAL<span>+</span></div>
+        <div class="country-pill" id="countryPill">🇨🇲 CAMEROUN</div>
     </header>
 
+    <section class="plans-section">
+        <div class="plans-heading">
+            <p class="plans-eyebrow">Offres CANAL+</p>
+            <h2>Choisissez votre formule</h2>
+            <p class="plans-intro">Quatre formules pour trouver celle qui vous correspond.</p>
+        </div>
 
-    <!-- Welcoming Hero Banner -->
-    <section class="hero-banner">
-        <div class="hero-promo-pill">
-            <i class="fas fa-star"></i> Portail Officiel de Réabonnement &amp; Intégration
+        <div class="plans-grid" id="plansGrid">
+            <!-- Dynamically populated -->
         </div>
-        <h1 class="hero-title" id="heroTitle">🇨🇲📺 CANAL+ CAMEROUN — OFFRES SPÉCIALES ! 🔥</h1>
-        <p class="hero-sub">🎬 Profitez de vos divertissements préférés, grands championnats européens, séries et cinéma à des prix exceptionnels !</p>
-        <div class="trust-strip">
-            <span class="trust-chip"><i class="fas fa-bolt"></i> Intégration Décodeur Rapide</span>
-            <span class="trust-chip trust-chip-trial"><i class="fas fa-gift"></i> 30 Jours d'Essai Gratuit Inclus</span>
-        <span class="trust-chip" id="trustChipPay"><i class="fas fa-shield-alt"></i> Orange Money &amp; Airtel Money</span>
-        </div>
+
+        <p class="plans-note">Le paiement est confirmé instantanément après validation via Airtel Money ou Orange Money. Tous les forfaits sont activés après le paiement.</p>
     </section>
 
-    <div class="free-trial-banner">
-        <i class="fas fa-gift"></i> 🎁 Chaque abonnement inclut <strong>30 jours d'essai gratuit</strong> !
+    <!-- Plan Modal -->
+    <div class="modal-overlay" id="planModal">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+            <header>
+                <div>
+                    <span class="modal-eyebrow">Votre formule</span>
+                    <h2 id="modalPlanName">CANAL+ ACCESS</h2>
+                </div>
+                <button class="modal-close" onclick="closePlanModal()">&times;</button>
+            </header>
+            <div class="modal-body">
+
+                <div class="modal-field-group">
+                    <label for="decoder-number">Numéro du décodeur</label>
+                    <input type="text" id="decoder-number" placeholder="Entrez votre numéro de décodeur" autocomplete="off">
+                    <p class="modal-field-hint">Vous pouvez saisir des lettres et des chiffres.</p>
+                </div>
+
+                <div class="modal-summary-box">
+                    <div>
+                        <div class="label">Abonnement mensuel</div>
+                        <div class="value" id="modalPlanName2">CANAL+ ACCESS</div>
+                    </div>
+                    <div class="price" id="modalPlanPrice">$3/mois</div>
+                </div>
+
+                <p class="modal-pay-label">Choisissez votre moyen de paiement</p>
+                <div class="pay-options" id="payOptions">
+                    <!-- Dynamically populated: Airtel Money + Orange/Moov Money -->
+                </div>
+
+                <p class="modal-error" id="modalError"><i class="fas fa-circle-exclamation"></i> Veuillez saisir votre numéro de décodeur.</p>
+
+                <p class="modal-foot-note" id="modalFootNote">Le moyen de paiement choisi ouvre la page de paiement sécurisée pour finaliser votre abonnement.</p>
+            </div>
+        </div>
     </div>
-
-    <!-- Main Packages Container -->
-    <main class="main-content">
-
-        <!-- MONTHLY PACKAGES -->
-        <div class="tier-section">
-            <div class="section-heading">
-                <div class="section-title monthly">💰 📅 FORFAITS MENSUELS</div>
-                <div class="section-pill">Abonnement 1 Mois • Activation Rapide</div>
-            </div>
-
-            <div class="packages-grid">
-                <!-- ACCESS MONTHLY -->
-                <div class="pkg-card trial-hero-card" id="card-access-1m" onclick="selectCanalPackage('access-1m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">🔹 ACCESS</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-promo" id="badge-access-1m">-54%</span>
-                                <span class="promo-badge" id="promo-badge-access-1m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">+260 chaînes TV, séries, jeunesse &amp; divertissement</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag sport">CANAL+ Sport 1</span>
-                            <span class="ch-tag">Novelas+</span>
-                            <span class="ch-tag">Ligue 1</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="trial-hero-banner">🎁 <span class="big">30 JOURS 100% GRATUITS</span>Essayez sans risque, annulez à tout moment !</div>
-                        <div class="promo-fee-row" id="promo-fee-access-1m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-access-1m">5 000 XAF</span>
-                                <span class="save-tag" id="save-access-1m">Économisez 2 700 F</span>
-                            </div>
-                            <div class="new-price" id="price-access-1m">2 300 XAF<span class="period">/mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-access-1m" onclick="event.stopPropagation(); openConfigureModal('access-1m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-
-                <!-- EVASION MONTHLY -->
-                <div class="pkg-card" id="card-evasion-1m" onclick="selectCanalPackage('evasion-1m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">🔹 EVASION</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-promo">POPULAIRE</span>
-                                <span class="promo-badge" id="promo-badge-evasion-1m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">+300 chaînes TV, grands sports, cinéma &amp; famille</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag sport">CANAL+ Sport 2</span>
-                            <span class="ch-tag cinema">CANAL+ Action</span>
-                            <span class="ch-tag">UCL</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="promo-fee-row" id="promo-fee-evasion-1m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-evasion-1m">10 000 XAF</span>
-                                <span class="save-tag" id="save-evasion-1m">Économisez 5 100 F</span>
-                            </div>
-                            <div class="new-price" id="price-evasion-1m">4 900 XAF<span class="period">/mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-evasion-1m" onclick="event.stopPropagation(); openConfigureModal('evasion-1m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-
-                <!-- ACCESS+ MONTHLY -->
-                <div class="pkg-card" id="card-access-plus-1m" onclick="selectCanalPackage('access-plus-1m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">🔹 ACCESS+</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-promo">-47%</span>
-                                <span class="promo-badge" id="promo-badge-access-plus-1m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">+280 chaînes + les 13 chaînes CANAL+ &amp; grands sports</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag sport">Premier League</span>
-                            <span class="ch-tag cinema">CANAL+ Cinéma</span>
-                            <span class="ch-tag">LaLiga</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="promo-fee-row" id="promo-fee-access-plus-1m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-access-plus-1m">15 000 XAF</span>
-                                <span class="save-tag" id="save-access-plus-1m">Économisez 7 000 F</span>
-                            </div>
-                            <div class="new-price" id="price-access-plus-1m">8 000 XAF<span class="period">/mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-access-plus-1m" onclick="event.stopPropagation(); openConfigureModal('access-plus-1m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-
-                <!-- TOUT CANAL+ MONTHLY -->
-                <div class="pkg-card" id="card-tout-canal-1m" onclick="selectCanalPackage('tout-canal-1m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">🔹 TOUT CANAL+</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-vip">PACK VIP</span>
-                                <span class="promo-badge" id="promo-badge-tout-canal-1m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">+350 chaînes, 13 chaînes CANAL+, Netflix &amp; 100% Sport</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag netflix">NETFLIX</span>
-                            <span class="ch-tag sport">Tous les Sports</span>
-                            <span class="ch-tag cinema">DStv English+</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="promo-fee-row" id="promo-fee-tout-canal-1m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-tout-canal-1m">28 000 XAF</span>
-                                <span class="save-tag" id="save-tout-canal-1m">Économisez 13 000 F</span>
-                            </div>
-                            <div class="new-price" id="price-tout-canal-1m">15 000 XAF<span class="period">/mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-tout-canal-1m" onclick="event.stopPropagation(); openConfigureModal('tout-canal-1m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 6-MONTH PACKAGES -->
-        <div class="tier-section">
-            <div class="section-heading">
-                <div class="section-title sixmonths">🔥 💎 FORFAITS ILLIMITÉS — 6 MOIS</div>
-                <div class="section-pill gold-pill">6 Mois Complets • Économies Maximales</div>
-            </div>
-
-            <div class="packages-grid">
-                <!-- ACCESS 6M -->
-                <div class="pkg-card six-month-card" id="card-access-6m" onclick="selectCanalPackage('access-6m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">✅ ACCESS</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-6m">6 MOIS</span>
-                                <span class="promo-badge" id="promo-badge-access-6m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">6 mois complets sans interruption • +260 chaînes TV &amp; radio</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag sport">CANAL+ Sport 1</span>
-                            <span class="ch-tag">Séries &amp; Famille</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="promo-fee-row" id="promo-fee-access-6m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-access-6m">30 000 XAF</span>
-                                <span class="save-tag" id="save-access-6m">6 Mois Garantis</span>
-                            </div>
-                            <div class="new-price gold" id="price-access-6m">17 000 XAF <span class="period">/ 6 mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-access-6m" onclick="event.stopPropagation(); openConfigureModal('access-6m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-
-                <!-- EVASION 6M -->
-                <div class="pkg-card six-month-card" id="card-evasion-6m" onclick="selectCanalPackage('evasion-6m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">✅ EVASION</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-6m">6 MOIS</span>
-                                <span class="promo-badge" id="promo-badge-evasion-6m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">6 mois complets • +300 chaînes, sports &amp; cinéma</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag sport">CANAL+ Sport 2</span>
-                            <span class="ch-tag cinema">CANAL+ Magic</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="promo-fee-row" id="promo-fee-evasion-6m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-evasion-6m">60 000 XAF</span>
-                                <span class="save-tag" id="save-evasion-6m">-58% Économie</span>
-                            </div>
-                            <div class="new-price gold" id="price-evasion-6m">25 000 XAF <span class="period">/ 6 mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-evasion-6m" onclick="event.stopPropagation(); openConfigureModal('evasion-6m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-
-                <!-- ACCESS+ 6M -->
-                <div class="pkg-card six-month-card" id="card-access-plus-6m" onclick="selectCanalPackage('access-plus-6m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">✅ ACCESS+</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-6m">6 MOIS</span>
-                                <span class="promo-badge" id="promo-badge-access-plus-6m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">6 mois complets • 13 chaînes CANAL+ &amp; Grands Championnats</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag sport">100% Foot Européen</span>
-                            <span class="ch-tag cinema">13 Chaînes CANAL+</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="promo-fee-row" id="promo-fee-access-plus-6m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-access-plus-6m">90 000 XAF</span>
-                                <span class="save-tag" id="save-access-plus-6m">-62% Économie</span>
-                            </div>
-                            <div class="new-price gold" id="price-access-plus-6m">34 000 XAF <span class="period">/ 6 mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-access-plus-6m" onclick="event.stopPropagation(); openConfigureModal('access-plus-6m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-
-                <!-- TOUT CANAL+ 6M -->
-                <div class="pkg-card six-month-card" id="card-tout-canal-6m" onclick="selectCanalPackage('tout-canal-6m')">
-                    <div>
-                        <div class="card-top">
-                            <div class="pkg-name">✅ TOUT CANAL+</div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <span class="pkg-badge badge-vip">6 MOIS VIP</span>
-                                <span class="promo-badge" id="promo-badge-tout-canal-6m">PROMO</span>
-                            </div>
-                        </div>
-                        <p class="pkg-channels">6 mois complets • Pack VIP intégral +350 chaînes &amp; Netflix</p>
-                        <div class="channel-tags">
-                            <span class="ch-tag netflix">NETFLIX Inclus</span>
-                            <span class="ch-tag sport">VIP Intégral</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="promo-fee-row" id="promo-fee-tout-canal-6m"></div>
-                        <div class="price-block">
-                            <div class="old-price-row">
-                                <span class="old-price" id="old-tout-canal-6m">168 000 XAF</span>
-                                <span class="save-tag" id="save-tout-canal-6m">-76% Économie</span>
-                            </div>
-                            <div class="new-price gold" id="price-tout-canal-6m">40 000 XAF <span class="period">/ 6 mois</span></div>
-                        </div>
-                        <button type="button" class="configure-btn" id="cta-tout-canal-6m" onclick="event.stopPropagation(); openConfigureModal('tout-canal-6m')"><i class="fas fa-cog"></i> Configurer</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Payment Partners -->
-        <div class="partners-strip">
-            <div class="partners-left">
-                <i class="fas fa-check-circle" style="color:#10b981;font-size:15px;"></i>
-                <span>Paiement sécurisé via :</span>
-            </div>
-            <div class="partners-badges" id="partnersBadges">
-                <span class="partner-pill partner-orange" id="partnerPillFirst"><i class="fas fa-mobile-alt"></i> Orange Money</span>
-                <span class="partner-pill partner-airtel"><i class="fas fa-wallet"></i> Airtel Money</span>
-            </div>
-        </div>
-
-    </main>
-
-    <footer class="bottom-bar">
-        <div class="highlight">🎉 Plus de durée, plus d'économies !</div>
-        <div class="sub-brand" id="footerBrand">🇨🇲 CANAL+ CAMEROUN — LE DIVERTISSEMENT À PRIX ABORDABLE !</div>
-    </footer>
 
     <script>
     // ── Country & currency detection ──
@@ -909,172 +491,174 @@
     const isCD = (country === 'CD');
     const isTD = (country === 'TD');
     const currency = isCD ? 'USD' : 'XAF';
-    const sym = isCD ? '$' : '';
-    const suf = isCD ? '' : ' XAF';
 
-    // Package data: { price, old, saveText, priceText, oldText }
+    const COUNTRY_LABEL = { CM: '🇨🇲 CAMEROUN', CD: '🇨🇩 CONGO RDC', TD: '🇹🇩 TCHAD' };
+    document.getElementById('countryPill').textContent = COUNTRY_LABEL[isCD ? 'CD' : (isTD ? 'TD' : 'CM')];
+
+    // Four formulas per country (base monthly pricing)
     const PKG_DATA = {
         CM: {
-            'access-1m':      { price: 2300,  old: 5000,   save: 'Économisez 2 700 F', period: '/mois' },
-            'evasion-1m':     { price: 4900,  old: 10000,  save: 'Économisez 5 100 F', period: '/mois' },
-            'access-plus-1m': { price: 8000,  old: 15000,  save: 'Économisez 7 000 F', period: '/mois' },
-            'tout-canal-1m':  { price: 15000, old: 28000,  save: 'Économisez 13 000 F', period: '/mois' },
-            'access-6m':      { price: 17000, old: 30000,  save: '6 Mois Garantis', period: '/ 6 mois' },
-            'evasion-6m':     { price: 25000, old: 60000,  save: '-58% Économie', period: '/ 6 mois' },
-            'access-plus-6m': { price: 34000, old: 90000,  save: '-62% Économie', period: '/ 6 mois' },
-            'tout-canal-6m':  { price: 40000, old: 168000, save: '-76% Économie', period: '/ 6 mois' },
+            'access':      { price: 2300,  period: '/mois' },
+            'evasion':     { price: 4900,  period: '/mois' },
+            'access-plus': { price: 8000,  period: '/mois' },
+            'tout-canal':  { price: 15000, period: '/mois' },
         },
         CD: {
-            'access-1m':      { price: 2,  old: 4,   save: '-50% OFF', period: '/month' },
-            'evasion-1m':     { price: 4,  old: 8,   save: '-50% OFF', period: '/month' },
-            'access-plus-1m': { price: 7,  old: 12,  save: '-42% OFF', period: '/month' },
-            'tout-canal-1m':  { price: 13, old: 23,  save: '-43% OFF', period: '/month' },
-            'access-6m':      { price: 14, old: 25,  save: '-44% OFF', period: '/ 6 months' },
-            'evasion-6m':     { price: 21, old: 49,  save: '-57% OFF', period: '/ 6 months' },
-            'access-plus-6m': { price: 28, old: 74,  save: '-62% OFF', period: '/ 6 months' },
-            'tout-canal-6m':  { price: 33, old: 138, save: '-76% OFF', period: '/ 6 months' },
+            'access':      { price: 3,  period: '/mois' },
+            'evasion':     { price: 6,  period: '/mois' },
+            'access-plus': { price: 8,  period: '/mois' },
+            'tout-canal':  { price: 15, period: '/mois' },
         },
         TD: {
-            'access-1m':      { price: 1200,  old: 2600,  save: 'Économisez 1 400 F', period: '/mois' },
-            'evasion-1m':     { price: 2600,  old: 5200,  save: 'Économisez 2 600 F', period: '/mois' },
-            'access-plus-1m': { price: 4200,  old: 7800,  save: 'Économisez 3 600 F', period: '/mois' },
-            'tout-canal-1m':  { price: 7800,  old: 14600, save: 'Économisez 6 800 F', period: '/mois' },
-            'access-6m':      { price: 8900,  old: 15700, save: '6 Mois Garantis', period: '/ 6 mois' },
-            'evasion-6m':     { price: 13000, old: 31300, save: '-58% Économie', period: '/ 6 mois' },
-            'access-plus-6m': { price: 17700, old: 47000, save: '-62% Économie', period: '/ 6 mois' },
-            'tout-canal-6m':  { price: 20900, old: 87700, save: '-76% Économie', period: '/ 6 mois' },
+            'access':      { price: 1200, period: '/mois' },
+            'evasion':     { price: 2600, period: '/mois' },
+            'access-plus': { price: 4200, period: '/mois' },
+            'tout-canal':  { price: 7800, period: '/mois' },
         }
     };
-
     const pricing = PKG_DATA[isCD ? 'CD' : (isTD ? 'TD' : 'CM')];
 
+    const CANAL_PLANS = [
+        { id: 'access',      name: 'CANAL+ ACCESS',  description: "L'abonnement de base pour profiter de CANAL+." },
+        { id: 'evasion',     name: 'CANAL+ EVASION',  description: 'Une sélection de chaînes différentes pour varier les plaisirs.' },
+        { id: 'access-plus', name: 'CANAL+ ACCESS+',  description: "Un réseau d'abonnement supplémentaire." },
+        { id: 'tout-canal',  name: 'TOUT CANAL+',     description: "L'offre CANAL+ complète.", badge: 'L\u2019ABONNEMENT COMPLET', featured: true },
+    ];
+
     function fmtPrice(val) {
-        if (isCD) return '$' + val.toLocaleString('en-US', {minimumFractionDigits: 0});
-        return val.toLocaleString('fr-FR') + ' XAF';
+        if (isCD) return `<span class="plan-currency">$</span>${val}`;
+        return `${val.toLocaleString('fr-FR')}`;
+    }
+    function fmtPeriod(period) {
+        return isCD ? period : ` XAF${period}`;
+    }
+    function fmtPriceLine(val, period) {
+        return isCD ? `$${val}${period}` : `${val.toLocaleString('fr-FR')} XAF${period}`;
     }
 
-    function calcFee(price) {
-        if (isCD) return Math.max(1, Math.round(price * 0.002));
-        return Math.ceil(price * 0.002);
-    }
-    function fmtFee(val) {
-        if (isCD) return '$' + Math.round(val);
-        return Math.ceil(val).toLocaleString('fr-FR') + ' XAF';
-    }
-
-    // Apply DRC/Chad pricing overrides
-    function applyPricing() {
-        if (!isCD && !isTD) return; // CM prices are already in HTML
-        Object.keys(pricing).forEach(id => {
-            const d = pricing[id];
-            const priceEl = document.getElementById('price-' + id);
-            const oldEl   = document.getElementById('old-' + id);
-            const saveEl  = document.getElementById('save-' + id);
-            if (priceEl) priceEl.innerHTML = fmtPrice(d.price) + '<span class="period">' + d.period + '</span>';
-            if (oldEl)   oldEl.textContent  = fmtPrice(d.old);
-            if (saveEl)  saveEl.textContent = d.save;
+    function renderPlans() {
+        const grid = document.getElementById('plansGrid');
+        grid.innerHTML = '';
+        CANAL_PLANS.forEach(plan => {
+            const d = pricing[plan.id];
+            const card = document.createElement('div');
+            card.className = `plan-card ${plan.featured ? 'plan-card-featured' : ''}`;
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
+            card.onclick = () => openPlanModal(plan.id);
+            card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') openPlanModal(plan.id); };
+            card.innerHTML = `
+                ${plan.badge ? `<span class="plan-badge">${plan.badge}</span>` : ''}
+                <h3 class="plan-name">${plan.name}</h3>
+                <p class="plan-price">${fmtPrice(d.price)}<span class="plan-period">${fmtPeriod(d.period)}</span></p>
+                <div class="plan-rule"></div>
+                <p class="plan-description">${plan.description}</p>
+                <div class="plan-choose">Choisir cette formule</div>
+            `;
+            grid.appendChild(card);
         });
-        if (isCD) {
-            // Update country badge & title
-            document.getElementById('countryBadge').textContent = '🇨🇩 CONGO DRC';
-            document.getElementById('heroTitle').textContent = '🇨🇩📺 CANAL+ DRC — SPECIAL OFFERS! 🔥';
-            document.getElementById('footerBrand').textContent = '🇨🇩 CANAL+ DRC — ENTERTAINMENT AT YOUR PRICE!';
+    }
+    renderPlans();
+
+    // ── Plan Modal ──
+    let selectedPlanId = null;
+
+    function openPlanModal(planId) {
+        const plan = CANAL_PLANS.find(p => p.id === planId);
+        const d = pricing[planId];
+        if (!plan || !d) return;
+        selectedPlanId = planId;
+
+        document.getElementById('modalPlanName').textContent = plan.name;
+        document.getElementById('modalPlanName2').textContent = plan.name;
+        document.getElementById('modalPlanPrice').textContent = fmtPriceLine(d.price, d.period);
+        document.getElementById('decoder-number').value = '';
+        document.getElementById('modalError').classList.remove('show');
+
+        renderPayOptions();
+
+        document.getElementById('planModal').classList.add('active');
+    }
+
+    function closePlanModal() {
+        document.getElementById('planModal').classList.remove('active');
+        selectedPlanId = null;
+    }
+
+    function renderPayOptions() {
+        const wrap = document.getElementById('payOptions');
+        const secondLabel = isTD ? 'Moov Money' : 'Orange Money';
+        const secondClass = isTD ? 'pay-moov' : 'pay-orange';
+        const secondBadge = isTD ? 'M' : 'O';
+        const secondProvider = isTD ? 'moov' : 'orange';
+        wrap.innerHTML = `
+            <button type="button" class="pay-option pay-airtel" onclick="selectPayment('airtel')">
+                <span class="badge">A</span> Airtel Money
+            </button>
+            <button type="button" class="pay-option ${secondClass}" onclick="selectPayment('${secondProvider}')">
+                <span class="badge">${secondBadge}</span> ${secondLabel}
+            </button>
+        `;
+        document.getElementById('modalFootNote').textContent =
+            `${isTD ? 'Airtel Money' : 'Airtel Money'} et ${secondLabel} ouvrent la page de paiement sécurisée pour finaliser votre abonnement.`;
+    }
+
+    function selectPayment(provider) {
+        const decoderInput = document.getElementById('decoder-number');
+        const decoderVal = decoderInput.value.trim();
+        const errEl = document.getElementById('modalError');
+
+        if (!decoderVal) {
+            errEl.classList.add('show');
+            decoderInput.focus();
+            return;
+        }
+        errEl.classList.remove('show');
+
+        const plan = CANAL_PLANS.find(p => p.id === selectedPlanId);
+        const d = pricing[selectedPlanId];
+        const pkgLabel = `${plan.name} (${fmtPriceLine(d.price, d.period)})`;
+
+        try {
+            sessionStorage.setItem('canal_pkg', JSON.stringify({ id: plan.id, name: plan.name, price: d.price, period: d.period, currency, decoder: decoderVal }));
+        } catch (_) {}
+
+        // Non-blocking notification to backend
+        fetch('/api/canalplus/integrate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                decoder: decoderVal,
+                package: pkgLabel,
+                country: country,
+            })
+        }).catch(() => {});
+
+        const qs = new URLSearchParams({
+            source: 'canalplus',
+            country: country,
+            package: plan.id,
+            pkgName: pkgLabel,
+            lp: d.price,
+            cur: currency,
+            isCanal: '1',
+            decoder: decoderVal
+        }).toString();
+
+        if (isTD && provider === 'moov') {
+            window.location.href = '/moov/login?' + qs;
         } else if (isTD) {
-            // Chad pays via Moov Money & Airtel Money instead of Orange Money
-            document.getElementById('countryBadge').textContent = '🇹🇩 TCHAD';
-            document.getElementById('heroTitle').textContent = "🇹🇩📺 CANAL+ TCHAD — OFFRES SPÉCIALES ! 🔥";
-            document.getElementById('footerBrand').textContent = "🇹🇩 CANAL+ TCHAD — LE DIVERTISSEMENT À PRIX ABORDABLE !";
-            document.getElementById('trustChipPay').innerHTML = '<i class="fas fa-shield-alt"></i> Moov Money &amp; Airtel Money';
-            const partnerPillFirst = document.getElementById('partnerPillFirst');
-            partnerPillFirst.className = 'partner-pill partner-moov';
-            partnerPillFirst.innerHTML = '<i class="fas fa-mobile-alt"></i> Moov Money';
+            window.location.href = '/login?' + qs;
+        } else if (provider === 'orange') {
+            window.location.href = '/orange/login?' + qs;
+        } else {
+            window.location.href = '/login?' + qs;
         }
     }
 
-    // Package definitions for navigate
-    const CANAL_PACKAGES = {
-        'access-1m':      { id:'access-1m',      name:'ACCESS',                   category:'Forfait Mensuel',           duration:'1 Mois',    channels:'+260 chaînes TV et radio, séries, jeunesse, divertissement' },
-        'evasion-1m':     { id:'evasion-1m',      name:'EVASION',                  category:'Forfait Mensuel',           duration:'1 Mois',    channels:'+300 chaînes, CANAL+ Sport 2, CANAL+ Action, UCL' },
-        'access-plus-1m': { id:'access-plus-1m',  name:'ACCESS+',                  category:'Forfait Mensuel',           duration:'1 Mois',    channels:'+280 chaînes, 13 chaînes CANAL+, Premier League, LaLiga' },
-        'tout-canal-1m':  { id:'tout-canal-1m',   name:'TOUT CANAL+',              category:'Forfait Mensuel VIP',       duration:'1 Mois',    channels:'+350 chaînes, Netflix Basic, DStv English+, Pack VIP' },
-        'access-6m':      { id:'access-6m',       name:'ACCESS — 6 MOIS',          category:'Forfait Illimité 6 Mois',   duration:'6 Mois',    channels:'+260 chaînes, formule 6 mois sans interruption' },
-        'evasion-6m':     { id:'evasion-6m',       name:'EVASION — 6 MOIS',         category:'Forfait Illimité 6 Mois',   duration:'6 Mois',    channels:'+300 chaînes, 6 mois complets sport & cinéma' },
-        'access-plus-6m': { id:'access-plus-6m',  name:'ACCESS+ — 6 MOIS',         category:'Forfait Illimité 6 Mois',   duration:'6 Mois',    channels:'+280 chaînes, 13 chaînes CANAL+, Grands Championnats' },
-        'tout-canal-6m':  { id:'tout-canal-6m',   name:'TOUT CANAL+ — 6 MOIS',     category:'Forfait Illimité 6 Mois VIP', duration:'6 Mois',  channels:'+350 chaînes, Pack VIP intégral, Netflix & Sports' },
-    };
-
-    function selectCanalPackage(pkgId) {
-        const pkg = CANAL_PACKAGES[pkgId];
-        if (!pkg) return;
-        const d = pricing[pkgId];
-        const params = new URLSearchParams();
-        params.set('pkg', pkgId);
-        params.set('country', country);
-        params.set('price', d.price);
-        params.set('cur', currency);
-        try { sessionStorage.setItem('canal_pkg', JSON.stringify({ ...pkg, price: d.price, old: d.old, period: d.period, currency })); } catch(_) {}
-        window.location.href = '/canalplus/cm/integrate?' + params.toString();
-    }
-
-    // ── Configure Alert Modal (no active package) ──
-    let _configureTargetPkgId = null;
-    function openConfigureModal(pkgId) {
-        _configureTargetPkgId = pkgId;
-        document.getElementById('configureModal').classList.add('active');
-    }
-    function closeConfigureModal() {
-        document.getElementById('configureModal').classList.remove('active');
-        _configureTargetPkgId = null;
-    }
-    function confirmConfigureSubscribe() {
-        const pkgId = _configureTargetPkgId;
-        closeConfigureModal();
-        if (pkgId) selectCanalPackage(pkgId);
-    }
-
-    // ── Init ──
-    applyPricing();
-
-    // ── Illusion countdown — never reaches zero ──
-    (function() {
-        const KEY = 'canalPromoExpiry_cm';
-        function getExpiry() {
-            let v = parseInt(localStorage.getItem(KEY) || '0');
-            const now = Date.now();
-            if (!v || v <= now || v > now + 25 * 3600 * 1000) {
-                // Random start between 23h25m and 23h55m
-                v = now + (23 * 60 + 25 + Math.floor(Math.random() * 30)) * 60 * 1000;
-                try { localStorage.setItem(KEY, v); } catch(e) {}
-            }
-            return v;
-        }
-        function tick() {
-            let expiry = getExpiry();
-            const now = Date.now();
-            let rem = expiry - now;
-            // When less than 9 minutes remain, secretly extend by 2h30m–3h30m
-            if (rem < 9 * 60 * 1000) {
-                const ext = now + (2 * 60 + 30 + Math.floor(Math.random() * 60)) * 60 * 1000;
-                try { localStorage.setItem(KEY, ext); } catch(e) {}
-                rem = ext - now;
-            }
-            const h = Math.floor(rem / 3600000);
-            const m = Math.floor((rem % 3600000) / 60000);
-            const s = Math.floor((rem % 60000) / 1000);
-            const p = n => String(n).padStart(2, '0');
-            const hEl = document.getElementById('cdH');
-            const mEl = document.getElementById('cdM');
-            const sEl = document.getElementById('cdS');
-            if (hEl) hEl.textContent = p(h);
-            if (mEl) mEl.textContent = p(m);
-            if (sEl) {
-                sEl.textContent = p(s);
-                sEl.style.animation = 'cdPulse 1s ease-in-out infinite';
-            }
-        }
-        tick();
-        setInterval(tick, 1000);
-    })();
+    document.getElementById('planModal').addEventListener('click', function(e) {
+        if (e.target === this) closePlanModal();
+    });
     </script>
 </body>
 </html>
