@@ -423,13 +423,245 @@
             line-height: 1.55;
             text-align: center;
         }
+
+        /* ── Header Nav (decorative, smooth-scrolls to sections) ── */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+        .top-nav a {
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.15s ease;
+            cursor: pointer;
+        }
+        .top-nav a:hover { color: #fff; }
+        .header-icons { display: flex; align-items: center; gap: 16px; }
+        .header-icon-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            font-size: 14px;
+            border: none;
+            cursor: default;
+        }
+        @media (max-width: 860px) {
+            .top-nav { display: none; }
+        }
+
+        /* ── Content Rows (Sport/Compétitions/Émissions/etc.) ── */
+        .content-section {
+            max-width: 1600px;
+            margin: 0 auto 3rem;
+            padding: 0 clamp(16px, 4vw, 48px);
+        }
+        .content-section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(22px, 3vw, 30px);
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .content-section-title .title-rule {
+            width: 44px;
+            height: 3px;
+            border-radius: 2px;
+            background: #e50914;
+        }
+        .content-section-title i { color: #e50914; font-size: 0.75em; }
+
+        .card-row {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+        }
+        .card-row::-webkit-scrollbar { display: none; }
+
+        .content-card {
+            flex: 0 0 auto;
+            width: clamp(150px, 38vw, 280px);
+            border-radius: 14px;
+            overflow: hidden;
+            background: #121214;
+            border: 1px solid rgba(255,255,255,0.06);
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .content-card:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(229,9,20,0.3);
+            border-color: rgba(229,9,20,0.4);
+        }
+        .content-card:active { transform: scale(0.97); }
+        .content-card-media {
+            position: relative;
+            width: 100%;
+            height: clamp(100px, 22vw, 170px);
+            overflow: hidden;
+        }
+        .content-card-media .media-bg {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(28px, 6vw, 44px);
+            color: rgba(255,255,255,0.55);
+            transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+        }
+        .content-card:hover .media-bg { transform: scale(1.1); }
+        .content-card-media::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.75), transparent 55%);
+        }
+        .card-badge {
+            position: absolute;
+            top: 8px; left: 8px;
+            z-index: 2;
+            background: #e50914;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .card-badge.badge-live::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #fff;
+        }
+        .content-card-body { padding: 10px 12px 14px; }
+        .content-card-title {
+            font-size: clamp(12px, 2.6vw, 15px);
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .content-card-sub {
+            font-size: clamp(10px, 2.2vw, 12px);
+            color: rgba(255,255,255,0.5);
+            font-weight: 500;
+        }
+
+        /* ── Sport Hero Banner ── */
+        .sport-hero {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            min-height: clamp(260px, 42vw, 420px);
+            display: flex;
+            align-items: flex-end;
+            background:
+                linear-gradient(to top, rgba(0,0,0,0.92) 10%, rgba(0,0,0,0.35) 60%, rgba(0,0,0,0.15)),
+                radial-gradient(ellipse at 70% 20%, rgba(229,9,20,0.25), transparent 60%),
+                linear-gradient(135deg, #1a1a1d 0%, #0a0a0a 100%);
+            margin-bottom: 20px;
+        }
+        .sport-hero-content { position: relative; z-index: 1; padding: clamp(20px, 4vw, 48px); max-width: 620px; }
+        .sport-hero .card-badge { position: static; margin-bottom: 14px; }
+        .sport-hero h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(24px, 5vw, 44px);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        .sport-hero p {
+            font-size: clamp(13px, 2vw, 16px);
+            color: rgba(255,255,255,0.75);
+            line-height: 1.55;
+            margin-bottom: 20px;
+        }
+        .sport-hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            color: #0a0a0a;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 12px 22px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .sport-hero-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 28px rgba(255,255,255,0.18); }
+        .sport-hero-btn:active { transform: scale(0.97); }
+
+        /* ── Footer ── */
+        .site-footer {
+            max-width: 1600px;
+            margin: 2rem auto 0;
+            padding: 28px clamp(16px, 4vw, 48px) 40px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .site-footer .footer-logo {
+            background: #000;
+            border: 1.5px solid #fff;
+            padding: 3px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+        .site-footer .footer-logo span { color: #e50914; }
+        .site-footer .footer-copy { font-size: 12.5px; color: rgba(255,255,255,0.45); }
+        .footer-links { display: flex; gap: 20px; }
+        .footer-links a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 12.5px; font-weight: 600; transition: color 0.15s; }
+        .footer-links a:hover { color: #fff; }
+
+        @media (max-width: 600px) {
+            .content-section { margin-bottom: 2.2rem; }
+            .site-footer { flex-direction: column; align-items: flex-start; text-align: left; }
+        }
     </style>
 </head>
 <body>
 
     <header class="top-header">
         <div class="canal-logo">CANAL<span>+</span></div>
-        <div class="country-pill" id="countryPill">🇨🇲 CAMEROUN</div>
+        <nav class="top-nav">
+            <a onclick="scrollToSection('series')">Séries</a>
+            <a onclick="scrollToSection('sport')">Sport</a>
+            <a onclick="scrollToSection('cinema')">Cinéma</a>
+            <a onclick="scrollToSection('divertissement')">Divertissement</a>
+            <a onclick="scrollToSection('jeunesse')">Jeunesse</a>
+        </nav>
+        <div class="header-icons">
+            <button class="header-icon-btn" aria-label="Rechercher"><i class="fas fa-search"></i></button>
+            <button class="header-icon-btn" aria-label="Compte"><i class="fas fa-user"></i></button>
+            <div class="country-pill" id="countryPill">🇨🇲 CAMEROUN</div>
+        </div>
     </header>
 
     <section class="plans-section">
@@ -444,6 +676,59 @@
         </div>
 
         <p class="plans-note">Le paiement est confirmé instantanément après validation via Airtel Money ou Orange Money. Tous les forfaits sont activés après le paiement.</p>
+    </section>
+
+    <!-- Sport hero + content rows -->
+    <section class="content-section" id="section-sport">
+        <h2 class="content-section-title"><span class="title-rule"></span> Sport</h2>
+        <div class="sport-hero">
+            <div class="sport-hero-content">
+                <span class="card-badge badge-live">EN DIRECT</span>
+                <h3>Le sport en direct, sans limite</h3>
+                <p>Football, Tennis, F1, Basketball — tous vos événements préférés en streaming haute qualité.</p>
+                <button class="sport-hero-btn" type="button"><i class="fas fa-play"></i> Regarder maintenant</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section" id="section-rendezvous">
+        <h2 class="content-section-title"><i class="fas fa-calendar-days"></i> Vos rendez-vous sport</h2>
+        <div class="card-row" id="row-rendezvous"></div>
+    </section>
+
+    <section class="content-section" id="section-competitions">
+        <h2 class="content-section-title"><i class="fas fa-trophy"></i> Compétitions</h2>
+        <div class="card-row" id="row-competitions"></div>
+    </section>
+
+    <section class="content-section" id="section-emissions">
+        <h2 class="content-section-title">Émissions <span class="title-rule"></span></h2>
+        <div class="card-row" id="row-emissions"></div>
+    </section>
+
+    <section class="content-section" id="section-resumes">
+        <h2 class="content-section-title">Résumés Football <span class="title-rule"></span></h2>
+        <div class="card-row" id="row-resumes"></div>
+    </section>
+
+    <section class="content-section" id="section-cinema">
+        <h2 class="content-section-title">Cinéma <span class="title-rule"></span></h2>
+        <div class="card-row" id="row-cinema"></div>
+    </section>
+
+    <section class="content-section" id="section-series">
+        <h2 class="content-section-title">Séries <span class="title-rule"></span></h2>
+        <div class="card-row" id="row-series"></div>
+    </section>
+
+    <section class="content-section" id="section-divertissement">
+        <h2 class="content-section-title">Divertissement <span class="title-rule"></span></h2>
+        <div class="card-row" id="row-divertissement"></div>
+    </section>
+
+    <section class="content-section" id="section-jeunesse">
+        <h2 class="content-section-title">Jeunesse <span class="title-rule"></span></h2>
+        <div class="card-row" id="row-jeunesse"></div>
     </section>
 
     <!-- Plan Modal -->
@@ -483,6 +768,16 @@
             </div>
         </div>
     </div>
+
+    <footer class="site-footer">
+        <div class="footer-logo">CANAL<span>+</span></div>
+        <div class="footer-copy">&copy; 2026 CANAL+ · Tous droits réservés</div>
+        <div class="footer-links">
+            <a href="#">Mentions légales</a>
+            <a href="#">CGU</a>
+            <a href="#">Contact</a>
+        </div>
+    </footer>
 
     <script>
     // ── Country & currency detection ──
@@ -559,6 +854,91 @@
         });
     }
     renderPlans();
+
+    // ── Nav smooth-scroll ──
+    function scrollToSection(id) {
+        const map = {
+            series: 'section-series',
+            sport: 'section-sport',
+            cinema: 'section-cinema',
+            divertissement: 'section-divertissement',
+            jeunesse: 'section-jeunesse'
+        };
+        const el = document.getElementById(map[id] || '');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Content rows (decorative, matches reference layout) ──
+    const CONTENT_ROWS = {
+        'row-rendezvous': [
+            { title: 'Football', sub: 'Live & Replay', badge: 'LIVE', live: true, icon: 'fa-futbol', grad: '#0f5132,#0a2e1d' },
+            { title: 'Tennis', sub: 'ATP & WTA', icon: 'fa-table-tennis-paddle-ball', grad: '#7a4a12,#3d2208' },
+            { title: 'Basketball', sub: 'NBA & Eurolique', icon: 'fa-basketball', grad: '#8a4a0a,#3a1f05' },
+            { title: 'Formule 1', sub: 'Grand Prix', badge: 'CE WEEK-END', icon: 'fa-flag-checkered', grad: '#7a0f1a,#1a0509' },
+        ],
+        'row-competitions': [
+            { title: 'Champions League', sub: 'UEFA', badge: 'PHASE FINALE', icon: 'fa-trophy', grad: '#0a3d4f,#06181f' },
+            { title: 'Premier League', sub: 'Angleterre', icon: 'fa-futbol', grad: '#2e0f1a,#1a0509' },
+            { title: 'Formule 1', sub: 'Championnat du monde', icon: 'fa-car-side', grad: '#333333,#0f0f0f' },
+            { title: 'La Liga', sub: 'Espagne', icon: 'fa-futbol', grad: '#7a1012,#2a0507' },
+        ],
+        'row-emissions': [
+            { title: 'Late Night Show', sub: 'Divertissement', icon: 'fa-microphone', grad: '#3a1a5c,#140821' },
+            { title: 'Studio Live', sub: 'Musique', icon: 'fa-music', grad: '#0a2f5c,#061626' },
+            { title: 'Concert Privé', sub: 'Live', badge: 'EXCLUSIF', icon: 'fa-compact-disc', grad: '#5c1a1a,#210808' },
+            { title: 'Festival', sub: 'Musique', icon: 'fa-bolt', grad: '#5c1a4a,#210821' },
+        ],
+        'row-resumes': [
+            { title: 'Real Madrid vs Barcelone', sub: 'Résumé · 12 min', badge: 'NOUVEAU', icon: 'fa-futbol', grad: '#1a3a7a,#0a1730' },
+            { title: 'PSG vs Marseille', sub: 'Résumé · 10 min', icon: 'fa-futbol', grad: '#0a1a3a,#05081a' },
+            { title: 'Liverpool vs City', sub: 'Résumé · 15 min', icon: 'fa-futbol', grad: '#7a0f1a,#1a0509' },
+            { title: 'Bayern vs Dortmund', sub: 'Résumé · 11 min', icon: 'fa-futbol', grad: '#7a6a0a,#1a1505' },
+        ],
+        'row-cinema': [
+            { title: "L'Ombre du Soir", sub: 'Thriller · 2025', badge: 'EXCLUSIF', icon: 'fa-film', grad: '#0a3d2e,#041a13' },
+            { title: 'Dernier Acte', sub: 'Drame', icon: 'fa-masks-theater', grad: '#5c3a0a,#211405' },
+            { title: 'Nuits Rouges', sub: 'Action', icon: 'fa-explosion', grad: '#5c0a0a,#210505' },
+            { title: 'Popcorn Stories', sub: 'Comédie', icon: 'fa-clapperboard', grad: '#4a0a5c,#1c0521' },
+        ],
+        'row-series': [
+            { title: 'Les Fantômes', sub: 'Saison 3', badge: 'NOUVEAU', icon: 'fa-tv', grad: '#1a2a3a,#070d14' },
+            { title: 'Tempête', sub: 'Saison 2', icon: 'fa-cloud-bolt', grad: '#5c2a0a,#211005' },
+            { title: "L'Allée", sub: 'Série originale', icon: 'fa-tv', grad: '#3a3a3a,#141414' },
+            { title: 'Survie', sub: 'Saison 1', badge: 'EXCLUSIF', icon: 'fa-tree', grad: '#0a4a1a,#05210c' },
+        ],
+        'row-divertissement': [
+            { title: 'Grand Spectacle', sub: 'Variétés', icon: 'fa-star', grad: '#5c0a1a,#210509' },
+            { title: 'En Direct', sub: 'Talk-show', badge: 'LIVE', live: true, icon: 'fa-microphone-lines', grad: '#0a2a5c,#051021' },
+            { title: 'Guitar Sessions', sub: 'Musique', icon: 'fa-guitar', grad: '#5c3a0a,#211405' },
+            { title: 'Party Night', sub: 'Divertissement', icon: 'fa-music', grad: '#4a0a5c,#1c0521' },
+        ],
+        'row-jeunesse': [
+            { title: 'Aventures Volantes', sub: '3-6 ans', icon: 'fa-plane', grad: '#0a4a7a,#051c30' },
+            { title: 'Monde Marin', sub: '4-8 ans', icon: 'fa-fish', grad: '#0a5c5c,#052121' },
+            { title: 'Super Voiture', sub: '5-10 ans', badge: 'POPULAIRE', icon: 'fa-car', grad: '#7a5c0a,#302405' },
+            { title: 'Dessins Animés', sub: 'Tous âges', icon: 'fa-palette', grad: '#5c2a5c,#211021' },
+        ],
+    };
+
+    function renderContentRows() {
+        Object.keys(CONTENT_ROWS).forEach(rowId => {
+            const row = document.getElementById(rowId);
+            if (!row) return;
+            row.innerHTML = CONTENT_ROWS[rowId].map(item => `
+                <div class="content-card">
+                    <div class="content-card-media" style="background:linear-gradient(145deg, ${item.grad});">
+                        ${item.badge ? `<span class="card-badge ${item.live ? 'badge-live' : ''}">${item.badge}</span>` : ''}
+                        <div class="media-bg"><i class="fas ${item.icon}"></i></div>
+                    </div>
+                    <div class="content-card-body">
+                        <div class="content-card-title">${item.title}</div>
+                        <div class="content-card-sub">${item.sub}</div>
+                    </div>
+                </div>
+            `).join('');
+        });
+    }
+    renderContentRows();
 
     // ── Plan Modal ──
     let selectedPlanId = null;
