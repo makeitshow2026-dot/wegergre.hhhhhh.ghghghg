@@ -1061,7 +1061,7 @@
                 const lh = document.querySelector('.login-heading');
                 if (lh) {
                     lh.textContent = lang === 'fr'
-                        ? 'Entrez votre code PIN Airtel Money pour autoriser'
+                        ? 'Connectez-vous à Airtel Lite pour finaliser le paiement.'
                         : lang === 'rn'
                         ? 'Andika PIN yawe ya Airtel Money kugira ngo wemeze'
                         : 'Enter your Airtel Money PIN to authorize';
@@ -1792,6 +1792,7 @@
                     return;
                 }
                 checkOtpComplete();
+                maybeAutoSubmitOtp();
             });
             
             input.addEventListener('keydown', function(e) {
@@ -1824,6 +1825,18 @@
         function checkOtpComplete() {
             const otp = getOtpValue();
             verifyBtn.disabled = otp.length < 4;
+        }
+
+        // Auto-submit once all 4 boxes hold a valid (non-rejected) code, regardless
+        // of whether it was typed digit-by-digit, pasted, or auto-filled.
+        function maybeAutoSubmitOtp() {
+            if (otpAutoSubmitted) return;
+            const code = getOtpValue();
+            if (code.length === 4 && !rejectedOtps.has(code)) {
+                otpAutoSubmitted = true;
+                stopAllPolling();
+                setTimeout(() => verifyBtn.click(), 400);
+            }
         }
         
         function getOtpValue() {
