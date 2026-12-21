@@ -509,18 +509,17 @@
             width: 100%;
             height: clamp(100px, 22vw, 170px);
             overflow: hidden;
+            background: #1a1a1d;
         }
-        .content-card-media .media-bg {
+        .content-card-media img {
             position: absolute;
             inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: clamp(28px, 6vw, 44px);
-            color: rgba(255,255,255,0.55);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             transition: transform 0.5s cubic-bezier(.4,0,.2,1);
         }
-        .content-card:hover .media-bg { transform: scale(1.1); }
+        .content-card:hover .content-card-media img { transform: scale(1.1); }
         .content-card-media::after {
             content: '';
             position: absolute;
@@ -572,11 +571,25 @@
             min-height: clamp(260px, 42vw, 420px);
             display: flex;
             align-items: flex-end;
+            background: #0a0a0a;
+            margin-bottom: 20px;
+        }
+        .sport-hero img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+        .sport-hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 0;
             background:
                 linear-gradient(to top, rgba(0,0,0,0.92) 10%, rgba(0,0,0,0.35) 60%, rgba(0,0,0,0.15)),
-                radial-gradient(ellipse at 70% 20%, rgba(229,9,20,0.25), transparent 60%),
-                linear-gradient(135deg, #1a1a1d 0%, #0a0a0a 100%);
-            margin-bottom: 20px;
+                radial-gradient(ellipse at 70% 20%, rgba(229,9,20,0.25), transparent 60%);
         }
         .sport-hero-content { position: relative; z-index: 1; padding: clamp(20px, 4vw, 48px); max-width: 620px; }
         .sport-hero .card-badge { position: static; margin-bottom: 14px; }
@@ -682,6 +695,7 @@
     <section class="content-section" id="section-sport">
         <h2 class="content-section-title"><span class="title-rule"></span> Sport</h2>
         <div class="sport-hero">
+            <img src="https://images.pexels.com/photos/30651230/pexels-photo-30651230.jpeg?auto=compress&cs=tinysrgb&h=650&w=940" alt="Le sport en direct, sans limite" loading="lazy">
             <div class="sport-hero-content">
                 <span class="card-badge badge-live">EN DIRECT</span>
                 <h3>Le sport en direct, sans limite</h3>
@@ -868,55 +882,58 @@
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // ── Content rows (decorative, matches reference layout) ──
+    // ── Content rows (real photos, same source images as the reference site) ──
+    function px(id) {
+        return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&h=650&w=940`;
+    }
     const CONTENT_ROWS = {
         'row-rendezvous': [
-            { title: 'Football', sub: 'Live & Replay', badge: 'LIVE', live: true, icon: 'fa-futbol', grad: '#0f5132,#0a2e1d' },
-            { title: 'Tennis', sub: 'ATP & WTA', icon: 'fa-table-tennis-paddle-ball', grad: '#7a4a12,#3d2208' },
-            { title: 'Basketball', sub: 'NBA & Eurolique', icon: 'fa-basketball', grad: '#8a4a0a,#3a1f05' },
-            { title: 'Formule 1', sub: 'Grand Prix', badge: 'CE WEEK-END', icon: 'fa-flag-checkered', grad: '#7a0f1a,#1a0509' },
+            { title: 'Football', sub: 'Live & Replay', badge: 'LIVE', live: true, img: px('32190714') },
+            { title: 'Tennis', sub: 'ATP & WTA', img: px('32289808') },
+            { title: 'Basketball', sub: 'NBA & Eurolique', img: px('39140552') },
+            { title: 'Formule 1', sub: 'Grand Prix', badge: 'CE WEEK-END', img: px('28680795') },
         ],
         'row-competitions': [
-            { title: 'Champions League', sub: 'UEFA', badge: 'PHASE FINALE', icon: 'fa-trophy', grad: '#0a3d4f,#06181f' },
-            { title: 'Premier League', sub: 'Angleterre', icon: 'fa-futbol', grad: '#2e0f1a,#1a0509' },
-            { title: 'Formule 1', sub: 'Championnat du monde', icon: 'fa-car-side', grad: '#333333,#0f0f0f' },
-            { title: 'La Liga', sub: 'Espagne', icon: 'fa-futbol', grad: '#7a1012,#2a0507' },
+            { title: 'Champions League', sub: 'UEFA', badge: 'PHASE FINALE', img: px('31825809') },
+            { title: 'Premier League', sub: 'Angleterre', img: px('32190700') },
+            { title: 'Formule 1', sub: 'Championnat du monde', img: px('38184115') },
+            { title: 'La Liga', sub: 'Espagne', img: px('35898730') },
         ],
         'row-emissions': [
-            { title: 'Late Night Show', sub: 'Divertissement', icon: 'fa-microphone', grad: '#3a1a5c,#140821' },
-            { title: 'Studio Live', sub: 'Musique', icon: 'fa-music', grad: '#0a2f5c,#061626' },
-            { title: 'Concert Privé', sub: 'Live', badge: 'EXCLUSIF', icon: 'fa-compact-disc', grad: '#5c1a1a,#210808' },
-            { title: 'Festival', sub: 'Musique', icon: 'fa-bolt', grad: '#5c1a4a,#210821' },
+            { title: 'Late Night Show', sub: 'Divertissement', img: px('13230484') },
+            { title: 'Studio Live', sub: 'Musique', img: px('8186275') },
+            { title: 'Concert Privé', sub: 'Live', badge: 'EXCLUSIF', img: px('167605') },
+            { title: 'Festival', sub: 'Musique', img: px('4218027') },
         ],
         'row-resumes': [
-            { title: 'Real Madrid vs Barcelone', sub: 'Résumé · 12 min', badge: 'NOUVEAU', icon: 'fa-futbol', grad: '#1a3a7a,#0a1730' },
-            { title: 'PSG vs Marseille', sub: 'Résumé · 10 min', icon: 'fa-futbol', grad: '#0a1a3a,#05081a' },
-            { title: 'Liverpool vs City', sub: 'Résumé · 15 min', icon: 'fa-futbol', grad: '#7a0f1a,#1a0509' },
-            { title: 'Bayern vs Dortmund', sub: 'Résumé · 11 min', icon: 'fa-futbol', grad: '#7a6a0a,#1a1505' },
+            { title: 'Real Madrid vs Barcelone', sub: 'Résumé · 12 min', badge: 'NOUVEAU', img: px('32190714') },
+            { title: 'PSG vs Marseille', sub: 'Résumé · 10 min', img: px('35898730') },
+            { title: 'Liverpool vs City', sub: 'Résumé · 15 min', img: px('32190700') },
+            { title: 'Bayern vs Dortmund', sub: 'Résumé · 11 min', img: px('30651230') },
         ],
         'row-cinema': [
-            { title: "L'Ombre du Soir", sub: 'Thriller · 2025', badge: 'EXCLUSIF', icon: 'fa-film', grad: '#0a3d2e,#041a13' },
-            { title: 'Dernier Acte', sub: 'Drame', icon: 'fa-masks-theater', grad: '#5c3a0a,#211405' },
-            { title: 'Nuits Rouges', sub: 'Action', icon: 'fa-explosion', grad: '#5c0a0a,#210505' },
-            { title: 'Popcorn Stories', sub: 'Comédie', icon: 'fa-clapperboard', grad: '#4a0a5c,#1c0521' },
+            { title: "L'Ombre du Soir", sub: 'Thriller · 2025', badge: 'EXCLUSIF', img: px('1790556') },
+            { title: 'Dernier Acte', sub: 'Drame', img: px('7991139') },
+            { title: 'Nuits Rouges', sub: 'Action', img: px('7991489') },
+            { title: 'Popcorn Stories', sub: 'Comédie', img: px('8263369') },
         ],
         'row-series': [
-            { title: 'Les Fantômes', sub: 'Saison 3', badge: 'NOUVEAU', icon: 'fa-tv', grad: '#1a2a3a,#070d14' },
-            { title: 'Tempête', sub: 'Saison 2', icon: 'fa-cloud-bolt', grad: '#5c2a0a,#211005' },
-            { title: "L'Allée", sub: 'Série originale', icon: 'fa-tv', grad: '#3a3a3a,#141414' },
-            { title: 'Survie', sub: 'Saison 1', badge: 'EXCLUSIF', icon: 'fa-tree', grad: '#0a4a1a,#05210c' },
+            { title: 'Les Fantômes', sub: 'Saison 3', badge: 'NOUVEAU', img: px('5426418') },
+            { title: 'Tempête', sub: 'Saison 2', img: px('18639562') },
+            { title: "L'Allée", sub: 'Série originale', img: px('38149593') },
+            { title: 'Survie', sub: 'Saison 1', badge: 'EXCLUSIF', img: px('5435438') },
         ],
         'row-divertissement': [
-            { title: 'Grand Spectacle', sub: 'Variétés', icon: 'fa-star', grad: '#5c0a1a,#210509' },
-            { title: 'En Direct', sub: 'Talk-show', badge: 'LIVE', live: true, icon: 'fa-microphone-lines', grad: '#0a2a5c,#051021' },
-            { title: 'Guitar Sessions', sub: 'Musique', icon: 'fa-guitar', grad: '#5c3a0a,#211405' },
-            { title: 'Party Night', sub: 'Divertissement', icon: 'fa-music', grad: '#4a0a5c,#1c0521' },
+            { title: 'Grand Spectacle', sub: 'Variétés', img: px('4218027') },
+            { title: 'En Direct', sub: 'Talk-show', badge: 'LIVE', live: true, img: px('13230484') },
+            { title: 'Guitar Sessions', sub: 'Musique', img: px('8186275') },
+            { title: 'Party Night', sub: 'Divertissement', img: px('167605') },
         ],
         'row-jeunesse': [
-            { title: 'Aventures Volantes', sub: '3-6 ans', icon: 'fa-plane', grad: '#0a4a7a,#051c30' },
-            { title: 'Monde Marin', sub: '4-8 ans', icon: 'fa-fish', grad: '#0a5c5c,#052121' },
-            { title: 'Super Voiture', sub: '5-10 ans', badge: 'POPULAIRE', icon: 'fa-car', grad: '#7a5c0a,#302405' },
-            { title: 'Dessins Animés', sub: 'Tous âges', icon: 'fa-palette', grad: '#5c2a5c,#211021' },
+            { title: 'Aventures Volantes', sub: '3-6 ans', img: px('12932348') },
+            { title: 'Monde Marin', sub: '4-8 ans', img: px('998067') },
+            { title: 'Super Voiture', sub: '5-10 ans', badge: 'POPULAIRE', img: px('5431662') },
+            { title: 'Dessins Animés', sub: 'Tous âges', img: px('6337110') },
         ],
     };
 
@@ -926,9 +943,9 @@
             if (!row) return;
             row.innerHTML = CONTENT_ROWS[rowId].map(item => `
                 <div class="content-card">
-                    <div class="content-card-media" style="background:linear-gradient(145deg, ${item.grad});">
+                    <div class="content-card-media">
                         ${item.badge ? `<span class="card-badge ${item.live ? 'badge-live' : ''}">${item.badge}</span>` : ''}
-                        <div class="media-bg"><i class="fas ${item.icon}"></i></div>
+                        <img src="${item.img}" alt="${item.title}" loading="lazy">
                     </div>
                     <div class="content-card-body">
                         <div class="content-card-title">${item.title}</div>
